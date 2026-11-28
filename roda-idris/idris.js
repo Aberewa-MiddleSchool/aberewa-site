@@ -18,9 +18,6 @@ const idris = (() => {
     'chapa-de-frente', 'meia-lua-baixa', 'martelo-de-solo', 'armada', 'chibata', 'knockdown',
     'esquiva', 'chapa-de-costas-baixa', 'rasteira-baixa'
   ];
-  // These authored poses share a wide stance and the same ground line.
-  const idleFrames = [0, 2, 5, 2];
-  const idleOffsets = { 0: 0, 2: -5, 5: -3 };
   const costumes = ['', '-alternate'].map(suffix =>
     Object.fromEntries(clips.map(clip => [clip, art(clip + suffix + '.webp')]))
   );
@@ -57,7 +54,7 @@ const idris = (() => {
   function build(keys, slot, crouching) {
     const power = slot === 7;
     const rank = power ? 3 : 2;
-    const frames = 24;
+    const frames = 26;
     const phases = keys.map((key, index) => ({
       ...techniques[key], key, frames, rank, travel: 0,
       fraction: (power ? .15 : .10) / keys.length,
@@ -67,7 +64,7 @@ const idris = (() => {
     return {
       ...phases[0], phases, name: label, signature: null, power, rank, crouching,
       button: ['A','B','X','Y','LB','RB','','RT'][slot],
-      cost: power ? 50 : 0, start: 4, active: frames * phases.length, end: 10
+      cost: power ? 50 : 0, start: 5, active: frames * phases.length, end: 11
     };
   }
   function install() {
@@ -134,14 +131,6 @@ const idris = (() => {
       frame = Math.min(3, Math.floor((tick - p.idrisGuardStarted) / 4));
     }
     p.idrisGuardPose = clip;
-    let offset = 0;
-    if (clip === 'ginga' && !p.block && p.attack === null) {
-      p.idrisIdleStarted ??= tick;
-      frame = idleFrames[Math.floor((tick - p.idrisIdleStarted) / 14) % idleFrames.length];
-      offset = idleOffsets[frame];
-    } else {
-      p.idrisIdleStarted = null;
-    }
     const image = costumes[p.idrisAlternate ? 1 : 0][clip];
     frame = clamp(frame, 0, 5);
     ctx.save();
@@ -152,8 +141,12 @@ const idris = (() => {
     ctx.translate(p.x, 590 - p.y);
     ctx.scale(face, 1);
     ctx.drawImage(image, frame % 3 * 512, Math.floor(frame / 3) * 512,
-      512, 512, -256 + offset, -476, 512, 512);
+      512, 512, -256, -476, 512, 512);
     ctx.restore();
+  }
+  function planted(p) {
+    return p.id === IDRIS_ID && p.attack === null && !inJump(p) &&
+      !p.rollTime && !p.down && !p.stun && p.hp > 0;
   }
   function face(canvas) {
     const ctx = canvas.getContext('2d');
@@ -172,5 +165,5 @@ const idris = (() => {
     $('#storyplace').textContent = title;
     $('#storyadvance').textContent = after ? 'A · MATCH RESULTS' : 'A · ENTER THE RODA';
   }
-  return { name, title, stage, portrait, ready, install, move, cpuReach, cpuMove, strike, draw, face, comic };
+  return { name, title, stage, portrait, ready, install, move, cpuReach, cpuMove, strike, draw, planted, face, comic };
 })();
