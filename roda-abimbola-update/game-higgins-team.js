@@ -73,8 +73,8 @@ function nextFighter(id,offset){
 }
 function selectionRoster(){
  if(mode===rangerSurvival.mode)return rangerSurvival.fighterIds;
- if(campaignTwo)return playableIds.filter(id=>!isProtagonist(id) && !(mode===cinzaRewards.versus && pickStage===1 && chosen[0]===CINZA_ID && id===CINZA_ID));
- return mode==='training'?[CONSTANCA_ID,...playableIds.filter(id=>id!==CONSTANCA_ID&&id!==IDRIS_ID)]:playableIds.filter(id=>id!==CINZA_ID&&id!==IDRIS_ID);
+ if(campaignTwo)return playableIds.filter(id=>id!==AMINA_ID&&!isProtagonist(id) && !(mode===cinzaRewards.versus && pickStage===1 && chosen[0]===CINZA_ID && id===CINZA_ID));
+ return mode==='training'?[CONSTANCA_ID,...playableIds.filter(id=>id!==CONSTANCA_ID&&id!==IDRIS_ID&&id!==AMINA_ID)]:playableIds.filter(id=>id!==CINZA_ID&&id!==IDRIS_ID);
 }
 function isProtagonist(id){return id===11||id===13;}
 const moves=[{name:'Bênção',label:'MID KICK 1',button:'A',pose:2,start:8,active:8,end:12,damage:7,range:172,level:'mid',rank:1,cost:0},{name:'Rasteira',label:'MID KICK 2',button:'B',pose:5,start:11,active:9,end:14,damage:8,range:184,level:'low',rank:1,cost:0},{name:'Meia-lua de frente',label:'HARD KICK 1',button:'X',pose:3,start:14,active:9,end:17,damage:13,range:198,level:'high',rank:2,cost:0},{name:'Meia-lua de costas',label:'HARD KICK 2',button:'Y',pose:7,start:16,active:10,end:18,damage:15,range:214,level:'high',rank:2,cost:0},{name:'Aú com chapa',label:'SPECIAL MOVE 1',button:'LB',pose:6,start:12,active:17,end:18,damage:19,range:221,level:'high',rank:3,cost:35},{name:'Giro da roda',label:'SPECIAL MOVE 2',button:'RB',pose:7,start:17,active:20,end:20,damage:23,range:245,level:'mid',rank:3,cost:50}];
@@ -278,6 +278,7 @@ constanca.install();
 roster[CONSTANCA_ID]=[profiles[CONSTANCA_ID].name,"The daywalking bride"];
 playableIds.push(CONSTANCA_ID);
 function moveFor(p,n){
+ if(p.id===AMINA_ID)return amina.move(n,p.attackCrouched);
  if(p.id===LUA_ID&&n===0){
   if(p.attackCrouched)return crouchingMove(luaFrontKick,n);
   if(p.trackAthlete!==undefined)return luaFrontKick;
@@ -314,7 +315,7 @@ function visualHeight(id){return fighterTraits[id].height/174;}
 
 let arcadeOrder=[],arcadeIndex=0,matchWinner=-1,resultTime=0,resumeScene='fight';
 function arcadeOpponents(playerId){
- return playableIds.filter(id=>id!==CONSTANCA_ID&&id!==CINZA_ID&&id!==CELINA_ID&&id!==IDRIS_ID&&(id!==playerId||id===HEATHER_ID));
+ return playableIds.filter(id=>id!==CONSTANCA_ID&&id!==CINZA_ID&&id!==CELINA_ID&&id!==IDRIS_ID&&id!==AMINA_ID&&(id!==playerId||id===HEATHER_ID));
 }
 function buildCelinaArcadeOrder(player,rotate=true){
  // Keep the family storyline grounded. Coxa opens against Heather when selected;
@@ -326,6 +327,7 @@ function buildCelinaArcadeOrder(player,rotate=true){
  const start=rotate?Math.floor(Math.random()*early.length):0;
  const regular=opening.concat(early.slice(start),early.slice(0,start),closing);
  const route=[];regular.forEach((id,i)=>{route.push(id);if(player!==CELINA_ID&&(i+1)%2===0)route.push(CELINA_ID);});
+ if(player!==AMINA_ID&&playableIds.includes(AMINA_ID))route.push(AMINA_ID);
  route.push(final);return [CONSTANCA_ID,...route];
 }
 function arcadeStageFor(player, opponent, index){
@@ -337,6 +339,7 @@ function arcadeStageFor(player, opponent, index){
  return homeStage;
 }
 function makeArcade(){
+ amina.resetDeparture();
  arcadeStartsRight=chosen[0]===CONSTANCA_ID;
  resetArcadeScore();
  arcadeOrder=campaignTwo?cinza.route(chosen[0],true):buildCelinaArcadeOrder(chosen[0]);
@@ -468,7 +471,7 @@ function updatePick(){
  $('#arenachoice').textContent=survival?'RANGER FAN ROOM · ∞ WAVES':mode==='solo'?(campaignTwo?'A ÚLTIMA VOLTA · ':'ARCADE · ')+(campaignTwo?cinza.route(pick,false):buildCelinaArcadeOrder(pick,false)).length+' BOUTS · OPPONENT HOME ARENAS':'STAGE '+(stageChoice+1)+'/'+stageNames.length+' · '+stageNames[stageChoice]+' · LT / RT TO CHANGE';
  $('#nextarena').hidden=survival||mode==='solo';
  $('#picklabel').textContent=mode===cinzaRewards.versus?'PLAYER '+(pickStage+1)+' · CHOOSE YOUR FIGHTER':arcadeAutoplay?'WATCH ARCADE · SELECT A FIGHTER':'SELECT YOUR FIGHTER';
- $('#fightername').textContent=roster[pick][0].toUpperCase();$('#fighterstyle').textContent=pick===IDRIS_ID?'CAPOEIRA ANGOLA · RT POWER COMBO · '+characterRank(pick):characterRank(pick);
+ $('#fightername').textContent=roster[pick][0].toUpperCase();$('#fighterstyle').textContent=pick===AMINA_ID?'CAPOEIRA INTERNATIONAL · '+characterRank(pick):pick===IDRIS_ID?'CAPOEIRA ANGOLA · RT POWER COMBO · '+characterRank(pick):characterRank(pick);
  if(pauseSelection){
   $('#picklabel').textContent=mode===cinzaRewards.versus?'PLAYER '+(pickStage+1)+' · CHANGE FIGHTER':'CHANGE FIGHTER · RESTART CURRENT BOUT';
   $('#roda-player-name-wrap').style.display='none';
@@ -617,7 +620,12 @@ const idrisStage = arenas.length;
 arenas.push({name:idris.title.toUpperCase(), file:idris.stage.src, owner:IDRIS_ID});
 const rangerRoomStage=arenas.length;
 arenas.push(rangerRoom.arena);
-function arenaAvailable(index) { return index !== idrisStage || (campaignTwo && playableIds.includes(IDRIS_ID)); }
+const aminaStage=arenas.length;
+arenas.push(amina.arena);
+function arenaAvailable(index) {
+ if(index===aminaStage)return mode==='solo'&&!campaignTwo&&playableIds.includes(AMINA_ID);
+ return index!==idrisStage||(campaignTwo&&playableIds.includes(IDRIS_ID));
+}
 function stepArena(start, direction) {
  let index = start;
  do { index = (index + direction + stageNames.length) % stageNames.length; }
@@ -716,6 +724,7 @@ function inJump(p){return p.takeoff>0||p.y>0||p.vy!==0}
 function requestAttack(p,n,crouched=p.crouch){if(p.id===COXA_ID&&!coxaCanAttack(n,crouched))return;if(inJump(p)||p.rollTime>0||p.down>0||p.hp<=0)return;if(p.attack===null&&p.stun<=0&&p.takeoff<=0)beginAttack(p,n,crouched);else p.buffer={n,crouched:!!crouched,ttl:24}}
 function advanceAir(p,dt){if(p.y>0||p.vy){p.y+=p.vy*dt;p.vy-=(p.vy>0?.52:.76)*dt;if(p.y<=0){p.y=0;p.vy=0;p.landing=6;burst(p.x,590,'#d0b48155',5)}}}
 function updateRoll(p,input,dt){
+ if(p.id===AMINA_ID)return false;
  if(p.id===IDRIS_ID)return abimbola.roll(p,input,Math.min(p.rollTime||24,dt*.8));
  if(p.trackAthlete!==undefined)return abimbola.roll(p,input,dt);
  if(p.id===CONSTANCA_ID){const flying=!!input?.x&&!input?.y&&p.attack===null&&p.stun<=0&&p.down<=0&&p.y===0;if(flying&&(!p.flew||tick-p.chirpAt>42)){tone(2300,.075,.022);tone(740,.055,.015,"triangle");p.chirpAt=tick;}p.flew=flying;return false;}
@@ -845,6 +854,7 @@ function drawGroundRoll(p){
  extraSprite(p,[4,5,7][step],p.x,590,true,1.48);
 }
 function strikeInReach(p,opp,m){
+ if(p.id===AMINA_ID)return amina.strike(p,opp,m);
  if(p.id===IDRIS_ID)return idris.strike(p,opp,m);
  if(p.id===CONSTANCA_ID)return m.phaseFrame<7&&Math.abs(p.x-opp.x)<=m.range;
  if(p.id===CINZA_ID)return cinza.inReach(p,opp,m);
@@ -874,11 +884,14 @@ if(p.y>0&&s){p.vx+=(s.x*fighterTraits[p.id].speed-p.vx)*.16;p.x+=p.vx*dt};if(p.y
  const travelTime=Math.min(dt,base.start-(p.at-dt));
  p.x+=p.dir*base.hopDistance*travelTime/base.start;
 }else if(p.at<m.start)p.x+=p.dir*(base.retreat||0)*dt;
-else if(active)p.x+=p.dir*m.travel*dt;}
-if(active&&!p.hit&&strikeInReach(p,opp,m)&&Math.abs(opp.y-p.y)<110&&opp.down<=0&&opp.invuln<=0){p.hit=true;let avoids=opp.crouch&&m.level==='high';if(avoids){tone(220,.06,.03)}else{p.confirmed=true;let blocked=p.id===IDRIS_ID?opp.block&&(m.level!=='low'||opp.crouch):blocksKick(opp,m);if(blocked){opp.stun=7;opp.guardStun=true;opp.meter=Math.min(100,opp.meter+5);p.meter=Math.min(100,p.meter+3);opp.moveText='BLOCK';burst((p.x+opp.x)/2,opp.crouch?505:405,'#c9f9ff',9);sfx('block',m.rank);rumble(players.indexOf(opp),.14,60)}else{let dmg=p.id===IDRIS_ID?opp.maxHp*m.fraction:p.id===CINZA_ID?opp.maxHp*m.damage/100:p.id===14?opp.maxHp*.075:p.id===COXA_ID?coxaDamagePercent(opp.maxHp,m):p.id===CELINA_ID&&m.powerKick?opp.maxHp*.25:m.damage*Math.max(.55,1-p.combo*.1);if(p.fearMultiplier)dmg*=p.fearMultiplier;let actualDamage=Math.min(opp.hp,dmg);opp.hp=Math.max(0,opp.hp-dmg);if(p.id===CINZA_ID)cinza.onCleanHit(p,m);scoreContact(p,opp,actualDamage);opp.stun=m.rank===3?33:p.id===IDRIS_ID&&m.phase<base.phases.length-1?26:24;opp.guardStun=false;opp.flash=8;opp.attack=null;opp.buffer=null;p.combo++;p.comboTimer=80;p.meter=Math.min(100,p.meter+8);opp.meter=p.id===CONSTANCA_ID&&base.power?Math.max(0,opp.meter-8):Math.min(100,opp.meter+6);opp.pushV=p.dir*m.push;opp.hitAt=tick;opp.reaction=m.level==='high'?4:1;opp.impactKind=m.level;if(m.knockdown||opp.hp<=0){opp.down=opp.hp<=0?999: m.rank===3?52:40;opp.comboTimer=0;opp.fallSoundAt=tick+8}rumble(players.indexOf(opp),m.rank===3?.55:.3,90);shake=m.rank===3?10:5;freeze=m.rank===3?4:2;burst((p.x+opp.x)/2,m.level==='low'?530:m.level==='high'?590-270*fighterTraits[opp.id].height/174:410,m.rank===3?fighterTraits[p.id].accent:'#ffe999',m.rank===3?36:18);sfx('hit',m.rank);vocal(opp.id,opp.hp<=0?'defeat':'hit')}}}
-let cancel=p.id!==IDRIS_ID&&p.id!==CONSTANCA_ID&&p.id!==3&&!isProtagonist(p.id)&&p.id!==CINZA_ID&&p.id!==14&&p.id!==COXA_ID&&p.id!==CELINA_ID&&p.id!==HEATHER_ID&&(p.confirmed||p.at>=m.start+m.active+2)&&p.at>=m.start+Math.max(2,m.active*.3)&&p.buffer&&(moveFor(p,p.buffer.n).rank>m.rank||(p.combo<3&&p.buffer.n!==p.attack&&moveFor(p,p.buffer.n).rank===m.rank));
+else if(active){
+ if(p.id===AMINA_ID)amina.step(p,opp,m,dt);
+ else p.x+=p.dir*m.travel*dt;
+}}
+if(active&&!p.hit&&strikeInReach(p,opp,m)&&Math.abs(opp.y-p.y)<110&&opp.down<=0&&opp.invuln<=0){p.hit=true;let avoids=opp.crouch&&m.level==='high';if(avoids){tone(220,.06,.03)}else{p.confirmed=true;let blocked=p.id===IDRIS_ID?opp.block&&(m.level!=='low'||opp.crouch):blocksKick(opp,m);if(blocked){opp.stun=7;opp.guardStun=true;opp.meter=Math.min(100,opp.meter+5);p.meter=Math.min(100,p.meter+3);opp.moveText='BLOCK';burst((p.x+opp.x)/2,opp.crouch?505:405,'#c9f9ff',9);sfx('block',m.rank);rumble(players.indexOf(opp),.14,60)}else{let dmg=p.id===IDRIS_ID?opp.maxHp*m.fraction:p.id===CINZA_ID?opp.maxHp*m.damage/100:p.id===14?opp.maxHp*.075:p.id===COXA_ID?coxaDamagePercent(opp.maxHp,m):p.id===CELINA_ID&&m.powerKick?opp.maxHp*.25:m.damage*Math.max(.55,1-p.combo*.1);if(p.fearMultiplier)dmg*=p.fearMultiplier;let actualDamage=Math.min(opp.hp,dmg);opp.hp=Math.max(0,opp.hp-dmg);if(p.id===CINZA_ID)cinza.onCleanHit(p,m);scoreContact(p,opp,actualDamage);opp.stun=m.rank===3?33:p.id===IDRIS_ID&&m.phase<base.phases.length-1?26:p.id===AMINA_ID&&m.phase<base.phases.length-1?m.frames+1:24;opp.guardStun=false;opp.flash=8;opp.attack=null;opp.buffer=null;p.combo++;p.comboTimer=80;p.meter=Math.min(100,p.meter+8);opp.meter=p.id===CONSTANCA_ID&&base.power?Math.max(0,opp.meter-8):Math.min(100,opp.meter+6);opp.pushV=p.dir*m.push;opp.hitAt=tick;opp.reaction=m.level==='high'?4:1;opp.impactKind=m.level;if(m.knockdown||opp.hp<=0){opp.down=opp.hp<=0?999: m.rank===3?52:40;opp.comboTimer=0;opp.fallSoundAt=tick+8}rumble(players.indexOf(opp),m.rank===3?.55:.3,90);shake=m.rank===3?10:5;freeze=m.rank===3?4:2;burst((p.x+opp.x)/2,m.level==='low'?530:m.level==='high'?590-270*fighterTraits[opp.id].height/174:410,m.rank===3?fighterTraits[p.id].accent:'#ffe999',m.rank===3?36:18);sfx('hit',m.rank);vocal(opp.id,opp.hp<=0?'defeat':'hit')}}}
+let cancel=p.id!==AMINA_ID&&p.id!==IDRIS_ID&&p.id!==CONSTANCA_ID&&p.id!==3&&!isProtagonist(p.id)&&p.id!==CINZA_ID&&p.id!==14&&p.id!==COXA_ID&&p.id!==CELINA_ID&&p.id!==HEATHER_ID&&(p.confirmed||p.at>=m.start+m.active+2)&&p.at>=m.start+Math.max(2,m.active*.3)&&p.buffer&&(moveFor(p,p.buffer.n).rank>m.rank||(p.combo<3&&p.buffer.n!==p.attack&&moveFor(p,p.buffer.n).rank===m.rank));
 if(cancel||p.at>=m.start+m.active+m.end){p.attack=null;if(p.buffer){let queued=p.buffer;p.buffer=null;beginAttack(p,queued.n,queued.crouched)}}
-}else{p.crouch=p.y<=0&&s?.y>.5;p.block=holdingGuard(p,s);if(p.crouch)p.vx=0;if(!p.crouch&&s){let target=s.x*(p.block&&opp.attack!==null?2.7:fighterTraits[p.id].speed);if((p.trackAthlete!==undefined||p.id===COXA_ID||p.id===14||p.id===CELINA_ID||p.id===ABIMBOLA_ID||p.id===CINZA_ID||p.id===IDRIS_ID)&&p.y===0){target=0;p.vx=0;}p.vx+=(target-p.vx)*(p.y>0?.16:.62);if((!s.x&&!inJump(p))||Math.abs(p.vx)<.03)p.vx=0;p.x+=p.vx*dt}if(p.jumpBuffer>0&&p.y<=0&&p.takeoff<=0){p.buffer=null;p.takeoff=3;p.jumpBuffer=0;p.crouch=false;p.block=false}p.moveText=p.crouch?(p.block?'LOW GUARD':'ESQUIVA'):p.block?'GUARD':'GINGA';if(p.buffer){let queued=p.buffer;p.buffer=null;beginAttack(p,queued.n,queued.crouched)}}
+}else{p.crouch=p.y<=0&&s?.y>.5;p.block=holdingGuard(p,s);if(p.crouch)p.vx=0;if(!p.crouch&&s){let target=s.x*(p.block&&opp.attack!==null?2.7:fighterTraits[p.id].speed);if((p.trackAthlete!==undefined||p.id===COXA_ID||p.id===14||p.id===CELINA_ID||p.id===ABIMBOLA_ID||p.id===CINZA_ID||p.id===IDRIS_ID)&&p.y===0){target=0;p.vx=0;}p.vx+=(target-p.vx)*(p.y>0?.16:.62);if((!s.x&&!inJump(p))||Math.abs(p.vx)<.03)p.vx=0;if(p.id===AMINA_ID&&p.y===0)p.vx=target;p.x+=p.vx*dt}if(p.jumpBuffer>0&&p.y<=0&&p.takeoff<=0){p.buffer=null;p.takeoff=3;p.jumpBuffer=0;p.crouch=false;p.block=false}p.moveText=p.crouch?(p.block?'LOW GUARD':'ESQUIVA'):p.block?'GUARD':'GINGA';if(p.buffer){let queued=p.buffer;p.buffer=null;beginAttack(p,queued.n,queued.crouched)}}
 advanceAir(p,dt);p.x=clamp(p.x,100,1180);
 {
  const moving=p.y===0&&p.attack===null&&!p.crouch&&Math.abs(p.vx)>.25;
@@ -898,17 +911,21 @@ function ai(p,opp,dt){
  }
  p.aiWait-=dt;
  const dist=Math.abs(p.x-opp.x), normal=difficulty==='normal', isIdris=p.id===IDRIS_ID;
- const approachRange=isIdris?idris.cpuReach:155;
+ const approachRange=isIdris?idris.cpuReach:p.id===AMINA_ID?amina.standingReach:155;
  const s={x:dist>approachRange?p.dir*(normal?.85:.6):0,y:0};
  if(opp.attack!==null&&dist<250&&normal&&p.aiWait<20){
   s.x=-p.dir;s.y=moveFor(opp,opp.attack).level==='low'?1:0;
  }
  if(p.aiWait<=0){
   p.aiWait=normal?24+Math.random()*26:55+Math.random()*65;
-  if((isIdris?dist<=idris.cpuReach:dist<255)&&Math.random()<(normal?.9:.65)){
+  if((isIdris?dist<=idris.cpuReach:p.id===AMINA_ID?dist<=amina.standingReach:dist<255)&&Math.random()<(normal?.9:.65)){
    if(isIdris){
     const {slot,crouched}=idris.cpuMove(dist,p.meter);
     requestAttack(p,slot,crouched);
+   }else if(p.id===AMINA_ID){
+    const crouched=dist<=230&&Math.random()<.25;
+    const slot=amina.cpuMove(dist,crouched);
+    if(slot!==undefined)requestAttack(p,slot,crouched);
    }else{
     const n=p.id===14?Math.floor(Math.random()*8):p.id===CELINA_ID?Math.floor(Math.random()*(p.meter>=50?8:6)):Math.floor(Math.random()*(p.id===7||p.meter>=50?6:4));
     requestAttack(p,n,(p.id===CELINA_ID&&n<6&&Math.random()<.3)||(p.id===COXA_ID&&n===1&&Math.random()<.35));
@@ -1063,6 +1080,7 @@ function drawHighHit(p){if(p.id===14){drawLeanMestre(ctx,'extra',0,p.x,590-p.y,p
 const fighterInkFilter = 'url("' + location.href.split('#')[0] + '#roda-fighter-ink")';
 // Dispatch alumni before the roster renderer and its character-specific wrappers.
 function drawCombatant(p){
+ if(p.id===AMINA_ID){amina.draw(p);return;}
  if(p.id===rangerSurvival.enemy){rangerSurvival.draw(ctx,p);return;}
  if(p.id===IDRIS_ID){idris.draw(p);return;}
  if(p.trackAthlete!==undefined){
@@ -1202,7 +1220,7 @@ function drawAttack(p,t){
  ctx.stroke();ctx.restore();
 }
 
-function hud(){const survival=mode===rangerSurvival.mode;if(survival)text(rangerSurvival.money(rangerSurvival.earnings)+' EARNED',640,26,18,'#ffedbc','center');if(mode==='solo'||mode==='coxa'){text('SCORE '+arcadeScore.total.toLocaleString(),640,26,20,'#ffdb6e','center');if(scoreToast&&tick<scoreToast.until)text(scoreToast.text,640,174,20,'#ffdb6e','center');}players.forEach((p,i)=>{let x=i?770:65;let right=i===1;text(fightName(p).toUpperCase(),right?1215:65,46,30,'#fff0cc',right?'right':'left');text(mode===cinzaRewards.versus?'PLAYER '+(i+1):i===0?(survival?'RANGER POWER · '+Math.ceil(p.hp)+'%':arcadeAutoplay?'CPU · WATCH ARCADE':'YOU'):mode==='training'?'TRAINING DUMMY':`CPU · ${difficulty.toUpperCase()}`,right?1215:65,65,12,'#d3d6b5',right?'right':'left');rect(x,78,445,27,'#141f18');rect(x+3,81,439,21,'#6c392c');let w=439*p.hp/p.maxHp;rect(right?x+442-w:x+3,81,w,21,p.hp>30?'#e7c45d':'#e15d3b');for(let j=0;!survival&&j<winsNeeded();j++){ctx.fillStyle=j<wins[i]?'#f6d76e':'#72715a';ctx.beginPath();ctx.arc(right?1204-j*21:76+j*21,121,5,0,7);ctx.fill()}if(p.id!==14&&p.id!==CINZA_ID&&p.id!==ABIMBOLA_ID&&!isProtagonist(p.id)){rect(x,601,445,12,'#15231c');rect(right?x+445-p.meter*4.45:x,601,p.meter*4.45,12,i?'#72bbc0':'#f1c457');text('AXÉ '+Math.floor(p.meter)+' / 100',right?1215:65,637,13,'#e5d8b0',right?'right':'left');}text(p.moveText,right?1215:65,581,16,'#fff1ca',right?'right':'left')});if(activeStage===idrisStage)rect(580,45,120,86,'#21172ce6');text(survival?'∞':String(Math.ceil(timer)),640,100,70,'#fff0c7','center');text(survival?'WAVE '+rangerSurvival.wave:mode==='coxa'?'STAGE '+coxaRun.stage+'/20 · ROUND '+round:mode==='track'?'ROUND '+round+' · BEST OF 7':roundLimit===1?formatLabel():`ROUND ${round} · BEST OF 5`,640,124,12,'#e4dcb5','center');text(stageNames[activeStage]+([idrisStage,homeStageFor(ABIMBOLA_ID),homeStageFor(CONSTANCA_ID)].includes(activeStage)?'':' · BRASIL'),640,650,13,'#fff5dd','center');if(mode==='training'){rect(28,156,260,217,'#15251ce8');text('MOVEMENT LAB',43,181,20,'#f3cf68');characterMoves[players[0].id].forEach((m,i)=>text(m.button+'  '+(m.signature||m.name),43,208+i*(players[0].id===14?20:25),15,'#efe9d1'));text(players[0].id===CONSTANCA_ID?'DOWN + B/X/Y: HIGH KICKS':players[0].id===CINZA_ID?'A / LB / RB: THREE CLEAN HITS RESTORE 4%':players[0].id===COXA_ID?'DOWN + B ONLY: TWO-LEG LOW KICK':players[0].id===NALA_ID?'DOWN + A/B/X/Y: TWO-HIT SWEEPS':'DOWN + A/B/X/Y: LOW KICKS',43,380,12,'#ffe08a');text('VIEW: DUMMY '+['STAND','GUARD','LOW GUARD'][trainingDummy],43,395,14,'#ffe08a');text(players[0].id===14?'HOLD VIEW + LT: RESET · RT: ARENA':'LT: RESET · RT: NEXT ARENA',43,415,14,'#ffe08a');text(fighterPlans[players[0].id].toUpperCase(),640,160,16,'#ffe08a','center');if(players[0].attack!==null)text(moveFor(players[0],players[0].attack).name,640,188,17,'#fff1cc','center');inputs.forEach((h,i)=>text(h.text,1240,180+i*25,15,i===0?'#ffdc76':'#f1ead3','right'))}}
+function hud(){const survival=mode===rangerSurvival.mode;if(survival)text(rangerSurvival.money(rangerSurvival.earnings)+' EARNED',640,26,18,'#ffedbc','center');if(mode==='solo'||mode==='coxa'){text('SCORE '+(chosen[0]===AMINA_ID?RODACurrency.money(arcadeScore.total,'EGP'):arcadeScore.total.toLocaleString()),640,26,20,'#ffdb6e','center');if(scoreToast&&tick<scoreToast.until)text(scoreToast.text,640,174,20,'#ffdb6e','center');}players.forEach((p,i)=>{let x=i?770:65;let right=i===1;text(fightName(p).toUpperCase(),right?1215:65,46,30,'#fff0cc',right?'right':'left');text(mode===cinzaRewards.versus?'PLAYER '+(i+1):i===0?(survival?'RANGER POWER · '+Math.ceil(p.hp)+'%':arcadeAutoplay?'CPU · WATCH ARCADE':'YOU'):mode==='training'?'TRAINING DUMMY':`CPU · ${difficulty.toUpperCase()}`,right?1215:65,65,12,'#d3d6b5',right?'right':'left');rect(x,78,445,27,'#141f18');rect(x+3,81,439,21,'#6c392c');let w=439*p.hp/p.maxHp;rect(right?x+442-w:x+3,81,w,21,p.hp>30?'#e7c45d':'#e15d3b');for(let j=0;!survival&&j<winsNeeded();j++){ctx.fillStyle=j<wins[i]?'#f6d76e':'#72715a';ctx.beginPath();ctx.arc(right?1204-j*21:76+j*21,121,5,0,7);ctx.fill()}if(p.id!==AMINA_ID&&p.id!==14&&p.id!==CINZA_ID&&p.id!==ABIMBOLA_ID&&!isProtagonist(p.id)){rect(x,601,445,12,'#15231c');rect(right?x+445-p.meter*4.45:x,601,p.meter*4.45,12,i?'#72bbc0':'#f1c457');text('AXÉ '+Math.floor(p.meter)+' / 100',right?1215:65,637,13,'#e5d8b0',right?'right':'left');}text(p.moveText,right?1215:65,581,16,'#fff1ca',right?'right':'left')});if(activeStage===idrisStage)rect(580,45,120,86,'#21172ce6');text(survival?'∞':String(Math.ceil(timer)),640,100,70,'#fff0c7','center');text(survival?'WAVE '+rangerSurvival.wave:mode==='coxa'?'STAGE '+coxaRun.stage+'/20 · ROUND '+round:mode==='track'?'ROUND '+round+' · BEST OF 7':roundLimit===1?formatLabel():`ROUND ${round} · BEST OF 5`,640,124,12,'#e4dcb5','center');text(stageNames[activeStage]+([idrisStage,aminaStage,homeStageFor(ABIMBOLA_ID),homeStageFor(CONSTANCA_ID)].includes(activeStage)?'':' · BRASIL'),640,650,13,'#fff5dd','center');if(mode==='training'){rect(28,156,260,217,'#15251ce8');text('MOVEMENT LAB',43,181,20,'#f3cf68');characterMoves[players[0].id].forEach((m,i)=>text(m.button+'  '+(m.signature||m.name),43,208+i*(players[0].id===14?20:25),15,'#efe9d1'));text(players[0].id===CONSTANCA_ID?'DOWN + B/X/Y: HIGH KICKS':players[0].id===CINZA_ID?'A / LB / RB: THREE CLEAN HITS RESTORE 4%':players[0].id===COXA_ID?'DOWN + B ONLY: TWO-LEG LOW KICK':players[0].id===NALA_ID?'DOWN + A/B/X/Y: TWO-HIT SWEEPS':'DOWN + A/B/X/Y: LOW KICKS',43,380,12,'#ffe08a');text('VIEW: DUMMY '+['STAND','GUARD','LOW GUARD'][trainingDummy],43,395,14,'#ffe08a');text(players[0].id===14?'HOLD VIEW + LT: RESET · RT: ARENA':'LT: RESET · RT: NEXT ARENA',43,415,14,'#ffe08a');text(fighterPlans[players[0].id].toUpperCase(),640,160,16,'#ffe08a','center');if(players[0].attack!==null)text(moveFor(players[0],players[0].attack).name,640,188,17,'#fff1cc','center');inputs.forEach((h,i)=>text(h.text,1240,180+i*25,15,i===0?'#ffdc76':'#f1ead3','right'))}}
 function render(dt){if(scene==='foundation'){drawFoundation();return;}watchExit.hidden=!['fight','pause','result','story'].includes(scene)||!arcadeAutoplay;ctx.save();if(shake>0&&scene==='fight'){ctx.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);shake=Math.max(0,shake-dt)}drawArena();drawRoda();if(players.length&&['fight','pause'].includes(scene)){players.forEach(drawCombatant);particles=particles.filter(p=>p.life>0);for(let p of particles){if(scene==='fight'){p.x+=p.vx*dt;p.y+=p.vy*dt;p.life-=dt}ctx.globalAlpha=clamp(p.life/25,0,1);rect(p.x,p.y,5,5,p.color);ctx.globalAlpha=1}hud();if(announceTime>0){drawAnnouncement()}}ctx.restore()}
 let uiTick=0, accumulator=0;
 function frame(now){
@@ -1249,7 +1267,7 @@ const abimbolaArtworkReady=abimbola.load().then(()=>true).catch(error=>{
  console.error('Abimbola artwork unavailable:',error);
  return false;
 });
-Promise.all([...mareAtlasImages,celinaImage,celinaMovement,celinaCard,heatherArt,heatherWhiteArt,groundRollArt,meilinRetreatArt,retreatArt,...Object.values(gingaImagesV26),...Object.values(defeatImages),...Object.values(redesignImages),...privateArenaImages,...normalSequenceImages,...specialImages,...Object.values(leanMestreImages),...bencaoImages,...turnImages,highHitImage,...motionImages,...atlases,bossImage,...reactionImages,...transitionImages,bossExtra,...arenaImages,musicianImage].map(loadFighterImage)).then(async()=>{if(!(await coxaArtworkReady)){delete roster[COXA_ID];const i=playableIds.indexOf(COXA_ID);if(i>=0)playableIds.splice(i,1);const m=playModes.indexOf('coxa');if(m>=0)playModes.splice(m,1);document.querySelector('[data-mode="coxa"]')?.remove();if(mode==='coxa')setMode('solo');}if(!(await abimbolaArtworkReady)){delete roster[ABIMBOLA_ID];playableIds.splice(playableIds.indexOf(ABIMBOLA_ID),1);}if(!(await cinzaArt.ready)){delete roster[CINZA_ID];playableIds.splice(playableIds.indexOf(CINZA_ID),1);playModes.splice(playModes.indexOf("cinza"),1);document.querySelector('[data-mode="cinza"]')?.remove();if(campaignTwo)setMode("solo");}if(await idris.ready)idris.install();await rodaFighterArt.ready;for(const id of [LUA_ID,5,6])portraitImages[id]=rodaFighterArt.portrait(id)||portraitImages[id];Object.freeze(playableIds);loaded=true;roster.forEach((f,i)=>{let b=document.createElement('button');b.className='fightercard';b.setAttribute('aria-label',f[0]);let c=document.createElement('canvas');c.width=300;c.height=200;b.append(c);facePortrait(c,i);let span=document.createElement('span');span.textContent=f[0].toUpperCase();b.append(span);b.onclick=()=>{pick=i;updatePick()};$('#roster').append(b)});rosterBuilt=true;updatePick()}).catch(error=>{console.error('RODA artwork or selection:',error);$('#padhelp').textContent='Could not prepare the roster: '+error.message;});
+Promise.all([...mareAtlasImages,celinaImage,celinaMovement,celinaCard,heatherArt,heatherWhiteArt,groundRollArt,meilinRetreatArt,retreatArt,...Object.values(gingaImagesV26),...Object.values(defeatImages),...Object.values(redesignImages),...privateArenaImages,...normalSequenceImages,...specialImages,...Object.values(leanMestreImages),...bencaoImages,...turnImages,highHitImage,...motionImages,...atlases,bossImage,...reactionImages,...transitionImages,bossExtra,...arenaImages,musicianImage].map(loadFighterImage)).then(async()=>{if(!(await coxaArtworkReady)){delete roster[COXA_ID];const i=playableIds.indexOf(COXA_ID);if(i>=0)playableIds.splice(i,1);const m=playModes.indexOf('coxa');if(m>=0)playModes.splice(m,1);document.querySelector('[data-mode="coxa"]')?.remove();if(mode==='coxa')setMode('solo');}if(!(await abimbolaArtworkReady)){delete roster[ABIMBOLA_ID];playableIds.splice(playableIds.indexOf(ABIMBOLA_ID),1);}if(!(await cinzaArt.ready)){delete roster[CINZA_ID];playableIds.splice(playableIds.indexOf(CINZA_ID),1);playModes.splice(playModes.indexOf("cinza"),1);document.querySelector('[data-mode="cinza"]')?.remove();if(campaignTwo)setMode("solo");}if(await idris.ready)idris.install();if(await amina.ready){amina.install();portraitImages[AMINA_ID]=amina.portrait;}if(versionLabel)versionLabel.textContent='RODA / '+playableIds.length+' FIGHTERS · 99-SECOND ROUNDS';await rodaFighterArt.ready;for(const id of [LUA_ID,5,6])portraitImages[id]=rodaFighterArt.portrait(id)||portraitImages[id];Object.freeze(playableIds);loaded=true;roster.forEach((f,i)=>{let b=document.createElement('button');b.className='fightercard';b.setAttribute('aria-label',f[0]);let c=document.createElement('canvas');c.width=300;c.height=200;b.append(c);facePortrait(c,i);let span=document.createElement('span');span.textContent=f[0].toUpperCase();b.append(span);b.onclick=()=>{pick=i;updatePick()};$('#roster').append(b)});rosterBuilt=true;updatePick()}).catch(error=>{console.error('RODA artwork or selection:',error);$('#padhelp').textContent='Could not prepare the roster: '+error.message;});
 buildStage();requestAnimationFrame(frame);
 
 function drawArena(){
@@ -1280,6 +1298,7 @@ for(let side=0;side<2;side++){
 if([4,6,8,12,13,14].includes(activeStage)){for(let i=0;i<12;i++){let x=60+i*107+Math.sin(tick*.012+i)*18,y=230+(i*47%200)+Math.sin(tick*.019+i)*12;ctx.fillStyle=`rgba(255,219,110,${.15+.3*(Math.sin(tick*.025+i)+1)/2})`;ctx.beginPath();ctx.arc(x,y,2,0,7);ctx.fill()}}
 let shade=ctx.createLinearGradient(0,0,0,H);shade.addColorStop(0,'#071611b0');shade.addColorStop(.28,'#07161100');shade.addColorStop(.8,'#07161100');shade.addColorStop(1,'#071611ba');ctx.fillStyle=shade;ctx.fillRect(0,0,W,H)}
 function drawRoda(){
+ if(activeStage===aminaStage)return;
  if(activeStage===rangerRoomStage){
   if(typeof arenaArt==='function'&&arenaArt(rangerRoom.arena.file).naturalWidth)rangerRoom.drawPortraits(ctx);
   return;
@@ -1524,6 +1543,7 @@ const mestreNote=document.querySelector('.under p.small');if(mestreNote)mestreNo
 
 const advanceRegularArcadeStory=advanceStory;
 advanceStory=function(){
+ if(storyReturn==='amina-final'){storyReturn='fight';autoContinue();return;}
  if(storyReturn==='lua-iara-fight'){storyReturn='fight';scene='fight';show(null);setStageMusic(activeStage);return;}
  if(storyReturn==='lua-iara-result'){storyReturn='fight';showResults();return;}
  if(storyReturn==='idris-fight'){storyReturn='fight';scene='fight';show(null);setStageMusic(activeStage);return;}
@@ -1546,6 +1566,7 @@ openStory = function(ending=false) {
  return openExistingRodaStory(ending);
 };
 function finishBoutPresentation(){
+ if(amina.showDeparture())return;
  if(luaIaraStory.isMatch()){luaIaraStory.open(true);return;}
  if(campaignTwo&&(chosen[1]===IDRIS_ID||(mode===cinzaRewards.versus&&chosen[0]===IDRIS_ID))){idris.comic(true);return;}
  if(mode==="solo"&&arcadeIndex===0&&arcadeOrder[0]===CONSTANCA_ID){showResults();return;}

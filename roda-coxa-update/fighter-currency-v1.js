@@ -1,8 +1,9 @@
 /* RODA: fictional score denominations, no exchange rates or cash payouts. */
 (()=>{'use strict';
- const currencyFor=fighter=>/^(?:dona\s+)?constan[çc]a(?:\s|$)/i.test(String(fighter||'').trim())?'RON':/^heather(?:\s|$)/i.test(String(fighter||'').trim())?'USD':/^coxa(?:\s|$)/i.test(String(fighter||'').trim())?'EUR':'BRL';
+ const currencyFor=fighter=>/^(?:dona\s+)?constan[çc]a(?:\s|$)/i.test(String(fighter||'').trim())?'RON':/^heather(?:\s|$)/i.test(String(fighter||'').trim())?'USD':/^coxa(?:\s|$)/i.test(String(fighter||'').trim())?'EUR':/^amina djinn(?:\s|$)/i.test(String(fighter||'').trim())?'EGP':'BRL';
  const formats={RON:new Intl.NumberFormat("ro-RO",{style:"currency",currency:"RON"}),USD:new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'}),EUR:new Intl.NumberFormat('fr-FR',{style:'currency',currency:'EUR'}),BRL:new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'})};
- const money=(points,currency='BRL')=>(formats[currency]||formats.BRL).format((Number(points)||0)/100);
+ const egyptianPounds=new Intl.NumberFormat('en-EG',{minimumFractionDigits:2,maximumFractionDigits:2});
+ const money=(points,currency='BRL')=>currency==='EGP'?'E£ '+egyptianPounds.format((Number(points)||0)/100):(formats[currency]||formats.BRL).format((Number(points)||0)/100);
  window.RODACurrency=Object.freeze({currencyFor,money});
  // This helper is also loaded by the public earnings ledger, without the game.
  if(typeof chosen==='undefined'||typeof mode==='undefined')return;
