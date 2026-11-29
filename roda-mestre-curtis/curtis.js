@@ -17,9 +17,9 @@ const mestreCurtis = (() => {
       return false;
     });
   const techniques = {
-    front: {name:'Chapa de Frente', clip:2, level:'mid', range:179},
-    sweep: {name:'Rasteira', clip:3, level:'low', range:166},
-    turn: {name:'Rabo de Arraia', clip:4, level:'mid', range:188}
+    front: {name:'Chapa de Frente', art:[0,33,33,0], level:'mid', range:179},
+    sweep: {name:'Rasteira', art:[1,34,34,1], level:'low', range:166},
+    turn: {name:'Rabo de Arraia', art:[0,35,35,0], level:'mid', range:188}
   };
   const chains = [
     ['front','sweep','turn'], ['sweep','front','turn'],
@@ -33,7 +33,7 @@ const mestreCurtis = (() => {
     const phases = keys.map((key,index) => ({
       ...techniques[key], key, frames, rank:2, travel:0,
       fraction:1/30, push:index===2?2:0, knockdown:false,
-      contact:3
+      contact:2
     }));
     return {
       ...phases[0], phases, name:phases.map(phase=>phase.name).join(' → '),
@@ -60,7 +60,7 @@ const mestreCurtis = (() => {
   }
   function move(slot,crouched) { return (crouched?low:regular)[slot] || regular[0]; }
   function strike(p, opponent, phase) {
-    return Math.floor(6*phase.phaseFrame/phase.frames)===phase.contact &&
+    return Math.floor(4*phase.phaseFrame/phase.frames)===phase.contact &&
       Math.abs(p.x-opponent.x)<=phase.range;
   }
   function face(canvas) {
@@ -92,22 +92,19 @@ const mestreCurtis = (() => {
       start:base.start+offset,active:phase.frames,end:index===base.phases.length-1?base.end:0};
   }
   function draw(p) {
+    // Reuse Mare's state/pose timeline; all artwork is Curtis's own.
     let source=combat, pose=0, facing=p.dir;
     if(p.hp<=0||p.down>0)source=seated;
-    else if(p.stun>0)pose=5;
-    else if(p.rollTime>0) {
-      source=rolls;
-      pose=Math.max(0,Math.min(5,Math.floor((24-p.rollTime)/4)));
-      facing=p.abimbolaRollFacing ?? p.dir;
-      if(p.rollDirection!==facing)pose=5-pose;
-    } else if(p.attack!==null) {
-      const attack=move(p.attack,p.attackCrouched);
-      if(p.at>=attack.start&&p.at<attack.start+attack.active) {
-        pose=phaseAt(attack,p.at).clip;
-      }
-    } else if(p.crouch) pose=3;
-    else if(inJump(p)) pose=1;
-    else pose=0; // Fixed planted ginga; no whole-body idle oscillation.
+    else if(p.stun>0&&!p.guardStun)pose=5;
+    else {
+      const authored=marePose(p,phaseAt);
+      if(authored>=33&&authored<=35)pose=authored-31;
+      else if(authored>=25&&authored<=28){source=rolls;pose=authored-24;}
+      else if(authored===1||authored===2){source=rolls;pose=0;}
+      else if(authored===3||authored===4)pose=1;
+      else if(authored===5){source=rolls;pose=5;}
+      if(p.rollTime>0)facing=p.mareRollFacing??p.dir;
+    }
     if(!source.naturalWidth)return;
     ctx.save();
     ctx.fillStyle='#14191555';
@@ -125,5 +122,5 @@ const mestreCurtis = (() => {
     }
     ctx.restore();
   }
-  return {ready,portrait,install,move,strike,face,draw,planted,phaseAt,revision:'R3'};
+  return {ready,portrait,install,move,strike,face,draw,planted,phaseAt,revision:'R4'};
 })();

@@ -24,7 +24,7 @@ function installMareMoves(){
  });
 }
 function marePick(a,t){return a[Math.min(a.length-1,Math.max(0,Math.floor(t*a.length)))];}
-function marePose(p){
+function marePose(p,resolvePhase=attackPhase){
  const age=Math.max(0,tick-(p.hitAt??-100));
  // Temporary grounded recovery uses native poses only, never retired sprites.
  if(p.hp<=0||p.down>0){if(age<7)return 1;if(age<15)return 26;if(p.hp<=0||p.down>14)return 27;return marePick([27,28,1,0],1-p.down/14);}
@@ -38,7 +38,7 @@ function marePose(p){
   const b=moveFor(p,p.attack);
   if(p.at<b.start)return p.attackCrouched?1:0;
   if(p.at>=b.start+b.active)return 0;
-  const m=attackPhase(b,p.at);
+  const m=resolvePhase(b,p.at);
   return m.art?marePick(m.art,m.phaseFrame/m.frames):0;
  }
  if(p.crouch)return 1;
@@ -69,4 +69,30 @@ function installMareFinalGuard(){
  const prior=drawFighter;if(prior.mareExclusive)return;
  const guard=function(p){if(p.id===MARE_ID){drawMareFighter(p);return;}return prior.apply(this,arguments);};
  guard.mareExclusive=true;drawFighter=guard;
+}
+
+// Shared native Mare roll physics: deliberate input, one roll per press, zero idle translation.
+function rollMareStyle(p,input,dt){
+ const human=(p===players[0]||mode===cinzaRewards.versus)&&!arcadeAutoplay;
+ const intent=human?Math.sign(input?.rollIntent||0):mode==='training'?0:Math.abs(input?.x||0)>.35?Math.sign(input.x):0;
+ const vertical=Math.abs(input?.y||0)>.5;
+ if(!intent)p.mareRollArmed=true;
+ p.mareCpuRollWait=Math.max(0,(p.mareCpuRollWait||0)-dt);
+ if(p.stun>0||p.down>0||p.hp<=0){p.rollTime=0;p.mareRollFacing=null;if(intent)p.mareRollArmed=false;return false;}
+ const ready=!inJump(p)&&p.attack===null&&p.stun<=0&&p.down<=0&&p.hp>0;
+ const requested=human?intent&&p.mareRollArmed===true:intent&&p.mareCpuRollWait<=0;
+ if(human&&intent)p.mareRollArmed=false;
+ const enemy=players.find(other=>other!==p);
+ if(ready&&requested&&!(p.rollTime>0)&&!vertical&&!(intent===-p.dir&&enemy?.attack!=null)){
+  p.rollTime=24;p.rollDirection=intent;p.mareRollFacing=p.dir;p.buffer=null;p.jumpBuffer=0;p.travelDirection=0;p.travelDistance=0;
+ }
+ if(!(p.rollTime>0))return false;
+ // Move only during the actual rolling poses, not during fixed ginga.
+ const before=24-p.rollTime,after=Math.min(24,before+dt);
+ const distance=t=>{const z=clamp((t-4)/16,0,1);return 120*z*z*(3-2*z);};
+ p.x=clamp(p.x+p.rollDirection*(distance(after)-distance(before)),100,1180);p.vx=0;p.crouch=true;p.block=false;
+ p.moveText=p.rollDirection===p.mareRollFacing?'FORWARD ROLL':'BACKWARD ROLL';
+ p.rollTime=Math.max(0,p.rollTime-dt);
+ if(!p.rollTime){p.crouch=false;p.mareRollFacing=null;p.mareCpuRollWait=14;}
+ return true;
 }

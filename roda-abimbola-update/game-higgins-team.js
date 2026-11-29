@@ -706,7 +706,7 @@ function requestAttack(p,n,crouched=p.crouch){if(p.id===COXA_ID&&!coxaCanAttack(
 function advanceAir(p,dt){if(p.y>0||p.vy){p.y+=p.vy*dt;p.vy-=(p.vy>0?.52:.76)*dt;if(p.y<=0){p.y=0;p.vy=0;p.landing=6;burst(p.x,590,'#d0b48155',5)}}}
 function updateRoll(p,input,dt){
  if(p.id===AMINA_ID)return abimbola.roll(p,input,dt);
- if(p.id===CURTIS_ID)return abimbola.roll(p,input,dt);
+ if(p.id===CURTIS_ID)return rollMareStyle(p,input,dt);
  if(p.id===IDRIS_ID)return abimbola.roll(p,input,Math.min(p.rollTime||24,dt*.8));
  if(p.trackAthlete!==undefined)return abimbola.roll(p,input,dt);
  if(p.id===CONSTANCA_ID){const flying=!!input?.x&&!input?.y&&p.attack===null&&p.stun<=0&&p.down<=0&&p.y===0;if(flying&&(!p.flew||tick-p.chirpAt>42)){tone(2300,.075,.022);tone(740,.055,.015,"triangle");p.chirpAt=tick;}p.flew=flying;return false;}
