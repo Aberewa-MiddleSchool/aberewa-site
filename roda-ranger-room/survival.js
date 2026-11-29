@@ -2,7 +2,7 @@
 
 const rangerSurvival = (() => {
   const mode = 'ranger-survival';
-  const enemy = 24;
+  const enemy = 25; // Reserved for Putty Patroller; 24 belongs to Mestre Curtis.
   const fighterIds = [4, 5];
   const reward = 1000;
   const walletKey = 'aberewa_roda_ranger_survival_wallet_v1';
