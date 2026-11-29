@@ -1408,6 +1408,12 @@ heatherWhiteCard.src='portraits/heather-white.webp';
 const selectFaceBounds={"2":[76,37,39],"0": [75, 40, 41], "1": [76, 38, 41], "3": [76, 35, 44], "4": [76, 40, 40], "5": [76, 38, 42], "6": [73, 39, 40], "7": [81, 73, 46], "8": [73, 36, 42], "9": [83, 49, 43], "10": [76, 32, 41], "11": [76, 31, 41], "13": [73, 32, 42], "14": [75, 32, 42], "15": [75, 68, 128], "16": [79, 50, 45]};
 function facePortrait(c,id){
  if(rodaFighterArt.face(c,id,luaIaraOutfits().has(id)))return;
+ if(id===AMINA_ID){
+  const context=c.getContext('2d');
+  context.clearRect(0,0,c.width,c.height);
+  context.drawImage(amina.portrait,148,20,444,296,0,0,c.width,c.height);
+  return;
+ }
  if(id===IDRIS_ID){idris.face(c);return;}
  if(id===CONSTANCA_ID){constanca.face(c);return;}
  if(id===CINZA_ID){cinzaArt.face(c);return;}
