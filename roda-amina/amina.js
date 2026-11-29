@@ -11,9 +11,9 @@ const amina = (() => {
     return image;
   };
   const stage = load('studio.webp');
-  const portrait = load('profile.jpg');
+  const portrait = load('profile.jpg?v=movement2');
   const comic = load('departure.webp');
-  const clips = Object.fromEntries(Object.keys(aminaFrames).map(key => [key, load(key + '.webp')]));
+  const clips = Object.fromEntries(Object.entries(aminaFrames).map(([key, data]) => [key, load(data.file)]));
   const ready = Promise.all([stage, portrait, comic, ...Object.values(clips)].map(image => image.decode()))
     .then(() => true)
     .catch(error => {
@@ -26,21 +26,28 @@ const amina = (() => {
     file: stage.src,
     theme: { title: 'Amina Stage Music', src: asset('stage-music.mp3') }
   };
+  const straight = { name: 'Chapa de Frente', level: 'mid', frames: 20, damage: 7 };
+  const high = { name: 'Martelo Alto', level: 'high', frames: 24, damage: 8 };
   const kicks = {
-    straight: { name: 'Chapa de Frente', level: 'mid', frames: 20, damage: 7, advance: 70 },
-    high: { name: 'Martelo Alto', level: 'high', frames: 24, damage: 8 },
-    low: { name: 'Chapa Baixa', level: 'low', frames: 20, damage: 6 },
-    outside: { name: 'Rasteira por Fora', level: 'low', frames: 25, damage: 10 },
-    hook: { name: 'Rasteira de Gancho', level: 'low', frames: 25, damage: 9 },
-    turning: { name: 'Rasteira Giratória', level: 'low', frames: 28, damage: 11 },
-    scissor: { name: 'Rasteira em Tesoura', level: 'low', frames: 28, damage: 11 }
+    straight,
+    low: { name: 'Chapa Lateral', level: 'mid', frames: 20, damage: 7 },
+    high: { ...high, advance: Math.max(0, 319 - aminaFrames.high.reach) },
+    vertical: { ...high, name: 'Martelo Vertical', frames: 25, damage: 9 },
+    'down-a': { name: 'Chapa Baixa', level: 'low', frames: 22, damage: 8 },
+    hook: { name: 'Rasteira de Gancho', level: 'low', frames: 25, damage: 9, sweep: true },
+    turning: { name: 'Rasteira Giratória', level: 'low', frames: 28, damage: 11, sweep: true },
+    'down-y': { ...high, name: 'Chapa Alta', frames: 25, damage: 10 },
+    'lb-straight': straight,
+    'lb-high': high,
+    'rb-straight': { ...straight, name: 'Bênção' },
+    'rb-high': { ...high, name: 'Martelo Ascendente' }
   };
   const buttons = ['A', 'B', 'X', 'Y', 'LB', 'RB'];
   const standing = [
-    ['straight','low'], ['high','outside'], ['hook','high'], ['turning','straight'],
-    ['low','scissor'], ['high','straight']
+    ['straight'], ['low'], ['high'], ['vertical'],
+    ['lb-straight','lb-high'], ['rb-straight','rb-high']
   ];
-  const sweeps = ['outside','hook','turning','scissor'];
+  const crouching = ['down-a','hook','turning','down-y'];
   let crouchedMoves;
   let departureShown = false;
 
@@ -49,10 +56,10 @@ const amina = (() => {
       const technique = kicks[key];
       const metadata = aminaFrames[key];
       return {
-        ...technique, clip: key, key: sweeps.includes(key) ? 'rasteira' : key,
+        ...technique, clip: key, key: technique.sweep ? 'rasteira' : key,
         rank: slot >= 2 ? 2 : 1, range: metadata.reach,
         push: index === sequence.length - 1 ? 3 : 0,
-        travel: 0, knockdown: crouching && slot >= 2
+        travel: 0, knockdown: crouching && technique.sweep && slot === 2
       };
     });
     return {
@@ -72,9 +79,9 @@ const amina = (() => {
       height: 189, build: 1, speed: 5.35, tempo: 1, reach: 1, power: 1,
       style: 'Capoeira International', accent: '#ca3039', variant: 0
     };
-    fighterPlans[AMINA_ID] = 'A/B/X/Y two-kick combos · Down + A/B/X/Y single low sweeps';
+    fighterPlans[AMINA_ID] = 'A/B/X/Y single kicks · Down + A/B/X/Y alternate kicks · LB/RB two-hit combos';
     characterMoves[AMINA_ID] = standing.map((sequence, slot) => build(sequence, slot, false));
-    crouchedMoves = sweeps.map((key, slot) => build([key], slot, true));
+    crouchedMoves = crouching.map((key, slot) => build([key], slot, true));
     roster[AMINA_ID] = [name, 'Capoeira International · Cairo'];
     playableIds.push(AMINA_ID);
   }
@@ -112,13 +119,19 @@ const amina = (() => {
   }
 
   function draw(player) {
-    let key = 'forward', frame = 0;
+    let key = 'idle', frame = 0, facing = player.dir;
     const elapsedAfterHit = tick - player.hitAt;
-    if (player.hp <= 0 || player.down > 0) {
+    if (endWait > 0 && matchWinner === players.indexOf(player)) {
+      key = 'idle';
+    } else if (player.hp <= 0 || player.down > 0) {
       key = player.hp > 0 && player.down <= 19 ? 'getup' : 'fall';
       frame = key === 'getup' ? Math.floor((19 - player.down) / 3) : Math.floor(elapsedAfterHit / 3);
     } else if (player.stun > 0 && !player.guardStun) {
       key = 'hit';frame = Math.floor(elapsedAfterHit / 3);
+    } else if (player.rollTime > 0) {
+      key = 'roll';
+      frame = Math.floor((24 - player.rollTime) * aminaFrames.roll.rects.length / 24);
+      facing = player.rollDirection;
     } else if (inJump(player) || player.landing > 0) {
       key = 'jump';
       frame = player.takeoff > 0 ? 0 : player.landing > 0 ? 7 :
@@ -132,13 +145,8 @@ const amina = (() => {
       } else if (player.attackCrouched) {
         key = 'crouch';frame = 2;
       }
-    } else if (endWait > 0 && matchWinner === players.indexOf(player) && players.some(p => p.hp <= 0)) {
-      key = 'victory';frame = Math.floor((180 - endWait) / 8);
     } else if (player.crouch) {
       key = 'crouch';frame = 3;
-    } else if (player.travelDirection) {
-      key = player.travelDirection === player.dir ? 'forward' : 'backward';
-      frame = Math.floor(player.travelDistance / 11) % aminaFrames[key].rects.length;
     }
     const rects = aminaFrames[key].rects;
     const [x,y,w,h,anchorX,anchorY] = rects[clamp(frame,0,rects.length-1)];
@@ -148,7 +156,7 @@ const amina = (() => {
     ctx.ellipse(player.x, 592, Math.max(25, 64 - .2 * player.y), 9, 0, 0, Math.PI * 2);
     ctx.fill();
     ctx.translate(player.x, 590 - player.y);
-    ctx.scale(player.dir, 1);
+    ctx.scale(facing, 1);
     ctx.drawImage(clips[key], x, y, w, h, -anchorX, -anchorY, w, h);
     ctx.restore();
   }
