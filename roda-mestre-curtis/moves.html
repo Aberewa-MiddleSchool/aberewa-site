@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#121b1b">
+<title>Mestre Curtis · Move Preview</title>
+<style>
+:root{color-scheme:dark;font-family:system-ui,sans-serif;background:#121b1b;color:#ffedd8}
+*{box-sizing:border-box}body{margin:0}main{width:min(100%,1180px);margin:auto;padding:clamp(14px,3vw,40px)}
+header{display:flex;justify-content:space-between;align-items:end;gap:12px;margin-bottom:22px}
+h1,h2,p{margin:0}h1{font-family:Georgia,serif;font-size:clamp(2rem,7vw,4.1rem);line-height:1}
+.label{color:#ffbf79;font-weight:700;letter-spacing:.12em;text-transform:uppercase;margin-bottom:6px}
+a{color:#ffcb92}button,select{font:inherit;color:inherit;background:#243330;border:1px solid #566b65;border-radius:4px;cursor:pointer;padding:7px 10px}
+button[aria-pressed=true]{background:#e9a763;color:#26190f;border-color:#e9a763}
+:focus-visible{outline:2px solid #ffcb92;outline-offset:3px}
+.layout{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(260px,1fr);gap:16px;align-items:start}
+.demo,.library{border:1px solid #52615b;background:#1a2828;border-radius:8px;overflow:hidden}
+canvas{display:block;width:100%;height:auto;background:#213737}
+.motion-info,.library{padding:15px}.motion-info h2{font-size:1.25rem}
+#sequence{margin:6px 0 13px;color:#ecd3bc;min-height:1.35em}
+.controls{display:flex;align-items:center;flex-wrap:wrap;gap:9px}
+.choices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.group+.group{border-top:1px solid #53635d;margin-top:14px;padding-top:14px}
+.group h2{font-size:1rem;margin:0 0 8px}
+.group:last-child .choices{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(max-width:720px){.layout{grid-template-columns:minmax(0,1fr)}header{align-items:start}}
+</style>
+<script defer src="curtis-r7.js"></script>
+<script defer src="moves.js"></script>
+</head>
+<body>
+<main>
+<header>
+ <div><p class="label">Kapoeira Angola</p><h1>Mestre Curtis</h1></div>
+ <a href="../capoeira-angola-game.html?curtis=reactions">Play RODA</a>
+</header>
+<div class="layout">
+  <section class="demo" aria-label="Animated move preview">
+    <canvas id="preview" width="760" height="464" aria-label="Mestre Curtis animation"></canvas>
+    <div class="motion-info">
+      <h2 id="move-name">Loading sprites…</h2><p id="sequence"></p>
+      <div class="controls">
+        <button id="replay" disabled>Replay</button>
+        <button id="pause" disabled>Pause</button>
+        <button id="next-frame" disabled>Next frame</button>
+        <label>Speed <select id="speed"><option value="1">Normal</option><option value=".5">Half speed</option><option value=".25">Quarter speed</option></select></label>
+      </div>
+    </div>
+  </section>
+  <section class="library" id="library" aria-label="Move list"></section>
+</div>
+</main>
+</body>
+</html>
