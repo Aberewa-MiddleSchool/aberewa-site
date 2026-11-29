@@ -29,7 +29,7 @@ const mestreCurtis = (() => {
   const lowChains = chains.map(keys => [keys[1], keys[0], keys[2]]);
   const buttons = ['A','B','X','Y','LB','RB'];
   function build(keys, slot, crouching) {
-    const frames = 26;
+    const frames = 22;
     const phases = keys.map((key,index) => ({
       ...techniques[key], key, frames, rank:2, travel:0,
       fraction:1/30, push:index===2?2:0, knockdown:false,
@@ -38,7 +38,7 @@ const mestreCurtis = (() => {
     return {
       ...phases[0], phases, name:phases.map(phase=>phase.name).join(' → '),
       button:buttons[slot], signature:null, power:false, cost:0,
-      rank:2, crouching, start:5, active:frames*3, end:10
+      rank:2, crouching, start:4, active:frames*3, end:9
     };
   }
   const regular = chains.map((keys,slot)=>build(keys,slot,false));
@@ -71,6 +71,14 @@ const mestreCurtis = (() => {
     g.drawImage(portrait,0,0,portrait.naturalWidth,portrait.naturalHeight*.78,
       0,0,canvas.width,canvas.height);
   }
+  // Protect the grounded stance from residual velocity and collision displacement.
+  function planted(p) {
+    return p.id===CURTIS_ID && p.hp>0 && p.attack===null && !inJump(p) && !(p.rollTime>0) && !(p.down>0) && p.stun<=0;
+  }
+  // Uniform scale across all poses. Constanca's painted standing height is about 321 pixels.
+  // Curtis's tallest painted pose is less than 512 source pixels.
+  const renderSize=320;
+  const renderScale=renderSize/460;
   function draw(p) {
     let source=combat, pose=0, facing=p.dir;
     if(p.hp<=0||p.down>0)source=seated;
@@ -86,18 +94,18 @@ const mestreCurtis = (() => {
       }
     } else if(p.crouch) pose=3;
     else if(inJump(p)) pose=1;
-    else pose=Math.floor(tick/18)%2;
+    else pose=0; // Fixed planted ginga; no whole-body idle oscillation.
     if(!source.naturalWidth)return;
     ctx.save();
     ctx.fillStyle='#14191555';
     ctx.beginPath();
-    ctx.ellipse(p.x,591,48,8,0,0,Math.PI*2);
+    ctx.ellipse(p.x,591,48*renderScale,8*renderScale,0,0,Math.PI*2);
     ctx.fill();
     ctx.translate(p.x,590-p.y);
     ctx.scale(facing,1);
-    if(source===seated)ctx.drawImage(seated,-230,-300,460,300);
-    else ctx.drawImage(source,(pose%3)*512,Math.floor(pose/3)*512,512,512,-230,-449,460,460);
+    if(source===seated)ctx.drawImage(seated,-renderSize/2,-300*renderScale,renderSize,300*renderScale);
+    else ctx.drawImage(source,(pose%3)*512,Math.floor(pose/3)*512,512,512,-renderSize/2,-449*renderScale,renderSize,renderSize);
     ctx.restore();
   }
-  return {ready,portrait,install,move,strike,face,draw};
+  return {ready,portrait,install,move,strike,face,draw,planted};
 })();
