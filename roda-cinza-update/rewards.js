@@ -36,12 +36,12 @@ const cinzaRewards = (() => {
   function paint(){
     const option=document.querySelector('#cinza-versus');
     const hint=document.querySelector('#cinza-reward-hint');
-    option.hidden=!(earned&&campaignTwo);
+    option.hidden=!campaignTwo;
     hint.hidden=!campaignTwo||earned;
   }
   function startVersus(){
-    if(!earned||!campaignTwo)return;
-    mode=versus;arcadeAutoplay=false;stageChoice=clubIndex;versusBout=0;
+    if(!campaignTwo)return;
+    mode=versus;arcadeAutoplay=false;stageChoice=earned?clubIndex:DEFAULT_STAGE;versusBout=0;
     seats.length=0;
     choose();
   }
