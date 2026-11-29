@@ -342,9 +342,9 @@ function spawn() {
   const side = run.side;
   run.side *= -1;
   const kind = run.wave <= 1 ? Math.floor(Math.random() * 3) : Math.floor(Math.random() * 4);
-  const hp = (kind === 3 ? 47 : 31) + Math.min(48, (run.wave - 1) * 4);
+  const hp = kind === 3 ? 47 : 31;
   run.enemies.push({
-    x:side === 1 ? W + 70 : -70, face:-side, kind, hp, maxHp:hp, steps:0,
+    x:side === 1 ? W + 70 : -70, face:-side, kind, hp, maxHp:hp, damage:(kind === 3 ? 17 : 11) * 1.0005 ** (run.wave - 1), steps:0,
     windup:0, recovery:0, fade:0, stun:0, cooldown:.50, moving:false
   });
   run.queued--;
@@ -359,7 +359,7 @@ function hurt(mob) {
     sound([250], 'sine');
     return;
   }
-  p.hp = Math.max(0, p.hp - (mob.kind === 3 ? 17 : 11));
+  p.hp = Math.max(0, p.hp - mob.damage);
   p.stagger = .34;
   p.attack = null;
   p.walking = false;
@@ -392,7 +392,7 @@ function moveMob(mob, dt, others) {
   const blocked = others.some(other => other !== mob && other.hp > 0 && (other.x - mob.x) * direction > 0 && (other.x - mob.x) * direction < 63);
   const range = mob.kind === 3 ? 116 : 90;
   if ((distance > range || mob.x < 35 || mob.x > W - 35) && !blocked) {
-    const step = Math.min(Math.max(distance - range, 35 - mob.x, mob.x - W + 35), (104 + Math.min(80, run.wave * 5) + mob.kind * 9) * dt);
+    const step = Math.min(Math.max(distance - range, 35 - mob.x, mob.x - W + 35), (109 + mob.kind * 9) * dt);
     mob.x += direction * step;
     mob.steps += step;
     mob.moving = true;
@@ -462,7 +462,9 @@ function update(dt) {
   run.effects = run.effects.filter(effect => (effect.time -= dt) > 0);
   if (!run.remaining) {
     if (run.breakClock === 0 && p.hp > 0) {
-      banner('Wave cleared');
+      p.hp = 100;
+      syncHud();
+      banner('Wave cleared · Power restored');
       sound([580, 730]);
     }
     run.breakClock += dt;
