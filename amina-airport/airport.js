@@ -33,6 +33,8 @@ const flameRecharge = 6;
 const flameFeet = [[143, -194], [166, -239]];
 const durations = { straight:.29, low:.31, high:.39, vertical:.42, 'down-a':.31, hook:.36, turning:.41, 'down-y':.37 };
 const names = ['a', 'b', 'x', 'y'];
+const attackActions = ['flame', 'lb', 'rb', ...names];
+const pickupReach = 90;
 const keys = new Map(Object.entries({
   ArrowLeft:'left', ArrowRight:'right', ArrowDown:'down', KeyZ:'a', KeyX:'b', KeyC:'x', KeyV:'y',
   KeyQ:'lb', KeyE:'rb', KeyF:'flame', Enter:'confirm', Escape:'pause'
@@ -255,7 +257,7 @@ function goBack() {
 function start() {
   run = {
     wave:0, cleared:0, egp:0, enemies:[], drops:[], effects:[], queued:0, spawnClock:0,
-    breakClock:0, noticeClock:0, side:1, remaining:0, time:0, crouchPickupUsed:false,
+    breakClock:0, noticeClock:0, side:1, remaining:0, time:0,
     player:{x:W/2, face:1, hp:100, steps:0, attack:null, stagger:0, finish:0, guard:0, rush:0, flame:0, walking:false, crouched:false}
   };
   wakeSound();
@@ -270,9 +272,9 @@ function banner(label, duration = 1.8) {
 }
 function nextWave() {
   run.wave++;
-  run.queued = 4 + Math.min(14, run.wave);
+  run.queued = 3 + Math.min(4, Math.floor((run.wave - 1) / 2));
   run.remaining = run.queued;
-  run.spawnClock = .7;
+  run.spawnClock = 1.25;
   banner('Wave ' + run.wave);
   syncHud();
   sound([380, 520, 660]);
@@ -448,11 +450,12 @@ function ko(mob) {
   playCombatSample('fall', .8, .15);
   run.cleared++;
   run.remaining--;
+  run.spawnClock = Math.max(run.spawnClock, 1.25);
   run.egp += mob.kind === 3 ? 35 : 20;
   const roll = Math.random();
   if (roll < .36) {
     const kind = roll < .17 ? 'drink' : roll < .27 ? 'guard' : 'rush';
-    run.drops.push({x:mob.x, kind, life:15, delay:.35});
+    run.drops.push({x:clamp(mob.x, 60, W - 60), kind, life:25});
   }
   syncHud();
 }
@@ -467,7 +470,7 @@ function spawn() {
     windup:0, recovery:0, fade:0, stun:0, cooldown:.50, moving:false
   });
   run.queued--;
-  run.spawnClock = Math.max(.48, 1.85 - run.wave * .085);
+  run.spawnClock = Math.max(2, 3 - (run.wave - 1) * .1);
 }
 
 function hurt(mob) {
@@ -501,7 +504,7 @@ function moveMob(mob, dt, others) {
     mob.windup -= dt;
     if (mob.windup <= 0) {
       mob.recovery = .25;
-      mob.cooldown = mob.kind === 3 ? .65 : .85;
+      mob.cooldown = mob.kind === 3 ? 1.1 : 1.35;
       const forwardDistance = (p.x - mob.x) * mob.face;
       if (forwardDistance >= -12 && forwardDistance <= (mob.kind === 3 ? 145 : 115)) hurt(mob);
       else combatSound(false);
@@ -517,31 +520,27 @@ function moveMob(mob, dt, others) {
     mob.x += direction * step;
     mob.steps += step;
     mob.moving = true;
-  } else if (distance <= range && mob.cooldown <= 0) {
-    mob.windup = mob.kind === 3 ? .38 : .52;
+  } else if (distance <= range && mob.cooldown <= 0 &&
+             !others.some(other => other !== mob && other.hp > 0 && (other.windup > 0 || other.recovery > 0))) {
+    mob.windup = mob.kind === 3 ? .55 : .7;
   }
 }
 
-function collect(dt) {
+function collect(dt, attackPressed) {
   const p = run.player;
-  if (!isHeld('down')) run.crouchPickupUsed = false;
-  let crouchPickup;
+  const reach = pressed.has('down') ? Infinity : attackPressed || p.walking ? pickupReach : 0;
   let nearest = Infinity;
+  let pickup;
   for (const drop of run.drops) {
     drop.life -= dt;
-    drop.delay -= dt;
-    if (drop.life <= 0 || drop.delay > 0 || (drop.kind === 'drink' && p.hp >= 100)) continue;
+    if (drop.life <= 0 || (drop.kind === 'drink' && p.hp >= 100)) continue;
     const distance = Math.abs(p.x - drop.x);
-    if (distance <= 49) applyPickup(drop, p);
-    else if (p.crouched && !run.crouchPickupUsed && distance < nearest) {
+    if (reach > 0 && distance <= reach && distance < nearest) {
       nearest = distance;
-      crouchPickup = drop;
+      pickup = drop;
     }
   }
-  if (crouchPickup) {
-    run.crouchPickupUsed = true;
-    applyPickup(crouchPickup, p);
-  }
+  if (pickup) applyPickup(pickup, p);
   run.drops = run.drops.filter(drop => drop.life > 0);
 }
 
@@ -576,11 +575,12 @@ function update(dt) {
     syncFlame();
   }
   p.walking = false;
+  const attackPressed = attackActions.some(key => pressed.has(key));
   if (p.stagger > 0) p.stagger -= dt;
   else if (p.attack) stepAttack(dt);
   else {
     const direction = Number(isHeld('right')) - Number(isHeld('left'));
-    const action = ['flame','lb','rb',...names].find(key => pressed.has(key) && (key !== 'flame' || p.flame === 0));
+    const action = attackActions.find(key => pressed.has(key) && (key !== 'flame' || p.flame === 0));
     p.crouched = isHeld('down') && !direction;
     if (action) beginAttack(action, direction, p);
     else if (direction) {
@@ -592,13 +592,13 @@ function update(dt) {
       p.x = nextX;
     }
   }
+  collect(dt, attackPressed);
   pressed.clear();
   const active = run.enemies.filter(mob => mob.hp > 0);
   run.spawnClock -= dt;
-  if (run.queued && active.length < 2 + Math.min(4, Math.floor(run.wave / 3)) && run.spawnClock <= 0) spawn();
+  if (run.queued && active.length < (run.wave <= 2 ? 1 : 2) && run.spawnClock <= 0) spawn();
   run.enemies.forEach(mob => moveMob(mob, dt, active));
   run.enemies = run.enemies.filter(mob => mob.hp > 0 || mob.fade > 0);
-  collect(dt);
   run.effects = run.effects.filter(effect => (effect.time -= dt) > 0);
   if (!run.remaining) {
     if (run.breakClock === 0 && p.hp > 0) {
@@ -608,7 +608,7 @@ function update(dt) {
       sound([580, 730]);
     }
     run.breakClock += dt;
-    if (run.breakClock >= 2.25 && p.hp > 0) { run.breakClock = 0; nextWave(); }
+    if (run.breakClock >= 3.25 && p.hp > 0) { run.breakClock = 0; nextWave(); }
   }
 }
 
