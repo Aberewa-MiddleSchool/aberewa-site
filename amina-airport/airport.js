@@ -1,0 +1,618 @@
+'use strict';
+
+const byId = id => document.getElementById(id);
+const field = byId('field');
+const ctx = field.getContext('2d');
+const W = field.width;
+const H = field.height;
+const FLOOR = 530;
+const SCALE = .79;
+const STEP = 1 / 120;
+const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
+const titles = ['Home at dawn', 'The wrong bag', 'Staff only'];
+const comics = [
+  [
+    ['An airliner arrives at sunrise.', 'Cairo, just before sunrise. Amina’s first thought off the plane is a shower and twelve hours of sleep.'],
+    ['A baggage worker slips Amina a ticket.', '“You’re Amina Djinn? I watched you fight. Please take this before they check my pockets.”']
+  ],
+  [
+    ['A baggage ticket conceals a red memory card.', 'The card holds the manifests for a smuggling ring. Someone has been sending its cargo through the airport under the workers’ names.'],
+    ['Men in suits gather in the baggage corridor.', 'The suits block the corridor. One points at the worker. “He’s the one who opened it.”']
+  ],
+  [
+    ['Amina holds a service door open for travelers and a worker.', 'Amina pushes the last family through the service door and puts the card back in the worker’s hand. “Take it to someone you trust. I’ll keep them here.”'],
+    ['Amina plants her feet as the mob approaches.', 'The lock clicks behind her. More suits file out of the terminal. “All right,” she says. “Which one of you is first?”']
+  ]
+];
+
+const normal = ['straight', 'low', 'high', 'vertical'];
+const crouch = ['down-a', 'hook', 'turning', 'down-y'];
+const combos = [['lb-straight', 'lb-high'], ['rb-straight', 'rb-high']];
+const durations = { straight:.29, low:.31, high:.39, vertical:.42, 'down-a':.31, hook:.36, turning:.41, 'down-y':.37 };
+const names = ['a', 'b', 'x', 'y'];
+const keys = new Map(Object.entries({
+  ArrowLeft:'left', ArrowRight:'right', ArrowDown:'down', KeyZ:'a', KeyX:'b', KeyC:'x', KeyV:'y',
+  KeyQ:'lb', KeyE:'rb', Enter:'confirm', Escape:'pause'
+}));
+const heldKeys = new Set();
+const touches = new Map();
+const pressed = new Set();
+let pad = new Set();
+let state = 'title';
+let page = 0;
+let ready = false;
+let run;
+let best = 0;
+try { best = Number(localStorage.getItem('amina-terminal3-best')) || 0; } catch {}
+const ui = Object.fromEntries(['hud','health','wave','egp','cleared','overlay','title','story','message','begin','touch','notice','audio'].map(id => [id, byId(id)]));
+
+function image(src) {
+  const asset = new Image();
+  asset.src = src;
+  return asset;
+}
+const backdrop = image('arrival-hall.webp');
+const suits = image('suits.webp');
+const walk = image('walk-grounded.webp');
+const frames = Object.fromEntries([...normal, ...crouch, ...combos.flat(), 'idle', 'hit', 'fall', 'crouch'].map(name => [
+  name, { ...aminaFrames[name], image: image('../roda-amina/' + aminaFrames[name].file) }
+]));
+const art = Array.from({length:6}, (_, i) => image('comic-' + (i + 1) + '.webp'));
+const music = new Audio('../roda-amina/stage-music.mp3');
+music.loop = true;
+music.volume = .48;
+music.preload = 'none';
+let audioEnabled = true;
+let audioContext;
+
+function wakeSound() {
+  if (!audioEnabled) return;
+  const AudioAPI = window.AudioContext || window.webkitAudioContext;
+  if (!AudioAPI) return;
+  audioContext ??= new AudioAPI();
+  if (audioContext.state === 'suspended') audioContext.resume().catch(() => {});
+}
+
+function sound(pitches, type = 'triangle', gain = .12) {
+  if (!audioEnabled || audioContext?.state !== 'running') return;
+  pitches.forEach((pitch, i) => {
+    const at = audioContext.currentTime + i * .09;
+    const tone = audioContext.createOscillator();
+    const envelope = audioContext.createGain();
+    tone.type = type;
+    tone.frequency.setValueAtTime(pitch, at);
+    tone.frequency.exponentialRampToValueAtTime(pitch * .68, at + .10);
+    envelope.gain.setValueAtTime(gain, at);
+    envelope.gain.exponentialRampToValueAtTime(.001, at + .15);
+    tone.connect(envelope).connect(audioContext.destination);
+    tone.start(at);
+    tone.stop(at + .16);
+  });
+}
+
+function syncMusic() {
+  if (audioEnabled && state === 'play') music.play().catch(() => {});
+  else music.pause();
+}
+
+ui.audio.onclick = () => {
+  audioEnabled = !audioEnabled;
+  ui.audio.textContent = audioEnabled ? 'Sound on' : 'Sound off';
+  ui.audio.setAttribute('aria-pressed', String(!audioEnabled));
+  wakeSound();
+  syncMusic();
+};
+
+function setScreen(next) {
+  state = next;
+  ui.overlay.hidden = next === 'play';
+  ui.title.hidden = next !== 'title';
+  ui.story.hidden = next !== 'story';
+  ui.message.hidden = next !== 'paused' && next !== 'over';
+  ui.hud.hidden = next === 'title' || next === 'story';
+  ui.touch.hidden = next !== 'play';
+  ui.notice.hidden = true;
+  if (next !== 'play') {
+    heldKeys.clear();
+    touches.clear();
+  } else {
+    field.focus({preventScroll:true});
+  }
+  syncMusic();
+}
+
+function showStory(index) {
+  page = index;
+  byId('story-count').textContent = 'Comic ' + (page + 1) + ' / ' + comics.length;
+  byId('story-title').textContent = titles[page];
+  const panels = comics[page].map(([description, line], i) => {
+    const panel = document.createElement('figure');
+    const illustration = art[page * 2 + i];
+    illustration.alt = description;
+    const caption = document.createElement('figcaption');
+    caption.textContent = line;
+    panel.append(illustration, caption);
+    return panel;
+  });
+  byId('panels').replaceChildren(...panels);
+  byId('next').textContent = page === 2 ? 'Enter the terminal' : 'Next page';
+  setScreen('story');
+  byId('next').focus({preventScroll:true});
+}
+
+function advance() {
+  wakeSound();
+  if (page < 2) showStory(page + 1);
+  else start();
+}
+function goBack() {
+  if (state === 'story' && page > 0) showStory(page - 1);
+  else {
+    setScreen('title');
+    ui.begin.focus();
+  }
+}
+
+function start() {
+  run = {
+    wave:0, cleared:0, egp:0, enemies:[], drops:[], effects:[], queued:0, spawnClock:0,
+    breakClock:0, noticeClock:0, side:1, remaining:0, time:0,
+    player:{x:W/2, face:1, hp:100, steps:0, attack:null, stagger:0, finish:0, guard:0, rush:0, walking:false, crouched:false}
+  };
+  wakeSound();
+  try { music.currentTime = 0; } catch {}
+  setScreen('play');
+  nextWave();
+}
+function banner(label, duration = 1.8) {
+  ui.notice.textContent = label;
+  ui.notice.hidden = false;
+  run.noticeClock = duration;
+}
+function nextWave() {
+  run.wave++;
+  run.queued = 4 + Math.min(14, run.wave);
+  run.remaining = run.queued;
+  run.spawnClock = .7;
+  banner('Wave ' + run.wave);
+  syncHud();
+  sound([380, 520, 660]);
+}
+
+function syncHud() {
+  ui.health.value = run.player.hp;
+  ui.wave.textContent = String(run.wave).padStart(2, '0');
+  ui.cleared.textContent = run.cleared;
+  ui.egp.textContent = run.egp.toLocaleString('en-EG') + ' EGP';
+}
+
+function pause() {
+  if (state === 'paused') {
+    wakeSound();
+    setScreen('play');
+    return;
+  }
+  if (state !== 'play') return;
+  setScreen('paused');
+  byId('message-tag').textContent = 'Terminal 3';
+  byId('message-title').textContent = 'Paused';
+  byId('message-body').textContent = 'Wave ' + run.wave + ' · ' + run.egp + ' EGP';
+  byId('retry').textContent = 'Resume';
+  byId('retry').focus();
+}
+
+function finish() {
+  best = Math.max(best, run.wave);
+  try { localStorage.setItem('amina-terminal3-best', String(best)); } catch {}
+  setScreen('over');
+  byId('message-tag').textContent = 'Survival run';
+  byId('message-title').textContent = 'Last call';
+  byId('message-body').textContent = 'Wave ' + run.wave + ' · ' + run.cleared + ' cleared · ' + run.egp + ' EGP · Best wave ' + best;
+  byId('retry').textContent = 'Fight again';
+  byId('retry').focus();
+}
+
+ui.begin.onclick = () => { wakeSound(); showStory(0); };
+byId('back').onclick = goBack;
+byId('next').onclick = advance;
+byId('pause').onclick = pause;
+byId('retry').onclick = () => state === 'paused' ? pause() : start();
+byId('menu').onclick = goBack;
+field.tabIndex = -1;
+window.addEventListener('blur', () => { heldKeys.clear(); touches.clear(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden && state === 'play') pause(); });
+
+function press(action) {
+  if (action === 'pause') return state === 'story' ? goBack() : pause();
+  if (action === 'confirm' || action === 'a') {
+    if (state === 'title' && ready) return ui.begin.click();
+    if (state === 'story') return advance();
+    if (state === 'paused' || state === 'over') return byId('retry').click();
+  }
+  if (state === 'play') {
+    wakeSound();
+    syncMusic();
+    pressed.add(action);
+  }
+}
+window.addEventListener('keydown', event => {
+  const action = keys.get(event.code);
+  if (!action || (action === 'confirm' && event.target.closest?.('button'))) return;
+  event.preventDefault();
+  heldKeys.add(action);
+  if (!event.repeat) press(action);
+});
+window.addEventListener('keyup', event => heldKeys.delete(keys.get(event.code)));
+for (const button of ui.touch.querySelectorAll('button')) {
+  button.addEventListener('pointerdown', event => {
+    event.preventDefault();
+    button.setPointerCapture(event.pointerId);
+    touches.set(event.pointerId, button.dataset.hold);
+    press(button.dataset.hold);
+  });
+  for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) {
+    button.addEventListener(type, event => touches.delete(event.pointerId));
+  }
+}
+
+function readPad() {
+  const current = new Set();
+  const controller = Array.from(navigator.getGamepads?.() || []).find(Boolean);
+  if (controller) {
+    ['a','b','x','y','lb','rb'].forEach((action, i) => { if (controller.buttons[i]?.pressed) current.add(action); });
+    if (controller.buttons[9]?.pressed) current.add('pause');
+    if (controller.buttons[13]?.pressed || controller.axes[1] > .55) current.add('down');
+    if (controller.buttons[14]?.pressed || controller.axes[0] < -.45) current.add('left');
+    if (controller.buttons[15]?.pressed || controller.axes[0] > .45) current.add('right');
+  }
+  const previous = pad;
+  pad = current;
+  for (const action of current) if (!previous.has(action)) press(action);
+}
+
+function isHeld(action) {
+  return heldKeys.has(action) || pad.has(action) || Array.from(touches.values()).includes(action);
+}
+
+function beginAttack(action, direction, player) {
+  let chain;
+  if (action === 'lb' || action === 'rb') {
+    chain = combos[action === 'lb' ? 0 : 1];
+  } else {
+    const index = names.indexOf(action);
+    chain = direction ? combos[direction < 0 ? 0 : 1] : [ (player.crouched ? crouch : normal)[index] ];
+  }
+  if (direction) player.face = direction;
+  player.attack = {chain, index:0, age:0, hit:false};
+  player.crouched = false;
+  player.walking = false;
+  sound([165], 'sine', .11);
+}
+
+function stepAttack(dt) {
+  const p = run.player;
+  const a = p.attack;
+  const name = a.chain[a.index];
+  const frame = frames[name];
+  const duration = (durations[name] || .33) * (p.rush > 0 ? .78 : 1);
+  a.age += dt;
+  if (!a.hit && a.age >= duration * frame.contact / frame.rects.length) {
+    a.hit = true;
+    for (const mob of run.enemies) {
+      const distance = (mob.x - p.x) * p.face;
+      if (mob.hp <= 0 || distance < -16 || distance > (frame.reach + 11) * SCALE) continue;
+      mob.hp -= a.chain.length > 1 ? 12 : 18;
+      mob.stun = .18;
+      mob.windup = 0;
+      mob.cooldown = .42;
+      mob.x = clamp(mob.x + p.face * 17, 55, W - 55);
+      spark(mob.x, 365, '#ffcc7e');
+      sound([83], 'square', .075);
+      if (mob.hp <= 0) ko(mob);
+    }
+  }
+  if (a.age >= duration) {
+    if (++a.index >= a.chain.length) p.attack = null;
+    else {
+      a.age = 0;
+      a.hit = false;
+      sound([193], 'sine', .12);
+    }
+  }
+}
+
+function spark(x, y, color) {
+  run.effects.push({x,y,color,time:.20});
+}
+
+function ko(mob) {
+  mob.fade = .43;
+  run.cleared++;
+  run.remaining--;
+  run.egp += mob.kind === 3 ? 35 : 20;
+  const roll = Math.random();
+  if (roll < .36) {
+    const kind = roll < .17 ? 'drink' : roll < .27 ? 'guard' : 'rush';
+    run.drops.push({x:mob.x, kind, life:15, delay:.35});
+  }
+  syncHud();
+}
+
+function spawn() {
+  const side = run.side;
+  run.side *= -1;
+  const kind = run.wave <= 1 ? Math.floor(Math.random() * 3) : Math.floor(Math.random() * 4);
+  const hp = (kind === 3 ? 47 : 31) + Math.min(48, (run.wave - 1) * 4);
+  run.enemies.push({
+    x:side === 1 ? W + 70 : -70, face:-side, kind, hp, maxHp:hp, steps:0,
+    windup:0, recovery:0, fade:0, stun:0, cooldown:.50, moving:false
+  });
+  run.queued--;
+  run.spawnClock = Math.max(.48, 1.85 - run.wave * .085);
+}
+
+function hurt(mob) {
+  const p = run.player;
+  if (p.stagger > 0) return;
+  if (p.guard > 0) {
+    spark(p.x, 362, '#a7f3ff');
+    sound([250], 'sine');
+    return;
+  }
+  p.hp = Math.max(0, p.hp - (mob.kind === 3 ? 17 : 11));
+  p.stagger = .34;
+  p.attack = null;
+  p.walking = false;
+  p.crouched = false;
+  p.x = clamp(p.x + mob.face * 24, 60, W - 60);
+  spark(p.x, 365, '#ff624f');
+  sound([62], 'square', .12);
+  syncHud();
+}
+function moveMob(mob, dt, others) {
+  const p = run.player;
+  const direction = Math.sign(p.x - mob.x) || mob.face;
+  const distance = Math.abs(p.x - mob.x);
+  mob.moving = false;
+  if (mob.hp <= 0) { mob.fade -= dt; return; }
+  if (mob.stun > 0) { mob.stun -= dt; return; }
+  if (mob.recovery > 0) { mob.recovery -= dt; return; }
+  if (mob.windup > 0) {
+    mob.windup -= dt;
+    if (mob.windup <= 0) {
+      mob.recovery = .25;
+      mob.cooldown = mob.kind === 3 ? .65 : .85;
+      const forwardDistance = (p.x - mob.x) * mob.face;
+      if (forwardDistance >= -12 && forwardDistance <= (mob.kind === 3 ? 145 : 115)) hurt(mob);
+    }
+    return;
+  }
+  mob.face = direction;
+  mob.cooldown -= dt;
+  const blocked = others.some(other => other !== mob && other.hp > 0 && (other.x - mob.x) * direction > 0 && (other.x - mob.x) * direction < 63);
+  const range = mob.kind === 3 ? 116 : 90;
+  if ((distance > range || mob.x < 35 || mob.x > W - 35) && !blocked) {
+    const step = Math.min(Math.max(distance - range, 35 - mob.x, mob.x - W + 35), (104 + Math.min(80, run.wave * 5) + mob.kind * 9) * dt);
+    mob.x += direction * step;
+    mob.steps += step;
+    mob.moving = true;
+  } else if (distance <= range && mob.cooldown <= 0) {
+    mob.windup = mob.kind === 3 ? .38 : .52;
+  }
+}
+
+function collect(dt) {
+  const p = run.player;
+  for (const drop of run.drops) {
+    drop.life -= dt;
+    drop.delay -= dt;
+    if (drop.delay > 0 || Math.abs(p.x - drop.x) > 49) continue;
+    if (drop.kind === 'drink' && p.hp >= 100) continue;
+    drop.life = 0;
+    if (drop.kind === 'drink') p.hp = Math.min(100, p.hp + 30);
+    if (drop.kind === 'guard') p.guard = 8;
+    if (drop.kind === 'rush') p.rush = 9;
+    banner({drink:'Drink · health restored', guard:'Guard · 8 seconds', rush:'Quick kicks · 9 seconds'}[drop.kind]);
+    syncHud();
+    sound([450, 620, 820], 'sine');
+  }
+  run.drops = run.drops.filter(drop => drop.life > 0);
+}
+
+function update(dt) {
+  if (state !== 'play') { pressed.clear(); return; }
+  const p = run.player;
+  run.time += dt;
+  if (run.noticeClock > 0) {
+    run.noticeClock -= dt;
+    if (run.noticeClock <= 0) ui.notice.hidden = true;
+  }
+  if (p.hp <= 0) {
+    p.finish += dt;
+    if (p.finish >= .76) finish();
+    pressed.clear();
+    return;
+  }
+  p.guard = Math.max(0, p.guard - dt);
+  p.rush = Math.max(0, p.rush - dt);
+  p.walking = false;
+  if (p.stagger > 0) p.stagger -= dt;
+  else if (p.attack) stepAttack(dt);
+  else {
+    const direction = Number(isHeld('right')) - Number(isHeld('left'));
+    const action = ['lb','rb',...names].find(key => pressed.has(key));
+    p.crouched = isHeld('down') && !direction;
+    if (action) beginAttack(action, direction, p);
+    else if (direction) {
+      const nextX = clamp(p.x + direction * 173 * dt, 60, W - 60);
+      if (p.face !== direction) p.steps = 0;
+      p.face = direction;
+      p.walking = nextX !== p.x;
+      p.steps += Math.abs(nextX - p.x);
+      p.x = nextX;
+    }
+  }
+  pressed.clear();
+  const active = run.enemies.filter(mob => mob.hp > 0);
+  run.spawnClock -= dt;
+  if (run.queued && active.length < 2 + Math.min(4, Math.floor(run.wave / 3)) && run.spawnClock <= 0) spawn();
+  run.enemies.forEach(mob => moveMob(mob, dt, active));
+  run.enemies = run.enemies.filter(mob => mob.hp > 0 || mob.fade > 0);
+  collect(dt);
+  run.effects = run.effects.filter(effect => (effect.time -= dt) > 0);
+  if (!run.remaining) {
+    if (run.breakClock === 0 && p.hp > 0) {
+      banner('Wave cleared');
+      sound([580, 730]);
+    }
+    run.breakClock += dt;
+    if (run.breakClock >= 2.25 && p.hp > 0) { run.breakClock = 0; nextWave(); }
+  }
+}
+
+function shadow(x, width, color = '#03060890') {
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  ctx.ellipse(x, FLOOR + 1, width, 12, 0, 0, Math.PI * 2);
+  ctx.fill();
+}
+
+function drawFrame(name, index, x, face, size = SCALE) {
+  const entry = frames[name];
+  if (!entry.image.naturalWidth) return;
+  const [sx, sy, w, h, pivotX, pivotY] = entry.rects[index];
+  ctx.save();
+  ctx.translate(x, FLOOR);
+  ctx.scale(face * size, size);
+  ctx.drawImage(entry.image, sx, sy, w, h, -pivotX, -pivotY, w, h);
+  ctx.restore();
+}
+
+function drawPlayer(p) {
+  shadow(p.x, 63);
+  if (p.guard > 0 || p.rush > 0) {
+    ctx.strokeStyle = p.guard > 0 ? '#9deaff' : '#ffc168';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.ellipse(p.x, FLOOR, 70, 13, 0, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+  if (p.hp <= 0) {
+    drawFrame('fall', Math.min(3, Math.floor(p.finish * 8)), p.x, p.face);
+  } else if (p.stagger > 0) {
+    drawFrame('hit', Math.min(3, Math.floor((.34 - p.stagger) * 12)), p.x, p.face);
+  } else if (p.attack) {
+    const a = p.attack;
+    const name = a.chain[a.index];
+    const duration = (durations[name] || .33) * (p.rush > 0 ? .78 : 1);
+    const last = frames[name].rects.length - 1;
+    drawFrame(name, Math.min(last, Math.floor((a.age / duration) * (last + 1))), p.x, p.face);
+  } else if (p.walking && walk.naturalWidth) {
+    const index = Math.floor(p.steps / 16) % 8;
+    ctx.save();
+    ctx.translate(p.x, FLOOR);
+    ctx.scale(p.face * SCALE, SCALE);
+    ctx.drawImage(walk, index % 4 * 360, Math.floor(index / 4) * 360, 360, 360, -180, -350, 360, 360);
+    ctx.restore();
+  } else {
+    drawFrame(p.crouched ? 'crouch' : 'idle', 0, p.x, p.face);
+  }
+}
+
+function drawMob(mob) {
+  if (!suits.naturalWidth) return;
+  const size = mob.kind === 2 ? 1 : .91;
+  const pose = mob.hp <= 0 || mob.stun > 0 ? 3 : mob.recovery > .11 ? 2 : mob.moving ? Math.floor(mob.steps / 17) % 2 : 0;
+  ctx.save();
+  if (mob.hp <= 0) ctx.globalAlpha = clamp(mob.fade / .43, 0, 1);
+  shadow(mob.x, 48);
+  ctx.translate(mob.x, FLOOR);
+  ctx.scale(mob.face * size, size);
+  ctx.drawImage(suits, pose * 300, mob.kind * 300, 300, 300, -150, -286, 300, 300);
+  ctx.restore();
+  if (mob.hp <= 0) return;
+  ctx.fillStyle = '#111c20';
+  ctx.fillRect(mob.x - 29, FLOOR - 268, 58, 6);
+  ctx.fillStyle = mob.windup > 0 ? '#ff6857' : '#ffd089';
+  ctx.fillRect(mob.x - 28, FLOOR - 267, 56 * (mob.hp / mob.maxHp), 4);
+  if (mob.windup > 0) {
+    ctx.fillStyle = '#ff8b76';
+    ctx.font = 'bold 26px system-ui';
+    ctx.textAlign = 'center';
+    ctx.fillText('!', mob.x, FLOOR - 277);
+  }
+}
+
+function drawDrop(drop) {
+  const colors = {drink:'#88ff9d', guard:'#9ceafa', rush:'#ffca78'};
+  const symbols = {drink:'+', guard:'G', rush:'»'};
+  const y = FLOOR - 18 - Math.sin(run.time * 6) * 4;
+  ctx.save();
+  ctx.globalAlpha = drop.life < 3 ? .45 + Math.abs(Math.sin(run.time * 12)) * .55 : 1;
+  shadow(drop.x, 18);
+  ctx.fillStyle = '#11252a';
+  ctx.strokeStyle = colors[drop.kind];
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.roundRect(drop.x - 15, y - 14, 30, 28, 5);
+  ctx.fill();
+  ctx.stroke();
+  ctx.fillStyle = colors[drop.kind];
+  ctx.font = 'bold 20px system-ui';
+  ctx.textAlign = 'center';
+  ctx.fillText(symbols[drop.kind], drop.x, y + 7);
+  ctx.restore();
+}
+
+function draw() {
+  ctx.fillStyle = '#152a2f';
+  ctx.fillRect(0, 0, W, H);
+  if (backdrop.naturalWidth) ctx.drawImage(backdrop, 0, 0, W, H);
+  if (state === 'title' || state === 'story' || !run) {
+    drawFrame('idle', 0, W * .76, 1, 1.29);
+    return;
+  }
+  run.drops.forEach(drawDrop);
+  run.enemies.forEach(drawMob);
+  drawPlayer(run.player);
+  run.effects.forEach(effect => {
+    ctx.strokeStyle = effect.color;
+    ctx.lineWidth = 2.5;
+    ctx.globalAlpha = effect.time / .20;
+    const radius = 10 + (1 - ctx.globalAlpha) * 25;
+    for (let i = 0; i < 7; i++) {
+      const theta = i * Math.PI * 2 / 7;
+      ctx.beginPath();
+      ctx.moveTo(effect.x + Math.cos(theta) * radius, effect.y + Math.sin(theta) * radius);
+      ctx.lineTo(effect.x + Math.cos(theta) * (radius + 16), effect.y + Math.sin(theta) * (radius + 16));
+      ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+  });
+}
+
+let last;
+let accumulator = 0;
+function frame(now) {
+  readPad();
+  accumulator += Math.min(.08, (now - (last ?? now)) / 1000);
+  last = now;
+  while (accumulator >= STEP) {
+    update(STEP);
+    accumulator -= STEP;
+  }
+  draw();
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+
+Promise.all([backdrop, suits, walk, ...art, ...Object.values(frames).map(frame => frame.image)].map(asset => asset.decode()))
+  .then(() => {
+    ready = true;
+    ui.begin.disabled = false;
+    ui.begin.textContent = 'Read the opening comics';
+  })
+  .catch(() => {
+    ui.begin.textContent = 'Campaign unavailable';
+    byId('load-error').hidden = false;
+  });
