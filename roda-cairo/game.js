@@ -4,11 +4,14 @@ const $ = id => document.getElementById(id);
 const canvas = $('game'), ctx = canvas.getContext('2d');
 const W = canvas.width, H = canvas.height;
 const ground = 570;
-const distanceGates = [545, 1500, 2455];
+const sections = [.13,.39,.64];
+const population = 12;
+const stride = 3.1;
 const saveKey = 'roda.cairo.after-hours.v1';
-const stageMusic = new Audio('/roda-amina/stage-music.mp3');
+const stageMusic = new Audio();
 stageMusic.loop = true;
-stageMusic.volume = .34;
+stageMusic.volume = .57;
+stageMusic.preload = 'auto';
 const clamp = (value, low, high) => Math.max(low, Math.min(value, high));
 const direction = value => value < 0 ? -1 : 1;
 const money = amount => 'E£ ' + amount.toLocaleString('en-EG');
@@ -18,7 +21,7 @@ const loadImage = url => {
   return image;
 };
 const backgrounds = cairoStages.map((_, i) => loadImage('cairo-' + (i + 1) + '.webp'));
-const rivals = loadImage('rivals.webp');
+const rivals = loadImage('suits.webp');
 const moves = [
   [['straight', 12]], [['low', 13]], [['high', 15]], [['vertical', 16]],
   [['lb-straight', 10], ['lb-high', 15]], [['rb-straight', 11], ['rb-high', 16]]
@@ -28,16 +31,16 @@ const clips = Object.fromEntries(
   [...new Set(['idle','roll','hit','fall', ...moves.flat().map(([clip]) => clip)])]
     .map(key => [key, loadImage('/roda-amina/' + aminaFrames[key].file)])
 );
-const walk = loadImage('walk.webp');
+const walk = loadImage('walk-grounded.webp');
 const walkRects = Array.from({length:8}, (_, i) => [i%4*360,Math.floor(i/4)*360,360,360,180,350]);
 const archetypes = {
   J: { row:0, health:25, speed:2.4, damage:8, wind:27, range:94, cash:12, name:'Lookout' },
   R: { row:1, health:32, speed:3.4, damage:9, wind:21, range:103, cash:18, name:'Runner' },
   H: { row:2, health:50, speed:1.9, damage:14, wind:37, range:115, cash:26, name:'Bruiser' },
-  K: { row:3, health:95, speed:2.55, damage:15, wind:29, range:133, cash:48, name:'Enforcer' }
+  K: { row:3, health:33, speed:2.38, damage:14, wind:37, range:127, cash:29, name:'Knife enforcer', knife:true }
 };
 
-function freshSave() { return { stage:0, run:0, bank:0, claims:[], started:false, clear:false }; }
+function freshSave() { return { stage:0, run:0, bank:0, claims:[], started:false, clear:false, continues:2, exhausted:false }; }
 function readSave() {
   try {
     const raw = JSON.parse(localStorage.getItem(saveKey));
@@ -48,7 +51,9 @@ function readSave() {
       bank: Math.max(0,Number(raw.bank)||0),
       claims:raw.claims.filter(x=>typeof x==='string'),
       started:raw.started===true,
-      clear:raw.clear===true
+      clear:raw.clear===true,
+      continues:Number.isInteger(raw.continues)?clamp(raw.continues,0,2):2,
+      exhausted:raw.exhausted===true
     };
   } catch { return freshSave(); }
 }
@@ -66,38 +71,73 @@ let firstAction = null;
 let secondAction = null;
 let sound = true;
 let padWasConnected = false;
-let soundContext;
+let soundContext, soundLoading;
+let audioCueNeeded = false;
+const soundClips = {
+  strike:['fx-strike.mp3',.55,.32], fall:['fx-fall.mp3',.43,.5],
+  swing:['fx-swing.wav',.34], knife:['fx-knife.wav',.6],
+  step:['fx-step.wav',.28], go:['fx-go.wav',.65], coin:['fx-coin.wav',.53]
+};
+const soundBuffers = new Map();
 let status = 'loading';
 let stageIndex = save.stage, segment = 0, stageTicks = 0, camera = 0;
-let wave = [], drops = [], sparks = [], player, activeGate = null;
+let wave = [], drops = [], drinks = [], sparks = [], player, activeGate = null;
+let boss = null, goPulse = 0, freeze = 0, shake = 0, lastBackdrop = null;
+let bossSpawnAt = Infinity, reserveNumber = 0;
+const patterns = {
+  J:[['Quick jab',22,88,9,18,0],['Body blow',34,107,16,33,12],['Step-in punch',36,132,15,36,29]],
+  R:[['Fast straight',20,98,11,19,11],['Cross punch',28,123,16,37,18],['Counter jab',18,95,9,23,0]],
+  H:[['Heavy hook',38,124,19,38,5],['Driving punch',43,153,22,46,27],['Short jab',26,98,11,30,0]],
+  K:[['Short slash',25,111,14,30,5],['Long lunge',45,162,22,49,33],['Quick thrust',20,123,13,29,13]]
+};
+const currentStage = () => cairoStages[stageIndex];
+const stageLength = () => currentStage().length;
 let lastHUD = '';
 const opening = $('story-copy').textContent;
 
-function effect(frequency, duration = .09) {
+function effect(name) {
   if (!sound || !soundContext || soundContext.state !== 'running') return;
-  const oscillator = soundContext.createOscillator(), gain = soundContext.createGain();
-  const now = soundContext.currentTime;
-  oscillator.type = 'triangle';
-  oscillator.frequency.setValueAtTime(frequency, now);
-  oscillator.frequency.exponentialRampToValueAtTime(Math.max(28, frequency * .57), now + duration);
-  gain.gain.setValueAtTime(.075, now);
-  gain.gain.exponentialRampToValueAtTime(.001, now + duration);
-  oscillator.connect(gain).connect(soundContext.destination);
-  oscillator.start(now);
-  oscillator.stop(now + duration);
+  const buffer = soundBuffers.get(name);
+  if (!buffer) return;
+  const source = soundContext.createBufferSource();
+  const gain = soundContext.createGain();
+  const [,volume,limit] = soundClips[name];
+  source.buffer = buffer;
+  gain.gain.value = volume;
+  source.connect(gain).connect(soundContext.destination);
+  source.start(0,0,Math.min(buffer.duration,limit ?? buffer.duration));
+}
+
+function paintSound() {
+  $('music').setAttribute('aria-pressed',String(sound));
+  $('music').textContent = audioCueNeeded && sound ? 'Enable sound' : sound ? 'Sound on' : 'Sound off';
 }
 
 function music() {
   if (!sound || status !== 'fight') { stageMusic.pause(); return; }
-  stageMusic.play().catch(() => {});
+  if (!stageMusic.paused) return;
+  stageMusic.play().then(() => { audioCueNeeded=false;paintSound(); }).catch(error => {
+    if (error.name === 'NotAllowedError') { audioCueNeeded=true;paintSound(); }
+    else if (error.name !== 'AbortError') console.warn('Cairo soundtrack unavailable',error);
+  });
 }
 
 function unlockAudio() {
   const AudioContextType = window.AudioContext || window.webkitAudioContext;
-  if (sound && AudioContextType) {
-    soundContext ??= new AudioContextType();
-    soundContext.resume().catch(() => {});
-  }
+  if (!sound || !AudioContextType) return;
+  soundContext ??= new AudioContextType();
+  if (soundContext.state !== 'running') soundContext.resume().catch(() => {});
+  soundLoading ??= Promise.allSettled(Object.entries(soundClips).map(async ([name,[url]]) => {
+    const response = await fetch(url);
+    if (!response.ok) throw new Error(url);
+    soundBuffers.set(name,await soundContext.decodeAudioData(await response.arrayBuffer()));
+  }));
+}
+
+function signalGo() {
+  goPulse = 120;
+  if (soundBuffers.has('go')) effect('go');
+  else soundLoading?.then(() => { if (goPulse > 0) effect('go'); });
 }
 
 function overlay(next, label, title, copy, primaryText, primary, secondaryText, secondary) {
@@ -106,6 +146,7 @@ function overlay(next, label, title, copy, primaryText, primary, secondaryText, 
   $('overlay').classList.toggle('home',next === 'title');
   $('overlay').hidden = false;
   $('hud').hidden = true;
+  $('chapter-note').hidden = true;
   $('pause').disabled = next !== 'pause';
   $('pause').textContent = next === 'pause' ? 'Resume' : 'Pause';
   $('story-label').textContent = label;
@@ -127,7 +168,7 @@ function showTitle() {
   const canResume = save.started && !save.clear;
   overlay('title','AMINA DJINN RETURNS','The Seventh Bell',opening,
     canResume ? 'Continue · Stage ' + (save.stage+1) : 'Start campaign',
-    canResume ? () => briefing(save.stage) : newRun,
+    canResume ? () => { if(save.exhausted) restartCheckpoint(); else startStage(save.stage); } : newRun,
     canResume ? 'New campaign' : '', canResume ? confirmNewRun : null);
 }
 
@@ -140,31 +181,32 @@ function confirmNewRun() {
 function newRun() {
   save = { ...freshSave(), started:true, bank:save.bank };
   persist();
-  briefing(0);
+  startStage(0);
 }
 
-function briefing(index) {
+function startStage(index, crossing = false, fromSection = 0) {
+  const previous = crossing ? { index:stageIndex, camera, fade:36 } : null;
+  const screenX = crossing ? player.x - camera : 190;
+  const remaining = crossing ? Math.min(100,player.hp+22) : 100;
+  const steps = crossing ? player.steps : 0;
   stageIndex = index;
+  segment = fromSection;
   stageTicks = 0;
-  camera = 0;
-  player = null;
+  updateClock();
+  const startX = fromSection ? currentStage().length*(fromSection===3?.84:sections[fromSection])-166 : 190;
+  camera = startX - screenX;
+  lastBackdrop = previous;
   wave = [];drops = [];sparks = [];
-  const stage = cairoStages[index];
-  $('chapter-label').textContent = 'STAGE ' + (index + 1) + ' / ' + cairoStages.length + ' · ' + stage.district.toUpperCase();
-  overlay('briefing',stage.district,'Stage ' + (index+1) + ' · ' + stage.name,stage.note,
-    'Enter stage',() => startStage(index),'Main menu',showTitle);
-}
-
-function startStage(index) {
-  stageIndex = index;
-  segment = 0;
-  stageTicks = 0;
-  camera = 0;
-  wave = [];drops = [];sparks = [];
-  activeGate = null;
+  drinks = [.273,.535,.783].map(progress=>({ x:stageLength()*progress,y:ground }));
+  activeGate = null;boss = null;freeze = 0;shake = 0;bossSpawnAt=Infinity;reserveNumber=0;
   save.stage = index; save.started = true; persist();
-  player = { x:190,y:ground,facing:1,hp:100,roll:0,rollX:1,stun:0,shield:0,attack:null,attackAge:0,hit:false,phase:-1,buffer:null };
+  player = { x:startX,y:ground,facing:1,hp:remaining,roll:0,rollX:1,stun:0,shield:0,attack:null,attackAge:0,hit:false,phase:-1,buffer:null,steps };
+  $('chapter-label').textContent = 'STAGE ' + (index+1) + ' / ' + cairoStages.length + ' · ' + currentStage().district.toUpperCase();
+  $('chapter-note').textContent = currentStage().name + ' — ' + currentStage().note;
+  const selectedTrack = new URL(currentStage().music,location.href).href;
+  if (stageMusic.src !== selectedTrack) stageMusic.src=selectedTrack;
   beginFight();
+  signalGo();
 }
 
 function beginFight() {
@@ -172,6 +214,7 @@ function beginFight() {
   document.body.classList.add('playing');
   $('overlay').hidden = true;
   $('hud').hidden = false;
+  $('chapter-note').hidden = stageTicks>400;
   $('pause').disabled = false;
   $('pause').textContent = 'Pause';
   lastHUD = '';
@@ -189,38 +232,52 @@ function finishStage() {
   const last = stageIndex + 1 === cairoStages.length;
   save.clear = last;
   if (!last) {
-    save.stage = stageIndex + 1;
     save.claims = [];
+    startStage(stageIndex+1,true);
+    return;
   }
   persist();
-  if (last) {
-    overlay('complete','CAMPAIGN COMPLETE','The city hears',
-      'Amina rings the seventh bell. Instead of the broker’s speech, Cairo hears the vendors read their names from Lamia’s register. By sunrise, the auction is stopped. The first stall to reopen keeps a lamp lit for the last worker going home. You collected ' + money(save.run) + '.',
-      'Return to title',showTitle);
-    effect(560,.27);
-  } else {
-    overlay('clear','STAGE CLEAR',cairoStages[stageIndex].name,
-      money(save.run) + ' collected this campaign. Walk over cash drops before leaving each stage.',
-      'Next stage',() => briefing(save.stage),'Main menu',showTitle);
-    effect(390,.19);
-  }
+  effect('go');
+  overlay('complete','CAMPAIGN COMPLETE','The city hears',
+    'Amina rings the seventh bell. Instead of the broker’s speech, Cairo hears the vendors read their names from Lamia’s register. By sunrise, the auction is stopped. The first stall to reopen keeps a lamp lit for the last worker going home. You collected ' + money(save.run) + '.',
+    'Return to title',showTitle);
 }
 
-function defeated() {
-  overlay('loss','STAGE ' + (stageIndex+1),'Back on your feet',
-    'Try the stage again. Your Egyptian pounds are banked.',
-    'Retry stage',() => startStage(stageIndex),'Main menu',showTitle);
+function restartCheckpoint() {
+  save.continues=2;
+  save.exhausted=false;
+  persist();
+  startStage(save.stage);
+}
+
+function defeated(timedOut = false) {
+  const reason = timedOut ? 'Time is up.' : 'Amina went down.';
+  if (!save.continues) {
+    save.exhausted=true;
+    persist();
+    overlay('loss','STAGE ' + (stageIndex+1),'Game over',
+      reason+' Restart from the beginning of this stage with two new continues. Your Egyptian pounds stay banked.',
+      'Restart stage',restartCheckpoint,'Main menu',showTitle);
+    return;
+  }
+  const checkpoint = Math.min(segment,sections.length);
+  save.continues--;
+  persist();
+  overlay('loss','STAGE ' + (stageIndex+1),'Continue?',
+    reason+' Retry this section. You have '+save.continues+' '+(save.continues===1?'continue':'continues')+' after this one.',
+    'Continue',() => startStage(stageIndex,false,checkpoint),'Main menu',showTitle);
 }
 
 $('primary').onclick = () => { unlockAudio(); firstAction?.(); };
 $('secondary').onclick = () => { unlockAudio(); secondAction?.(); };
 $('pause').onclick = togglePause;
 $('music').onclick = () => {
-  sound = !sound;
-  $('music').setAttribute('aria-pressed',String(sound));
-  $('music').textContent = sound ? 'Music on' : 'Music off';
-  unlockAudio(); music();
+  if (!audioCueNeeded || !sound) sound = !sound;
+  audioCueNeeded = false;
+  unlockAudio();music();paintSound();
 };
+window.addEventListener('pointerdown', () => { unlockAudio();music(); },{capture:true});
+window.addEventListener('keydown', () => { unlockAudio();music(); },{capture:true});
 $('fullscreen').hidden = !document.fullscreenEnabled;
 $('fullscreen').onclick = () => $('screen').requestFullscreen?.().catch(() => {});
 
@@ -265,20 +322,54 @@ function gamepad() {
   for (const key of current) padHeld.add(key);
 }
 
+function makeRival(type,i,isBoss) {
+  const stats = archetypes[type];
+  const health = isBoss ? 157+stageIndex*11 : stats.health + Math.floor(stageIndex*1.8);
+  return {
+    ...stats, type,
+    name:isBoss ? currentStage().boss.name : stats.name,
+    boss:isBoss, originalHealth:health, hp:health,
+    x:player.x + 310 + (i%4)*79, y:ground, facing:-1, stun:0,
+    attack:0, cooldown:33+i%4*11, moment:0, down:0,
+    patternIndex:0, move:null, key:segment + '-' + i
+  };
+}
+
 function beginWave(index) {
-  const types = cairoStages[stageIndex].waves[index];
-  activeGate = { left:player.x - 150, right:distanceGates[index] + 570 };
-  wave = [...types].map((type,i) => {
-    const stats = archetypes[type];
-    const boss = type === 'K' && index === 2 && i === types.length-1 && cairoStages[stageIndex].boss;
-    const health = stats.health + stageIndex * 2 + (boss ? 25 + stageIndex*3 : 0);
-    return {
-      type, ...stats, name: boss || (type === 'K' ? 'Floor captain' : stats.name), boss,
-      originalHealth:health, hp:health, x:player.x + 283 + i * 83,
-      y:ground, facing:-1, stun:0, attack:0, cooldown:33+i*12,
-      moment:0, down:0, key:segment + '-' + i
-    };
-  });
+  const isBoss = index === sections.length;
+  const threshold = stageLength() * (isBoss ? .84 : sections[index]);
+  activeGate = { left:player.x - 145, right:threshold + 620, pending:[], ready:0, total:isBoss ? 1 : population };
+  wave = [];
+  if (isBoss) {
+    boss = makeRival(currentStage().boss.type,0,true);
+    wave.push(boss);
+    bossSpawnAt=stageTicks+600;
+    return;
+  }
+  const pattern = currentStage().waves[index];
+  activeGate.pending = Array.from({length:population},(_,i) =>
+    i%6===5 ? 'K' : pattern[(i+Math.floor(i/4))%pattern.length]);
+  spawnGroup();
+}
+
+function spawnGroup() {
+  if (!activeGate?.pending.length || stageTicks<activeGate.ready) return;
+  const alive = wave.filter(enemy=>enemy.hp>0).length;
+  if (alive>=4) return;
+  const next = activeGate.total-activeGate.pending.length;
+  wave.push(...activeGate.pending.splice(0,4-alive).map((type,i)=>makeRival(type,next+i,false)));
+  activeGate.ready = stageTicks + 96;
+}
+
+function bossReinforcements() {
+  if (!boss?.hp || stageTicks < bossSpawnAt) return;
+  bossSpawnAt += 600;
+  const open = 2-wave.filter(enemy=>enemy.hp>0&&!enemy.boss).length;
+  for(let i=0;i<open;i++){
+    const reserve=makeRival(i===0 ? 'R' : 'K',200+reserveNumber++,false);
+    if (i===0) reserve.x=Math.max(activeGate.left,player.x-310);
+    wave.push(reserve);
+  }
 }
 
 function burst(x,y,color,n) {
@@ -295,10 +386,13 @@ function strike(key, damage) {
     enemy.hp = Math.max(0,enemy.hp-damage);
     enemy.stun = 20;
     enemy.attack = 0;
-    enemy.cooldown = 32;
+    enemy.move = null;
+    enemy.cooldown = enemy.boss ? 18 : 32;
     enemy.x += player.facing * (enemy.hp > 0 ? 16 : 31);
     burst(enemy.x,enemy.y-158,'#ffcb79',8);
-    effect(153);
+    effect('strike');
+    freeze=Math.max(freeze,3);shake=6;
+    if (!enemy.hp) effect('fall');
     if (!enemy.hp && !save.claims.includes(enemy.key)) {
       drops.push({ x:enemy.x, y:enemy.y, value:enemy.cash + (enemy.boss ? 55 : 0), key:enemy.key });
     }
@@ -310,6 +404,7 @@ function beginAttack(slot) {
   player.attackAge = 0;
   player.phase = -1;
   player.hit = false;
+  effect('swing');
 }
 
 function movePlayer(dx) {
@@ -336,7 +431,7 @@ function movePlayer(dx) {
       }
       return;
     }
-    if (phase !== player.phase) { player.hit=false; player.phase=phase; }
+    if (phase !== player.phase) { player.hit=false;player.phase=phase;if(phase>0)effect('swing'); }
     if (!player.hit && player.attackAge % 18 >= 9) {
       const [key, damage] = player.attack[phase];
       strike(key,damage);
@@ -350,10 +445,12 @@ function movePlayer(dx) {
     player.roll = 24; player.rollX = dx || player.facing;
     player.shield = 22; return;
   }
-  player.x += dx * 5.1;
   if (dx) {
+    const previous = player.steps;
+    player.x += dx * stride;
     player.walking = true;
-    player.steps = (player.steps || 0) + Math.abs(dx * 5.1);
+    player.steps += stride;
+    if (Math.floor(previous/69)!==Math.floor(player.steps/69)) effect('step');
   }
 }
 
@@ -364,25 +461,38 @@ function fightEnemies() {
     const x = player.x - enemy.x;
     enemy.facing = direction(x);
     const urgent = enemy.boss && enemy.hp < enemy.originalHealth*.48;
-    const wind = urgent ? enemy.wind-9 : enemy.wind;
+    const script = enemy.boss ? patterns[enemy.type] : null;
+    const [label,wind,range,damage,recovery,lunge] = enemy.move ||
+      (script ? script[enemy.patternIndex % script.length] : ['',enemy.wind,enemy.range,enemy.damage,37,0]);
     if (enemy.attack) {
       enemy.attack--;
-      if (enemy.attack === 5 && Math.abs(x)<enemy.range && !player.shield) {
-        player.hp = Math.max(0,player.hp-enemy.damage);
+      if (enemy.attack === 5 && lunge) enemy.x += enemy.facing*Math.min(lunge,Math.max(0,Math.abs(x)-53));
+      if (enemy.attack === 5 && Math.abs(player.x-enemy.x)<range && !player.shield) {
+        player.hp = Math.max(0,player.hp-damage);
         player.stun = 19;
         player.attack = null;
         player.buffer = null;
-        player.x+=enemy.facing*28;
+        freeze=3;shake=7;
         player.shield=37;
         burst(player.x,player.y-148,'#ff7165',12);
-        effect(92,.16);
+        effect('strike');
       }
-      if (!enemy.attack) enemy.cooldown=urgent?21:37;
+      if (!enemy.attack) {
+        enemy.cooldown=urgent?Math.max(14,recovery-8):recovery;
+        enemy.move=null;
+        enemy.patternIndex++;
+      }
       continue;
     }
     if (enemy.cooldown) enemy.cooldown--;
-    const insideX = Math.abs(x) < enemy.range*.82;
-    if (insideX && !enemy.cooldown) { enemy.attack=wind; continue; }
+    const insideX = Math.abs(x) < (range+lunge)*.79;
+    const anotherAttack = wave.some(other=>other!==enemy&&other.attack>0&&other.facing===enemy.facing);
+    if (insideX && !enemy.cooldown && !anotherAttack && !player.shield) {
+      enemy.attack=urgent?Math.max(16,wind-7):wind;
+      enemy.move=[label,wind,range,damage,recovery,lunge];
+      effect(enemy.knife?'knife':'swing');
+      continue;
+    }
     const speed = enemy.speed * (urgent?1.25:1);
     if (!insideX) { enemy.x += enemy.facing * speed; enemy.moment++; }
   }
@@ -400,6 +510,13 @@ function fightEnemies() {
 }
 
 function collect() {
+  drinks = drinks.filter(drink=>{
+    if(Math.abs(drink.x-player.x)>36 || player.hp>=100) return true;
+    player.hp=Math.min(100,player.hp+30);
+    burst(drink.x,drink.y-26,'#a5f3c8',11);
+    effect('coin');
+    return false;
+  });
   drops = drops.filter(drop => {
     if (Math.abs(drop.x-player.x)>53) return true;
     if (!save.claims.includes(drop.key)) {
@@ -408,10 +525,17 @@ function collect() {
       save.bank += drop.value;
       persist();
       burst(drop.x,drop.y-15,'#ffe394',10);
-      effect(680,.13);
+      effect('coin');
     }
     return false;
   });
+}
+
+function updateClock() {
+  const remaining = Math.max(0,currentStage().seconds-Math.floor(stageTicks/60));
+  $('timer').textContent = Math.floor(remaining/60)+':'+String(remaining%60).padStart(2,'0');
+  $('timer').classList.toggle('urgent',remaining<=25);
+  return remaining;
 }
 
 function update() {
@@ -427,24 +551,49 @@ function update() {
   const held = new Set([...keys,...padHeld,...touchHeld.values()]);
   const dx = Number(held.has('ArrowRight'))-Number(held.has('ArrowLeft'));
   stageTicks++;
+  const remaining = updateClock();
+  $('continues').textContent = save.continues + (save.continues===1?' continue':' continues');
+  if (!remaining) { defeated(true);tapped.clear();return; }
+  if (freeze) { freeze--;return; }
+  if (goPulse) goPulse--;
+  if (shake) shake--;
+  if (lastBackdrop && --lastBackdrop.fade<=0) lastBackdrop=null;
+  if (stageTicks===400) $('chapter-note').hidden=true;
   movePlayer(dx);
-  if (!activeGate && segment < distanceGates.length && player.x >= distanceGates[segment]) beginWave(segment);
-  player.x = clamp(player.x,activeGate?.left ?? 94,activeGate?.right ?? 3200);
+  const upcoming = segment===sections.length ? .84 : sections[segment];
+  if (!activeGate && upcoming && player.x>=stageLength()*upcoming) beginWave(segment);
+  player.x = clamp(player.x,activeGate?.left ?? 94,activeGate?.right ?? stageLength());
+  spawnGroup();
+  bossReinforcements();
   fightEnemies();
   collect();
   if (!player.hp) { defeated();tapped.clear();return; }
-  if (activeGate && wave.every(enemy=>!enemy.hp&&enemy.down>25)) {
+  if (activeGate && !activeGate.pending.length && wave.every(enemy=>!enemy.hp&&enemy.down>25)) {
     activeGate=null;segment++;
+    if (segment<=sections.length) player.hp=Math.min(100,player.hp+12);
+    signalGo();
   }
-  if (segment >= distanceGates.length && player.x >= 3140) finishStage();
-  camera += (clamp(player.x - W*.36,0,3200-W+105)-camera)*.14;
+  if (segment>sections.length && player.x>=stageLength()-85) {
+    finishStage();tapped.clear();return;
+  }
+  camera += (clamp(player.x-W*.36,0,stageLength()-W+115)-camera)*.115;
   for (const spark of sparks) { spark.x+=spark.vx;spark.y+=spark.vy;spark.vy+=.27;spark.life--; }
   sparks=sparks.filter(spark=>spark.life>0);
-  const head = player.hp+'|'+save.run+'|'+segment+'|'+!!activeGate;
+  const left = activeGate ? activeGate.pending.length + wave.filter(enemy=>enemy.hp>0).length : 0;
+  $('boss-hud').hidden = !(boss?.hp>0);
+  if (boss?.hp>0) {
+    $('boss-name').textContent = boss.name;
+    $('boss-pattern').textContent = boss.move?.[0] || '';
+    $('boss-health').max = boss.originalHealth;
+    $('boss-health').value = boss.hp;
+  }
+  const head = [player.hp,save.run,segment,left,!!activeGate].join('|');
   if (head !== lastHUD) {
     $('health').value=player.hp;
     $('earned').textContent=money(save.run);
-    $('wave').textContent=activeGate?'WAVE '+(segment+1)+' / 3':segment>=3?'EXIT →':'MOVE RIGHT →';
+    $('wave').textContent=activeGate
+      ? segment===sections.length ? 'BOSS BATTLE' : 'SECTION '+(segment+1)+' / 3 · '+left+' LEFT'
+      : segment>sections.length ? 'EXIT →' : 'GO →';
     lastHUD=head;
   }
   tapped.clear();
@@ -464,10 +613,10 @@ function drawPlayer() {
     key=player.attack[Math.floor(player.attackAge/18)][0];
     index=Math.floor((player.attackAge%18)/4.5);
   } else if (player.walking) {
-    key='walk';index=Math.floor(player.steps/15)%walkRects.length;
+    key='walk';index=Math.floor(player.steps/17.25)%walkRects.length;
   }
   const [sx,sy,w,h,ax,ay]=(key==='walk'?walkRects:aminaFrames[key].rects)[index];
-  const x=player.x-camera, scale=.78;
+  const x=player.x-camera, scale=1.01;
   shadow(x,player.y,43);
   ctx.save();ctx.translate(x,player.y);ctx.scale(player.facing,1);
   ctx.drawImage(key==='walk'?walk:clips[key],sx,sy,w,h,-ax*scale,-ay*scale,w*scale,h*scale);
@@ -477,8 +626,8 @@ function drawPlayer() {
 function drawEnemy(enemy) {
   if (!enemy.hp && enemy.down>27) return;
   const x=enemy.x-camera;
-  const scale=enemy.boss?.94:.82;
-  const frame=enemy.stun||!enemy.hp?3:enemy.attack&&enemy.attack<=11?2:enemy.attack?0:enemy.moment%18<9?1:0;
+  const scale=enemy.boss?1.17:1.02;
+  const frame=enemy.stun||!enemy.hp?3:enemy.attack&&enemy.attack<=11?2:enemy.attack?0:enemy.moment%26<13?1:0;
   shadow(x,enemy.y,36);
   ctx.save();
   if (!enemy.hp) ctx.globalAlpha=1-enemy.down/28;
@@ -488,7 +637,7 @@ function drawEnemy(enemy) {
   ctx.restore();
   if (!enemy.hp) return;
   if (enemy.attack>11) {
-    ctx.fillStyle='#ffd096';ctx.beginPath();ctx.arc(x,enemy.y+9,6+enemy.attack*.22,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle=enemy.knife?'#ff7768':'#ffd096';ctx.beginPath();ctx.arc(x,enemy.y+9,6+enemy.attack*.22,0,Math.PI*2);ctx.fill();
   }
   if (enemy.boss || enemy.stun || enemy.attack) {
     const y=enemy.y-284*scale-12;
@@ -498,17 +647,40 @@ function drawEnemy(enemy) {
   }
 }
 
+function drawBackdrop(index,scroll) {
+  const image = backgrounds[index];
+  if (!image.naturalWidth) return;
+  const tileWidth = 1770;
+  const shift = clamp(scroll*.30,0,tileWidth*2-W);
+  ctx.drawImage(image,-shift,0,tileWidth,H);
+  ctx.save();
+  ctx.translate(tileWidth*2-shift,0);
+  ctx.scale(-1,1);
+  ctx.drawImage(image,0,0,tileWidth,H);
+  ctx.restore();
+}
+
 function draw() {
-  const image = backgrounds[stageIndex];
   ctx.fillStyle='#24191f';ctx.fillRect(0,0,W,H);
-  if (image.naturalWidth) {
-    const offset=clamp(camera*.19,0,330);
-    ctx.drawImage(image,-offset,0,W+330,H);
+  drawBackdrop(stageIndex,camera);
+  if (lastBackdrop) {
+    ctx.globalAlpha=lastBackdrop.fade/36;
+    drawBackdrop(lastBackdrop.index,lastBackdrop.camera);
+    ctx.globalAlpha=1;
   }
   const shade=ctx.createLinearGradient(0,0,0,H);
   shade.addColorStop(0,'#1a0d17ad');shade.addColorStop(.25,'#160c1600');shade.addColorStop(1,'#1e101b74');
   ctx.fillStyle=shade;ctx.fillRect(0,0,W,H);
   if (!player) return;
+  ctx.save();
+  if (shake) ctx.translate(Math.sin(stageTicks*2)*shake,0);
+  for (const drink of drinks) {
+    const x=drink.x-camera,y=drink.y;
+    ctx.fillStyle='#19342c';ctx.fillRect(x-8,y-35,16,30);
+    ctx.fillStyle='#b2f3cc';ctx.fillRect(x-5,y-31,10,22);
+    ctx.fillStyle='#ffe8a0';ctx.fillRect(x-5,y-40,10,8);
+    ctx.fillStyle='#22422f';ctx.fillRect(x-5,y-24,10,7);
+  }
   for (const drop of drops) {
     const x=drop.x-camera,y=drop.y-10+Math.sin(stageTicks*.17)*5;
     ctx.fillStyle='#351927';ctx.fillRect(x-27,y-10,54,20);
@@ -522,9 +694,13 @@ function draw() {
     ctx.globalAlpha=clamp(spark.life/14,0,1);ctx.fillStyle=spark.color;ctx.fillRect(spark.x-camera,spark.y,5,5);
   }
   ctx.globalAlpha=1;
+  ctx.restore();
   if (!activeGate) {
-    ctx.textAlign='right';ctx.font='bold 18px Arial';ctx.fillStyle='#ffdb9c';
-    ctx.fillText(segment>=3?'STAGE EXIT →':'GO →',W-35,H-27);
+    const pulse = goPulse ? 10*Math.sin(goPulse*.18) : 0;
+    ctx.fillStyle='#27121bea';ctx.fillRect(W-174,ground+36,142,46);
+    ctx.strokeStyle='#f1bc73';ctx.strokeRect(W-174,ground+36,142,46);
+    ctx.textAlign='center';ctx.font='900 27px Arial';ctx.fillStyle='#ffdb9c';
+    ctx.fillText('GO →',W-103+pulse,ground+68);
   }
 }
 
