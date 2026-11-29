@@ -83,7 +83,7 @@ const bossMoves=moves.map((m,i)=>({...m,name:['Bênção forte','Chapa baixa','M
 buildFighterMoves(moves,bossMoves);
 connectExclusiveSpecials();
 connectEightFighters();
-rangerSurvival.install(moves);
+// Ranger Survival uses Mestre Curtis's registered kit.
 
 const LUA_ID=4;
 const luaFrontKick=characterMoves[LUA_ID][0];
@@ -418,7 +418,7 @@ function connected(){
  catch{return [];}
 }
 function choose(){stopResultSound();if(!loaded){$('#padhelp').textContent='Loading fighter artwork…';return}if(mode===rangerSurvival.mode&&!rangerSurvival.loaded()){
- $('#padhelp').textContent=rangerSurvival.failed()?'Putty Patroller artwork could not load. Reload the page to retry.':'Loading Putty Patroller artwork…';
+ $('#padhelp').textContent=rangerSurvival.failed()?'Mestre Curtis artwork could not load. Reload the page to retry.':'Loading Mestre Curtis artwork…';
  return;
  }if(mode==='track'){
  if(typeof trackArt==='undefined'||!trackArt.ready()){
@@ -481,7 +481,7 @@ function updatePick(){
  $$('.fightercard').forEach((b,i)=>{b.style.order=String(allowed.indexOf(playableIds[i]));b.hidden=!allowed.includes(playableIds[i]);b.style.display=b.hidden?'none':'';b.classList.toggle('active',playableIds[i]===pick);});
  $('#confirm').textContent='A · ENTER THE RODA';
  const formatHint=$('#pick-format');if(formatHint)formatHint.textContent=survival
-  ?rangerSurvival.rewardText+' per patroller · '+rangerSurvival.money(rangerSurvival.balance(pick))+' banked · Ranger Power carries over'
+  ?rangerSurvival.rewardText+' per sparring bout · '+rangerSurvival.money(rangerSurvival.balance(pick))+' banked · Ranger Power carries over'
   :'LB · One round   /   RB · Best of five   ·   '+formatLabel();
 }
 function confirmPick(){
@@ -532,7 +532,7 @@ function startRound(newBout=round===1){
  players[1].whiteUniform=chosen[0]===HEATHER_ID&&chosen[1]===HEATHER_ID&&!heatherWhiteSelected;
  if(mode===cinzaRewards.versus)players.forEach((p,side)=>Object.assign(p,cinzaRewards.kit[side]));
  timer=survival?Infinity:ROUND_SECONDS;endWait=0;matchWinner=-1;matchOver=false;freeze=0;particles=[];inputs=[];
- scene='fight';show(null);announcement=survival?'PUTTY PATROL · WAVE '+rangerSurvival.wave:mode==='training'?'TRAINING ROOM':round===1?'ENTER THE RODA':roundLabel();
+ scene='fight';show(null);announcement=survival?'MESTRE CURTIS · SPARRING WAVE '+rangerSurvival.wave:mode==='training'?'TRAINING ROOM':round===1?'ENTER THE RODA':roundLabel();
  if(newBout&&!survival&&mode!=='training')rodaAnnouncer.mark(fightName(players[0]),fightName(players[1]));
  introDuration=survival?75:mode==='training'?60:round===1?270:120;announceTime=introDuration;
  $('#sessionlabel').textContent=(survival?'RANGER SURVIVAL · WAVE '+rangerSurvival.wave:mode==='track'?trackLabel()+' · '+trackOpponent()[2]:mode===cinzaRewards.versus?'CAMPAIGN TWO · LOCAL VERSUS · BOUT '+(cinzaRewards.bout+1):mode==='coxa'?'COXA MODE · STAGE '+coxaRun.stage+'/20 · '+difficulty.toUpperCase():mode==='training'?'TRAINING':(arcadeAutoplay?'WATCH ARCADE ':'ARCADE ')+(arcadeIndex+1)+'/'+arcadeOrder.length+' · '+difficulty.toUpperCase())+' · '+stageNames[activeStage];
@@ -1085,7 +1085,6 @@ const fighterInkFilter = 'url("' + location.href.split('#')[0] + '#roda-fighter-
 // Dispatch alumni before the roster renderer and its character-specific wrappers.
 function drawCombatant(p){
  if(p.id===AMINA_ID){amina.draw(p);return;}
- if(p.id===rangerSurvival.enemy){rangerSurvival.draw(ctx,p);return;}
  if(p.id===CURTIS_ID){mestreCurtis.draw(p);return;}
  if(p.id===IDRIS_ID){idris.draw(p);return;}
  if(p.trackAthlete!==undefined){
