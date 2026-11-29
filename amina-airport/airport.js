@@ -28,11 +28,14 @@ const comics = [
 const normal = ['straight', 'low', 'high', 'vertical'];
 const crouch = ['down-a', 'hook', 'turning', 'down-y'];
 const combos = [['lb-straight', 'lb-high'], ['rb-straight', 'rb-high']];
+const flameChain = ['low', 'high'];
+const flameRecharge = 6;
+const flameFeet = [[143, -194], [166, -239]];
 const durations = { straight:.29, low:.31, high:.39, vertical:.42, 'down-a':.31, hook:.36, turning:.41, 'down-y':.37 };
 const names = ['a', 'b', 'x', 'y'];
 const keys = new Map(Object.entries({
   ArrowLeft:'left', ArrowRight:'right', ArrowDown:'down', KeyZ:'a', KeyX:'b', KeyC:'x', KeyV:'y',
-  KeyQ:'lb', KeyE:'rb', Enter:'confirm', Escape:'pause'
+  KeyQ:'lb', KeyE:'rb', KeyF:'flame', Enter:'confirm', Escape:'pause'
 }));
 const heldKeys = new Set();
 const touches = new Map();
@@ -44,7 +47,7 @@ let ready = false;
 let run;
 let best = 0;
 try { best = Number(localStorage.getItem('amina-terminal3-best')) || 0; } catch {}
-const ui = Object.fromEntries(['hud','health','wave','egp','cleared','overlay','title','story','message','begin','touch','notice','audio'].map(id => [id, byId(id)]));
+const ui = Object.fromEntries(['hud','health','wave','egp','cleared','flame-status','overlay','title','story','message','begin','touch','notice','audio'].map(id => [id, byId(id)]));
 
 function image(src) {
   const asset = new Image();
@@ -253,7 +256,7 @@ function start() {
   run = {
     wave:0, cleared:0, egp:0, enemies:[], drops:[], effects:[], queued:0, spawnClock:0,
     breakClock:0, noticeClock:0, side:1, remaining:0, time:0, crouchPickupUsed:false,
-    player:{x:W/2, face:1, hp:100, steps:0, attack:null, stagger:0, finish:0, guard:0, rush:0, walking:false, crouched:false}
+    player:{x:W/2, face:1, hp:100, steps:0, attack:null, stagger:0, finish:0, guard:0, rush:0, flame:0, walking:false, crouched:false}
   };
   wakeSound();
   try { music.currentTime = 0; } catch {}
@@ -277,6 +280,7 @@ function nextWave() {
 
 function syncHud() {
   ui.health.value = run.player.hp;
+  syncFlame();
   ui.wave.textContent = String(run.wave).padStart(2, '0');
   ui.cleared.textContent = run.cleared;
   ui.egp.textContent = run.egp.toLocaleString('en-EG') + ' EGP';
@@ -358,6 +362,7 @@ function readPad() {
   const controller = Array.from(navigator.getGamepads?.() || []).find(Boolean);
   if (controller) {
     ['a','b','x','y','lb','rb'].forEach((action, i) => { if (controller.buttons[i]?.pressed) current.add(action); });
+    if (controller.buttons[7]?.pressed || controller.buttons[7]?.value > .55) current.add('flame');
     if (controller.buttons[9]?.pressed) current.add('pause');
     if (controller.buttons[13]?.pressed || controller.axes[1] > .55) current.add('down');
     if (controller.buttons[14]?.pressed || controller.axes[0] < -.45) current.add('left');
@@ -373,18 +378,30 @@ function isHeld(action) {
 }
 
 function beginAttack(action, direction, player) {
+  const flaming = action === 'flame';
   let chain;
-  if (action === 'lb' || action === 'rb') {
+  if (flaming) {
+    if (player.flame > 0) return;
+    player.flame = flameRecharge;
+    chain = flameChain;
+    syncFlame();
+  } else if (action === 'lb' || action === 'rb') {
     chain = combos[action === 'lb' ? 0 : 1];
   } else {
     const index = names.indexOf(action);
     chain = direction ? combos[direction < 0 ? 0 : 1] : [ (player.crouched ? crouch : normal)[index] ];
   }
   if (direction) player.face = direction;
-  player.attack = {chain, index:0, age:0, hit:false};
+  player.attack = {chain, index:0, age:0, hit:false, flaming};
   player.crouched = false;
   player.walking = false;
   combatSound(false);
+}
+
+function syncFlame() {
+  const remaining = Math.ceil(run.player.flame);
+  const label = remaining ? remaining + 's' : 'Ready';
+  if (ui['flame-status'].textContent !== label) ui['flame-status'].textContent = label;
 }
 
 function stepAttack(dt) {
@@ -400,12 +417,13 @@ function stepAttack(dt) {
     for (const mob of run.enemies) {
       const distance = (mob.x - p.x) * p.face;
       if (mob.hp <= 0 || distance < -16 || distance > (frame.reach + 11) * SCALE) continue;
-      mob.hp -= a.chain.length > 1 ? 12 : 18;
+      mob.hp -= a.flaming ? 18 : a.chain.length > 1 ? 12 : 18;
       mob.stun = .18;
       mob.windup = 0;
       mob.cooldown = .42;
-      mob.x = clamp(mob.x + p.face * 17, 55, W - 55);
-      spark(mob.x, FLOOR - 165, '#ffcc7e');
+      const push = a.flaming ? [10, 30][a.index] : 17;
+      mob.x = clamp(mob.x + p.face * push, 55, W - 55);
+      spark(mob.x, FLOOR - 165, a.flaming ? '#ff780f' : '#ffcc7e');
       connected = true;
       if (mob.hp <= 0) ko(mob);
     }
@@ -553,12 +571,16 @@ function update(dt) {
   }
   p.guard = Math.max(0, p.guard - dt);
   p.rush = Math.max(0, p.rush - dt);
+  if (p.flame > 0) {
+    p.flame = Math.max(0, p.flame - dt);
+    syncFlame();
+  }
   p.walking = false;
   if (p.stagger > 0) p.stagger -= dt;
   else if (p.attack) stepAttack(dt);
   else {
     const direction = Number(isHeld('right')) - Number(isHeld('left'));
-    const action = ['lb','rb',...names].find(key => pressed.has(key));
+    const action = ['flame','lb','rb',...names].find(key => pressed.has(key) && (key !== 'flame' || p.flame === 0));
     p.crouched = isHeld('down') && !direction;
     if (action) beginAttack(action, direction, p);
     else if (direction) {
@@ -608,6 +630,46 @@ function drawFrame(name, index, x, face, size = SCALE) {
   ctx.restore();
 }
 
+function drawKickFlame(player, attack, duration) {
+  const [x, y] = flameFeet[attack.index];
+  const sweep = clamp((attack.age / duration - .5) * 4, 0, 1);
+  ctx.save();
+  ctx.translate(player.x + x * player.face, FLOOR + y);
+  ctx.scale(player.face, 1);
+  ctx.globalCompositeOperation = 'screen';
+  ctx.globalAlpha = Math.sin((.16 + .68 * sweep) * Math.PI);
+  const gradient = ctx.createRadialGradient(12, -7, 2, 12, -7, 86);
+  gradient.addColorStop(0, '#fff3ae');
+  gradient.addColorStop(.18, '#ffba34');
+  gradient.addColorStop(.52, '#f44b14');
+  gradient.addColorStop(1, '#ed210000');
+  ctx.fillStyle = gradient;
+  ctx.fillRect(-76, -98, 178, 178);
+
+  for (let i = 0; i < 5; i++) {
+    const tail = 42 + i * 9;
+    const drift = Math.sin(sweep * 8 + i * 2) * 8;
+    const height = 12 + i * 11;
+    ctx.fillStyle = ['#fff4c2','#ffd466','#ffa018','#f85a0a','#cc2809'][i];
+    ctx.beginPath();
+    ctx.moveTo(-tail, height * .8);
+    ctx.bezierCurveTo(-15, height, 6, 17 - i * 4, 38 + drift, -10 - height);
+    ctx.quadraticCurveTo(28, 10 + i * 2, 13, 15 + i * 4);
+    ctx.quadraticCurveTo(-18, height * 1.6, -tail, height * .8);
+    ctx.fill();
+  }
+
+  for (let i = 0; i < 9; i++) {
+    const progress = (sweep + i * .18) % 1;
+    ctx.globalAlpha = .82 * (1 - progress);
+    ctx.fillStyle = i % 2 ? '#ffd175' : '#ff731c';
+    ctx.beginPath();
+    ctx.arc(-28 + progress * 120, 16 - progress * (55 + i * 4), 2.6 * (1 - progress) + .8, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.restore();
+}
+
 function drawPlayer(p) {
   shadow(p.x, 63);
   if (p.guard > 0 || p.rush > 0) {
@@ -626,7 +688,9 @@ function drawPlayer(p) {
     const name = a.chain[a.index];
     const duration = (durations[name] || .33) * (p.rush > 0 ? .78 : 1);
     const last = frames[name].rects.length - 1;
-    drawFrame(name, Math.min(last, Math.floor((a.age / duration) * (last + 1))), p.x, p.face);
+    const step = Math.min(last, Math.floor((a.age / duration) * (last + 1)));
+    if (a.flaming && step === frames[name].contact) drawKickFlame(p, a, duration);
+    drawFrame(name, step, p.x, p.face);
   } else if (p.walking && walk.naturalWidth) {
     const index = Math.floor(p.steps / 16) % 8;
     ctx.save();

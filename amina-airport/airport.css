@@ -68,3 +68,7 @@ progress::-moz-progress-bar{background:#f49d60}
 .cabinet:fullscreen canvas{width:min(100vw,calc((100vh - 120px)*1280/660));max-height:100%;object-fit:contain}
 
 @media(max-width:650px){.arena-bar{padding:0 6px;letter-spacing:.03em}.arena-bar button{padding:5px}}
+
+.flame-meter strong,.touch .flame-key{color:#ffb175}
+.touch .flame-key{border-color:#b85d35}
+@media(max-width:390px){.touch,.touch div{gap:4px}.touch button{min-width:32px;padding:4px}}
