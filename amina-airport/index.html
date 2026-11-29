@@ -6,17 +6,19 @@
 <meta name="theme-color" content="#101a1c">
 <meta name="description" content="An endless RODA airport survival campaign starring Amina Djinn.">
 <title>Amina Djinn · Terminal 3</title>
-<link rel="stylesheet" href="airport.css?v=1">
+<link rel="stylesheet" href="airport.css?v=2">
 <script defer src="../roda-amina/frames.js?v=amina-movement"></script>
-<script defer src="airport.js?v=2"></script>
+<script defer src="airport.js?v=3"></script>
 </head>
 <body>
 <main>
   <header class="mast">
     <div><p class="eyebrow">RODA / CAIRO INTERNATIONAL</p><h1>Terminal <em>3</em></h1></div>
-    <nav aria-label="Game options"><button id="audio" aria-pressed="false">Sound on</button><a href="Amina-Terminal-3-Offline.zip" download>Download offline game</a><a href="../capoeira-angola-game.html">RODA Arcade</a></nav>
+    <nav aria-label="Game options"><a href="Amina-Terminal-3-Offline.zip" download>Download offline game</a><a href="../capoeira-angola-game.html">RODA Arcade</a></nav>
   </header>
-  <div class="cabinet">
+  <div class="cabinet" id="cabinet">
+    <div class="arena-bar"><span>CAIRO INTERNATIONAL · TERMINAL 3</span><div class="arena-controls"><button id="audio" aria-pressed="false">Enable audio</button><button id="fullscreen" hidden>Fullscreen</button></div></div>
+    <p id="audio-status" role="status" hidden>Click Enable audio to start the stage music.</p>
     <div class="hud" id="hud" hidden>
       <div class="health"><span>Amina Djinn</span><progress id="health" aria-label="Health" max="100" value="100"></progress></div>
       <div><span>Wave</span><strong id="wave">01</strong></div>
@@ -25,7 +27,7 @@
       <button id="pause" aria-label="Pause game">Pause</button>
     </div>
     <section class="screen" aria-label="Airport campaign">
-      <canvas id="field" width="1200" height="610" aria-label="Amina’s airport fight"></canvas>
+      <canvas id="field" width="1280" height="660" aria-label="Amina’s airport fight"></canvas>
       <div class="overlay" id="overlay">
         <div class="title-card" id="title">
           <p class="eyebrow">AMINA DJINN / SURVIVAL CAMPAIGN</p>
@@ -55,7 +57,7 @@
   <footer class="instructions">
     <p><b>Move</b> ← → / D-pad or left stick <b>Crouch</b> ↓ (hold for four low kicks) <b>Kick</b> Z X C V / A B X Y</p>
     <p><b>Two-hit kick</b> Hold ← or → while attacking, or press Q / E or LB / RB. <b>Pause</b> Esc / Start</p>
-    <p><b>Pickups</b> Walk over a drink, guard boost, or quick-kick boost to use it.</p>
+    <p><b>Pickups</b> Crouch to collect the nearest available power-up. You can also walk over it.</p>
   </footer>
 </main>
 </body>

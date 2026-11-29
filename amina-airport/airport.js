@@ -5,7 +5,7 @@ const field = byId('field');
 const ctx = field.getContext('2d');
 const W = field.width;
 const H = field.height;
-const FLOOR = 530;
+const FLOOR = 575;
 const SCALE = .79;
 const STEP = 1 / 120;
 const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
@@ -58,22 +58,54 @@ const frames = Object.fromEntries([...normal, ...crouch, ...combos.flat(), 'idle
   name, { ...aminaFrames[name], image: image('../roda-amina/' + aminaFrames[name].file) }
 ]));
 const art = Array.from({length:6}, (_, i) => image('comic-' + (i + 1) + '.webp'));
-const music = new Audio('../roda-amina/stage-music.mp3');
+const audioFile = name => name + '.mp3';
+const music = new Audio(audioFile('stage-music'));
 music.loop = true;
-music.volume = .48;
-music.preload = 'none';
+music.volume = .72;
+music.preload = 'auto';
 let audioEnabled = true;
+let musicBlocked = false;
 let audioContext;
+let effectsMix;
+let noiseBuffer;
+const combatSamples = {};
 
-function wakeSound() {
-  if (!audioEnabled) return;
-  const AudioAPI = window.AudioContext || window.webkitAudioContext;
-  if (!AudioAPI) return;
-  audioContext ??= new AudioAPI();
-  if (audioContext.state === 'suspended') audioContext.resume().catch(() => {});
+function paintAudio() {
+  const unlocked = audioEnabled && audioContext?.state === 'running' && !musicBlocked;
+  ui.audio.textContent = unlocked ? 'Mute audio' : 'Enable audio';
+  ui.audio.setAttribute('aria-pressed', String(unlocked));
+  byId('audio-status').hidden = !audioEnabled || !musicBlocked || state !== 'play';
 }
 
-function sound(pitches, type = 'triangle', gain = .12) {
+function wakeSound() {
+  if (!audioEnabled || navigator.userActivation?.hasBeenActive === false) return;
+  const AudioAPI = window.AudioContext || window.webkitAudioContext;
+  if (!AudioAPI) return;
+  if (!audioContext) {
+    audioContext = new AudioAPI();
+    effectsMix = audioContext.createGain();
+    effectsMix.connect(audioContext.destination);
+    noiseBuffer = audioContext.createBuffer(1, Math.ceil(audioContext.sampleRate * .18), audioContext.sampleRate);
+    for (const name of ['strike', 'fall']) {
+      fetch(audioFile(name))
+        .then(response => {
+          if (!response.ok) throw new Error('Could not load ' + name);
+          return response.arrayBuffer();
+        })
+        .then(bytes => audioContext.decodeAudioData(bytes))
+        .then(buffer => { combatSamples[name] = buffer; })
+        .catch(error => console.warn(error));
+    }
+    const samples = noiseBuffer.getChannelData(0);
+    for (let i = 0; i < samples.length; i++) samples[i] = Math.random() * 2 - 1;
+    audioContext.onstatechange = paintAudio;
+  }
+  effectsMix.gain.value = 1;
+  if (audioContext.state !== 'running') audioContext.resume().catch(paintAudio);
+  paintAudio();
+}
+
+function sound(pitches, type = 'triangle', gain = .17) {
   if (!audioEnabled || audioContext?.state !== 'running') return;
   pitches.forEach((pitch, i) => {
     const at = audioContext.currentTime + i * .09;
@@ -84,24 +116,88 @@ function sound(pitches, type = 'triangle', gain = .12) {
     tone.frequency.exponentialRampToValueAtTime(pitch * .68, at + .10);
     envelope.gain.setValueAtTime(gain, at);
     envelope.gain.exponentialRampToValueAtTime(.001, at + .15);
-    tone.connect(envelope).connect(audioContext.destination);
+    tone.connect(envelope).connect(effectsMix);
     tone.start(at);
     tone.stop(at + .16);
   });
 }
 
+function playCombatSample(name, gain, delay = 0) {
+  if (!audioEnabled || audioContext?.state !== 'running' || !combatSamples[name]) return false;
+  const source = audioContext.createBufferSource();
+  const volume = audioContext.createGain();
+  source.buffer = combatSamples[name];
+  volume.gain.value = gain;
+  source.connect(volume).connect(effectsMix);
+  source.start(audioContext.currentTime + delay);
+  return true;
+}
+
+function combatSound(impact) {
+  if (impact && playCombatSample('strike', .82)) return;
+  if (!audioEnabled || audioContext?.state !== 'running') return;
+  const at = audioContext.currentTime;
+  const length = impact ? .09 : .17;
+  const noise = audioContext.createBufferSource();
+  const filter = audioContext.createBiquadFilter();
+  const envelope = audioContext.createGain();
+  noise.buffer = noiseBuffer;
+  filter.type = 'bandpass';
+  filter.Q.value = impact ? .65 : .9;
+  filter.frequency.setValueAtTime(impact ? 1250 : 2150, at);
+  filter.frequency.exponentialRampToValueAtTime(impact ? 270 : 650, at + length);
+  envelope.gain.setValueAtTime(.001, at);
+  envelope.gain.exponentialRampToValueAtTime(impact ? .48 : .24, at + .012);
+  envelope.gain.exponentialRampToValueAtTime(.001, at + length);
+  noise.connect(filter).connect(envelope).connect(effectsMix);
+  noise.start(at);
+  noise.stop(at + length);
+  if (impact) sound([116], 'triangle', .28);
+}
+
 function syncMusic() {
-  if (audioEnabled && state === 'play') music.play().catch(() => {});
-  else music.pause();
+  if (!audioEnabled || state !== 'play') {
+    music.pause();
+    paintAudio();
+    return;
+  }
+  if (!music.paused) return;
+  music.play().then(() => {
+    musicBlocked = false;
+    paintAudio();
+  }).catch(error => {
+    if (error.name === 'AbortError' || !audioEnabled || state !== 'play') return;
+    musicBlocked = true;
+    paintAudio();
+  });
 }
 
 ui.audio.onclick = () => {
-  audioEnabled = !audioEnabled;
-  ui.audio.textContent = audioEnabled ? 'Sound on' : 'Sound off';
-  ui.audio.setAttribute('aria-pressed', String(!audioEnabled));
-  wakeSound();
+  if (audioEnabled && audioContext?.state === 'running' && !musicBlocked) {
+    audioEnabled = false;
+    effectsMix.gain.value = 0;
+  } else {
+    audioEnabled = true;
+    wakeSound();
+    if (audioContext?.state === 'running') sound([460,620]);
+    else audioContext?.resume().then(() => sound([460,620])).catch(paintAudio);
+  }
   syncMusic();
+  paintAudio();
 };
+
+const fullscreen = byId('fullscreen');
+const cabinet = byId('cabinet');
+if (typeof cabinet.requestFullscreen === 'function' && document.fullscreenEnabled) {
+  fullscreen.hidden = false;
+  fullscreen.onclick = () => {
+    const change = document.fullscreenElement ? document.exitFullscreen() : cabinet.requestFullscreen();
+    change.catch(() => {});
+  };
+  document.addEventListener('fullscreenchange', () => {
+    fullscreen.textContent = document.fullscreenElement === cabinet ? 'Exit fullscreen' : 'Fullscreen';
+  });
+}
 
 function setScreen(next) {
   state = next;
@@ -156,7 +252,7 @@ function goBack() {
 function start() {
   run = {
     wave:0, cleared:0, egp:0, enemies:[], drops:[], effects:[], queued:0, spawnClock:0,
-    breakClock:0, noticeClock:0, side:1, remaining:0, time:0,
+    breakClock:0, noticeClock:0, side:1, remaining:0, time:0, crouchPickupUsed:false,
     player:{x:W/2, face:1, hp:100, steps:0, attack:null, stagger:0, finish:0, guard:0, rush:0, walking:false, crouched:false}
   };
   wakeSound();
@@ -230,8 +326,10 @@ function press(action) {
     if (state === 'paused' || state === 'over') return byId('retry').click();
   }
   if (state === 'play') {
-    wakeSound();
-    syncMusic();
+    if (audioEnabled && (musicBlocked || audioContext?.state !== 'running')) {
+      wakeSound();
+      if (navigator.userActivation?.hasBeenActive !== false) syncMusic();
+    }
     pressed.add(action);
   }
 }
@@ -286,7 +384,7 @@ function beginAttack(action, direction, player) {
   player.attack = {chain, index:0, age:0, hit:false};
   player.crouched = false;
   player.walking = false;
-  sound([165], 'sine', .11);
+  combatSound(false);
 }
 
 function stepAttack(dt) {
@@ -298,6 +396,7 @@ function stepAttack(dt) {
   a.age += dt;
   if (!a.hit && a.age >= duration * frame.contact / frame.rects.length) {
     a.hit = true;
+    let connected = false;
     for (const mob of run.enemies) {
       const distance = (mob.x - p.x) * p.face;
       if (mob.hp <= 0 || distance < -16 || distance > (frame.reach + 11) * SCALE) continue;
@@ -306,17 +405,18 @@ function stepAttack(dt) {
       mob.windup = 0;
       mob.cooldown = .42;
       mob.x = clamp(mob.x + p.face * 17, 55, W - 55);
-      spark(mob.x, 365, '#ffcc7e');
-      sound([83], 'square', .075);
+      spark(mob.x, FLOOR - 165, '#ffcc7e');
+      connected = true;
       if (mob.hp <= 0) ko(mob);
     }
+    if (connected) combatSound(true);
   }
   if (a.age >= duration) {
     if (++a.index >= a.chain.length) p.attack = null;
     else {
       a.age = 0;
       a.hit = false;
-      sound([193], 'sine', .12);
+      combatSound(false);
     }
   }
 }
@@ -327,6 +427,7 @@ function spark(x, y, color) {
 
 function ko(mob) {
   mob.fade = .43;
+  playCombatSample('fall', .8, .15);
   run.cleared++;
   run.remaining--;
   run.egp += mob.kind === 3 ? 35 : 20;
@@ -355,7 +456,7 @@ function hurt(mob) {
   const p = run.player;
   if (p.stagger > 0) return;
   if (p.guard > 0) {
-    spark(p.x, 362, '#a7f3ff');
+    spark(p.x, FLOOR - 168, '#a7f3ff');
     sound([250], 'sine');
     return;
   }
@@ -365,8 +466,9 @@ function hurt(mob) {
   p.walking = false;
   p.crouched = false;
   p.x = clamp(p.x + mob.face * 24, 60, W - 60);
-  spark(p.x, 365, '#ff624f');
-  sound([62], 'square', .12);
+  spark(p.x, FLOOR - 165, '#ff624f');
+  combatSound(true);
+  if (p.hp === 0) playCombatSample('fall', .9, .24);
   syncHud();
 }
 function moveMob(mob, dt, others) {
@@ -384,6 +486,7 @@ function moveMob(mob, dt, others) {
       mob.cooldown = mob.kind === 3 ? .65 : .85;
       const forwardDistance = (p.x - mob.x) * mob.face;
       if (forwardDistance >= -12 && forwardDistance <= (mob.kind === 3 ? 145 : 115)) hurt(mob);
+      else combatSound(false);
     }
     return;
   }
@@ -403,20 +506,35 @@ function moveMob(mob, dt, others) {
 
 function collect(dt) {
   const p = run.player;
+  if (!isHeld('down')) run.crouchPickupUsed = false;
+  let crouchPickup;
+  let nearest = Infinity;
   for (const drop of run.drops) {
     drop.life -= dt;
     drop.delay -= dt;
-    if (drop.delay > 0 || Math.abs(p.x - drop.x) > 49) continue;
-    if (drop.kind === 'drink' && p.hp >= 100) continue;
-    drop.life = 0;
-    if (drop.kind === 'drink') p.hp = Math.min(100, p.hp + 30);
-    if (drop.kind === 'guard') p.guard = 8;
-    if (drop.kind === 'rush') p.rush = 9;
-    banner({drink:'Drink · health restored', guard:'Guard · 8 seconds', rush:'Quick kicks · 9 seconds'}[drop.kind]);
-    syncHud();
-    sound([450, 620, 820], 'sine');
+    if (drop.life <= 0 || drop.delay > 0 || (drop.kind === 'drink' && p.hp >= 100)) continue;
+    const distance = Math.abs(p.x - drop.x);
+    if (distance <= 49) applyPickup(drop, p);
+    else if (p.crouched && !run.crouchPickupUsed && distance < nearest) {
+      nearest = distance;
+      crouchPickup = drop;
+    }
+  }
+  if (crouchPickup) {
+    run.crouchPickupUsed = true;
+    applyPickup(crouchPickup, p);
   }
   run.drops = run.drops.filter(drop => drop.life > 0);
+}
+
+function applyPickup(drop, player) {
+  drop.life = 0;
+  if (drop.kind === 'drink') player.hp = Math.min(100, player.hp + 30);
+  if (drop.kind === 'guard') player.guard = 8;
+  if (drop.kind === 'rush') player.rush = 9;
+  banner({drink:'Drink · health restored', guard:'Guard · 8 seconds', rush:'Quick kicks · 9 seconds'}[drop.kind]);
+  syncHud();
+  sound([450, 620, 820], 'sine');
 }
 
 function update(dt) {
