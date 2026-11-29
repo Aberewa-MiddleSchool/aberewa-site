@@ -458,7 +458,7 @@ function updatePick(){
  $('#arenachoice').textContent=mode==='solo'?(campaignTwo?'A ÚLTIMA VOLTA · ':'ARCADE · ')+(campaignTwo?cinza.route(pick,false):buildCelinaArcadeOrder(pick,false)).length+' BOUTS · OPPONENT HOME ARENAS':'STAGE '+(stageChoice+1)+'/'+stageNames.length+' · '+stageNames[stageChoice]+' · LT / RT TO CHANGE';
  $('#nextarena').hidden=mode==='solo';
  $('#picklabel').textContent=mode===cinzaRewards.versus?'PLAYER '+(pickStage+1)+' · CHOOSE YOUR FIGHTER':arcadeAutoplay?'WATCH ARCADE · SELECT A FIGHTER':'SELECT YOUR FIGHTER';
- $('#fightername').textContent=roster[pick][0].toUpperCase();$('#fighterstyle').textContent=pick===AMINA_ID?'CAPOEIRA INTERNATIONAL · '+characterRank(pick):pick===CURTIS_ID?'CAPOEIRA ANGOLA · 3 HITS · NO POWER · '+characterRank(pick):pick===IDRIS_ID?'CAPOEIRA ANGOLA · RT POWER COMBO · '+characterRank(pick):characterRank(pick);
+ $('#fightername').textContent=roster[pick][0].toUpperCase();$('#fighterstyle').textContent=pick===AMINA_ID?'CAPOEIRA INTERNATIONAL · '+characterRank(pick):pick===CURTIS_ID?'CAPOEIRA ANGOLA · 3 HITS · NO POWER · '+mestreCurtis.revision+' · '+characterRank(pick):pick===IDRIS_ID?'CAPOEIRA ANGOLA · RT POWER COMBO · '+characterRank(pick):characterRank(pick);
  if(pauseSelection){
   $('#picklabel').textContent=mode===cinzaRewards.versus?'PLAYER '+(pickStage+1)+' · CHANGE FIGHTER':'CHANGE FIGHTER · RESTART CURRENT BOUT';
   $('#roda-player-name-wrap').style.display='none';
@@ -862,7 +862,7 @@ function blocksKick(defender,move){
 }
 
 function updateFighter(p,opp,s,dt){if(updateRoll(p,s,dt))return;if(mestreCurtis.planted(p)){p.vx=0;p.pushV=0;}if(p.fallSoundAt&&tick>=p.fallSoundAt){playSample('fall',.8);p.fallSoundAt=0}p.flash=Math.max(0,p.flash-dt);p.invuln=Math.max(0,p.invuln-dt);p.x=clamp(p.x+p.pushV*dt,100,1180);p.pushV*=Math.pow(.84,dt);if(p.down>0){p.down=Math.max(0,p.down-dt);p.attack=null;p.stun=0;p.block=false;advanceAir(p,dt);p.moveText=p.down<14?'RECOVERY':'KNOCKDOWN';if(p.down===0)p.invuln=12;return}p.comboTimer-=dt;if(p.comboTimer<=0)p.combo=0;p.meter=Math.min(100,p.meter+.045*dt);if(p.buffer){p.buffer.ttl-=dt;if(p.buffer.ttl<=0)p.buffer=null}if(p.stun>0){p.stun-=dt;p.block=p.guardStun===true;p.attack=null;p.moveText=p.guardStun?'BLOCK':'HIT';advanceAir(p,dt);return}p.guardStun=false;p.dir=opp.x>=p.x?1:-1;let up=!!s&&s.y<-.6;if(up&&!p.jumpHeld)p.jumpBuffer=9;p.jumpHeld=up;if(p.jumpBuffer>0)p.jumpBuffer-=dt;p.walk=s?.x||0;let stepStart=p.x;p.stepOffset=0;p.landing=Math.max(0,p.landing-dt);if(p.takeoff>0){p.takeoff-=dt;if(p.takeoff<=0){p.vy=14.8;p.y=1;p.crouch=false;p.block=false}}
-if(p.attack!==null){let base=moveFor(p,p.attack);p.at+=dt*aminaAbilities.tempo(p);let m=attackPhase(base,p.at);if(p.phase!==m.phase){p.phase=m.phase;p.hit=false;p.swingPlayed=false}let active=p.at>=m.start&&p.at<m.start+m.active;if(active&&!p.swingPlayed){p.swingPlayed=true;sfx('swing',m.rank)}
+if(p.attack!==null){let base=moveFor(p,p.attack);p.at+=dt*aminaAbilities.tempo(p);let m=p.id===CURTIS_ID?mestreCurtis.phaseAt(base,p.at):attackPhase(base,p.at);if(p.phase!==m.phase){p.phase=m.phase;p.hit=false;p.swingPlayed=false}let active=p.at>=m.start&&p.at<m.start+m.active;if(active&&!p.swingPlayed){p.swingPlayed=true;sfx('swing',m.rank)}
 if(p.y>0&&s){p.vx+=(s.x*fighterTraits[p.id].speed-p.vx)*.16;p.x+=p.vx*dt};if(p.y===0&&p.trackAthlete===undefined){if(base.hopDistance&&p.at-dt<base.start){
  const travelTime=Math.min(dt,base.start-(p.at-dt));
  p.x+=p.dir*base.hopDistance*travelTime/base.start;

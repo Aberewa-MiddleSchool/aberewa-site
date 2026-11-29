@@ -75,22 +75,35 @@ const mestreCurtis = (() => {
   function planted(p) {
     return p.id===CURTIS_ID && p.hp>0 && p.attack===null && !inJump(p) && !(p.rollTime>0) && !(p.down>0) && p.stun<=0;
   }
-  // Uniform scale across all poses. Constanca's painted standing height is about 321 pixels.
-  // Curtis's tallest painted pose is less than 512 source pixels.
-  const renderSize=320;
-  const renderScale=renderSize/460;
+  // Constant source-pixel scale, with each pose grounded at its painted sole/hand line.
+  // Constanca stands about 321px tall; even a full 512px Curtis cell is capped at 304px.
+  const renderSize=304;
+  const scale=renderSize/512;
+  const combatFloor=[486,485,489,479,485,488];
+  const rollFloor=[452,453,443,461,463,463];
+  function phaseAt(base,t) {
+    const elapsed=Math.max(0,t-base.start);
+    let offset=0,index=0;
+    while(index<base.phases.length-1 && elapsed>=offset+base.phases[index].frames) {
+      offset+=base.phases[index++].frames;
+    }
+    const phase=base.phases[index];
+    return {...base,...phase,phase:index,phaseFrame:elapsed-offset,
+      start:base.start+offset,active:phase.frames,end:index===base.phases.length-1?base.end:0};
+  }
   function draw(p) {
     let source=combat, pose=0, facing=p.dir;
     if(p.hp<=0||p.down>0)source=seated;
     else if(p.stun>0)pose=5;
     else if(p.rollTime>0) {
       source=rolls;
-      pose=Math.min(5,Math.floor((24-p.rollTime)/4));
-      facing=p.rollDirection || p.dir;
+      pose=Math.max(0,Math.min(5,Math.floor((24-p.rollTime)/4)));
+      facing=p.abimbolaRollFacing ?? p.dir;
+      if(p.rollDirection!==facing)pose=5-pose;
     } else if(p.attack!==null) {
       const attack=move(p.attack,p.attackCrouched);
       if(p.at>=attack.start&&p.at<attack.start+attack.active) {
-        pose=attackPhase(attack,p.at).clip;
+        pose=phaseAt(attack,p.at).clip;
       }
     } else if(p.crouch) pose=3;
     else if(inJump(p)) pose=1;
@@ -99,13 +112,18 @@ const mestreCurtis = (() => {
     ctx.save();
     ctx.fillStyle='#14191555';
     ctx.beginPath();
-    ctx.ellipse(p.x,591,48*renderScale,8*renderScale,0,0,Math.PI*2);
+    ctx.ellipse(p.x,591,35,6,0,0,Math.PI*2);
     ctx.fill();
     ctx.translate(p.x,590-p.y);
     ctx.scale(facing,1);
-    if(source===seated)ctx.drawImage(seated,-renderSize/2,-300*renderScale,renderSize,300*renderScale);
-    else ctx.drawImage(source,(pose%3)*512,Math.floor(pose/3)*512,512,512,-renderSize/2,-449*renderScale,renderSize,renderSize);
+    if(source===seated) {
+      const height=renderSize*seated.naturalHeight/seated.naturalWidth;
+      ctx.drawImage(seated,-renderSize/2,-height*1010/1024,renderSize,height);
+    } else {
+      const floor=(source===rolls?rollFloor:combatFloor)[pose];
+      ctx.drawImage(source,(pose%3)*512,Math.floor(pose/3)*512,512,512,-renderSize/2,-floor*scale,renderSize,renderSize);
+    }
     ctx.restore();
   }
-  return {ready,portrait,install,move,strike,face,draw,planted};
+  return {ready,portrait,install,move,strike,face,draw,planted,phaseAt,revision:'R3'};
 })();
