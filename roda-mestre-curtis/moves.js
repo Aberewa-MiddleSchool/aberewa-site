@@ -16,10 +16,10 @@ const combos = crouched => buttons.map((button, slot) => {
   };
 });
 const movement = [
-  {label:'Ready', length:45, sample() {}},
-  {label:'Esquiva', length:40, sample(player) { player.crouch = true; }},
+  {label:'Ginga', length:52, sample() {}},
+  {label:'Deep crouch', length:40, sample(player) { player.crouch = true; }},
   {label:'Guard', length:40, sample(player) { player.block = true; }},
-  {label:'Low guard', length:40, sample(player) { player.block = player.crouch = true; }},
+  {label:'Low guard', length:40, sample(player) { player.block = player.crouch = player.guardStun = true; }},
   {label:'Jump', length:38, sample(player, frame) {
     player.takeoff = frame < 4 ? 4-frame : 0;
     if (frame >= 4 && frame < 32) player.y = 85*Math.sin((frame-4)/28*Math.PI);
@@ -128,7 +128,7 @@ function playback(enabled) {
 mestreCurtis.ready.then(ok => {
   if (!ok) { label.textContent='Could not load the sprites. Reload to retry.';return; }
   for (const button of document.querySelectorAll('button')) button.disabled = false;
-  library.querySelector('button').click();
+  library.querySelector('[aria-label="Ginga"]').click();
   playback(playing);
   play.onclick = () => playback(!playing);
   replay.onclick = () => { time=0;playback(true);render(); };
