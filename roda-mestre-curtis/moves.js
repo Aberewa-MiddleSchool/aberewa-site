@@ -5,16 +5,17 @@ const ctx = canvas.getContext('2d');
 let tick = 0;
 
 const buttons = ['A', 'B', 'X', 'Y', 'LB', 'RB'];
-const combos = crouched => buttons.map((button, slot) => {
-  const combo = mestreCurtis.move(slot, crouched);
+function attackPreview(slot, crouched, label) {
+  const move = mestreCurtis.move(slot, crouched);
   return {
-    label: button,
-    name: (crouched ? 'Down + ' : '') + button,
-    description: combo.name,
-    length: combo.start + combo.active + combo.end,
+    label,
+    description: move.name,
+    length: move.start + move.active + move.end,
     sample(player, frame) { player.attack = slot; player.attackCrouched = crouched; player.at = frame; }
   };
-});
+}
+const standing = buttons.map((button, slot) => attackPreview(slot, false, button));
+const sweep = attackPreview(0, true, 'Down + any attack');
 const movement = [
   {label:'Ginga', length:52, sample() {}},
   {label:'Deep crouch', length:40, sample(player) { player.crouch = true; }},
@@ -89,7 +90,7 @@ function select(clip, button) {
   render();
 }
 for (const [title,clips] of [
-  ['Standing combos',combos(false)],['Crouching combos',combos(true)],
+  ['Standing combos',standing],['Crouching attack',[sweep]],
   ['Movement and guard',movement],['Hit and knockdown reactions',reactions]
 ]) {
   const group = document.createElement('section');
