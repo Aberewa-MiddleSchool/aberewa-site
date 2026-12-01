@@ -38,6 +38,7 @@ const TerminalStage = (() => {
     ctx.strokeStyle = '#685f48';
     ctx.strokeRect(x+.5,y+.5,231,62);
     ctx.fillStyle = '#dcd2a4';
+    ctx.textAlign = 'left';
     ctx.textBaseline = 'middle';
     ctx.font = 'bold 12px system-ui';
     ctx.fillText('TERMINAL 3   /   GATES 30–36',x+13,y+18);
