@@ -1,51 +1,42 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Aberewa Game Arcade — RODA</title>
-<meta name="description" content="Play RODA, Aberewa’s Capoeira Angola arcade fighting game.">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="theme-color" content="#101415">
+<title>Antoine Mason | Game Collection</title>
 <style>
-*{box-sizing:border-box}
-:root{color-scheme:dark}
-body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 60% 0%,#3a2338,#090a0d 65%);color:#f4e8ca;font-family:Georgia,serif}
-header,main,footer{width:min(1140px,calc(100% - 36px));margin:auto}
-header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:26px 0;border-bottom:1px solid #716343}
-.brand{font:bold 15px system-ui,sans-serif;letter-spacing:.2em;color:#ead7a5}
-header a,footer a{color:#ead7a5;text-decoration:none}header a:hover,footer a:hover{text-decoration:underline}
-.eyebrow{font:700 12px system-ui,sans-serif;letter-spacing:.2em;color:#d0ac74}
-h1{font-size:clamp(42px,8vw,95px);line-height:1.03;letter-spacing:-.03em;margin:18px 0}
-.intro{max-width:710px;color:#d5c9c1;line-height:1.6;font-size:18px}
-main{padding:62px 0 70px}
-.games{display:grid;grid-template-columns:minmax(0,1fr);max-width:600px;gap:23px;margin-top:40px}
-.game{position:relative;min-height:350px;border:1px solid #807150;border-radius:14px;padding:38px;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-end;overflow:hidden;box-shadow:0 15px 40px #0005}
-.game:before{content:'';position:absolute;inset:0;pointer-events:none;opacity:.85}
-.game>*{position:relative;z-index:1}
-.roda{background:linear-gradient(155deg,#273728,#0c1410 80%)}
-.roda:before{background:radial-gradient(ellipse at 75% 10%,#5b744b66,transparent 65%)}
-.game .number{position:absolute;right:30px;top:24px;opacity:.13;font:bold 110px Georgia,serif}
-.game h2{font-size:clamp(34px,5vw,57px);line-height:1.02;margin:0 0 9px;text-transform:uppercase}
-.game p{line-height:1.5;max-width:400px;margin:0 0 24px;color:#e4d7c6}
-.game a{background:#f2ce80;color:#160e0c;text-decoration:none;font:800 14px system-ui,sans-serif;padding:14px 24px;border-radius:5px}
-.game a:hover{background:#fff0b5}
-.game a:focus-visible,header a:focus-visible{outline:3px solid #fff;outline-offset:4px}
-.note{font:13px system-ui,sans-serif;color:#b8aea9;line-height:1.65;margin-top:27px}
-footer{padding:22px 0 30px;border-top:1px solid #5e5043;font:13px system-ui,sans-serif;color:#b8aea9}
-@media(max-width:760px){.games{grid-template-columns:1fr}.game{min-height:310px;padding:27px}main{padding-top:40px}}
+:root{color-scheme:dark;--bg:#101415;--paper:#f6f0e3;--muted:#babdb8;--line:#3a4240;--gold:#efc879;--green:#20392e;--blue:#242a43}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--paper);font:16px/1.6 system-ui,sans-serif}main,footer{width:min(1120px,calc(100% - 40px));margin:auto}header{padding:66px 0 34px;border-bottom:1px solid var(--line)}.kicker{font-size:12px;letter-spacing:.19em;text-transform:uppercase;font-weight:750;color:var(--gold)}h1,h2,h3{line-height:1.12;margin:0}h1{font:500 clamp(40px,7vw,74px)/1.04 Georgia,serif;letter-spacing:-.035em;margin:12px 0 20px}header p{max-width:660px;color:var(--muted);margin:0}.section-title{display:flex;align-items:baseline;justify-content:space-between;gap:16px;margin:42px 0 16px}.section-title h2{font:500 clamp(26px,4vw,38px)/1.2 Georgia,serif}.section-title span{color:var(--muted);font-size:13px}.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.card{display:flex;flex-direction:column;align-items:flex-start;min-height:245px;padding:26px;border:1px solid var(--line);border-radius:12px;background:linear-gradient(125deg,var(--green),#171e1b 82%)}.femur .card{background:linear-gradient(125deg,var(--blue),#191a22 82%)}.card h3{font:500 clamp(25px,3.1vw,32px)/1.15 Georgia,serif;margin:8px 0 12px}.card p{margin:0 0 18px;color:#d7d9d1;flex:1}.actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.play{display:inline-block;padding:10px 17px;background:var(--gold);color:#191b17;text-decoration:none;font-weight:750;border-radius:5px}.play:hover{background:#ffe1a2}.secondary{color:#f1d59e;text-underline-offset:3px}.secondary:hover{color:white}a:focus-visible,summary:focus-visible{outline:3px solid white;outline-offset:5px}.archive{border-top:1px solid var(--line);margin:36px 0;padding:22px 0}.archive summary{font-weight:700;color:var(--paper);cursor:pointer}.archive p{color:var(--muted)}.archive ul{padding-left:22px;color:#d6d8d3}.archive li{margin:6px 0}.archive code{font-size:12px;overflow-wrap:anywhere;color:#ddd9cc}footer{border-top:1px solid var(--line);padding:24px 0 42px;font-size:13px;color:var(--muted)}@media(max-width:660px){main,footer{width:calc(100% - 28px)}header{padding-top:38px}.cards{grid-template-columns:1fr}.card{min-height:210px;padding:22px}.section-title{align-items:flex-start;flex-direction:column;gap:5px}}
 </style>
 </head>
 <body>
-<header><span class="brand">ABEREWA · GAME ARCADE</span><a href="../">Aberewa home</a></header>
 <main>
-<div class="eyebrow">CAPOEIRA ANGOLA · RODA</div>
-<h1>Enter the<br>roda.</h1>
-<p class="intro">Play the RODA Capoeira Angola fighting game with an Xbox or compatible Logitech controller.</p>
-<div class="games">
-<section class="game roda"><span class="number">01</span>
-<div class="eyebrow">CAPOEIRA ANGOLA</div>
-<h2>RODA</h2><p>Fifteen fighters. Brazilian stages. A tournament to defend the studio.</p>
-<a href="../capoeira-angola-game.html">PLAY RODA</a>
-</section>
-</div>
-<p class="note">Controller-only gameplay: Xbox and compatible Logitech gamepads.</p>
-</main><footer>ABEREWA GAME ARCADE · <a href="../">School website</a></footer>
-</body></html>
+<header><div class="kicker">Personal game archive &middot; 2026</div><h1>Antoine Mason's<br>Game Collection</h1><p>A single home for the existing RODA and Femur games. Choose a title to open its existing game page. No new campaigns or expansions.</p></header>
+<section aria-labelledby="roda-title"><div class="section-title"><h2 id="roda-title">RODA</h2><span>Capoeira Angola collection</span></div>
+<div class="cards">
+<article class="card"><div class="kicker">Main arcade</div><h3>RODA: Capoeira Angola</h3><p>The Family Roda, Arcade, Campaign Two and the existing challenges and training modes. Select your mode in the game itself.</p><div class="actions"><a class="play" href="../capoeira-angola-game.html">Open RODA</a><a class="secondary" href="https://roda-angola-arcade.woodsystone14.chatgpt.site/">Alternate host</a></div></article>
+<article class="card"><div class="kicker">Standalone survival game</div><h3>Amina Djinn: Terminal 3</h3><p>The airport survival challenge, with its own game page and downloadable offline builds.</p><div class="actions"><a class="play" href="../amina-airport/">Open Terminal 3</a><a class="secondary" href="../amina-airport/RODA-Terminal-3-Offline-Update.zip" download>Offline update (ZIP)</a><a class="secondary" href="../amina-airport/Amina-Terminal-3-Offline.zip" download>Original offline ZIP</a></div></article>
+</div></section>
+<section class="femur" aria-labelledby="femur-title"><div class="section-title"><h2 id="femur-title">Femur</h2><span>The Forever Woman collection</span></div>
+<div class="cards">
+<article class="card"><div class="kicker">Game domain &middot; availability not checked</div><h3>The Forever Woman: Otherworld Trials of Femur</h3><p>The Femur game address retained from the latest deployment records. Includes the existing game modes when the latest edition is deployed.</p><div class="actions"><a class="play" href="https://game.circleofakkadiangoddesses.org/">Open game domain</a><a class="secondary" href="https://the-forever-woman-nightfall.woodsystone14.chatgpt.site/">Nightfall alternate host</a></div></article>
+<article class="card"><div class="kicker">Earlier web edition</div><h3>The Forever Woman: Fifty Gates</h3><p>The earlier Fifty Gates of the Black Sun web edition, with story, survival and training. This is a separate archived address, not a claim that the latest Femur update is installed there.</p><div class="actions"><a class="play" href="https://www.circleofakkadiangoddesses.org/forever-woman.html">Open Fifty Gates</a></div></article>
+</div></section>
+<details class="archive"><summary>Preserved offline editions &mdash; not yet hosted here</summary><p>These builds have been identified in the creator's private file library. They are catalogued here for preservation; no public downloads or separate web deployment are claimed.</p><ul>
+<li>RODA Campaign Two browser edition &mdash; <code>RODA-Campaign-2-Browser.zip</code></li>
+<li>RODA Campaign Two Windows edition &mdash; <code>RODA-Campaign-2-Offline-Windows.zip</code></li>
+<li>Femur: Otherworld Trials &mdash; <code>Femur-Otherworld-Trials-Offline.zip</code></li>
+<li>Femur: Otherworld Trials, Story Edition &mdash; <code>Femur-Otherworld-Trials-Story-Edition.zip</code></li>
+<li>Femur: 25-Gate Comic Game &mdash; <code>Femur-25-Gate-Comic-Game.zip</code></li>
+<li>Femur: Alternate Moves &mdash; <code>Femur-Alternate-Moves-Offline.zip</code></li>
+<li>The Forever Woman: Akkadian Gates browser edition &mdash; <code>TFW_Offline_Browser_Akkadian_Gates_2026-11-29.zip</code></li>
+<li>The Forever Woman: Endless Sunlit Yard &mdash; <code>TFW_Offline_Sunlit_Yard_Whip_Charm_2026-11-29.zip</code></li>
+<li>The Forever Woman: latest Femur reaction build &mdash; <code>TFW_Offline_Femur_Reactions.zip</code></li>
+<li>The Forever Woman: offline master &mdash; <code>The-Forever-Women-Offline-Master.zip</code></li>
+</ul></details>
+</main>
+<footer>Original game projects by Antoine Mason &middot; 2026. Preservation and repairs only. This page is accessible by its direct address; individual games may have their own host access requirements.</footer>
+</body>
+</html>
