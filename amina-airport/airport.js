@@ -41,6 +41,17 @@ const keys = new Map(Object.entries({
 }));
 const heldKeys = new Set();
 const touches = new Map();
+const touchMedia=window.matchMedia('(any-pointer: coarse)');
+let touchPreference='auto';
+try{const saved=localStorage.getItem('amina-terminal3-touch-v1');if(saved==='on'||saved==='off')touchPreference=saved;}catch{}
+function touchEnabled(){return touchPreference==='on'||(touchPreference==='auto'&&(touchMedia.matches||navigator.maxTouchPoints>0));}
+function syncTouchControls(){
+  const enabled=touchEnabled();
+  byId('touch').hidden=state!=='play'||!enabled;
+  const button=byId('touch-toggle');button.setAttribute('aria-pressed',String(enabled));button.textContent=enabled?'Touch: On':'Touch: Off';
+  if(!enabled){touches.clear();for(const b of byId('touch').querySelectorAll('[data-hold]'))b.classList.remove('held');}
+}
+function clearHeldInput(){heldKeys.clear();touches.clear();pressed.clear();for(const b of byId('touch').querySelectorAll('[data-hold]'))b.classList.remove('held');}
 const pressed = new Set();
 let pad = new Set();
 let state = 'title';
@@ -540,13 +551,12 @@ function setScreen(next) {
   byId('live-stats').hidden = next !== 'play';
   byId('speed-panel').hidden = next !== 'play';
   ui.hud.hidden = next === 'title' || next === 'story';
-  ui.touch.hidden = next !== 'play';
+  syncTouchControls();
   ui.notice.hidden = true;
   syncDifficultyControls();
   syncBossHud();
   if (next !== 'play') {
-    heldKeys.clear();
-    touches.clear();
+    clearHeldInput();
   } else {
     field.focus({preventScroll:true});
   }
@@ -762,8 +772,11 @@ byId('menu').onclick = goBack;
 for(const btn of document.querySelectorAll('[data-difficulty]'))btn.onclick=()=>chooseDifficulty(btn.dataset.difficulty);
 syncDifficultyControls();
 field.tabIndex = -1;
-window.addEventListener('blur', () => { heldKeys.clear(); touches.clear(); });
-document.addEventListener('visibilitychange', () => { if (document.hidden && state === 'play') pause(); });
+byId('touch-toggle').onclick=()=>{touchPreference=touchEnabled()?'off':'on';try{localStorage.setItem('amina-terminal3-touch-v1',touchPreference);}catch{}syncTouchControls();};
+touchMedia.addEventListener?.('change',syncTouchControls);
+syncTouchControls();
+window.addEventListener('blur',clearHeldInput);
+document.addEventListener('visibilitychange', () => { if(document.hidden){clearHeldInput();if(state==='play')pause();} });
 
 function press(action) {
   if(state==='review'&&run.review?.question&&run.review.question.response===undefined){
@@ -796,21 +809,26 @@ window.addEventListener('keydown', event => {
   if (!event.repeat) press(action);
 });
 window.addEventListener('keyup', event => heldKeys.delete(keys.get(event.code)));
-for (const button of ui.touch.querySelectorAll('button')) {
+for (const button of ui.touch.querySelectorAll('[data-hold]')) {
+  const action=button.dataset.hold;
   button.addEventListener('pointerdown', event => {
+    if(state!=='play'||(event.pointerType==='mouse'&&event.button!==0))return;
     event.preventDefault();
-    button.setPointerCapture(event.pointerId);
-    touches.set(event.pointerId, button.dataset.hold);
-    press(button.dataset.hold);
+    try{button.setPointerCapture(event.pointerId);}catch{}
+    touches.set(event.pointerId,action);
+    button.classList.add('held');
+    press(action);
   });
-  for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) {
-    button.addEventListener(type, event => touches.delete(event.pointerId));
-  }
+  const release=event=>{touches.delete(event.pointerId);if(!Array.from(touches.values()).includes(action))button.classList.remove('held');};
+  for (const type of ['pointerup','pointercancel','lostpointercapture'])button.addEventListener(type,release);
+  button.addEventListener('click',event=>{if(event.detail===0&&state==='play')press(action);});
+  button.addEventListener('contextmenu',event=>event.preventDefault());
 }
 
 function readPad() {
   const current = new Set();
-  const controller = Array.from(navigator.getGamepads?.() || []).find(Boolean);
+  let controller;
+  try{const connected=Array.from(navigator.getGamepads?.()||[]).filter(p=>p&&p.connected!==false);controller=connected.find(p=>p.mapping==='standard')||connected[0];}catch{}
   if (controller) {
     ['a','b','x','y','lb','rb'].forEach((action, i) => { if (controller.buttons[i]?.pressed) current.add(action); });
     if (controller.buttons[7]?.pressed || controller.buttons[7]?.value > .55) current.add('flame');
@@ -821,7 +839,7 @@ function readPad() {
   }
   const previous = pad;
   pad = current;
-  for (const action of current) if (!previous.has(action)) press(action);
+  for (const action of current) if (!previous.has(action)) {const before=state;press(action);if(state!==before)break;}
 }
 
 function isHeld(action) {

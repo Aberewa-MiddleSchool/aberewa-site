@@ -44,7 +44,7 @@ progress::-moz-progress-bar{background:#f49d60}
 .touch{justify-content:space-between;background:#121f22;padding:9px}
 .touch button{min-width:38px;touch-action:none;user-select:none;padding:7px}
 [hidden]{display:none!important}
-@media(pointer:fine){.touch{display:none}}
+/* Touch visibility is controlled independently of controller and keyboard input. */
 @media(max-width:650px){
  .mast nav{gap:5px;font-size:.8rem}
  .mast .eyebrow,.hud span{font-size:.68rem;letter-spacing:.06em}
@@ -98,3 +98,9 @@ progress::-moz-progress-bar{background:#f49d60}
 
 /* Algebra checkpoint and local Word report */
 .live-stats .data-export{pointer-events:auto;display:block;width:100%;margin-top:4px;font-size:inherit;padding:4px 2px;white-space:normal;line-height:1.15}.wave-review input{max-width:100%;padding:6px;background:#102024;color:#fff;border:1px solid var(--edge);border-radius:4px}.wave-review button:disabled{opacity:.5;cursor:not-allowed}#checkpoint-feedback{min-height:1.4em}
+
+/* Responsive, multi-touch controls; keep all buttons in reach even on narrow phones. */
+.touch{gap:8px;align-items:center;flex-wrap:wrap;justify-content:space-between;touch-action:none;-webkit-user-select:none;user-select:none;flex-shrink:0}.touch div{display:grid;gap:5px}.touch .touch-move{grid-template-columns:repeat(3,minmax(42px,1fr));flex:0 1 180px}.touch .touch-attacks{grid-template-columns:repeat(7,minmax(42px,1fr));flex:0 1 420px}.touch button{min-width:0;min-height:48px;padding:5px;font-weight:800;touch-action:none;-webkit-touch-callout:none}.touch button.held,.touch button:active{background:#ffc676;color:#20130d;border-color:#ffc676}.arena-bar{flex-wrap:wrap;gap:4px}.arena-controls{flex-wrap:wrap;max-width:100%}
+@media(max-width:720px){.touch .touch-attacks{grid-template-columns:repeat(4,minmax(42px,1fr));flex:1 1 185px}.touch .touch-move{flex:0 1 145px}.touch button{min-height:44px}.hud{flex-wrap:wrap}.arena-controls button{font-size:12px}}
+@media(max-width:400px){.touch .touch-move,.touch .touch-attacks{flex:1 1 100%}.touch .touch-attacks{grid-template-columns:repeat(4,minmax(42px,1fr))}.touch button{min-height:44px}}
+@media(orientation:landscape) and (max-height:550px){.cabinet:fullscreen .touch{padding:4px;gap:4px}.cabinet:fullscreen .touch .touch-move{flex:0 1 150px}.cabinet:fullscreen .touch .touch-attacks{grid-template-columns:repeat(7,minmax(38px,1fr));flex:0 1 400px}.cabinet:fullscreen .touch button{min-height:36px}.cabinet:fullscreen #field{width:auto;max-width:100%;height:100%;max-height:100%;object-fit:contain}.cabinet:fullscreen .hud{padding:4px 8px}.cabinet:fullscreen .arena-bar{min-height:26px}}
