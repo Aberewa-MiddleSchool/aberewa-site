@@ -14,6 +14,8 @@ let prologueComplete=false;
 
 const normal = ['straight', 'low', 'high', 'vertical'];
 const crouch = ['down-a', 'hook', 'turning', 'down-y'];
+const standingPairs = [['straight','high'],['low','straight'],['high','vertical'],['vertical','low']];
+const crouchingPairs = [['down-a','hook'],['hook','turning'],['turning','down-y'],['down-y','down-a']];
 const combos = [['lb-straight', 'lb-high'], ['rb-straight', 'rb-high']];
 const flameChain = ['low', 'high'];
 const flameRecharge = 6;
@@ -818,7 +820,7 @@ function isHeld(action) {
 
 function beginAttack(action, direction, player) {
   const flaming = action === 'flame';
-  let chain;
+  let chain, basicPair=false;
   if (flaming) {
     if (player.flame > 0) return;
     player.flame = flameRecharge;
@@ -828,10 +830,12 @@ function beginAttack(action, direction, player) {
     chain = combos[action === 'lb' ? 0 : 1];
   } else {
     const index = names.indexOf(action);
-    chain = direction ? combos[direction < 0 ? 0 : 1] : [ (player.crouched ? crouch : normal)[index] ];
+    basicPair=true;
+    chain = (player.crouched ? crouchingPairs : standingPairs)[index];
+    if (!chain) return;
   }
   if (direction) player.face = direction;
-  player.attack = {chain, index:0, age:0, hit:false, flaming};
+  player.attack = {chain, index:0, age:0, hit:false, flaming, basicPair};
   player.crouched = false;
   player.walking = false;
   combatSound(false);
@@ -860,7 +864,7 @@ function stepAttack(dt) {
       if(blockIncomingStrike(mob,p))continue;
       run.waveStats.hits++;
       mob.guardTime=0;mob.counterWindow=0;mob.countering=false;
-      mob.hp -= a.flaming ? 18 : a.chain.length > 1 ? 12 : 18;
+      mob.hp -= a.flaming ? 18 : a.basicPair ? 9 : a.chain.length > 1 ? 12 : 18;
       // Tougher roles recover faster, while Easy mode preserves a wider opening.
       const recoveryScale=DIFFICULTIES[waveDifficulty()].attackTime;
       mob.stunTotal=mob.role.hitStun==null?MOB_STUN:Math.min(MOB_STUN,mob.role.hitStun*recoveryScale);
@@ -868,7 +872,7 @@ function stepAttack(dt) {
       mob.windup = 0;
       mob.recovery = 0;
       mob.cooldown = mob.role.hitCooldown==null?.42:Math.min(.42,mob.role.hitCooldown*recoveryScale);
-      const push = (a.flaming ? [10, 30][a.index] : 17)*(mob.role.pushFactor??1);
+      const push = (a.flaming ? [10, 30][a.index] : a.basicPair && a.index===0 ? 0 : 17)*(mob.role.pushFactor??1);
       mob.x = clamp(mob.x + p.face * push, 55, W - 55);
       spark(mob.x, FLOOR - 165, a.flaming ? '#ff780f' : '#ffcc7e');
       connected = true;
