@@ -41,14 +41,14 @@ const keys = new Map(Object.entries({
 }));
 const heldKeys = new Set();
 const touches = new Map();
-const touchMedia=window.matchMedia('(any-pointer: coarse)');
+const touchMedia=typeof window.matchMedia==='function'?window.matchMedia('(any-pointer: coarse)'):{matches:false};
 let touchPreference='auto';
 try{const saved=localStorage.getItem('amina-terminal3-touch-v1');if(saved==='on'||saved==='off')touchPreference=saved;}catch{}
 function touchEnabled(){return touchPreference==='on'||(touchPreference==='auto'&&(touchMedia.matches||navigator.maxTouchPoints>0));}
 function syncTouchControls(){
   const enabled=touchEnabled();
   byId('touch').hidden=state!=='play'||!enabled;
-  const button=byId('touch-toggle');button.setAttribute('aria-pressed',String(enabled));button.textContent=enabled?'Touch: On':'Touch: Off';
+  const button=byId('touch-toggle');if(!button)return;button.setAttribute('aria-pressed',String(enabled));button.textContent=enabled?'Touch: On':'Touch: Off';
   if(!enabled){touches.clear();for(const b of byId('touch').querySelectorAll('[data-hold]'))b.classList.remove('held');}
 }
 function clearHeldInput(){heldKeys.clear();touches.clear();pressed.clear();for(const b of byId('touch').querySelectorAll('[data-hold]'))b.classList.remove('held');}
@@ -186,9 +186,12 @@ function intervalRate(a,b,key) {
   const dt = b.t-a.t;
   return dt > 0 ? (b[key]-a[key])/dt : null;
 }
-function liveStats() {
+function liveStats(force=false) {
   if (!run?.waveStats) return;
   const w = run.waveStats, totals = run.totals;
+  const stamp=Math.floor(w.elapsed*10);
+  if(!force&&w.lastHudStamp===stamp)return;
+  w.lastHudStamp=stamp;
   const row = {'stat-clock':decimal(w.elapsed)+' s','stat-hits':w.hits,'stat-received':w.received,
     'stat-kicks':w.kicks,'stat-blocks':w.blocks,'stat-wins':totals.wins,'stat-losses':totals.losses,
     'stat-rate':w.elapsed>0 ? decimal(w.hits/w.elapsed) : '0.00'};
@@ -556,11 +559,8 @@ function setScreen(next) {
   ui.notice.hidden = true;
   syncDifficultyControls();
   syncBossHud();
-  if (next !== 'play') {
-    clearHeldInput();
-  } else {
-    field.focus({preventScroll:true});
-  }
+  clearHeldInput();
+  if(next==='play'&&!touchEnabled())field.focus({preventScroll:true});
   syncMusic();
 }
 
@@ -716,7 +716,7 @@ function nextWave() {
   run.bombHazard=makeBombWave(run.wave);
   run.enemies=[];run.drops=[];run.effects=[];run.breakClock=0;
   Object.assign(run.player,{x:W/2,hp:100,attack:null,stagger:0,finish:0,guard:0,rush:0,flame:0,walking:false,crouched:false});
-  pressed.clear();heldKeys.clear();touches.clear();
+  clearHeldInput();
   run.waveStats={elapsed:0,nextSample:SAMPLE_SECONDS,hits:0,received:0,kicks:0,blocks:0,
     startCleared:run.cleared,startEgp:run.egp,samples:[],recorded:false,speedAt:null,fastCount:0,speedSamplePending:false,difficulty:preferredDifficulty,bossReached:false,bossDefeated:false};
   syncDifficultyControls();
@@ -774,9 +774,14 @@ for(const btn of document.querySelectorAll('[data-difficulty]'))btn.onclick=()=>
 syncDifficultyControls();
 field.tabIndex = -1;
 byId('touch-toggle').onclick=()=>{touchPreference=touchEnabled()?'off':'on';try{localStorage.setItem('amina-terminal3-touch-v1',touchPreference);}catch{}syncTouchControls();};
-touchMedia.addEventListener?.('change',syncTouchControls);
+if(touchMedia.addEventListener)touchMedia.addEventListener('change',syncTouchControls);else touchMedia.addListener?.(syncTouchControls);
 syncTouchControls();
 window.addEventListener('blur',clearHeldInput);
+// Capture release events even when Android cancels a pointer or a finger leaves a button.
+function releaseTouchPointer(event){const action=touches.get(event.pointerId);if(!action)return;touches.delete(event.pointerId);if(!Array.from(touches.values()).includes(action)){for(const b of byId('touch').querySelectorAll('[data-hold]'))if(b.dataset.hold===action)b.classList.remove('held');}}
+window.addEventListener('pointerup',releaseTouchPointer,true);
+window.addEventListener('pointercancel',releaseTouchPointer,true);
+window.addEventListener('pagehide',clearHeldInput);
 document.addEventListener('visibilitychange', () => { if(document.hidden){clearHeldInput();if(state==='play')pause();} });
 
 function press(action) {
@@ -831,12 +836,12 @@ function readPad() {
   let controller;
   try{const connected=Array.from(navigator.getGamepads?.()||[]).filter(p=>p&&p.connected!==false);controller=connected.find(p=>p.mapping==='standard')||connected[0];}catch{}
   if (controller) {
-    ['a','b','x','y','lb','rb'].forEach((action, i) => { if (controller.buttons[i]?.pressed) current.add(action); });
-    if (controller.buttons[7]?.pressed || controller.buttons[7]?.value > .55) current.add('flame');
-    if (controller.buttons[9]?.pressed) current.add('pause');
-    if (controller.buttons[13]?.pressed || controller.axes[1] > .55) current.add('down');
-    if (controller.buttons[14]?.pressed || controller.axes[0] < -.45) current.add('left');
-    if (controller.buttons[15]?.pressed || controller.axes[0] > .45) current.add('right');
+    ['a','b','x','y','lb','rb'].forEach((action, i) => { if (controller.buttons?.[i]?.pressed) current.add(action); });
+    if (controller.buttons?.[7]?.pressed || controller.buttons?.[7]?.value > .55) current.add('flame');
+    if (controller.buttons?.[9]?.pressed) current.add('pause');
+    if (controller.buttons?.[13]?.pressed || controller.axes?.[1] > .55) current.add('down');
+    if (controller.buttons?.[14]?.pressed || controller.axes?.[0] < -.45) current.add('left');
+    if (controller.buttons?.[15]?.pressed || controller.axes?.[0] > .45) current.add('right');
   }
   const previous = pad;
   pad = current;
@@ -1310,6 +1315,7 @@ function mobPose(mob, time) {
 function drawMob(mob) {
   if (!mobsters.naturalWidth) return;
   const pose = mobPose(mob, run.time);
+  if(!pose?.rect)return;
   const [sx, sy, w, h, pivotX, pivotY] = pose.rect;
   ctx.save();
   if (mob.hp <= 0) ctx.globalAlpha = clamp(mob.fade / .28, 0, 1);
@@ -1317,6 +1323,7 @@ function drawMob(mob) {
   ctx.translate(mob.x, FLOOR);
   ctx.scale(mob.face * pose.size, pose.size);
   const source=pose.source||pose.sword||(pose.hero?bossAtlas:mobsters);
+  if(!source?.naturalWidth){ctx.restore();return;}
   const tinted=pose.clone?AminaNpc.art(source,mob.clone,pose.rect):pose.hero||pose.sword?null:TerminalMobVariants.art(mobsters,mob.palette,pose.rect);
   if(tinted)ctx.drawImage(tinted,-pivotX,-pivotY,w,h);
   else ctx.drawImage(source,sx,sy,w,h,-pivotX,-pivotY,w,h);
@@ -1354,7 +1361,7 @@ function drawDrop(drop) {
   ctx.strokeStyle = colors[drop.kind];
   ctx.lineWidth = 3;
   ctx.beginPath();
-  ctx.roundRect(drop.x - 15, y - 14, 30, 28, 5);
+  if(typeof ctx.roundRect==='function')ctx.roundRect(drop.x - 15, y - 14, 30, 28, 5);else ctx.rect(drop.x - 15, y - 14, 30, 28);
   ctx.fill();
   ctx.stroke();
   ctx.fillStyle = colors[drop.kind];
@@ -1396,13 +1403,13 @@ let last;
 let accumulator = 0;
 function frame(now) {
   readPad();
-  accumulator += Math.min(.08, (now - (last ?? now)) / 1000);
+  accumulator += Math.max(0,Math.min(.08, (now - (last ?? now)) / 1000));
   last = now;
   while (accumulator >= STEP) {
     update(STEP);
     accumulator -= STEP;
   }
-  draw();
+  try{draw();}catch(error){console.warn('Sprite render skipped',error);ctx.restore();}
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
