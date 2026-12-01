@@ -16,8 +16,8 @@ const TerminalPrologue=(()=>{
       ['departure','Amina reflects on the journey home.','After months away, Amina Djinn returns to Egypt. She is ready to put her fighting days behind her.',[.50,.006,.495,.49]],
       ['arrival','Amina looks across the Cairo runway at dawn.','CAIRO. TERMINAL 3. The sun rises as her plane arrives. For a moment, everything seems peaceful.']]},
     {title:'The warning',panels:[
-      ['alert','A baggage worker urgently warns Amina.','WORKER: “There are people here who want to hurt the passengers. Please help us.” Amina listens.'],
-      ['evidence','The worker hands Amina a small piece of evidence.','The frightened worker has evidence of a fictional terrorist cell. Amina urges him to give it to airport authorities.']]},
+      ['alert','A baggage worker urgently warns Amina.','WORKER: “Nestor and Bento have taken over the terminal. Those women are clones of Zinga! Please help us.” Amina listens.'],
+      ['evidence','The worker hands Amina a small piece of evidence.','The worker shows Amina evidence of Nestor’s secret cloning laboratory. Bento protects the operation. Amina urges the workers to evacuate the passengers.']]},
     {title:'The swordsmen',panels:[
       ['forest','The forest-green attacker.','Swordsmen are supported by capoeira fighters in different uniforms.'],
       ['slate','The slate-blue attacker.','Amina confronts the group. AMINA: “Leave these people alone.”']]},
@@ -35,7 +35,7 @@ const TerminalPrologue=(()=>{
   const titles=['Home at dawn','The alarm','The swordsmen','Nestor','No one left behind','Stand your ground'];
   const newReady=Promise.all(titles.map((title,i)=>{const key='nestor-page-'+(i+1),im=new Image();im.src='comic-nestor/page-'+(i+1)+'.webp?v=1';art[key]=im;return im.decode();})).then(()=>true,()=>false);
   const ready=Promise.all([originalReady.then(()=>true,()=>false),newReady]).then(([original,updated])=>{
-    if(updated){pages.splice(0,pages.length,...titles.map((title,i)=>({title,panels:[['nestor-page-'+(i+1),title,i===3?'CLASSIFIED REVELATION: Nestor, capoeirista and rogue scientist, has created an army of Zinga clones. The real Zinga is not attacking Amina.':i===5?'AMINA: “Those are copies, not Zinga. Nestor, your experiment ends here.”':'']]})));return true;}
+    if(updated){pages.splice(0,pages.length,...titles.map((title,i)=>({title,panels:[['nestor-page-'+(i+1),title,i===1?'WORKER: “Amina, Nestor is cloning Zinga beneath the terminal. Bento is protecting him. Please help us get the passengers out!”':i===3?'CLASSIFIED REVELATION: Nestor, capoeirista and rogue scientist, has created an army of Zinga clones. The real Zinga is not attacking Amina.':i===5?'AMINA: “Those are copies, not Zinga. I must stop the clones, Nestor and Bento. Your experiment ends here.”':'']]})));return true;}
     if(!original)throw Error('Prologue artwork unavailable');return true;
   });
   const palette={forest:[53,125,84],slate:[79,130,194],command:[151,55,87]};
