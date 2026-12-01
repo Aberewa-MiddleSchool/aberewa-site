@@ -50,6 +50,55 @@ let run;
 let best = 0;
 const CAREER_KEY = 'amina-terminal3-career-v1';
 const SAMPLE_SECONDS = 5;
+const BASE_SPEED=173, SPEED_FACTOR=1.5;
+const waveSpeed=w=>BASE_SPEED*(w?.speedAt!=null?SPEED_FACTOR:1);
+const speedElapsed=w=>w?.speedAt!=null?Math.max(0,w.elapsed-w.speedAt):0;
+function awardSpeed(w,marked){
+  if(!marked||w.speedAt!=null)return false;
+  w.speedAt=w.elapsed;return true;
+}
+function speedSegments(elapsed,boostAt){
+  const t=Math.max(0,elapsed);
+  const active=Number.isFinite(boostAt)&&boostAt>=0&&boostAt<=t;
+  return active?[[0,BASE_SPEED],[boostAt,BASE_SPEED],[boostAt,BASE_SPEED*SPEED_FACTOR],[t,BASE_SPEED*SPEED_FACTOR]]:[[0,BASE_SPEED],[t,BASE_SPEED]];
+}
+function paintSpeedGraph(canvas,elapsed,boostAt){
+  const g=canvas.getContext('2d');
+  if(!g)return;
+  const width=canvas.width,height=canvas.height;
+  const left=43,right=width-12,top=10,bottom=height-22;
+  const xmax=Math.max(5,Math.ceil(elapsed/5)*5);
+  const x=t=>left+(right-left)*t/xmax;
+  const y=v=>bottom-(bottom-top)*v/300;
+  g.clearRect(0,0,width,height);
+  g.font='11px system-ui';g.textAlign='right';g.textBaseline='middle';
+  for(const v of [0,173,259.5]){
+    g.strokeStyle='#ffffff36';g.lineWidth=1;g.beginPath();g.moveTo(left,y(v));g.lineTo(right,y(v));g.stroke();
+    g.fillStyle='#fff2da';g.fillText(String(v),left-4,y(v));
+  }
+  g.strokeStyle='#d3d7d0a0';g.beginPath();g.moveTo(left,top);g.lineTo(left,bottom);g.lineTo(right,bottom);g.stroke();
+  g.textAlign='center';g.textBaseline='top';g.fillStyle='#fff2da';
+  g.fillText('0',left,bottom+4);g.fillText(xmax+' s',right-10,bottom+4);
+  const pts=speedSegments(elapsed,boostAt);
+  g.strokeStyle='#8fe8c4';g.lineWidth=2.5;g.beginPath();
+  pts.forEach(([t,v],i)=>i===0?g.moveTo(x(t),y(v)):g.lineTo(x(t),y(v)));g.stroke();
+  const [t,v]=pts[pts.length-1];g.fillStyle='#8fe8c4';g.beginPath();g.arc(x(t),y(v),3,0,Math.PI*2);g.fill();
+}
+function updateSpeedPanel(){
+  const w=run?.waveStats;
+  if(!w||!Number.isFinite(w.elapsed))return;
+  const label=w.speedAt!=null?'BOOST '+decimal(speedElapsed(w))+' s · until wave ends':'Earn speed from FAST +';
+  const timer=byId('speed-timer');
+  if(timer.textContent!==label)timer.textContent=label;
+  const value=byId('speed-value'),speed=String(waveSpeed(w))+' px/s';
+  if(value.textContent!==speed)value.textContent=speed;
+  const bucket=Math.floor(w.elapsed*4);
+  if(w.speedGraphBucket!==bucket||w.speedGraphAt!==w.speedAt){
+    paintSpeedGraph(byId('speed-graph'),w.elapsed,w.speedAt);
+    w.speedGraphBucket=bucket;w.speedGraphAt=w.speedAt;
+  }
+}
+
 const zeroCareer = () => ({wave:0, wins:0, losses:0, hits:0, received:0, kicks:0, blocks:0, cleared:0, egp:0});
 let careerCheckpoint = null;
 try {
@@ -65,7 +114,7 @@ function snapshot() {
   const w = run.waveStats;
   return {t:sampleTime(w.elapsed), hits:w.hits, received:w.received, kicks:w.kicks,
     blocks:w.blocks, cleared:run.cleared-w.startCleared, egp:run.egp-w.startEgp,
-    hp:Math.round(run.player.hp*100)/100};
+    hp:Math.round(run.player.hp*100)/100,speed:waveSpeed(w)};
 }
 function addSample() {
   const w = run.waveStats;
@@ -88,6 +137,7 @@ function liveStats() {
     const el=byId(id), str=String(value);
     if (el.textContent !== str) el.textContent=str;
   }
+  updateSpeedPanel();
 }
 function persistCareer(review) {
   careerCheckpoint = {totals:{...run.totals},review};
@@ -107,7 +157,7 @@ function reviewWave(outcome) {
   for (const k of ['hits','received','kicks','blocks']) totals[k]+=w[k];
   totals.cleared=run.cleared;
   totals.egp=run.egp;
-  const review={wave:run.wave,outcome,samples:w.samples.map(s=>({...s}))};
+  const review={wave:run.wave,outcome,samples:w.samples.map(s=>({...s})),speedAt:w.speedAt==null?null:sampleTime(w.speedAt),speedTracked:true};
   run.review=review;
   best=Math.max(best,run.wave);
   try { localStorage.setItem('amina-terminal3-best',String(best)); } catch {}
@@ -129,12 +179,18 @@ function renderReview(review) {
   const rows=data.map((s,i)=>{
     const prev=data[i-1], rate=prev?intervalRate(prev,s,'hits'):null;
     const tr=document.createElement('tr');
-    for(const value of [decimal(s.t),s.hits,s.received,s.kicks,s.blocks,s.cleared,s.egp,decimal(s.hp),prev?s.hits-prev.hits:'—',prev?decimal(s.t-prev.t):'—',rate===null?'—':decimal(rate)]){
+    for(const value of [decimal(s.t),s.hits,s.received,s.kicks,s.blocks,s.cleared,s.egp,decimal(s.hp),prev?s.hits-prev.hits:'—',prev?decimal(s.t-prev.t):'—',rate===null?'—':decimal(rate),Number.isFinite(s.speed)?String(s.speed):'—']){
       const td=document.createElement('td');td.textContent=String(value);tr.append(td);
     }
     return tr;
   });
   byId('review-rows').replaceChildren(...rows);
+  const speedReview=byId('speed-review');
+  speedReview.hidden=!review.speedTracked;
+  if(review.speedTracked){
+    paintSpeedGraph(byId('review-speed-graph'),last.t,review.speedAt);
+    byId('review-speed-summary').textContent=review.speedAt==null?'No boost earned. Movement speed stayed at 173 px/s.':'Boost earned at '+decimal(review.speedAt)+' s. Speed increased from 173 to 259.5 px/s (+50%) for '+decimal(Math.max(0,last.t-review.speedAt))+' s, until this wave ended. The horizontal segments have slope zero; the vertical jump marks the reward.';
+  }
   byId('review-next').textContent='Continue to wave '+(review.wave+1)+' · A / Enter';
   setScreen('review');
   byId('review-next').focus({preventScroll:true});
@@ -365,6 +421,7 @@ function setScreen(next) {
   ui.message.hidden = next !== 'paused';
   byId('wave-review').hidden = next !== 'review';
   byId('live-stats').hidden = next !== 'play';
+  byId('speed-panel').hidden = next !== 'play';
   ui.hud.hidden = next === 'title' || next === 'story';
   ui.touch.hidden = next !== 'play';
   ui.notice.hidden = true;
@@ -444,7 +501,7 @@ function nextWave() {
   Object.assign(run.player,{x:W/2,hp:100,attack:null,stagger:0,finish:0,guard:0,rush:0,flame:0,walking:false,crouched:false});
   pressed.clear();heldKeys.clear();touches.clear();
   run.waveStats={elapsed:0,nextSample:SAMPLE_SECONDS,hits:0,received:0,kicks:0,blocks:0,
-    startCleared:run.cleared,startEgp:run.egp,samples:[],recorded:false};
+    startCleared:run.cleared,startEgp:run.egp,samples:[],recorded:false,speedAt:null,fastCount:0,speedSamplePending:false};
   addSample();
   run.queued = 3 + Math.min(4, Math.floor((run.wave - 1) / 2));
   run.remaining = run.queued;
@@ -625,6 +682,10 @@ function ko(mob) {
   run.remaining--;
   run.spawnClock = Math.max(run.spawnClock, 1.25);
   run.egp += mob.role.reward;
+  if(awardSpeed(run.waveStats,mob.speedReward)){
+    run.waveStats.speedSamplePending=true;
+    banner('Speed +50% · until wave ends');
+  }
   const roll = Math.random();
   if (roll < .36) {
     const kind = roll < .17 ? 'drink' : roll < .27 ? 'guard' : 'rush';
@@ -638,8 +699,9 @@ function spawn() {
   run.side *= -1;
   const {kind,palette,role} = TerminalMobVariants.pick(run);
   const hp = role.hp;
+  const speedReward=role.label==='FAST' && (++run.waveStats.fastCount%2===1);
   run.enemies.push({
-    x:side === 1 ? W + 70 : -70, face:-side, kind, palette, role, hp, maxHp:hp, damage:role.damage * 1.0005 ** (run.wave - 1), steps:0,
+    x:side === 1 ? W + 70 : -70, face:-side, kind, palette, role, speedReward, hp, maxHp:hp, damage:role.damage * 1.0005 ** (run.wave - 1), steps:0,
     windup:0, windupTotal:0, recovery:0, fade:0, stun:0, cooldown:.50, moving:false, attackPose:'kick', attackCount:0
   });
   run.queued--;
@@ -772,7 +834,7 @@ function update(dt) {
     p.crouched = isHeld('down') && !direction;
     if (action) beginAttack(action, direction, p);
     else if (direction) {
-      const nextX = clamp(p.x + direction * 173 * dt, 60, W - 60);
+      const nextX = clamp(p.x + direction * waveSpeed(run.waveStats) * dt, 60, W - 60);
       if (p.face !== direction) p.steps = 0;
       p.face = direction;
       p.walking = nextX !== p.x;
@@ -788,6 +850,7 @@ function update(dt) {
   run.enemies.forEach(mob => moveMob(mob, dt, active));
   run.enemies = run.enemies.filter(mob => mob.hp > 0 || mob.fade > 0);
   run.effects = run.effects.filter(effect => (effect.time -= dt) > 0);
+  if(run.waveStats.speedSamplePending){addSample();run.waveStats.speedSamplePending=false;}
   if (run.waveStats.elapsed+1e-8 >= run.waveStats.nextSample) {
     addSample();
     run.waveStats.nextSample += SAMPLE_SECONDS;
@@ -936,7 +999,7 @@ function drawMob(mob) {
   ctx.fillStyle = '#111c20';
   ctx.fillRect(mob.x-37,FLOOR-290,74,16);
   ctx.fillStyle = mob.role.label==='FAST'?'#9deaff':mob.role.label==='STRONG'?'#ffb175':'#fff2da';
-  ctx.fillText(mob.role.label,mob.x,FLOOR-278);
+  ctx.fillText(mob.speedReward?'FAST +':mob.role.label,mob.x,FLOOR-278);
   if (mob.windup > 0) {
     ctx.fillStyle = '#ff8b76';
     ctx.font = 'bold 26px system-ui';
