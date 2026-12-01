@@ -10,6 +10,7 @@ const SCALE = .79;
 const STEP = 1 / 120;
 const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
 const comics=TerminalPrologue.pages;
+let readingEpilogue=false;
 let prologueComplete=false;
 
 const normal = ['straight', 'low', 'high', 'vertical'];
@@ -25,7 +26,7 @@ const names = ['a', 'b', 'x', 'y'];
 const attackActions = ['flame', 'lb', 'rb', ...names];
 const pickupReach = 90;
 const keys = new Map(Object.entries({
-  ArrowLeft:'left', ArrowRight:'right', ArrowDown:'down', KeyZ:'a', KeyX:'b', KeyC:'x', KeyV:'y',
+  ArrowLeft:'left', ArrowRight:'right', ArrowUp:'up', ArrowDown:'down', KeyZ:'a', KeyX:'b', KeyC:'x', KeyV:'y',
   KeyQ:'lb', KeyE:'rb', KeyF:'flame', Enter:'confirm', Escape:'pause'
 }));
 const heldKeys = new Set();
@@ -49,8 +50,34 @@ let ready = false;
 let run;
 let best = 0;
 const CAREER_KEY = 'amina-terminal3-career-v1';
-// Amina always uses her original red artwork.
-function costumeFrame(){return null;}
+const STYLE_KEY='amina-terminal3-style-v1';
+const styleLabels={classic:'Classic',pink:'Pink & Black'};
+let preferredStyle='classic';
+try{if(localStorage.getItem(STYLE_KEY)==='pink')preferredStyle='pink';}catch{}
+const selectedStyle=()=>TerminalAminaPink.available?preferredStyle:'classic';
+function syncStyleControls(){
+  for(const button of document.querySelectorAll('[data-fighting-style]')){
+    const pink=button.dataset.fightingStyle==='pink';
+    button.disabled=pink&&!TerminalAminaPink.available;
+    button.setAttribute('aria-pressed',String(button.dataset.fightingStyle===selectedStyle()));
+  }
+  const active=run?.waveStats&&!run.waveStats.recorded?run.style:null;
+  for(const hint of document.querySelectorAll('[data-style-status]')){
+    hint.textContent=active&&active!==selectedStyle()?'Current wave: '+styleLabels[active]+' · Next wave: '+styleLabels[selectedStyle()]:'';
+    hint.hidden=!hint.textContent;
+  }
+}
+function chooseStyle(style){
+  if((state!=='title'&&state!=='paused')||!Object.hasOwn(styleLabels,style))return;
+  if(style==='pink'&&!TerminalAminaPink.available)return;
+  preferredStyle=style;
+  try{localStorage.setItem(STYLE_KEY,style);}catch{}
+  syncStyleControls();
+}
+function attackFrame(name){return TerminalAminaPink.frames[name]||frames[name];}
+function attackDuration(name,player){
+  return (attackFrame(name).duration||durations[name]||.33)*(player.rush>0?.78:1);
+}
 function bossRole(name){return {label:'BOSS',hp:name==='easy'?72:90,damage:18,speed:148,range:116,reach:145,windup:.52,recovery:.32,cooldown:1.05,reward:75};}
 function canSpawnWaveMob(queued,activeCount,clock,limit){return queued>0&&clock<=0&&(queued===1?activeCount===0:activeCount<limit);}
 function syncBossHud(){
@@ -241,6 +268,7 @@ function renderReview(review) {
   });
   byId('review-rows').replaceChildren(...rows);
   const bossReview=byId('review-boss');bossReview.hidden=typeof review.bossReached!=='boolean';
+  byId('read-epilogue').hidden=!epilogueUnlocked();
   bossReview.textContent=review.bossDefeated?(review.bossName||'Nestor')+' defeated · 75 EGP earned.':review.bossReached?'Final boss encounter · not defeated.':'Wave ended before the final boss appeared.';
   const speedReview=byId('speed-review');
   speedReview.hidden=!review.speedTracked;
@@ -257,6 +285,7 @@ function renderCheckpoint(review){
   const q=review.question, panel=byId('math-checkpoint'), pending=q&&q.response===undefined;
   panel.hidden=!q;
   byId('review-next').disabled=!!pending||TerminalEarnings.isBusy();
+  byId('read-epilogue').disabled=byId('review-next').disabled;
   if(q){
     byId('checkpoint-question').textContent=q.statement;
     byId('checkpoint-data').textContent=q.data;
@@ -523,36 +552,51 @@ function setScreen(next) {
   syncTouchControls();
   ui.notice.hidden = true;
   syncDifficultyControls();
+  syncStyleControls();
   syncBossHud();
   clearHeldInput();
   if(next==='play'&&!touchEnabled())field.focus({preventScroll:true});
   syncMusic();
 }
 
+function epilogueUnlocked() {
+  return ['Nestor','Bento'].every(name=>run?.history.some(review=>review.bossName===name&&review.bossDefeated));
+}
 function showStory(index) {
   page=clamp(index,0,comics.length-1);
-  const chapter=comics[page];
-  byId('story-count').textContent='PROLOGUE · Page '+(page+1)+' / '+comics.length;
+  const chapter=readingEpilogue?TerminalPrologue.epilogue:comics[page];
+  const section=readingEpilogue?comics.length+1:page+1;
+  byId('story-count').textContent='COMIC · Section '+section+' / '+(comics.length+1);
   byId('story-title').textContent=chapter.title;
-  const panels=chapter.panels.map(data=>{
-    const panel=document.createElement('figure');
-    const illustration=TerminalPrologue.illustration(data);
-    const caption=document.createElement('figcaption');
-    caption.textContent=data[2];panel.append(illustration);if(data[2])panel.append(caption);return panel;
-  });
-  byId('panels').replaceChildren(...panels);
-  byId('next').textContent=page===comics.length-1?(run||careerCheckpoint?'Resume career':'Enter the terminal'):'Next page';
+  const panel=document.createElement('figure');
+  panel.append(TerminalPrologue.illustration(chapter));
+  byId('panels').replaceChildren(panel);
+  byId('back').hidden=readingEpilogue;
+  byId('next').textContent=readingEpilogue?'Back to wave results':page===comics.length-1?(run||careerCheckpoint?'Resume career':'Enter the terminal'):'Next section';
   setScreen('story');
   byId('next').focus({preventScroll:true});
 }
 function advance() {
   if(state!=='story')return;
   wakeSound();
+  if(readingEpilogue)return closeEpilogue();
   if(page<comics.length-1){showStory(page+1);return;}
   prologueComplete=true;
   start();
 }
+function closeEpilogue() {
+  readingEpilogue=false;
+  setScreen('review');
+  renderCheckpoint(run.review);
+}
+function openEpilogue() {
+  const button=byId('read-epilogue');
+  if(state!=='review'||button.hidden||button.disabled)return;
+  readingEpilogue=true;
+  showStory(0);
+}
 function goBack() {
+  if(readingEpilogue)return closeEpilogue();
   if (state === 'story' && page > 0) showStory(page - 1);
   else {
     setScreen('title');
@@ -569,7 +613,7 @@ function start() {
   const totals={...zeroCareer(),...(careerCheckpoint?.totals||{})};
   run = {
     wave:totals.wave, cleared:totals.cleared, egp:totals.egp, totals, history:Array.isArray(careerCheckpoint?.history)?careerCheckpoint.history.slice():careerCheckpoint?.review?[careerCheckpoint.review]:[], enemies:[], drops:[], effects:[], queued:0, spawnClock:0,
-    breakClock:0, noticeClock:0, side:1, remaining:0, time:0,
+    breakClock:0, noticeClock:0, side:1, remaining:0, time:0, style:selectedStyle(),
     player:{x:W/2, face:1, hp:100, steps:0, attack:null, stagger:0, finish:0, guard:0, rush:0, flame:0, walking:false, crouched:false}
   };
   wakeSound();
@@ -677,6 +721,8 @@ function drawBombs(){
 
 function nextWave() {
   run.wave++;
+  run.style=selectedStyle();
+  syncStyleControls();
   selectWaveBeat();
   run.bombHazard=makeBombWave(run.wave);
   run.enemies=[];run.drops=[];run.effects=[];run.breakClock=0;
@@ -689,7 +735,10 @@ function nextWave() {
   // Reserve the last queue slot for a solo boss encounter before wave review.
   run.queued = 4 + Math.min(4, Math.floor((run.wave - 1) / 2));
   run.remaining = run.queued;
-  run.waveStats.swordRemaining=Math.ceil((run.queued-1)*2/3);
+  // Keep a clone in every wave and reserve one slot for a visiting capoeirista.
+  const regularOpponents=run.queued-1;
+  run.waveStats.guestSlot=TerminalRodaGuests.available?Math.floor(Math.random()*regularOpponents)+1:0;
+  run.waveStats.swordRemaining=Math.min(Math.ceil(regularOpponents*2/3),regularOpponents-1-Number(run.waveStats.guestSlot>0));
   run.spawnClock = 1.25;
   banner('Wave ' + run.wave);
   syncHud();liveStats();
@@ -730,6 +779,7 @@ byId('next').onclick = advance;
 byId('pause').onclick = pause;
 byId('retry').onclick = () => state === 'paused' ? pause() : start();
 byId('review-next').onclick = continueCareer;
+byId('read-epilogue').onclick = openEpilogue;
 byId('checkpoint-true').onclick=()=>answerCheckpoint(true);
 byId('checkpoint-false').onclick=()=>answerCheckpoint(false);
 byId('export-live').onclick=exportAssessment;
@@ -737,7 +787,10 @@ byId('export-review').onclick=exportAssessment;
 byId('export-paused').onclick=exportAssessment;
 byId('menu').onclick = goBack;
 for(const btn of document.querySelectorAll('[data-difficulty]'))btn.onclick=()=>chooseDifficulty(btn.dataset.difficulty);
+for(const btn of document.querySelectorAll('[data-fighting-style]'))btn.onclick=()=>chooseStyle(btn.dataset.fightingStyle);
 syncDifficultyControls();
+syncStyleControls();
+TerminalAminaPink.ready.then(syncStyleControls);
 field.tabIndex = -1;
 byId('touch-toggle').onclick=()=>{touchPreference=touchEnabled()?'off':'on';try{localStorage.setItem('amina-terminal3-touch-v1',touchPreference);}catch{}syncTouchControls();};
 if(touchMedia.addEventListener)touchMedia.addEventListener('change',syncTouchControls);else touchMedia.addListener?.(syncTouchControls);
@@ -756,6 +809,8 @@ function press(action) {
     if(action==='b')return answerCheckpoint(false);
     return;
   }
+  if(state==='review'&&action==='b')return openEpilogue();
+  if((state==='title'||state==='paused')&&(action==='up'||action==='down'))return chooseStyle(action==='up'?'classic':'pink');
   if((state==='title'||state==='paused')&&(action==='left'||action==='right'))return chooseDifficulty(action==='left'?'easy':'normal');
   if (action === 'pause') return state === 'story' ? goBack() : pause();
   if (action === 'confirm' || action === 'a') {
@@ -805,6 +860,7 @@ function readPad() {
     ['a','b','x','y','lb','rb'].forEach((action, i) => { if (controller.buttons?.[i]?.pressed) current.add(action); });
     if (controller.buttons?.[7]?.pressed || controller.buttons?.[7]?.value > .55) current.add('flame');
     if (controller.buttons?.[9]?.pressed) current.add('pause');
+    if (controller.buttons?.[12]?.pressed) current.add('up');
     if (controller.buttons?.[13]?.pressed || controller.axes?.[1] > .55) current.add('down');
     if (controller.buttons?.[14]?.pressed || controller.axes?.[0] < -.45) current.add('left');
     if (controller.buttons?.[15]?.pressed || controller.axes?.[0] > .45) current.add('right');
@@ -820,18 +876,19 @@ function isHeld(action) {
 
 function beginAttack(action, direction, player) {
   const flaming = action === 'flame';
+  const pink=run.style==='pink'?TerminalAminaPink:null;
   let chain, basicPair=false;
   if (flaming) {
     if (player.flame > 0) return;
     player.flame = flameRecharge;
-    chain = flameChain;
+    chain = pink?.flame||flameChain;
     syncFlame();
   } else if (action === 'lb' || action === 'rb') {
-    chain = combos[action === 'lb' ? 0 : 1];
+    chain = (pink?.shoulders||combos)[action === 'lb' ? 0 : 1];
   } else {
     const index = names.indexOf(action);
     basicPair=true;
-    chain = (player.crouched ? crouchingPairs : standingPairs)[index];
+    chain = (player.crouched ? (pink?.crouching||crouchingPairs) : (pink?.standing||standingPairs))[index];
     if (!chain) return;
   }
   if (direction) player.face = direction;
@@ -851,9 +908,19 @@ function stepAttack(dt) {
   const p = run.player;
   const a = p.attack;
   const name = a.chain[a.index];
-  const frame = frames[name];
-  const duration = (durations[name] || .33) * (p.rush > 0 ? .78 : 1);
-  a.age += dt;
+  const frame=attackFrame(name);
+  const duration=attackDuration(name,p);
+  const priorAge=a.age;
+  a.age+=dt;
+  if(frame.travel){
+    const progress=age=>clamp((age/duration-.14)/.49,0,1);
+    let stride=frame.travel*(progress(a.age)-progress(priorAge));
+    for(const mob of run.enemies){
+      const ahead=(mob.x-p.x)*p.face;
+      if(mob.hp>0&&ahead>=0)stride=Math.min(stride,Math.max(0,ahead-36));
+    }
+    p.x=clamp(p.x+p.face*stride,60,W-60);
+  }
   if (!a.hit && a.age >= duration * frame.contact / frame.rects.length) {
     a.hit = true;
     run.waveStats.kicks++;
@@ -921,17 +988,20 @@ function spawn() {
   run.side *= -1;
   const boss=run.queued===1;
   const bossName=boss?(run.wave%2===0?'Bento':'Nestor'):null;
-  const sword=!boss&&randomSword(swordReady,run.queued-1,run.waveStats.swordRemaining);
+  const guest=!boss&&run.queued-1===run.waveStats.guestSlot?TerminalRodaGuests.pick(run,Math.random):null;
+  const swordSlots=run.queued-1-Number(run.waveStats.guestSlot>0&&run.waveStats.guestSlot<=run.queued-1);
+  const sword=!boss&&!guest&&randomSword(swordReady,swordSlots,run.waveStats.swordRemaining);
   if(sword)run.waveStats.swordRemaining--;
   const baseRole=boss?bossRole(waveDifficulty()):sword?swordRole():TerminalMobVariants.pick(run);
-  const wardrobe=sword||boss?null:TerminalWardrobe.pick(run,false);
-  if(!sword&&!boss&&!wardrobe)throw Error('No valid replacement enemy atlas');
+  const wardrobe=sword||boss||guest?null:TerminalWardrobe.pick(run,false);
+  if(!sword&&!boss&&!guest&&!wardrobe)throw Error('No valid replacement enemy atlas');
   const role=difficultyRole(baseRole,waveDifficulty());
+  if(guest)role.reach=guest==='Jurema'?148:140;
   if(wardrobe){role.reach=Math.max(role.reach,wardrobe.base==='celina'?175:170);}
   const hp = role.hp;
   const speedReward=role.label==='FAST' && (++run.waveStats.fastCount%2===1);
   run.enemies.push({
-    x:side === 1 ? W + 70 : -70, face:-side, kind:wardrobe?.base==='celina'?0:1, wardrobe, role, boss, bossName, sword, speedReward, hp, maxHp:hp, damage:role.damage * 1.0005 ** (run.wave - 1), steps:0,
+    x:side === 1 ? W + 70 : -70, face:-side, kind:wardrobe?.base==='celina'?0:1, wardrobe, role, boss, bossName, sword, guest, speedReward, hp, maxHp:hp, damage:role.damage * 1.0005 ** (run.wave - 1), steps:0,
     windup:0, windupTotal:0, recovery:0, fade:0, stun:0, cooldown:.50, moving:false, attackPose:'kick', attackCount:0,
     guardTime:0,guardCooldown:0,counterWindow:0,countering:false,guardAttack:null,guardIndex:-1,whiffAttack:null,whiffIndex:-1
   });
@@ -994,7 +1064,7 @@ function considerDefense(mob,p,distance,others,random=Math.random){
   if(!a||p.hp<=0)return false;
   const profile=defenseProfile(mob,waveDifficulty());
   const incoming=(mob.x-p.x)*p.face;
-  const reach=(frames[a.chain[a.index]].reach+11)*SCALE;
+  const reach=(attackFrame(a.chain[a.index]).reach+11)*SCALE;
   if(!a.hit&&incoming>=-16&&incoming<=reach+20&&
      (mob.guardAttack!==a||mob.guardIndex!==a.index)){
     mob.guardAttack=a;mob.guardIndex=a.index;
@@ -1198,35 +1268,36 @@ function cachePlayerCrop(key,source,rect){
   }catch(error){renderWarning(key,error);}
   playerFrameCache.set(key,frame);return frame;
 }
-function croppedPlayerFrame(name,index){
-  const entry=frames[name];if(!entry?.rects?.length)return null;
+function croppedPlayerFrame(name,index,style='classic'){
+  const entry=style==='pink'?TerminalAminaPink.frames[name]:frames[name];if(!entry?.rects?.length)return null;
   const i=clamp(Number.isFinite(index)?Math.floor(index):0,0,entry.rects.length-1);
-  return cachePlayerCrop(name+':'+i,entry.image,entry.rects[i]);
+  return cachePlayerCrop((style==='pink'?'pink:':'')+name+':'+i,entry.image,entry.rects[i]);
 }
 function croppedWalk(index){
   const i=((Math.floor(index)%8)+8)%8;
   return cachePlayerCrop('walk:'+i,walk,[i%4*360,Math.floor(i/4)*360,360,360,180,350]);
 }
-function drawCachedPlayer(frame,x,face,size){
-  const idle=croppedPlayerFrame('idle',0);
+function drawCachedPlayer(frame,x,face,size,style='classic',lift=0){
+  const idle=croppedPlayerFrame('idle',0,style);
   for(const f of new Set([frame,lastPlayerFrame,idle])){
     if(!f)continue;
     ctx.save();
     try{
-      ctx.translate(x,FLOOR);ctx.scale((face<0?-1:1)*size,size);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';
+      ctx.translate(x,FLOOR-(f===frame?lift:0));ctx.scale((face<0?-1:1)*size,size);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';
       if(f.image){try{ctx.drawImage(f.image,-f.px,-f.py,f.w,f.h);lastPlayerFrame=f;return true;}catch(error){renderWarning('cached hero frame',error);}}
       ctx.drawImage(f.source,f.sx,f.sy,f.w,f.h,-f.px,-f.py,f.w,f.h);lastPlayerFrame=f;return true;
     }catch(error){renderWarning('Amina frame',error);}finally{ctx.restore();}
   }
   return false;
 }
-function drawFrame(name,index,x,face,size=SCALE){
-  let f=null;try{f=croppedPlayerFrame(name,index);}catch(error){renderWarning(name,error);}
-  return drawCachedPlayer(f,x,face,size);
+function drawFrame(name,index,x,face,size=SCALE,lift=0){
+  const style=state==='title'||state==='story'?selectedStyle():run?.style;
+  let f=null;try{f=croppedPlayerFrame(name,index,style);}catch(error){renderWarning(name,error);}
+  return drawCachedPlayer(f,x,face,size,style,lift);
 }
 
 function drawKickFlame(player, attack, duration) {
-  const [x, y] = flameFeet[attack.index];
+  const [x,y]=attackFrame(attack.chain[attack.index]).flameFoot||flameFeet[attack.index];
   const sweep = clamp((attack.age / duration - .5) * 4, 0, 1);
   ctx.save();
   ctx.translate(player.x + x * player.face, FLOOR + y);
@@ -1281,11 +1352,15 @@ function drawPlayer(p) {
   } else if (p.attack) {
     const a = p.attack;
     const name = a.chain[a.index];
-    const duration = (durations[name] || .33) * (p.rush > 0 ? .78 : 1);
-    const last = frames[name].rects.length - 1;
-    const step = clamp(Math.floor((a.age / duration) * (last + 1)),0,last);
-    if (a.flaming && step === frames[name].contact) drawKickFlame(p, a, duration);
-    drawFrame(name, step, p.x, p.face);
+    const frame=attackFrame(name);
+    const duration=attackDuration(name,p);
+    const last=frame.rects.length-1;
+    const step=clamp(Math.floor(a.age/duration*(last+1)),0,last);
+    if(a.flaming&&step===frame.contact)drawKickFlame(p,a,duration);
+    if(frame.lift&&step===last)drawFrame('land',0,p.x,p.face);
+    else drawFrame(name,step,p.x,p.face,SCALE,frame.lift?.[step]||0);
+  } else if(p.walking&&run.style==='pink'){
+    drawFrame('walk',Math.floor(p.steps/16)%4,p.x,p.face);
   } else if (p.walking && walk.naturalWidth) {
     const index = Math.floor(p.steps / 16) % 8;
     let f=null;try{f=croppedWalk(index);}catch{}
@@ -1298,6 +1373,7 @@ function drawPlayer(p) {
 function mobPose(mob,time) {
   if(mob.boss)return nestorPose(mob,time);
   if(mob.sword&&swordReady)return swordPose(mob,time);
+  if(mob.guest)return TerminalRodaGuests.pose(mob,time,MOB_KO);
   return mob.wardrobe?TerminalWardrobe.pose(mob,SCALE,MOB_KO):null;
 }
 
@@ -1325,12 +1401,14 @@ function drawMob(mob) {
   ctx.font = 'bold 11px system-ui';
   ctx.textAlign = 'center';
   ctx.fillStyle = '#111c20';
-  ctx.fillRect(mob.x-(mob.sword?46:37),FLOOR-290,mob.sword?92:74,16);
+  const label=mob.boss?mob.bossName.toUpperCase():mob.sword?mob.role.label:mob.guest?mob.guest.toUpperCase()+(mob.speedReward?' · FAST +':''):'CLONE · '+mob.role.label+(mob.speedReward?' +':'');
+  const labelWidth=Math.max(74,ctx.measureText(label).width+12);
+  ctx.fillRect(mob.x-labelWidth/2,FLOOR-290,labelWidth,16);
   ctx.fillStyle = mob.boss?'#ff8fc8':mob.role.label==='FAST'?'#9deaff':mob.role.label==='STRONG'?'#ffb175':'#fff2da';
-  ctx.fillText(mob.boss?mob.bossName.toUpperCase():mob.speedReward?'CLONE · FAST +':mob.sword?mob.role.label:'CLONE · '+mob.role.label,mob.x,FLOOR-278);
+  ctx.fillText(label,mob.x,FLOOR-278);
   if(mob.guardTime>0){
     ctx.save();ctx.strokeStyle='#9deaff';ctx.lineWidth=3;
-    ctx.beginPath();ctx.ellipse(mob.x+mob.face*15,FLOOR-135,39,83,0,Math.PI*2);ctx.stroke();
+    ctx.beginPath();ctx.ellipse(mob.x+mob.face*15,FLOOR-135,39,83,0,0,Math.PI*2);ctx.stroke();
     ctx.font='bold 14px system-ui';ctx.fillStyle='#bff5ff';ctx.fillText('BLOCK',mob.x,FLOOR-305);ctx.restore();
   }else if (mob.windup > 0) {
     ctx.fillStyle = '#ff8b76';
@@ -1364,7 +1442,11 @@ function draw() {
   ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';
   ctx.fillStyle = '#152a2f';
   ctx.fillRect(0, 0, W, H);
-  if (backdrop.naturalWidth) ctx.drawImage(backdrop, 0, 0, W, H);
+  if (backdrop.naturalWidth) {
+    ctx.drawImage(backdrop,0,0,W,H);
+    const status=run?.waveStats?.bossDefeated?'CLEARED':run?.waveStats?.bossReached?'ALERT':'EVACUATION';
+    TerminalStage.draw(ctx,run?.time??0,status);
+  }
   if (state === 'title' || state === 'story' || !run) {
     drawFrame('idle', 0, W * .76, 1, 1.29);
     return;
@@ -1405,7 +1487,7 @@ function frame(now) {
 }
 requestAnimationFrame(frame);
 
-Promise.all([... [backdrop,walk,...Object.values(nestorArt),...Object.values(frames).map(frame=>frame.image)].map(asset=>asset.decode()),TerminalWardrobe.ready.then(ok=>{if(!ok)throw Error('Replacement enemy art unavailable');}),swordAssetsReady,TerminalPrologue.ready])
+Promise.all([... [backdrop,walk,...Object.values(nestorArt),...Object.values(frames).map(frame=>frame.image)].map(asset=>asset.decode()),TerminalWardrobe.ready.then(ok=>{if(!ok)throw Error('Replacement enemy art unavailable');}),swordAssetsReady,TerminalRodaGuests.ready])
   .then(() => {
     ready = true;
     ui.begin.disabled = false;

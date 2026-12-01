@@ -12,10 +12,13 @@
 <script defer src="cairo-beats.js?v=1"></script>
 <script defer src="terminal-zinga-frames.js?v=1"></script>
 <script defer src="terminal-wardrobe.js?v=7-fast-roll"></script>
-<script defer src="terminal-prologue.js?v=7-worker-warning"></script>
+<script defer src="terminal-prologue.js?v=9-original-comic"></script>
 <script defer src="../roda-duo-update/frames.js?v=terminal-nestor"></script>
 <script defer src="terminal-earnings.js?v=2-animated"></script>
-<script defer src="airport.js?v=31-clone-story"></script>
+<script defer src="terminal-roda-guests.js?v=1"></script>
+<script defer src="terminal-stage.js?v=2"></script>
+<script defer src="terminal-amina-pink.js?v=1"></script>
+<script defer src="airport.js?v=34-pink-amina"></script>
 </head>
 <body>
 <main>
@@ -57,11 +60,16 @@
         <div class="title-card" id="title">
           <p class="eyebrow">AMINA DJINN / SURVIVAL CAMPAIGN</p>
           <h2>Defend<br>Terminal 3</h2>
-          <p>Airport workers warn Amina Djinn of Nestor’s cloning experiment. Fight Zinga’s clones, Nestor and Bento to protect innocent travelers. Read all six prologue pages to begin or resume your career.</p>
+          <p>Airport workers warn Amina Djinn of Nestor’s cloning experiment. Face Zinga’s clones, visiting capoeiristas, Nestor and Bento as airport staff evacuate travelers. Read the first six sections of the comic to begin or resume your career.</p>
           <div class="difficulty-options" role="group" aria-label="Difficulty">
             <span class="difficulty-label">Difficulty · D-pad ← / →</span>
             <div class="difficulty-buttons"><button type="button" data-difficulty="easy" aria-pressed="false">Easy</button><button type="button" data-difficulty="normal" aria-pressed="true">Normal</button></div>
             <small data-difficulty-status aria-live="polite">Next wave: Normal</small>
+          </div>
+          <div class="difficulty-options" role="group" aria-label="Amina’s fighting style">
+            <span class="difficulty-label">Amina’s style · D-pad ↑ / ↓</span>
+            <div class="difficulty-buttons"><button type="button" data-fighting-style="classic" aria-pressed="true">Classic</button><button type="button" data-fighting-style="pink" aria-pressed="false" disabled>Pink &amp; Black</button></div>
+            <small data-style-status aria-live="polite" hidden></small>
           </div>
           <button class="primary" id="begin" disabled>Loading campaign…</button>
           <p id="load-error" role="alert" hidden>The required game artwork could not load. Reload the page to try again. No Amina-clone enemies will be substituted.</p>
@@ -69,7 +77,7 @@
         <article id="story" class="story" hidden aria-labelledby="story-title">
           <header><p class="eyebrow" id="story-count"></p><h2 id="story-title"></h2></header>
           <div class="panels" id="panels"></div>
-          <footer><button id="back">Back</button><button class="primary" id="next">Next page</button></footer>
+          <footer><button id="back">Back</button><button class="primary" id="next">Next section</button></footer>
         </article>
         <section id="wave-review" class="wave-review" hidden aria-labelledby="review-title">
           <p class="eyebrow">Career record · Algebra review</p>
@@ -91,7 +99,7 @@
           <section id="math-checkpoint" class="math-explanation" hidden aria-labelledby="checkpoint-title"><h3 id="checkpoint-title">10-wave mathematics checkpoint</h3><p id="checkpoint-data"></p><p><strong id="checkpoint-question"></strong></p><div class="actions"><button type="button" id="checkpoint-true">True · A / Z</button><button type="button" id="checkpoint-false">False · B / X</button></div><p id="checkpoint-feedback" role="status" aria-live="polite"></p></section>
           <label for="assessment-name">Student name (optional)</label> <input id="assessment-name" type="text" maxlength="120" autocomplete="off">
           <button type="button" id="export-review">Save as Word (.docx)</button><p id="export-status" role="status" class="career-save"></p>
-          <p class="career-save" id="career-save"></p><button class="primary" id="review-next">Continue · A / Enter</button>
+          <p class="career-save" id="career-save"></p><button id="read-epilogue" type="button" hidden>Read epilogue · B / X</button> <button class="primary" id="review-next">Continue · A / Enter</button>
         </section>
         <div class="title-card" id="message" hidden>
           <p class="eyebrow" id="message-tag"></p><h2 id="message-title"></h2>
@@ -100,6 +108,11 @@
             <span class="difficulty-label">Difficulty · D-pad ← / →</span>
             <div class="difficulty-buttons"><button type="button" data-difficulty="easy" aria-pressed="false">Easy</button><button type="button" data-difficulty="normal" aria-pressed="true">Normal</button></div>
             <small data-difficulty-status aria-live="polite">Next wave: Normal</small>
+          </div>
+          <div class="difficulty-options" role="group" aria-label="Amina’s fighting style">
+            <span class="difficulty-label">Amina’s style · D-pad ↑ / ↓</span>
+            <div class="difficulty-buttons"><button type="button" data-fighting-style="classic" aria-pressed="true">Classic</button><button type="button" data-fighting-style="pink" aria-pressed="false" disabled>Pink &amp; Black</button></div>
+            <small data-style-status aria-live="polite" hidden></small>
           </div>
           <div class="actions"><button class="primary" id="retry"></button><button id="menu">Title screen</button><button type="button" id="export-paused">Save as Word (.docx)</button></div>
         </div>
@@ -112,13 +125,14 @@
     </div>
   </div>
   <footer class="instructions">
-    <p><b>Controls:</b> Xbox or Logitech F310 (X-input), keyboard, and Android touch buttons are available together. Use Touch: On / Off to show or hide the onscreen controls; touch-capable devices show them automatically. Hold a direction and tap an attack to combine movement and kicks.</p>
+    <p><b>Controls:</b> Xbox or Logitech F310 (X-input), keyboard, and Android touch buttons are available together. Use Touch: On / Off to show or hide the onscreen controls. Touch-capable devices show them automatically. Hold a direction and tap an attack to combine movement and kicks.</p>
     <p><b>Move</b> ← → / D-pad or left stick <b>Crouch</b> ↓ (hold for four low kicks) <b>Kick</b> Z X C V / A B X Y</p>
     <p><b>Two-hit kick</b> Hold ← or → while attacking, or press Q / E or LB / RB. <b>Pause</b> Esc / Start</p>
+    <p><b>Pink &amp; Black style</b> A / Z and LB / Q chain a martelo-style roundhouse into a rasteira-style sweep. B / X and Y / V start with hop kicks. Select Amina’s style at the title or while paused. A change during a wave takes effect at the next wave.</p>
     <p><b>Flaming Kick</b> F / RT / Fire. Two hits, then a six-second recharge.</p>
     <p><b>Career</b> A knockout records a loss, never resets your career. Review the live data after each wave and press A or Enter to continue. Every five recorded waves, watch the actual cumulative EGP graph draw its points, identify the endpoints, animate run and rise, substitute the values, divide, and explain the slope in EGP per second. Every 10 recorded waves (wins or losses), answer a random True or False question using actual wave data. Export a Word report from live data, pause, or review. Hits landed count enemy contacts; hits received include bomb damage. Kicks count attempted strikes reaching their contact frame.</p>
-    <p><b>Opponents</b> Fast fighters move and attack more quickly; strong fighters have more health and deal more damage; balanced fighters sit between them. Nestor is a rogue scientist and capoeirista who created an army of Zinga clones. The real Zinga is not an enemy. The clones use Zinga’s appearance at Amina’s standing scale. Regular capoeira fighters have varied shirt colors and skin tones; Nestor uses his original RODA fighter artwork. Amina keeps her original red outfit. Defeat a marked FAST + enemy to gain 50% movement speed until the wave ends; the bonus does not stack. <b>Difficulty:</b> Easy reduces enemy damage and speed and limits combat to one enemy at a time. Normal retains the original rules. Select with D-pad left/right or click Easy / Normal on the title screen or pause menu; changes apply from the next wave. Enemies can block frontal attacks and attempt timed counterattacks; defense is less frequent on Easy. <b>Final boss:</b> Nestor and Bento alternate as solo bosses after each wave's regular opponents; defeat the boss to finish the wave and earn 75 EGP.</p>
-    <p id="sword-availability" hidden><b>Swordsman:</b> the original sword fighter makes up about two-thirds of regular encounters when his complete animation assets are installed. He never replaces the final boss.</p>
+    <p><b>Opponents</b> Fast fighters move and attack more quickly; strong fighters have more health and deal more damage; balanced fighters sit between them. Nestor is a rogue scientist and capoeirista who created an army of Zinga clones. The real Zinga is not an enemy. The clones use Zinga’s appearance at Amina’s standing scale. Jurema and Meilin rotate as capoeira challengers. Zinga’s clones have varied shirt colors and skin tones. Amina keeps her original red outfit. Defeat a marked FAST + enemy to gain 50% movement speed until the wave ends; the bonus does not stack. <b>Difficulty:</b> Easy reduces enemy damage and speed and limits combat to one enemy at a time. Normal retains the original rules. Select with D-pad left/right or click Easy / Normal on the title screen or pause menu; changes apply from the next wave. Enemies can block frontal attacks and attempt timed counterattacks; defense is less frequent on Easy. <b>Final boss:</b> Nestor and Bento alternate as solo bosses after each wave's regular opponents; defeat the boss to finish the wave and earn 75 EGP. Defeat both bosses to unlock the epilogue.</p>
+    <p id="sword-availability" hidden><b>Swordsman:</b> the original sword fighter can appear in regular encounters when his complete animation assets are installed.</p>
     <p><b>Music:</b> the original soundtrack and four original Egyptian-inspired instrumental beats rotate randomly between waves, without immediate repeats. Audio can be muted using the existing control.</p>
     <p><b>Random wave hazard:</b> on occasional waves, bombs fall suddenly without an advance warning. Keep moving to avoid their wider blast area. Explosion audio follows the existing audio setting.</p>
     <p><b>Pickups</b> Tap Down to grab the nearest power-up, or press any attack while standing over it. Walking over a power-up also picks it up.</p>
