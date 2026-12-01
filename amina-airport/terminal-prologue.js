@@ -22,7 +22,7 @@ const TerminalPrologue=(()=>{
       ['forest','The forest-green attacker.','Swordsmen are supported by capoeira fighters in different uniforms.'],
       ['slate','The slate-blue attacker.','Amina confronts the group. AMINA: “Leave these people alone.”']]},
     {title:'Nestor',panels:[
-      ['arrival','The terminal where Nestor awaits Amina.','Nestor, the veteran capoeirista from RODA, leads the opposing fighters.'],
+      ['arrival','The terminal where Nestor awaits Amina.','Nestor is a veteran capoeirista and rogue scientist. He has cloned Zinga without her consent. The real Zinga is not among the attackers.'],
       ['departure','Amina looks up with determination.','AMINA: “I just came home. I will not let you harm innocent people.”',[.002,.004,.49,.49]]]},
     {title:'No one left behind',panels:[
       ['evacuation','Amina helps families reach safety.','Airport staff guide the travelers away from danger. Amina stays until the families are safe.'],
@@ -35,7 +35,7 @@ const TerminalPrologue=(()=>{
   const titles=['Home at dawn','The alarm','The swordsmen','Nestor','No one left behind','Stand your ground'];
   const newReady=Promise.all(titles.map((title,i)=>{const key='nestor-page-'+(i+1),im=new Image();im.src='comic-nestor/page-'+(i+1)+'.webp?v=1';art[key]=im;return im.decode();})).then(()=>true,()=>false);
   const ready=Promise.all([originalReady.then(()=>true,()=>false),newReady]).then(([original,updated])=>{
-    if(updated){pages.splice(0,pages.length,...titles.map((title,i)=>({title,panels:[['nestor-page-'+(i+1),title,'']]})));return true;}
+    if(updated){pages.splice(0,pages.length,...titles.map((title,i)=>({title,panels:[['nestor-page-'+(i+1),title,i===3?'CLASSIFIED REVELATION: Nestor, capoeirista and rogue scientist, has created an army of Zinga clones. The real Zinga is not attacking Amina.':i===5?'AMINA: “Those are copies, not Zinga. Nestor, your experiment ends here.”':'']]})));return true;}
     if(!original)throw Error('Prologue artwork unavailable');return true;
   });
   const palette={forest:[53,125,84],slate:[79,130,194],command:[151,55,87]};
