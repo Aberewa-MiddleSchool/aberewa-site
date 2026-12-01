@@ -1,7 +1,7 @@
 'use strict';
 // Terminal 3 copies only: preserve the original RODA atlases and character identities.
 const TerminalWardrobe=(()=>{
-  const palettes=Object.freeze({forest:{shirt:[57,143,99],wrap:[40,95,72]},slate:{shirt:[79,130,194],wrap:[45,65,111]},command:{shirt:[151,55,87],wrap:[101,45,65]}});
+  const palettes=Object.freeze({forest:{shirt:[57,143,99],wrap:[40,95,72],skin:[.83,.78,.73]},slate:{shirt:[79,130,194],wrap:[45,65,111],skin:[1.16,1.10,1.03]},rust:{shirt:[158,83,56],wrap:[97,51,36],skin:[1.08,1.00,.92]},plum:{shirt:[133,86,158],wrap:[81,50,101],skin:[.76,.70,.67]},teal:{shirt:[51,143,151],wrap:[27,82,89],skin:[.98,.91,.84]},command:{shirt:[151,55,87],wrap:[101,45,65],skin:[1,1,1]}});
   const assets={};
   function load(name,url,rects){
     const image=new Image();image.src=url;
@@ -15,11 +15,11 @@ const TerminalWardrobe=(()=>{
   let zinga=false,celina=false;
   const ready=Promise.all([zingaReady,TerminalCelina.ready]).then(([z,c])=>{zinga=z;celina=c;return z||c;});
   const unit=n=>Math.max(0,Math.min(1,n));
-  function baseFor(outfit){return outfit==='forest'?(celina?'celina':'zinga'):(zinga?'zinga':'celina');}
+  function baseFor(outfit){return (outfit==='forest'||outfit==='rust')?(celina?'celina':'zinga'):(zinga?'zinga':'celina');}
   function pick(run,boss=false,random=Math.random){
     if(!zinga&&!celina)return null;
     if(boss)return {base:baseFor('command'),outfit:'command'};
-    const looks=['forest','slate'].map(outfit=>({base:baseFor(outfit),outfit}));
+    const looks=['forest','slate','rust','plum','teal'].map(outfit=>({base:baseFor(outfit),outfit}));
     const key=l=>l.base+':'+l.outfit;
     if(!run.wardrobeBag?.length)run.wardrobeBag=looks.slice();
     const available=run.wardrobeBag.filter(l=>key(l)!==run.lastWardrobe),bag=available.length?available:run.wardrobeBag;
@@ -38,11 +38,11 @@ const TerminalWardrobe=(()=>{
       const yellow=unit((g/(r||1)-.67)/.15)*unit((.60-b/(g||1))/.24)*unit((r-65)/55);
       const red=unit((r/(g+1)-2.6)/1.2)*unit((r/(b+1)-2.4)/1.2)*unit((r-75)/70);
       const white=unit((min-120)/60)*unit((40-(max-min))/35)*(y>.20?1:0);
-      const shirt=base==='heather'?white:yellow,wrap=base==='heather'?0:red;
-      const weight=Math.max(shirt,wrap);if(weight<=.01)continue;
-      const target=wrap>shirt?p.wrap:p.shirt;
+      const skin=unit((r-g-9)/24)*unit((g-b-5)/15)*unit((b/(g||1)-.44)/.20)*unit((r-32)/35)*(1-red);
+      const shirt=base==='heather'?white:yellow*(1-skin*.9),wrap=base==='heather'?0:red;
+      const weight=Math.max(shirt,wrap),target=wrap>shirt?p.wrap:p.shirt;
       const light=base==='heather'?max/235:Math.max(.18,(r*.45+g*.55)/200);
-      for(let c=0;c<3;c++)data[i+c]=Math.round(Math.max(0,Math.min(255,data[i+c]*(1-weight)+target[c]*light*weight)));
+      for(let c=0;c<3;c++){const original=data[i+c],skinMix=skin*(1-weight);data[i+c]=Math.round(Math.max(0,Math.min(255,original*(1-weight-skinMix)+original*p.skin[c]*skinMix+target[c]*light*weight)));}
     }
   }
   function art(sheet,frame,outfit,base){

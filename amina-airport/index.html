@@ -6,17 +6,17 @@
 <meta name="theme-color" content="#101a1c">
 <meta name="description" content="An endless RODA airport survival campaign starring Amina Djinn.">
 <title>Amina Djinn · Terminal 3</title>
-<link rel="stylesheet" href="airport.css?v=13-earnings">
+<link rel="stylesheet" href="airport.css?v=14-centered-earnings">
 <script defer src="../roda-amina/frames.js?v=amina-movement"></script>
-<script defer src="assessment.js?v=1"></script>
+<script defer src="assessment.js?v=2-earnings"></script>
 <script defer src="cairo-beats.js?v=1"></script>
 <script defer src="terminal-zinga-frames.js?v=1"></script>
-<script defer src="terminal-celina.js?v=2-local"></script>
-<script defer src="terminal-wardrobe.js?v=3-no-clones"></script>
-<script defer src="terminal-prologue.js?v=4-painted"></script>
+<script defer src="terminal-celina.js?v=3-palettes"></script>
+<script defer src="terminal-wardrobe.js?v=4-palettes"></script>
+<script defer src="terminal-prologue.js?v=5-nestor-art"></script>
 <script defer src="../roda-duo-update/frames.js?v=terminal-nestor"></script>
-<script defer src="terminal-earnings.js?v=1"></script>
-<script defer src="airport.js?v=27-nestor-earnings"></script>
+<script defer src="terminal-earnings.js?v=2-animated"></script>
+<script defer src="airport.js?v=28-mobile-lesson"></script>
 </head>
 <body>
 <main>
@@ -53,7 +53,7 @@
         <canvas id="speed-graph" width="250" height="92" aria-label="Graph of movement speed in pixels per second over wave time in seconds"></canvas>
       </aside>
       <aside id="boss-panel" class="boss-panel" aria-label="Final boss health" hidden><div><strong>NESTOR · BOSS</strong><span id="boss-health-value"></span></div><progress id="boss-health" aria-label="Boss health" max="90" value="90"></progress></aside>
-      <aside id="money-panel" class="money-panel" aria-label="Career earnings" hidden><strong id="egp">0 EGP</strong><canvas id="money-graph" width="220" height="76" aria-label="Cumulative earnings versus active combat time"></canvas></aside>
+      <aside id="money-panel" class="money-panel" aria-label="Career earnings" hidden><strong id="egp">0 EGP</strong><canvas id="money-graph" width="250" height="108" aria-label="Cumulative earnings versus active combat time"></canvas><small id="money-caption">EGP vs time</small></aside>
       <div class="overlay" id="overlay">
         <div class="title-card" id="title">
           <p class="eyebrow">AMINA DJINN / SURVIVAL CAMPAIGN</p>
@@ -82,7 +82,7 @@
             <canvas id="review-speed-graph" width="520" height="120" aria-label="Movement speed during the completed wave"></canvas>
             <p id="review-speed-summary"></p>
           </section>
-          <section id="earnings-lesson" class="speed-review" hidden aria-labelledby="earnings-title"><h3 id="earnings-title">Five-wave slope lesson · earnings over time</h3><canvas id="lesson-graph" width="540" height="220" aria-label="Earnings graph with rise and run"></canvas><p id="lesson-coverage"></p><p id="lesson-step" role="status" aria-live="polite"></p><ol id="lesson-steps"></ol><button type="button" id="lesson-replay">Replay explanation</button></section>
+          <section id="earnings-lesson" class="speed-review" hidden aria-labelledby="earnings-title"><h3 id="earnings-title">Five-wave slope lesson · earnings over time</h3><canvas id="lesson-graph" width="600" height="300" aria-label="Earnings graph with rise and run"></canvas><p id="lesson-coverage"></p><p id="lesson-step" role="status" aria-live="polite"></p><ol id="lesson-steps"></ol><button type="button" id="lesson-replay">Replay explanation</button></section>
           <div class="review-scroll" tabindex="0" role="region" aria-label="Recorded wave data">
             <table><caption>Recorded gameplay data · every 5 seconds, earnings, speed reward and wave end</caption>
               <thead><tr><th scope="col">Time (s)</th><th scope="col">Hits</th><th scope="col">Received</th><th scope="col">Kicks</th><th scope="col">Blocks</th><th scope="col">KOs</th><th scope="col">EGP</th><th scope="col">Health (%)</th><th scope="col">Rise (hits)</th><th scope="col">Run (s)</th><th scope="col">Hits/s</th><th scope="col">Speed (px/s)</th></tr></thead>
@@ -117,9 +117,9 @@
     <p><b>Move</b> ← → / D-pad or left stick <b>Crouch</b> ↓ (hold for four low kicks) <b>Kick</b> Z X C V / A B X Y</p>
     <p><b>Two-hit kick</b> Hold ← or → while attacking, or press Q / E or LB / RB. <b>Pause</b> Esc / Start</p>
     <p><b>Flaming Kick</b> F / RT / Fire. Two hits, then a six-second recharge.</p>
-    <p><b>Career</b> A knockout records a loss, never resets your career. Review the live data after each wave and press A or Enter to continue. Every five recorded waves, review an animated earnings slope lesson. Every 10 recorded waves (wins or losses), answer a random True or False question using actual wave data. Export a Word report from live data, pause, or review. Hits landed count enemy contacts; hits received include bomb damage. Kicks count attempted strikes reaching their contact frame.</p>
-    <p><b>Opponents</b> Fast fighters move and attack more quickly; strong fighters have more health and deal more damage; balanced fighters sit between them. The fictional cell uses redesigned Celina- and Zinga-based fighter art, at Amina’s standing scale. Forest-green and slate-blue uniforms identify the regular opponents; Nestor uses his original RODA fighter artwork. Amina keeps her original red outfit. Defeat a marked FAST + enemy to gain 50% movement speed until the wave ends; the bonus does not stack. <b>Difficulty:</b> Easy reduces enemy damage and speed and limits combat to one enemy at a time. Normal retains the original rules. Select with D-pad left/right or click Easy / Normal on the title screen or pause menu; changes apply from the next wave. Enemies can block frontal attacks and attempt timed counterattacks; defense is less frequent on Easy. <b>Final boss:</b> Nestor enters alone after every wave's regular opponents; defeat him to finish the wave and earn 75 EGP.</p>
-    <p id="sword-availability" hidden><b>Swordsman:</b> the original sword fighter makes up most regular encounters when his complete animation assets are installed. He never replaces the final boss.</p>
+    <p><b>Career</b> A knockout records a loss, never resets your career. Review the live data after each wave and press A or Enter to continue. Every five recorded waves, watch the actual cumulative EGP graph draw its points, identify the endpoints, animate run and rise, substitute the values, divide, and explain the slope in EGP per second. Every 10 recorded waves (wins or losses), answer a random True or False question using actual wave data. Export a Word report from live data, pause, or review. Hits landed count enemy contacts; hits received include bomb damage. Kicks count attempted strikes reaching their contact frame.</p>
+    <p><b>Opponents</b> Fast fighters move and attack more quickly; strong fighters have more health and deal more damage; balanced fighters sit between them. The fictional cell uses redesigned Celina- and Zinga-based fighter art, at Amina’s standing scale. Regular capoeira fighters have varied shirt colors and skin tones; Nestor uses his original RODA fighter artwork. Amina keeps her original red outfit. Defeat a marked FAST + enemy to gain 50% movement speed until the wave ends; the bonus does not stack. <b>Difficulty:</b> Easy reduces enemy damage and speed and limits combat to one enemy at a time. Normal retains the original rules. Select with D-pad left/right or click Easy / Normal on the title screen or pause menu; changes apply from the next wave. Enemies can block frontal attacks and attempt timed counterattacks; defense is less frequent on Easy. <b>Final boss:</b> Nestor enters alone after every wave's regular opponents; defeat him to finish the wave and earn 75 EGP.</p>
+    <p id="sword-availability" hidden><b>Swordsman:</b> the original sword fighter makes up about two-thirds of regular encounters when his complete animation assets are installed. He never replaces the final boss.</p>
     <p><b>Music:</b> the original soundtrack and four original Egyptian-inspired instrumental beats rotate randomly between waves, without immediate repeats. Audio can be muted using the existing control.</p>
     <p><b>Random wave hazard:</b> on occasional waves, bombs fall suddenly without an advance warning. Keep moving to avoid their wider blast area. Explosion audio follows the existing audio setting.</p>
     <p><b>Pickups</b> Tap Down to grab the nearest power-up, or press any attack while standing over it. Walking over a power-up also picks it up.</p>

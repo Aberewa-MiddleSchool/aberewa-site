@@ -8,7 +8,8 @@ const TerminalCelina=(()=>{
   const ready=Promise.all([movement.decode().then(()=>movement.naturalWidth>=3840&&movement.naturalHeight>=1920).catch(()=>false),combat.decode().then(()=>combat.naturalWidth>=3840&&combat.naturalHeight>=5760).catch(()=>false)]).then(([m,c])=>{available=m;full=c;return m;});
   const cap=n=>Math.max(0,Math.min(1,n));
   const pick=(a,t)=>a[Math.min(a.length-1,Math.floor(cap(t)*a.length))];
-  const colors={forest:[53,125,84],slate:[73,119,171],command:[145,52,77]};
+  const colors={forest:[53,125,84],slate:[73,119,171],rust:[158,83,56],plum:[133,86,158],teal:[51,143,151],command:[145,52,77]};
+  const skinTones={forest:[.83,.78,.73],slate:[1.16,1.10,1.03],rust:[1.08,1,.92],plum:[.76,.70,.67],teal:[.98,.91,.84],command:[1,1,1]};
   function pose(mob,scale,koDuration){
     let i=full?116:120;
     if(mob.hp<=0){i=full?(mob.fade>koDuration-.12?117:mob.fade>koDuration-.30?118:119):128;}
@@ -26,7 +27,7 @@ const TerminalCelina=(()=>{
   // Use head-localized hair darkening and a dark cloth face covering. Keep the
   // original drawn head silhouette, movement and eyes; do not warp any pixels.
   function tint(data,w,h,outfit){
-    const shirt=colors[outfit]||colors.forest;
+    const shirt=colors[outfit]||colors.forest,skinTone=skinTones[outfit]||skinTones.forest;
     const alpha=(x,y)=>x>=0&&y>=0&&x<w&&y<h&&data[(y*w+x)*4+3]>90;
     const warm=(r,g,b)=>r>75&&r-g>15&&g-b>7&&r-b>32;
     const gray=(r,g,b)=>r>85&&Math.max(r,g,b)-Math.min(r,g,b)<39&&Math.abs(r-g)<19;
@@ -51,6 +52,7 @@ const TerminalCelina=(()=>{
       let weight=0,target=null;
       if(head&&gray(r,g,b)&&y<hy+22){weight=.9;target=[lum*.24+10,lum*.17+8,lum*.14+9];}
       else if(head&&count>40&&warm(r,g,b)&&Math.abs(x-fx)<22&&y>=fy+1&&y<=fy+17){weight=.86;target=[lum*.20+12,lum*.23+15,lum*.25+17];}
+      else if(warm(r,g,b)){weight=.82;target=[r*skinTone[0],g*skinTone[1],b*skinTone[2]];}
       else if(!head){const cream=cap((g/(r||1)-.70)/.19)*cap((b/(r||1)-.52)/.25)*cap((r-70)/45);const trim=cap((b-r+8)/30)*cap((g-70)/65);const fabric=Math.max(cream,trim*.72);if(!warm(r,g,b)&&fabric>.02){weight=fabric*.93;target=shirt.map(c=>c*Math.max(.16,lum/185));}else if(b>r+5&&max<125&&max-min<60){weight=.65;target=[lum*.69,lum*.77,lum*.81];}}
       if(target)for(let k=0;k<3;k++)data[i+k]=Math.round(cap((data[i+k]*(1-weight)+target[k]*weight)/255)*255);
     }

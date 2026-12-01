@@ -7,7 +7,7 @@ const TerminalPrologue=(()=>{
     evacuation:'comic-5.webp',celina:'comic-art/celina-portrait.webp',zinga:'comic-art/zinga-portrait.webp'
   };
   const art={};
-  const ready=Promise.all(Object.entries(files).map(([key,path])=>{
+  const originalReady=Promise.all(Object.entries(files).map(([key,path])=>{
     const im=new Image();im.src=path;art[key]=im;return im.decode();
   }));
   // crop coordinates are normalized to the source illustration, not an animation frame.
@@ -18,19 +18,26 @@ const TerminalPrologue=(()=>{
     {title:'The warning',panels:[
       ['alert','A baggage worker urgently warns Amina.','WORKER: “There are people here who want to hurt the passengers. Please help us.” Amina listens.'],
       ['evidence','The worker hands Amina a small piece of evidence.','The frightened worker has evidence of a fictional terrorist cell. Amina urges him to give it to airport authorities.']]},
-    {title:'The women in the hall',panels:[
-      ['forest','The forest-green attacker.','A woman in forest green steps into view. She is one of the cell’s fighters.'],
-      ['slate','The slate-blue attacker.','A second woman in slate blue joins her. AMINA: “Leave these people alone.”']]},
-    {title:'The commander',panels:[
-      ['command','The commander in burgundy.','The cell’s commander watches Amina. COMMANDER: “You should have stayed away.”'],
+    {title:'The swordsmen',panels:[
+      ['forest','The forest-green attacker.','Swordsmen are supported by capoeira fighters in different uniforms.'],
+      ['slate','The slate-blue attacker.','Amina confronts the group. AMINA: “Leave these people alone.”']]},
+    {title:'Nestor',panels:[
+      ['arrival','The terminal where Nestor awaits Amina.','Nestor, the veteran capoeirista from RODA, leads the opposing fighters.'],
       ['departure','Amina looks up with determination.','AMINA: “I just came home. I will not let you harm innocent people.”',[.002,.004,.49,.49]]]},
     {title:'No one left behind',panels:[
       ['evacuation','Amina helps families reach safety.','Airport staff guide the travelers away from danger. Amina stays until the families are safe.'],
       ['alert','Amina reassures the worker.','AMINA: “Stay with the staff. I’ll do what I can to protect everyone.”',[0,0,.53,.91]]]},
     {title:'Stand your ground',panels:[
-      ['command','The commander prepares for the confrontation.','The women confront Amina. More fighters remain in the terminal.'],
+      ['arrival','Terminal 3 before the confrontation.','Nestor and his swordsmen await Amina. More fighters remain in the terminal.'],
       ['departure','Amina turns toward the confrontation.','AMINA: “No one else gets hurt today. I’m stopping this.”',[.005,.525,.485,.47]]]}
   ];
+  // Load the six newly illustrated pages when their binary artwork is installed.
+  const titles=['Home at dawn','The alarm','The swordsmen','Nestor','No one left behind','Stand your ground'];
+  const newReady=Promise.all(titles.map((title,i)=>{const key='nestor-page-'+(i+1),im=new Image();im.src='comic-nestor/page-'+(i+1)+'.webp?v=1';art[key]=im;return im.decode();})).then(()=>true,()=>false);
+  const ready=Promise.all([originalReady.then(()=>true,()=>false),newReady]).then(([original,updated])=>{
+    if(updated){pages.splice(0,pages.length,...titles.map((title,i)=>({title,panels:[['nestor-page-'+(i+1),title,'']]})));return true;}
+    if(!original)throw Error('Prologue artwork unavailable');return true;
+  });
   const palette={forest:[53,125,84],slate:[79,130,194],command:[151,55,87]};
   const wrap={forest:[38,90,63],slate:[45,65,111],command:[101,45,65]};
   const cap=n=>Math.max(0,Math.min(1,n));
