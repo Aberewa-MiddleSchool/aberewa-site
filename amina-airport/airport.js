@@ -187,6 +187,7 @@ function liveStats(force=false) {
     if (el.textContent !== str) el.textContent=str;
   }
   updateSpeedPanel();
+  TerminalEarnings.live(run,snapshot());
   syncBossHud();
 }
 function persistCareer(review) {
@@ -238,7 +239,7 @@ function renderReview(review) {
   });
   byId('review-rows').replaceChildren(...rows);
   const bossReview=byId('review-boss');bossReview.hidden=typeof review.bossReached!=='boolean';
-  bossReview.textContent=review.bossDefeated?'Final boss defeated · 75 EGP earned.':review.bossReached?'Final boss encounter · not defeated.':'Wave ended before the final boss appeared.';
+  bossReview.textContent=review.bossDefeated?'Nestor defeated · 75 EGP earned.':review.bossReached?'Final boss encounter · not defeated.':'Wave ended before the final boss appeared.';
   const speedReview=byId('speed-review');
   speedReview.hidden=!review.speedTracked;
   if(review.speedTracked){
@@ -248,6 +249,7 @@ function renderReview(review) {
   byId('review-next').textContent='Continue to wave '+(review.wave+1)+' · A / Enter';
   setScreen('review');
   renderCheckpoint(review);
+  TerminalEarnings.lesson(run,review);
 }
 function renderCheckpoint(review){
   const q=review.question, panel=byId('math-checkpoint'), pending=q&&q.response===undefined;
@@ -302,7 +304,7 @@ const SWORD_CLIPS=Object.freeze({idle:4,run:4,attack:6,hit:12,knockdown:6});
 const swordArt=Object.fromEntries(Object.keys(SWORD_CLIPS).map(k=>[k,image('swordsman/'+k+'.webp')]));
 let swordReady=false;
 function swordRole(){return {label:'SWORDSMAN',hp:58,damage:18,speed:151,range:125,reach:170,windup:.54,recovery:.40,cooldown:.95,reward:40,hitStun:.28,hitCooldown:.28,pushFactor:.85};}
-function randomSword(eligible,random=Math.random){return eligible&&random()<.24;}
+function randomSword(eligible,random=Math.random){return eligible&&random()<.72;}
 Promise.all(Object.values(swordArt).map(asset=>asset.decode())).then(()=>{swordReady=true;const el=byId('sword-availability');if(el)el.hidden=false;}).catch(()=>{swordReady=false;});
 function swordPose(mob,time){
   let clip='idle',frame=Math.floor(time*5)%SWORD_CLIPS.idle;
@@ -330,6 +332,21 @@ const TerminalMobVariants = (() => {
   return Object.freeze({roles,pick});
 })();
 
+// Original Nestor assets, shared read-only with RODA.
+const nestorArt={combat:image('../roda-duo-update/nestor.webp'),roll:image('../roda-duo-update/rolls.webp'),reaction:image('../roda-duo-update/reactions.webp')};
+const nestorReactions=[[70,379,200,325],[413,418,212,282],[738,461,296,236],[1171,581,432,119],[1758,492,310,208]];
+function nestorPose(mob,time){
+  let source=nestorArt.combat,box=duoFrames[13][0],size=300/324;
+  if(mob.hp<=0){source=nestorArt.reaction;box=nestorReactions[Math.min(3,1+Math.floor((MOB_KO-mob.fade)*5))];size=300/325;}
+  else if(mob.stun>0){source=nestorArt.reaction;box=nestorReactions[1];size=300/325;}
+  else if(mob.windup>0){box=duoFrames[13][mob.windup/mob.windupTotal>.43?3:(mob.attackPose==='high'?6:4)];}
+  else if(mob.recovery>0){box=duoFrames[13][mob.recovery/mob.role.recovery>.55?(mob.attackPose==='high'?6:4):3];}
+  else if(mob.guardTime>0){box=duoFrames[13][3];}
+  else if(mob.moving){source=nestorArt.roll;box=duoRolls[13][1+Math.floor(mob.steps/22)%4];size=300/390;}
+  else{box=duoFrames[13][0];}
+  const [x,y,w,h]=box;
+  return {source,rect:[x,y,w,h,w/2,h],size};
+}
 const walk = image('walk-grounded.webp');
 const frames = Object.fromEntries([...normal, ...crouch, ...combos.flat(), 'idle', 'hit', 'fall', 'crouch'].map(name => [
   name, { ...aminaFrames[name], image: image('../roda-amina/' + aminaFrames[name].file) }
@@ -496,6 +513,8 @@ function setScreen(next) {
   byId('wave-review').hidden = next !== 'review';
   byId('live-stats').hidden = next !== 'play';
   byId('speed-panel').hidden = next !== 'play';
+  byId('money-panel').hidden = next !== 'play';
+  if(next!=='review')TerminalEarnings.stop();
   ui.hud.hidden = next === 'title' || next === 'story';
   syncTouchControls();
   ui.notice.hidden = true;
@@ -571,11 +590,11 @@ function banner(label, duration = 1.8) {
   run.noticeClock = duration;
 }
 // Occasional surprise arcade hazards. Offset drops leave room to dodge.
-const BOMB_FALL=.8, BOMB_RADIUS=160, BOMB_FLASH=.55;
+const BOMB_FALL=.56, BOMB_RADIUS=205, BOMB_FLASH=.55;
 function bombLandingX(x,width,random=Math.random){
-  const margin=BOMB_RADIUS+60;
-  const direction=x<margin?-1:x>width-margin?1:random()<.5?-1:1;
-  return Math.max(0,Math.min(width,x+direction*(80+random()*40)));
+  // Bias the blast toward the interior at edges, leaving an escape route.
+  const direction=x<BOMB_RADIUS+100?1:x>width-BOMB_RADIUS-100?-1:random()<.5?-1:1;
+  return clamp(x+direction*(BOMB_RADIUS-55+random()*22),0,width);
 }
 function makeBombWave(wave,random=Math.random){
   return wave>1&&random()<.25?{left:2+Math.floor(random()*2),clock:5+random()*3,bomb:null}:null;
@@ -873,6 +892,7 @@ function ko(mob) {
   run.remaining--;
   run.spawnClock = Math.max(run.spawnClock, 1.25);
   run.egp += mob.role.reward;
+  addSample();
   if(mob.boss)run.waveStats.bossDefeated=true;
   if(awardSpeed(run.waveStats,mob.speedReward)){
     run.waveStats.speedSamplePending=true;
@@ -892,8 +912,8 @@ function spawn() {
   const boss=run.queued===1;
   const sword=!boss&&randomSword(swordReady);
   const baseRole=boss?bossRole(waveDifficulty()):sword?swordRole():TerminalMobVariants.pick(run);
-  const wardrobe=sword?null:TerminalWardrobe.pick(run,boss);
-  if(!sword&&!wardrobe)throw Error('No valid replacement enemy atlas');
+  const wardrobe=sword||boss?null:TerminalWardrobe.pick(run,false);
+  if(!sword&&!boss&&!wardrobe)throw Error('No valid replacement enemy atlas');
   const role=difficultyRole(baseRole,waveDifficulty());
   if(wardrobe){role.reach=Math.max(role.reach,wardrobe.base==='celina'?175:170);}
   const hp = role.hp;
@@ -904,7 +924,7 @@ function spawn() {
     guardTime:0,guardCooldown:0,counterWindow:0,countering:false,guardAttack:null,guardIndex:-1,whiffAttack:null,whiffIndex:-1
   });
   run.queued--;
-  if(boss){run.waveStats.bossReached=true;banner('FINAL BOSS · Wave '+run.wave,2.5);syncBossHud();sound([300,420,520]);}
+  if(boss){run.waveStats.bossReached=true;banner('NESTOR · FINAL BOSS · Wave '+run.wave,2.5);syncBossHud();sound([300,420,520]);}
   run.spawnClock = Math.max(2, 3 - (run.wave - 1) * .1);
 }
 
@@ -1137,17 +1157,38 @@ function shadow(x, width, color = '#03060890') {
   ctx.fill();
 }
 
-function drawFrame(name, index, x, face, size = SCALE) {
-  const entry = frames[name];
-  if (!entry.image.naturalWidth) return;
-  const [sx, sy, w, h, pivotX, pivotY] = entry.rects[index];
+// Crop each original animation frame once. This avoids repeated large-atlas
+// sampling on Android and retains a valid frame if a crop is temporarily unavailable.
+const playerFrameCache=new Map();
+let lastPlayerFrame=null;
+function croppedPlayerFrame(name,index){
+  const entry=frames[name];
+  if(!entry?.image?.naturalWidth||!entry.rects?.length)return null;
+  const i=clamp(Number.isFinite(index)?Math.floor(index):0,0,entry.rects.length-1);
+  const key=name+':'+i;
+  if(playerFrameCache.has(key))return playerFrameCache.get(key);
+  const [sx,sy,w,h,px,py]=entry.rects[i];
+  if(!(w>0&&h>0&&sx>=0&&sy>=0&&sx+w<=entry.image.naturalWidth&&sy+h<=entry.image.naturalHeight))return null;
+  const c=document.createElement('canvas');c.width=w;c.height=h;
+  c.getContext('2d').drawImage(entry.image,sx,sy,w,h,0,0,w,h);
+  const result={image:c,w,h,px,py};playerFrameCache.set(key,result);return result;
+}
+function drawCachedPlayer(frame,x,face,size){
+  const f=frame||lastPlayerFrame||croppedPlayerFrame('idle',0);
+  if(!f)return;
   ctx.save();
-  ctx.translate(x, FLOOR);
-  ctx.scale(face * size, size);
-  const colored=costumeFrame(entry.image,sx,sy,w,h);
-  if(colored)ctx.drawImage(colored,-pivotX,-pivotY,w,h);
-  else ctx.drawImage(entry.image, sx, sy, w, h, -pivotX, -pivotY, w, h);
-  ctx.restore();
+  try{ctx.translate(x,FLOOR);ctx.scale(face*size,size);ctx.drawImage(f.image,-f.px,-f.py,f.w,f.h);lastPlayerFrame=f;}
+  finally{ctx.restore();}
+}
+function drawFrame(name,index,x,face,size=SCALE){
+  let f=null;try{f=croppedPlayerFrame(name,index);}catch{}
+  drawCachedPlayer(f,x,face,size);
+}
+function croppedWalk(index){
+  const key='walk:'+index;if(playerFrameCache.has(key))return playerFrameCache.get(key);
+  const c=document.createElement('canvas');c.width=360;c.height=360;
+  c.getContext('2d').drawImage(walk,index%4*360,Math.floor(index/4)*360,360,360,0,0,360,360);
+  const f={image:c,w:360,h:360,px:180,py:350};playerFrameCache.set(key,f);return f;
 }
 
 function drawKickFlame(player, attack, duration) {
@@ -1208,25 +1249,20 @@ function drawPlayer(p) {
     const name = a.chain[a.index];
     const duration = (durations[name] || .33) * (p.rush > 0 ? .78 : 1);
     const last = frames[name].rects.length - 1;
-    const step = Math.min(last, Math.floor((a.age / duration) * (last + 1)));
+    const step = clamp(Math.floor((a.age / duration) * (last + 1)),0,last);
     if (a.flaming && step === frames[name].contact) drawKickFlame(p, a, duration);
     drawFrame(name, step, p.x, p.face);
   } else if (p.walking && walk.naturalWidth) {
     const index = Math.floor(p.steps / 16) % 8;
-    ctx.save();
-    ctx.translate(p.x, FLOOR);
-    ctx.scale(p.face * SCALE, SCALE);
-    const sx=index%4*360,sy=Math.floor(index/4)*360;
-    const colored=costumeFrame(walk,sx,sy,360,360);
-    if(colored)ctx.drawImage(colored,-180,-350,360,360);
-    else ctx.drawImage(walk,sx,sy,360,360,-180,-350,360,360);
-    ctx.restore();
+    let f=null;try{f=croppedWalk(index);}catch{}
+    drawCachedPlayer(f,p.x,p.face,SCALE);
   } else {
     drawFrame(p.crouched ? 'crouch' : 'idle', 0, p.x, p.face);
   }
 }
 
 function mobPose(mob,time) {
+  if(mob.boss)return nestorPose(mob,time);
   if(mob.sword&&swordReady)return swordPose(mob,time);
   return mob.wardrobe?TerminalWardrobe.pose(mob,SCALE,MOB_KO):null;
 }
@@ -1256,7 +1292,7 @@ function drawMob(mob) {
   ctx.fillStyle = '#111c20';
   ctx.fillRect(mob.x-(mob.sword?46:37),FLOOR-290,mob.sword?92:74,16);
   ctx.fillStyle = mob.boss?'#ff8fc8':mob.role.label==='FAST'?'#9deaff':mob.role.label==='STRONG'?'#ffb175':'#fff2da';
-  ctx.fillText(mob.speedReward?'FAST +':mob.role.label,mob.x,FLOOR-278);
+  ctx.fillText(mob.boss?'NESTOR':mob.speedReward?'FAST +':mob.role.label,mob.x,FLOOR-278);
   if(mob.guardTime>0){
     ctx.save();ctx.strokeStyle='#9deaff';ctx.lineWidth=3;
     ctx.beginPath();ctx.ellipse(mob.x+mob.face*15,FLOOR-135,39,83,0,Math.PI*2);ctx.stroke();
@@ -1332,7 +1368,7 @@ function frame(now) {
 }
 requestAnimationFrame(frame);
 
-Promise.all([... [backdrop,walk,...Object.values(frames).map(frame=>frame.image)].map(asset=>asset.decode()),TerminalWardrobe.ready.then(ok=>{if(!ok)throw Error('Replacement enemy art unavailable');}),TerminalPrologue.ready])
+Promise.all([... [backdrop,walk,...Object.values(nestorArt),...Object.values(frames).map(frame=>frame.image)].map(asset=>asset.decode()),TerminalWardrobe.ready.then(ok=>{if(!ok)throw Error('Replacement enemy art unavailable');}),TerminalPrologue.ready])
   .then(() => {
     ready = true;
     ui.begin.disabled = false;

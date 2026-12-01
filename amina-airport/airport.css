@@ -113,3 +113,13 @@ figure .prologue-illustration{display:block;width:100%;height:clamp(124px,29vw,3
 
 /* Illustrated prologue: detailed original art, dark print gutters and warm caption paper. */
 .story .panels{gap:10px;padding:8px;background:#0b1115;border:1px solid #92714b}.story figure{background:#ece0c7;border:2px solid #bda77f;box-shadow:0 4px 16px #0008;overflow:hidden}.story figure .prologue-illustration{display:block;width:100%;height:clamp(135px,30vw,360px);object-fit:cover;object-position:center;background:#10171c}.story figcaption{background:#eee3cd;color:#242626;border-top:3px solid #1e2427;font-family:Georgia,serif;font-size:clamp(.88rem,1.5vw,1.12rem);line-height:1.38;padding:10px 13px}.story h2{font-family:Georgia,serif;letter-spacing:.02em;text-transform:uppercase}.story #story-count{color:#d9b779}.story .panels canvas{image-rendering:auto}@media(max-width:560px){.story .panels{gap:5px;padding:4px}.story figcaption{font-size:.78rem;padding:7px}.story figure .prologue-illustration{height:clamp(115px,31vw,190px)}}
+
+/* Terminal 3 centered transparent career earnings; separate from combat and input. */
+.money-panel{position:absolute;top:8px;left:50%;transform:translateX(-50%);z-index:2;width:min(185px,24%);text-align:center;pointer-events:none;background:transparent;color:#ffe0a0;text-shadow:0 1px 2px #000,0 0 5px #000;font-variant-numeric:tabular-nums}
+.money-panel strong{display:block;font-size:clamp(12px,2vw,24px);line-height:1.15;white-space:nowrap}
+#money-graph{display:block;width:100%;height:auto;max-height:none;opacity:.82;background:rgba(8,19,22,.24);border-radius:4px;object-fit:contain}
+.boss-panel:not([hidden])+.money-panel{top:58px}
+#lesson-graph{display:block;width:min(100%,540px);height:auto;max-height:none;object-fit:contain;background:#0c1b20;border-radius:4px}
+#lesson-steps{margin:6px 0;padding-left:24px}#lesson-steps li{margin:4px 0}#lesson-step{color:#ffe0a0;font-weight:600}
+.cabinet:fullscreen #money-graph,.cabinet:fullscreen #lesson-graph{width:100%;height:auto;max-height:none;object-fit:contain}
+@media(max-width:650px){.money-panel{top:5px;width:22%}.money-panel strong{font-size:clamp(9px,2.4vw,16px)}.boss-panel:not([hidden])+.money-panel{top:50px}}
