@@ -1448,7 +1448,7 @@ function draw() {
     TerminalStage.draw(ctx,run?.time??0,status);
   }
   if (state === 'title' || state === 'story' || !run) {
-    drawFrame('idle', 0, W * .76, 1, 1.29);
+    if(ready)drawFrame('idle',0,W*.76,1,1.29);
     return;
   }
   for(const drop of run.drops){try{drawDrop(drop);}catch(error){renderWarning('pickup',error);ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=1;}}
