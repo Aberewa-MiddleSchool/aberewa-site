@@ -49,29 +49,8 @@ let ready = false;
 let run;
 let best = 0;
 const CAREER_KEY = 'amina-terminal3-career-v1';
-const COSTUME_KEY='amina-terminal3-costume-v1';
-const AMINA_COLORS=Object.freeze(['red','blue','green','gold','violet']);
-const AMINA_TINT={blue:[45,131,255],green:[40,214,111],gold:[255,190,42],violet:[194,96,255]};
-let aminaColor='red';
-try{const saved=localStorage.getItem(COSTUME_KEY);if(AMINA_COLORS.includes(saved))aminaColor=saved;}catch{}
-function tintAmina(data,name){const color=AMINA_TINT[name];if(!color)return;for(let i=0;i<data.length;i+=4){const r=data[i],g=data[i+1],b=data[i+2];if(data[i+3]<24||r<65||g>r*.56||b>r*.65||r-g<40||r-b<36)continue;const blend=Math.min(1,(r-g-40)/45,(r-b-36)/45);for(let j=0;j<3;j++)data[i+j]=Math.round(data[i+j]*(1-blend)+color[j]*(r/255)*blend);}}
-const aminaTintCache=new WeakMap();
-function costumeFrame(source,sx,sy,w,h){
-  if(aminaColor==='red')return null;
-  let cache=aminaTintCache.get(source);
-  if(!cache){cache=new Map();aminaTintCache.set(source,cache);}
-  const key=[aminaColor,sx,sy,w,h].join(':');
-  if(cache.has(key))return cache.get(key);
-  try{const canvas=document.createElement('canvas');canvas.width=w;canvas.height=h;
-    const g=canvas.getContext('2d',{willReadFrequently:true});
-    g.drawImage(source,sx,sy,w,h,0,0,w,h);
-    const pixels=g.getImageData(0,0,w,h);tintAmina(pixels.data,aminaColor);g.putImageData(pixels,0,0);
-    cache.set(key,canvas);return canvas;
-  }catch{cache.set(key,null);return null;}
-}
-function syncCostumeControls(){for(const b of document.querySelectorAll('[data-costume]'))b.setAttribute('aria-pressed',String(b.dataset.costume===aminaColor));}
-function chooseCostume(name){if(!AMINA_COLORS.includes(name)||(state!=='title'&&state!=='paused'))return false;aminaColor=name;try{localStorage.setItem(COSTUME_KEY,name);}catch{}syncCostumeControls();return true;}
-function cycleCostume(delta){return chooseCostume(AMINA_COLORS[(AMINA_COLORS.indexOf(aminaColor)+delta+AMINA_COLORS.length)%AMINA_COLORS.length]);}
+// Amina always uses her original red artwork.
+function costumeFrame(){return null;}
 function bossRole(name){return {label:'BOSS',hp:name==='easy'?72:90,damage:18,speed:148,range:116,reach:145,windup:.52,recovery:.32,cooldown:1.05,reward:75};}
 function canSpawnWaveMob(queued,activeCount,clock,limit){return queued>0&&clock<=0&&(queued===1?activeCount===0:activeCount<limit);}
 function syncBossHud(){
@@ -210,7 +189,7 @@ function liveStats() {
   syncBossHud();
 }
 function persistCareer(review) {
-  careerCheckpoint = {totals:{...run.totals},review};
+  careerCheckpoint = {totals:{...run.totals},review,history:run.history};
   try {
     localStorage.setItem(CAREER_KEY,JSON.stringify(careerCheckpoint));
     byId('career-save').textContent='Career saved in this browser.';
@@ -228,7 +207,9 @@ function reviewWave(outcome) {
   totals.cleared=run.cleared;
   totals.egp=run.egp;
   const review={wave:run.wave,outcome,samples:w.samples.map(s=>({...s})),speedAt:w.speedAt==null?null:sampleTime(w.speedAt),speedTracked:true,difficulty:waveDifficulty(),bossReached:!!w.bossReached,bossDefeated:!!w.bossDefeated};
+  if(review.wave%10===0) review.question=TerminalAssessment.question(review);
   run.review=review;
+  run.history.push(review);
   best=Math.max(best,run.wave);
   try { localStorage.setItem('amina-terminal3-best',String(best)); } catch {}
   persistCareer(review);
@@ -265,10 +246,43 @@ function renderReview(review) {
   }
   byId('review-next').textContent='Continue to wave '+(review.wave+1)+' · A / Enter';
   setScreen('review');
-  byId('review-next').focus({preventScroll:true});
+  renderCheckpoint(review);
+}
+function renderCheckpoint(review){
+  const q=review.question, panel=byId('math-checkpoint'), pending=q&&q.response===undefined;
+  panel.hidden=!q;
+  byId('review-next').disabled=!!pending;
+  if(q){
+    byId('checkpoint-question').textContent=q.statement;
+    byId('checkpoint-data').textContent=q.data;
+    byId('checkpoint-true').disabled=!pending;
+    byId('checkpoint-false').disabled=!pending;
+    byId('checkpoint-feedback').textContent=pending?'Choose True (A / Z) or False (B / X).':(q.response===q.correct?'Correct. ':'Incorrect. ')+'Answer: '+(q.correct?'True. ':'False. ')+q.explanation;
+  }
+  byId(pending?'checkpoint-true':'review-next').focus({preventScroll:true});
+}
+function answerCheckpoint(response){
+  if(state!=='review')return;
+  const q=run.review?.question;
+  if(!q||q.response!==undefined)return;
+  q.response=response;
+  persistCareer(run.review);
+  renderCheckpoint(run.review);
+}
+function exportAssessment(){
+  if(!run)return;
+  const history=run.history.slice();
+  if(run.waveStats&&!run.waveStats.recorded){
+    const w=run.waveStats, samples=w.samples.slice(), point=snapshot();
+    if(samples.at(-1)?.t===point.t)samples[samples.length-1]=point;else samples.push(point);
+    history.push({wave:run.wave,outcome:'in progress',difficulty:waveDifficulty(),samples,speedAt:w.speedAt});
+  }
+  const name=byId('assessment-name').value.trim();
+  try{TerminalAssessment.download(name,run.totals,history);byId('export-status').textContent='Word report prepared.';}
+  catch(e){byId('export-status').textContent='Could not save report: '+e.message;}
 }
 function continueCareer() {
-  if (state !== 'review') return;
+  if (state !== 'review' || (run.review?.question && run.review.question.response===undefined)) return;
   setScreen('play');
   nextWave();
 }
@@ -518,7 +532,7 @@ function setScreen(next) {
   ui.touch.hidden = next !== 'play';
   ui.notice.hidden = true;
   syncDifficultyControls();
-  syncCostumeControls();syncBossHud();
+  syncBossHud();
   if (next !== 'play') {
     heldKeys.clear();
     touches.clear();
@@ -567,14 +581,17 @@ function start() {
   }
   const totals={...zeroCareer(),...(careerCheckpoint?.totals||{})};
   run = {
-    wave:totals.wave, cleared:totals.cleared, egp:totals.egp, totals, enemies:[], drops:[], effects:[], queued:0, spawnClock:0,
+    wave:totals.wave, cleared:totals.cleared, egp:totals.egp, totals, history:Array.isArray(careerCheckpoint?.history)?careerCheckpoint.history.slice():careerCheckpoint?.review?[careerCheckpoint.review]:[], enemies:[], drops:[], effects:[], queued:0, spawnClock:0,
     breakClock:0, noticeClock:0, side:1, remaining:0, time:0,
     player:{x:W/2, face:1, hp:100, steps:0, attack:null, stagger:0, finish:0, guard:0, rush:0, flame:0, walking:false, crouched:false}
   };
   wakeSound();
   try { music.currentTime = 0; } catch {}
   if(careerCheckpoint?.review){
-    run.review=careerCheckpoint.review;
+    run.review=run.history.find(r=>r.wave===totals.wave)||careerCheckpoint.review;
+    if(run.review.wave%10===0&&!run.review.question)run.review.question=TerminalAssessment.question(run.review);
+    if(!run.history.some(r=>r.wave===run.review.wave))run.history.push(run.review);
+    persistCareer(run.review);
     run.waveStats={recorded:true,elapsed:0,hits:0,received:0,kicks:0,blocks:0};
     byId('career-save').textContent='Restored saved career checkpoint.';
     syncHud();
@@ -641,16 +658,24 @@ byId('next').onclick = advance;
 byId('pause').onclick = pause;
 byId('retry').onclick = () => state === 'paused' ? pause() : start();
 byId('review-next').onclick = continueCareer;
+byId('checkpoint-true').onclick=()=>answerCheckpoint(true);
+byId('checkpoint-false').onclick=()=>answerCheckpoint(false);
+byId('export-live').onclick=exportAssessment;
+byId('export-review').onclick=exportAssessment;
+byId('export-paused').onclick=exportAssessment;
 byId('menu').onclick = goBack;
 for(const btn of document.querySelectorAll('[data-difficulty]'))btn.onclick=()=>chooseDifficulty(btn.dataset.difficulty);
-for(const btn of document.querySelectorAll('[data-costume]'))btn.onclick=()=>chooseCostume(btn.dataset.costume);
-syncDifficultyControls();syncCostumeControls();
+syncDifficultyControls();
 field.tabIndex = -1;
 window.addEventListener('blur', () => { heldKeys.clear(); touches.clear(); });
 document.addEventListener('visibilitychange', () => { if (document.hidden && state === 'play') pause(); });
 
 function press(action) {
-  if((state==='title'||state==='paused')&&(action==='lb'||action==='rb'))return cycleCostume(action==='lb'?-1:1);
+  if(state==='review'&&run.review?.question&&run.review.question.response===undefined){
+    if(action==='a')return answerCheckpoint(true);
+    if(action==='b')return answerCheckpoint(false);
+    return;
+  }
   if((state==='title'||state==='paused')&&(action==='left'||action==='right'))return chooseDifficulty(action==='left'?'easy':'normal');
   if (action === 'pause') return state === 'story' ? goBack() : pause();
   if (action === 'confirm' || action === 'a') {
@@ -668,6 +693,7 @@ function press(action) {
   }
 }
 window.addEventListener('keydown', event => {
+  if(event.target.matches?.('input,textarea,select'))return;
   const action = keys.get(event.code);
   if (!action || (action === 'confirm' && event.target.closest?.('button'))) return;
   event.preventDefault();

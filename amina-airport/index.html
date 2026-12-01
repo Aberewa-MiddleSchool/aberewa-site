@@ -6,9 +6,10 @@
 <meta name="theme-color" content="#101a1c">
 <meta name="description" content="An endless RODA airport survival campaign starring Amina Djinn.">
 <title>Amina Djinn · Terminal 3</title>
-<link rel="stylesheet" href="airport.css?v=7-boss-colors">
+<link rel="stylesheet" href="airport.css?v=8-assessment">
 <script defer src="../roda-amina/frames.js?v=amina-movement"></script>
-<script defer src="airport.js?v=13-random-swordsman"></script>
+<script defer src="assessment.js?v=1"></script>
+<script defer src="airport.js?v=14-assessment"></script>
 </head>
 <body>
 <main>
@@ -38,6 +39,7 @@
           <tr><th scope="row">Career W / L</th><td><span id="stat-wins">0</span> / <span id="stat-losses">0</span></td></tr>
           <tr><th scope="row">Hits / second</th><td id="stat-rate">0.00</td></tr>
         </tbody></table>
+        <button id="export-live" class="data-export" type="button">Save as Word (.docx)</button>
       </aside>
       <aside id="speed-panel" class="speed-panel" aria-label="Movement speed and boost timer" hidden>
         <div class="speed-head"><span>SPEED</span><strong id="speed-value">173 px/s</strong></div>
@@ -55,7 +57,6 @@
             <div class="difficulty-buttons"><button type="button" data-difficulty="easy" aria-pressed="false">Easy</button><button type="button" data-difficulty="normal" aria-pressed="true">Normal</button></div>
             <small data-difficulty-status aria-live="polite">Next wave: Normal</small>
           </div>
-          <div class="costume-options" role="group" aria-label="Amina outfit color"><span class="difficulty-label">Amina color · LB / RB</span><div class="costume-buttons"><button type="button" data-costume="red" aria-pressed="true">Red</button><button type="button" data-costume="blue" aria-pressed="false">Blue</button><button type="button" data-costume="green" aria-pressed="false">Green</button><button type="button" data-costume="gold" aria-pressed="false">Gold</button><button type="button" data-costume="violet" aria-pressed="false">Violet</button></div></div>
           <button class="primary" id="begin" disabled>Loading campaign…</button>
           <p id="load-error" role="alert" hidden>Some game assets could not load. Reload the page to try again.</p>
         </div>
@@ -80,6 +81,9 @@
               <tbody id="review-rows"></tbody>
             </table>
           </div>
+          <section id="math-checkpoint" class="math-explanation" hidden aria-labelledby="checkpoint-title"><h3 id="checkpoint-title">10-wave mathematics checkpoint</h3><p id="checkpoint-data"></p><p><strong id="checkpoint-question"></strong></p><div class="actions"><button type="button" id="checkpoint-true">True · A / Z</button><button type="button" id="checkpoint-false">False · B / X</button></div><p id="checkpoint-feedback" role="status" aria-live="polite"></p></section>
+          <label for="assessment-name">Student name (optional)</label> <input id="assessment-name" type="text" maxlength="120" autocomplete="off">
+          <button type="button" id="export-review">Save as Word (.docx)</button><p id="export-status" role="status" class="career-save"></p>
           <p class="career-save" id="career-save"></p><button class="primary" id="review-next">Continue · A / Enter</button>
         </section>
         <div class="title-card" id="message" hidden>
@@ -90,8 +94,7 @@
             <div class="difficulty-buttons"><button type="button" data-difficulty="easy" aria-pressed="false">Easy</button><button type="button" data-difficulty="normal" aria-pressed="true">Normal</button></div>
             <small data-difficulty-status aria-live="polite">Next wave: Normal</small>
           </div>
-          <div class="costume-options" role="group" aria-label="Amina outfit color"><span class="difficulty-label">Amina color · LB / RB</span><div class="costume-buttons"><button type="button" data-costume="red" aria-pressed="true">Red</button><button type="button" data-costume="blue" aria-pressed="false">Blue</button><button type="button" data-costume="green" aria-pressed="false">Green</button><button type="button" data-costume="gold" aria-pressed="false">Gold</button><button type="button" data-costume="violet" aria-pressed="false">Violet</button></div></div>
-          <div class="actions"><button class="primary" id="retry"></button><button id="menu">Title screen</button></div>
+          <div class="actions"><button class="primary" id="retry"></button><button id="menu">Title screen</button><button type="button" id="export-paused">Save as Word (.docx)</button></div>
         </div>
       </div>
       <div id="notice" class="notice" aria-live="polite" hidden></div>
@@ -105,8 +108,8 @@
     <p><b>Move</b> ← → / D-pad or left stick <b>Crouch</b> ↓ (hold for four low kicks) <b>Kick</b> Z X C V / A B X Y</p>
     <p><b>Two-hit kick</b> Hold ← or → while attacking, or press Q / E or LB / RB. <b>Pause</b> Esc / Start</p>
     <p><b>Flaming Kick</b> F / RT / Fire. Two hits, then a six-second recharge.</p>
-    <p><b>Career</b> A knockout records a loss, never resets your career. Review the live data after each wave and press A or Enter to continue. Hits count enemy contacts; kicks count attempted strikes reaching their contact frame.</p>
-    <p><b>Opponents</b> Fast fighters move and attack more quickly; strong fighters have more health and deal more damage; balanced fighters sit between them. Eight outfit variations rotate through the waves. Defeat a marked FAST + enemy to gain 50% movement speed until the wave ends; the bonus does not stack. <b>Difficulty:</b> Easy reduces enemy damage and speed and limits combat to one enemy at a time. Normal retains the original rules. Select with D-pad left/right or click Easy / Normal on the title screen or pause menu; changes apply from the next wave. <b>Final boss:</b> a superhero-costumed fighter enters alone after every wave's regular opponents; defeat her to finish the wave and earn 75 EGP. <b>Outfit:</b> use LB / RB on the title screen or pause menu, or click a color. The outfit changes immediately without changing combat stats.</p>
+    <p><b>Career</b> A knockout records a loss, never resets your career. Review the live data after each wave and press A or Enter to continue. Every 10 recorded waves (wins or losses), answer a random True or False question using actual wave data. Export a Word report from live data, pause, or review. Hits count enemy contacts; kicks count attempted strikes reaching their contact frame.</p>
+    <p><b>Opponents</b> Fast fighters move and attack more quickly; strong fighters have more health and deal more damage; balanced fighters sit between them. Eight outfit variations rotate through the waves. Defeat a marked FAST + enemy to gain 50% movement speed until the wave ends; the bonus does not stack. <b>Difficulty:</b> Easy reduces enemy damage and speed and limits combat to one enemy at a time. Normal retains the original rules. Select with D-pad left/right or click Easy / Normal on the title screen or pause menu; changes apply from the next wave. <b>Final boss:</b> a superhero-costumed fighter enters alone after every wave's regular opponents; defeat her to finish the wave and earn 75 EGP.</p>
     <p id="sword-availability" hidden><b>Swordsman:</b> the original sword fighter appears randomly among regular enemies when his complete animation assets are installed. He never replaces the final boss.</p>
     <p><b>Pickups</b> Tap Down to grab the nearest power-up, or press any attack while standing over it. Walking over a power-up also picks it up.</p>
   </footer>
