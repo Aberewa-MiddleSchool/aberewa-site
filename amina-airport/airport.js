@@ -615,8 +615,13 @@ function banner(label, duration = 1.8) {
   ui.notice.hidden = false;
   run.noticeClock = duration;
 }
-// Occasional arcade hazards. A fixed, clearly marked landing zone allows evasion.
-const BOMB_WARNING=1.8, BOMB_RADIUS=100, BOMB_FLASH=.55;
+// Occasional surprise arcade hazards. Offset drops leave room to dodge.
+const BOMB_FALL=.8, BOMB_RADIUS=160, BOMB_FLASH=.55;
+function bombLandingX(x,width,random=Math.random){
+  const margin=BOMB_RADIUS+60;
+  const direction=x<margin?-1:x>width-margin?1:random()<.5?-1:1;
+  return Math.max(0,Math.min(width,x+direction*(80+random()*40)));
+}
 function makeBombWave(wave,random=Math.random){
   return wave>1&&random()<.25?{left:2+Math.floor(random()*2),clock:5+random()*3,bomb:null}:null;
 }
@@ -639,7 +644,7 @@ function updateBombs(dt){
   if(!hazard)return;
   if(hazard.bomb){
     const b=hazard.bomb;b.age+=dt;
-    if(!b.exploded&&b.age>=BOMB_WARNING){
+    if(!b.exploded&&b.age>=BOMB_FALL){
       b.exploded=true;explosionSound();
       if(Math.abs(p.x-b.x)<=BOMB_RADIUS&&p.hp>0){
         if(p.guard>0){
@@ -654,7 +659,7 @@ function updateBombs(dt){
         syncHud();liveStats();
       }
     }
-    if(b.age>=BOMB_WARNING+BOMB_FLASH){
+    if(b.age>=BOMB_FALL+BOMB_FLASH){
       hazard.bomb=null;hazard.clock=6+Math.random()*5;
     }
     return;
@@ -663,9 +668,7 @@ function updateBombs(dt){
   hazard.clock-=dt;
   if(hazard.clock<=0){
     hazard.left--;
-    hazard.bomb={x:p.x,age:0,exploded:false};
-    sound([660,520],'triangle',.12);
-    banner('LOOK OUT! · Move away from the marked landing zone',1.3);
+    hazard.bomb={x:bombLandingX(p.x,W),age:0,exploded:false};
   }
 }
 function drawBombs(){
@@ -673,21 +676,15 @@ function drawBombs(){
   if(!b)return;
   ctx.save();
   if(!b.exploded){
-    const progress=Math.min(1,b.age/BOMB_WARNING);
-    ctx.globalAlpha=.55+.2*Math.sin(b.age*14);
-    ctx.fillStyle='#ff372f';ctx.strokeStyle='#ffcb60';ctx.lineWidth=3;
-    ctx.beginPath();ctx.ellipse(b.x,FLOOR,BOMB_RADIUS,22,0,0,Math.PI*2);ctx.fill();ctx.stroke();
-    ctx.globalAlpha=1;
-    ctx.font='bold 18px system-ui';ctx.textAlign='center';ctx.fillStyle='#fff5be';
-    ctx.fillText('MOVE!',b.x,FLOOR+40);
-    const y=-35+(FLOOR+35)*progress*progress;
+    const progress=Math.min(1,b.age/BOMB_FALL);
+    const y=-35+(FLOOR+35)*progress;
     ctx.fillStyle='#282b35';ctx.strokeStyle='#ffb750';ctx.lineWidth=3;
     ctx.beginPath();ctx.arc(b.x,y,19,0,Math.PI*2);ctx.fill();ctx.stroke();
     ctx.fillStyle='#ffb750';ctx.fillRect(b.x-4,y-29,8,12);
   }else{
-    const progress=Math.min(1,(b.age-BOMB_WARNING)/BOMB_FLASH);
+    const progress=Math.min(1,(b.age-BOMB_FALL)/BOMB_FLASH);
     ctx.globalAlpha=Math.max(0,1-progress);
-    const radius=28+BOMB_RADIUS*progress;
+    const radius=BOMB_RADIUS;
     const flash=ctx.createRadialGradient(b.x,FLOOR-32,2,b.x,FLOOR-32,radius);
     flash.addColorStop(0,'#fff5bd');flash.addColorStop(.38,'#ffb53c');flash.addColorStop(1,'#fa371500');
     ctx.fillStyle=flash;ctx.beginPath();ctx.arc(b.x,FLOOR-32,radius,0,Math.PI*2);ctx.fill();
@@ -712,7 +709,7 @@ function nextWave() {
   run.queued = 4 + Math.min(4, Math.floor((run.wave - 1) / 2));
   run.remaining = run.queued;
   run.spawnClock = 1.25;
-  banner('Wave ' + run.wave+(run.bombHazard?' · Falling bomb hazard':''));
+  banner('Wave ' + run.wave);
   syncHud();liveStats();
   sound([380, 520, 660]);
 }
