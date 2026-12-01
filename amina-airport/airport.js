@@ -936,7 +936,7 @@ function spawn() {
     guardTime:0,guardCooldown:0,counterWindow:0,countering:false,guardAttack:null,guardIndex:-1,whiffAttack:null,whiffIndex:-1
   });
   run.queued--;
-  if(boss){run.waveStats.bossReached=true;run.waveStats.bossName=bossName;banner(bossName.toUpperCase()+' · FINAL BOSS · Wave '+run.wave,2.5);syncBossHud();sound([300,420,520]);}
+  if(boss){run.waveStats.bossReached=true;run.waveStats.bossName=bossName;banner((bossName==='Nestor'?'NESTOR · CLONE SCIENTIST':'BENTO · FINAL BOSS')+' · Wave '+run.wave,2.5);syncBossHud();sound([300,420,520]);}
   run.spawnClock = Math.max(2, 3 - (run.wave - 1) * .1);
 }
 
@@ -1184,6 +1184,15 @@ function cachePlayerCrop(key,source,rect){
     const g=c.getContext('2d',{willReadFrequently:true});
     if(g){g.drawImage(source,sx,sy,w,h,0,0,w,h);
       try{const pixels=g.getImageData(0,0,w,h).data;let visible=false;for(let i=3;i<pixels.length;i+=4){if(pixels[i]>24){visible=true;break;}}if(!visible){renderWarning(key,'transparent frame');return null;}}catch(error){renderWarning('alpha readback',error);}
+      if(key.startsWith('idle:')){
+        // Repair translucent interior pixels while preserving the exterior silhouette.
+        const im=g.getImageData(0,0,w,h),d=im.data,src=new Uint8ClampedArray(d);
+        for(let y=Math.floor(h*.43);y<h-2;y++)for(let x=2;x<w-2;x++){
+          const i=(y*w+x)*4;if(src[i+3]<24||src[i+3]>=250)continue;
+          if([i-8,i+8,i-w*8,i+w*8].every(j=>src[j+3]>24))d[i+3]=255;
+        }
+        g.putImageData(im,0,0);
+      }
       frame.image=c;
     }
   }catch(error){renderWarning(key,error);}
@@ -1318,7 +1327,7 @@ function drawMob(mob) {
   ctx.fillStyle = '#111c20';
   ctx.fillRect(mob.x-(mob.sword?46:37),FLOOR-290,mob.sword?92:74,16);
   ctx.fillStyle = mob.boss?'#ff8fc8':mob.role.label==='FAST'?'#9deaff':mob.role.label==='STRONG'?'#ffb175':'#fff2da';
-  ctx.fillText(mob.boss?mob.bossName.toUpperCase():mob.speedReward?'FAST +':mob.role.label,mob.x,FLOOR-278);
+  ctx.fillText(mob.boss?mob.bossName.toUpperCase():mob.speedReward?'CLONE · FAST +':mob.sword?mob.role.label:'CLONE · '+mob.role.label,mob.x,FLOOR-278);
   if(mob.guardTime>0){
     ctx.save();ctx.strokeStyle='#9deaff';ctx.lineWidth=3;
     ctx.beginPath();ctx.ellipse(mob.x+mob.face*15,FLOOR-135,39,83,0,Math.PI*2);ctx.stroke();
