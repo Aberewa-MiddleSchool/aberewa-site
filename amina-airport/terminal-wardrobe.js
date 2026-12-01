@@ -66,7 +66,7 @@ const TerminalWardrobe=(()=>{
       const wind=mob.windup>0,progress=wind?unit(1-mob.windup/mob.windupTotal):unit(1-mob.recovery/mob.role.recovery);
       if(isH)frame=wind?8:progress<.68?(high?9:11):8;
       else{sheet=high?'strikes':'sweeps';frame=wind?(high?1:4):progress<.68?(high?5:5):(high?1:4);}
-    }else if(mob.moving){frame=[8,9,10,11][Math.floor(mob.steps/18)%4];}
+    }else if(mob.moving){frame=[8,9,10,11][Math.floor(mob.steps/9)%4];}
     const [x,y,w,h]=assets[sheet].rects[frame],px=isH?w/2:pivot[sheet][frame];
     const size=scale*338/(isH?304:335);
     return {rect:[x,y,w,h,px,h-1],size,source:assets[sheet].image,wardrobe:true,sheet,frame,look};
