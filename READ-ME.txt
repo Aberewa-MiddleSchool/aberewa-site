@@ -1,0 +1,4 @@
+AMINA DJINN: TERMINAL 3
+Offline source edition — 85d42d732443b4570c2aa0eae4277124c82cba26
+
+Extract this archive. Open the root index.html in Chrome or Edge. Choose the original downloaded ZIP in the file selector and click Build and download ZIP. This creates a standalone HTML game with all images, audio and the six approved comic pages embedded. Open the generated ZIP's index.html after extraction. The original game entry is amina-airport/index.html; it can also be served using a local HTTP server. Keyboard and Xbox/Logitech XInput controls are retained from the main game. The source archive includes two previous offline ZIPs to help recover original swordsman sheets. Main references five swordsman sheets absent from the repository tree. If they cannot be recovered, the builder clearly marks a partial edition and requires explicit opt-in. Full gameplay and physical controllers are not yet verified. This branch is independent of the public main branch.
