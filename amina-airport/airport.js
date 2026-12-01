@@ -940,13 +940,14 @@ function spawn() {
   const boss=run.queued===1;
   const sword=!boss&&randomSword(swordReady);
   const {kind,palette,clone,role:baseRole}=boss?{kind:3,palette:'wine',role:bossRole(waveDifficulty())}:sword?{kind:3,palette:null,role:swordRole()}:TerminalMobVariants.pick(run);
-  const femaleLook=(!sword&&typeof TerminalFemaleNpc!=='undefined'&&TerminalFemaleNpc.ready)?(boss?1:TerminalFemaleNpc.pick(run)):null;
+  const wardrobe=sword?null:TerminalWardrobe.pick(run,boss);
+  const femaleLook=null;
   const role=difficultyRole(baseRole,waveDifficulty());
-  if(femaleLook!==null&&!boss){role.range=femaleLook===1?role.range:140;role.reach=femaleLook===1?170:205;}
+  if(wardrobe){role.reach=Math.max(role.reach,wardrobe.base==='celina'?175:170);}
   const hp = role.hp;
   const speedReward=role.label==='FAST' && (++run.waveStats.fastCount%2===1);
   run.enemies.push({
-    x:side === 1 ? W + 70 : -70, face:-side, kind, palette, clone:femaleLook===null?clone:null, femaleLook, role, boss, sword, speedReward, hp, maxHp:hp, damage:role.damage * 1.0005 ** (run.wave - 1), steps:0,
+    x:side === 1 ? W + 70 : -70, face:-side, kind, palette, clone:wardrobe?null:clone, wardrobe, femaleLook, role, boss, sword, speedReward, hp, maxHp:hp, damage:role.damage * 1.0005 ** (run.wave - 1), steps:0,
     windup:0, windupTotal:0, recovery:0, fade:0, stun:0, cooldown:.50, moving:false, attackPose:'kick', attackCount:0,
     guardTime:0,guardCooldown:0,counterWindow:0,countering:false,guardAttack:null,guardIndex:-1,whiffAttack:null,whiffIndex:-1
   });
@@ -1276,6 +1277,7 @@ function drawPlayer(p) {
 
 function mobPose(mob, time) {
   if(mob.sword&&swordReady)return swordPose(mob,time);
+  if(mob.wardrobe)return TerminalWardrobe.pose(mob,SCALE,MOB_KO);
   if(mob.femaleLook!=null&&typeof TerminalFemaleNpc!=='undefined'){
     const femalePose=TerminalFemaleNpc.pose(mob,SCALE,MOB_KO);if(femalePose)return femalePose;
   }
@@ -1316,7 +1318,7 @@ function drawMob(mob) {
   ctx.scale(mob.face * pose.size, pose.size);
   const source=pose.source||pose.sword||(pose.hero?bossAtlas:mobsters);
   if(!source?.naturalWidth){ctx.restore();return;}
-  const tinted=pose.female?null:pose.clone?AminaNpc.art(source,mob.clone,pose.rect):pose.hero||pose.sword?null:TerminalMobVariants.art(mobsters,mob.palette,pose.rect);
+  const tinted=pose.celinaNpc?TerminalCelina.art(pose):pose.wardrobe?TerminalWardrobe.art(pose.sheet,pose.frame,pose.look.outfit,pose.look.base):pose.female?null:pose.clone?AminaNpc.art(source,mob.clone,pose.rect):pose.hero||pose.sword?null:TerminalMobVariants.art(mobsters,mob.palette,pose.rect);
   if(tinted)ctx.drawImage(tinted,-pivotX,-pivotY,w,h);
   else ctx.drawImage(source,sx,sy,w,h,-pivotX,-pivotY,w,h);
   ctx.restore();
@@ -1406,7 +1408,7 @@ function frame(now) {
 }
 requestAnimationFrame(frame);
 
-Promise.all([... [backdrop,mobsters,walk,...Object.values(frames).map(frame=>frame.image)].map(asset=>asset.decode()),bossAtlas.decode().catch(()=>null)])
+Promise.all([... [backdrop,mobsters,walk,...Object.values(frames).map(frame=>frame.image)].map(asset=>asset.decode()),bossAtlas.decode().catch(()=>null),TerminalWardrobe.ready])
   .then(() => {
     ready = true;
     ui.begin.disabled = false;
