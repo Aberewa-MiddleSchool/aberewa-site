@@ -55,7 +55,7 @@ function syncBossHud(){
   const panel=byId('boss-panel');
   const boss=state==='play'&&run?.enemies?.find(m=>m.boss&&m.hp>0);
   panel.hidden=!boss;
-  if(boss){const bar=byId('boss-health');bar.max=boss.maxHp;bar.value=boss.hp;const value=byId('boss-health-value'),label=Math.ceil(boss.hp)+' / '+boss.maxHp;if(value.textContent!==label)value.textContent=label;}
+  if(boss){panel.querySelector('strong').textContent=boss.bossName.toUpperCase()+' · BOSS';const bar=byId('boss-health');bar.max=boss.maxHp;bar.value=boss.hp;const value=byId('boss-health-value'),label=Math.ceil(boss.hp)+' / '+boss.maxHp;if(value.textContent!==label)value.textContent=label;}
 }
 
 const DIFFICULTY_KEY='amina-terminal3-difficulty-v1';
@@ -208,7 +208,7 @@ function reviewWave(outcome) {
   for (const k of ['hits','received','kicks','blocks']) totals[k]+=w[k];
   totals.cleared=run.cleared;
   totals.egp=run.egp;
-  const review={wave:run.wave,outcome,samples:w.samples.map(s=>({...s})),speedAt:w.speedAt==null?null:sampleTime(w.speedAt),speedTracked:true,difficulty:waveDifficulty(),bossReached:!!w.bossReached,bossDefeated:!!w.bossDefeated};
+  const review={wave:run.wave,outcome,samples:w.samples.map(s=>({...s})),speedAt:w.speedAt==null?null:sampleTime(w.speedAt),speedTracked:true,difficulty:waveDifficulty(),bossName:w.bossName||'Nestor',bossReached:!!w.bossReached,bossDefeated:!!w.bossDefeated};
   if(review.wave%10===0) review.question=TerminalAssessment.question(review);
   run.review=review;
   run.history.push(review);
@@ -239,7 +239,7 @@ function renderReview(review) {
   });
   byId('review-rows').replaceChildren(...rows);
   const bossReview=byId('review-boss');bossReview.hidden=typeof review.bossReached!=='boolean';
-  bossReview.textContent=review.bossDefeated?'Nestor defeated · 75 EGP earned.':review.bossReached?'Final boss encounter · not defeated.':'Wave ended before the final boss appeared.';
+  bossReview.textContent=review.bossDefeated?(review.bossName||'Nestor')+' defeated · 75 EGP earned.':review.bossReached?'Final boss encounter · not defeated.':'Wave ended before the final boss appeared.';
   const speedReview=byId('speed-review');
   speedReview.hidden=!review.speedTracked;
   if(review.speedTracked){
@@ -333,17 +333,19 @@ const TerminalMobVariants = (() => {
 })();
 
 // Original Nestor assets, shared read-only with RODA.
-const nestorArt={combat:image('../roda-duo-update/nestor.webp'),roll:image('../roda-duo-update/rolls.webp'),reaction:image('../roda-duo-update/reactions.webp')};
+const nestorArt={bento:image('../roda-duo-update/bento.webp'),combat:image('../roda-duo-update/nestor.webp'),roll:image('../roda-duo-update/rolls.webp'),reaction:image('../roda-duo-update/reactions.webp')};
 const nestorReactions=[[70,379,200,325],[413,418,212,282],[738,461,296,236],[1171,581,432,119],[1758,492,310,208]];
+const bentoReactions=[[70,24,200,318],[414,63,211,275],[738,106,297,229],[1174,225,430,114],[1758,143,309,196]];
 function nestorPose(mob,time){
-  let source=nestorArt.combat,box=duoFrames[13][0],size=300/324;
-  if(mob.hp<=0){source=nestorArt.reaction;box=nestorReactions[Math.min(3,1+Math.floor((MOB_KO-mob.fade)*5))];size=300/325;}
-  else if(mob.stun>0){source=nestorArt.reaction;box=nestorReactions[1];size=300/325;}
-  else if(mob.windup>0){box=duoFrames[13][mob.windup/mob.windupTotal>.43?3:(mob.attackPose==='high'?6:4)];}
-  else if(mob.recovery>0){box=duoFrames[13][mob.recovery/mob.role.recovery>.55?(mob.attackPose==='high'?6:4):3];}
-  else if(mob.guardTime>0){box=duoFrames[13][3];}
-  else if(mob.moving){source=nestorArt.roll;box=duoRolls[13][1+Math.floor(mob.steps/22)%4];size=300/390;}
-  else{box=duoFrames[13][0];}
+  const id=mob.bossName==='Bento'?11:13, reactions=id===11?bentoReactions:nestorReactions;
+  let source=id===11?nestorArt.bento:nestorArt.combat,box=duoFrames[id][0],size=300/duoFrames[id][1][3];
+  if(mob.hp<=0){source=nestorArt.reaction;box=reactions[Math.min(3,1+Math.floor((MOB_KO-mob.fade)*5))];size=300/reactions[0][3];}
+  else if(mob.stun>0){source=nestorArt.reaction;box=reactions[1];size=300/reactions[0][3];}
+  else if(mob.windup>0){box=duoFrames[id][mob.windup/mob.windupTotal>.43?3:(mob.attackPose==='high'?6:4)];}
+  else if(mob.recovery>0){box=duoFrames[id][mob.recovery/mob.role.recovery>.55?(mob.attackPose==='high'?6:4):3];}
+  else if(mob.guardTime>0){box=duoFrames[id][3];}
+  else if(mob.moving){source=nestorArt.roll;box=duoRolls[id][1+Math.floor(mob.steps/22)%4];size=300/duoRolls[id][0][3];}
+  else{box=duoFrames[id][0];}
   const [x,y,w,h]=box;
   return {source,rect:[x,y,w,h,w/2,h],size};
 }
@@ -914,6 +916,7 @@ function spawn() {
   const side = run.side;
   run.side *= -1;
   const boss=run.queued===1;
+  const bossName=boss?(run.wave%2===0?'Bento':'Nestor'):null;
   const sword=!boss&&randomSword(swordReady,run.queued-1,run.waveStats.swordRemaining);
   if(sword)run.waveStats.swordRemaining--;
   const baseRole=boss?bossRole(waveDifficulty()):sword?swordRole():TerminalMobVariants.pick(run);
@@ -924,12 +927,12 @@ function spawn() {
   const hp = role.hp;
   const speedReward=role.label==='FAST' && (++run.waveStats.fastCount%2===1);
   run.enemies.push({
-    x:side === 1 ? W + 70 : -70, face:-side, kind:wardrobe?.base==='celina'?0:1, wardrobe, role, boss, sword, speedReward, hp, maxHp:hp, damage:role.damage * 1.0005 ** (run.wave - 1), steps:0,
+    x:side === 1 ? W + 70 : -70, face:-side, kind:wardrobe?.base==='celina'?0:1, wardrobe, role, boss, bossName, sword, speedReward, hp, maxHp:hp, damage:role.damage * 1.0005 ** (run.wave - 1), steps:0,
     windup:0, windupTotal:0, recovery:0, fade:0, stun:0, cooldown:.50, moving:false, attackPose:'kick', attackCount:0,
     guardTime:0,guardCooldown:0,counterWindow:0,countering:false,guardAttack:null,guardIndex:-1,whiffAttack:null,whiffIndex:-1
   });
   run.queued--;
-  if(boss){run.waveStats.bossReached=true;banner('NESTOR · FINAL BOSS · Wave '+run.wave,2.5);syncBossHud();sound([300,420,520]);}
+  if(boss){run.waveStats.bossReached=true;run.waveStats.bossName=bossName;banner(bossName.toUpperCase()+' · FINAL BOSS · Wave '+run.wave,2.5);syncBossHud();sound([300,420,520]);}
   run.spawnClock = Math.max(2, 3 - (run.wave - 1) * .1);
 }
 
@@ -1311,7 +1314,7 @@ function drawMob(mob) {
   ctx.fillStyle = '#111c20';
   ctx.fillRect(mob.x-(mob.sword?46:37),FLOOR-290,mob.sword?92:74,16);
   ctx.fillStyle = mob.boss?'#ff8fc8':mob.role.label==='FAST'?'#9deaff':mob.role.label==='STRONG'?'#ffb175':'#fff2da';
-  ctx.fillText(mob.boss?'NESTOR':mob.speedReward?'FAST +':mob.role.label,mob.x,FLOOR-278);
+  ctx.fillText(mob.boss?mob.bossName.toUpperCase():mob.speedReward?'FAST +':mob.role.label,mob.x,FLOOR-278);
   if(mob.guardTime>0){
     ctx.save();ctx.strokeStyle='#9deaff';ctx.lineWidth=3;
     ctx.beginPath();ctx.ellipse(mob.x+mob.face*15,FLOOR-135,39,83,0,Math.PI*2);ctx.stroke();
