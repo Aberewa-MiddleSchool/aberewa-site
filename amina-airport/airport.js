@@ -9,21 +9,8 @@ const FLOOR = 575;
 const SCALE = .79;
 const STEP = 1 / 120;
 const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
-const titles = ['Home at dawn', 'The wrong bag', 'Staff only'];
-const comics = [
-  [
-    ['An airliner arrives at sunrise.', 'Cairo, just before sunrise. Amina’s first thought off the plane is a shower and twelve hours of sleep.'],
-    ['A baggage worker slips Amina a ticket.', '“You’re Amina Djinn? I watched you fight. Please take this before they check my pockets.”']
-  ],
-  [
-    ['A baggage ticket conceals a red memory card.', 'The card holds the manifests for a smuggling ring. Someone has been sending its cargo through the airport under the workers’ names.'],
-    ['Men in suits gather in the baggage corridor.', 'The mob blocks the corridor. One points at the worker. “He’s the one who opened it.”']
-  ],
-  [
-    ['Amina holds a service door open for travelers and a worker.', 'Amina pushes the last family through the service door and puts the card back in the worker’s hand. “Take it to someone you trust. I’ll keep them here.”'],
-    ['Amina plants her feet as the mob approaches.', 'The lock clicks behind her. More mobsters file out of the terminal. “All right,” she says. “Which one of you is first?”']
-  ]
-];
+const comics=TerminalPrologue.pages;
+let prologueComplete=false;
 
 const normal = ['straight', 'low', 'high', 'vertical'];
 const crouch = ['down-a', 'hook', 'turning', 'down-y'];
@@ -392,7 +379,7 @@ const walk = image('walk-grounded.webp');
 const frames = Object.fromEntries([...normal, ...crouch, ...combos.flat(), 'idle', 'hit', 'fall', 'crouch'].map(name => [
   name, { ...aminaFrames[name], image: image('../roda-amina/' + aminaFrames[name].file) }
 ]));
-const art = Array.from({length:6}, (_, i) => image('comic-' + (i + 1) + '.webp'));
+// Prologue illustrations are independent of all combat assets.
 const audioFile = name => name + '.mp3';
 const music = new Audio(audioFile('stage-music'));
 let currentBeat=0, beatStarted=false;
@@ -565,28 +552,27 @@ function setScreen(next) {
 }
 
 function showStory(index) {
-  page = index;
-  byId('story-count').textContent = 'Comic ' + (page + 1) + ' / ' + comics.length;
-  byId('story-title').textContent = titles[page];
-  const panels = comics[page].map(([description, line], i) => {
-    const panel = document.createElement('figure');
-    const illustration = art[page * 2 + i];
-    illustration.alt = description;
-    const caption = document.createElement('figcaption');
-    caption.textContent = line;
-    panel.append(illustration, caption);
-    return panel;
+  page=clamp(index,0,comics.length-1);
+  const chapter=comics[page];
+  byId('story-count').textContent='PROLOGUE · Page '+(page+1)+' / '+comics.length;
+  byId('story-title').textContent=chapter.title;
+  const panels=chapter.panels.map(data=>{
+    const panel=document.createElement('figure');
+    const illustration=TerminalPrologue.illustration(data);
+    const caption=document.createElement('figcaption');
+    caption.textContent=data[2];panel.append(illustration,caption);return panel;
   });
   byId('panels').replaceChildren(...panels);
-  byId('next').textContent = page === 2 ? 'Enter the terminal' : 'Next page';
+  byId('next').textContent=page===comics.length-1?(run||careerCheckpoint?'Resume career':'Enter the terminal'):'Next page';
   setScreen('story');
   byId('next').focus({preventScroll:true});
 }
-
 function advance() {
+  if(state!=='story')return;
   wakeSound();
-  if (page < 2) showStory(page + 1);
-  else start();
+  if(page<comics.length-1){showStory(page+1);return;}
+  prologueComplete=true;
+  start();
 }
 function goBack() {
   if (state === 'story' && page > 0) showStory(page - 1);
@@ -597,6 +583,7 @@ function goBack() {
 }
 
 function start() {
+  if(!prologueComplete){showStory(0);return;}
   if (run) {
     if (run.waveStats?.recorded && run.review) { renderReview(run.review); return; }
     setScreen('play'); syncHud(); liveStats(); return;
@@ -758,7 +745,7 @@ function finish() {
   reviewWave('loss');
 }
 
-ui.begin.onclick = () => { wakeSound(); if (run || careerCheckpoint) start(); else showStory(0); };
+ui.begin.onclick = () => { if(!ready||state!=='title')return;wakeSound();prologueComplete=false;showStory(0); };
 byId('back').onclick = goBack;
 byId('next').onclick = advance;
 byId('pause').onclick = pause;
@@ -953,9 +940,9 @@ function spawn() {
   const boss=run.queued===1;
   const sword=!boss&&randomSword(swordReady);
   const {kind,palette,clone,role:baseRole}=boss?{kind:3,palette:'wine',role:bossRole(waveDifficulty())}:sword?{kind:3,palette:null,role:swordRole()}:TerminalMobVariants.pick(run);
-  const femaleLook=(!boss&&!sword&&typeof TerminalFemaleNpc!=='undefined')?TerminalFemaleNpc.pick(run):null;
+  const femaleLook=(!sword&&typeof TerminalFemaleNpc!=='undefined'&&TerminalFemaleNpc.ready)?(boss?1:TerminalFemaleNpc.pick(run)):null;
   const role=difficultyRole(baseRole,waveDifficulty());
-  if(femaleLook!==null){role.range=femaleLook===1?role.range:140;role.reach=femaleLook===1?170:205;}
+  if(femaleLook!==null&&!boss){role.range=femaleLook===1?role.range:140;role.reach=femaleLook===1?170:205;}
   const hp = role.hp;
   const speedReward=role.label==='FAST' && (++run.waveStats.fastCount%2===1);
   run.enemies.push({
@@ -1419,11 +1406,11 @@ function frame(now) {
 }
 requestAnimationFrame(frame);
 
-Promise.all([... [backdrop,mobsters,walk,...art,...Object.values(frames).map(frame=>frame.image)].map(asset=>asset.decode()),bossAtlas.decode().catch(()=>null)])
+Promise.all([... [backdrop,mobsters,walk,...Object.values(frames).map(frame=>frame.image)].map(asset=>asset.decode()),bossAtlas.decode().catch(()=>null)])
   .then(() => {
     ready = true;
     ui.begin.disabled = false;
-    ui.begin.textContent = careerCheckpoint ? 'Continue saved career' : 'Read the opening comics';
+    ui.begin.textContent = 'Read the mandatory prologue';
   })
   .catch(() => {
     ui.begin.textContent = 'Campaign unavailable';

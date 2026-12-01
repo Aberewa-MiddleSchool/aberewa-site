@@ -107,3 +107,6 @@ progress::-moz-progress-bar{background:#f49d60}
 
 /* Keep touch input separate from browser panning, double-taps and text selection. */
 .touch,.touch button{overscroll-behavior:contain;touch-action:none;-webkit-tap-highlight-color:transparent}.touch button{font-size:clamp(12px,3.2vw,16px)}.notice{max-width:92%;white-space:normal;pointer-events:none}.cabinet:fullscreen .screen{min-width:0}.cabinet:fullscreen .overlay{overflow:auto;overscroll-behavior:contain}
+
+/* Standalone comic art; same presentation for mobile and desktop. */
+figure .prologue-illustration{display:block;width:100%;height:clamp(124px,29vw,350px);background:#0b1417;flex-shrink:0} .story figcaption{font-weight:500;line-height:1.43} .story footer button{min-height:42px}
