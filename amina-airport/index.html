@@ -6,9 +6,9 @@
 <meta name="theme-color" content="#101a1c">
 <meta name="description" content="An endless RODA airport survival campaign starring Amina Djinn.">
 <title>Amina Djinn · Terminal 3</title>
-<link rel="stylesheet" href="airport.css?v=5-wave-speed">
+<link rel="stylesheet" href="airport.css?v=6-easy-normal">
 <script defer src="../roda-amina/frames.js?v=amina-movement"></script>
-<script defer src="airport.js?v=9-wave-speed"></script>
+<script defer src="airport.js?v=10-easy-normal"></script>
 </head>
 <body>
 <main>
@@ -21,7 +21,7 @@
     <p id="audio-status" role="status" hidden>Click Enable audio to start the stage music.</p>
     <div class="hud" id="hud" hidden>
       <div class="health"><span>Amina Djinn</span><progress id="health" aria-label="Health" max="100" value="100"></progress></div>
-      <div><span>Wave</span><strong id="wave">01</strong></div>
+      <div><span>Wave</span><strong id="wave">01</strong><small id="wave-difficulty" class="wave-difficulty"></small></div>
       <div><span>Cleared</span><strong id="cleared">0</strong></div>
       <div><span>Egyptian pounds</span><strong id="egp">0 EGP</strong></div>
       <div class="flame-meter"><span>Flaming Kick</span><strong id="flame-status">Ready</strong></div>
@@ -49,6 +49,11 @@
           <p class="eyebrow">AMINA DJINN / SURVIVAL CAMPAIGN</p>
           <h2>Last bag<br>to Cairo</h2>
           <p>Her flight made it home. Someone has followed her through arrivals.</p>
+          <div class="difficulty-options" role="group" aria-label="Difficulty">
+            <span class="difficulty-label">Difficulty · D-pad ← / →</span>
+            <div class="difficulty-buttons"><button type="button" data-difficulty="easy" aria-pressed="false">Easy</button><button type="button" data-difficulty="normal" aria-pressed="true">Normal</button></div>
+            <small data-difficulty-status aria-live="polite">Next wave: Normal</small>
+          </div>
           <button class="primary" id="begin" disabled>Loading campaign…</button>
           <p id="load-error" role="alert" hidden>Some game assets could not load. Reload the page to try again.</p>
         </div>
@@ -78,6 +83,11 @@
         <div class="title-card" id="message" hidden>
           <p class="eyebrow" id="message-tag"></p><h2 id="message-title"></h2>
           <p id="message-body"></p>
+          <div class="difficulty-options" role="group" aria-label="Difficulty">
+            <span class="difficulty-label">Difficulty · D-pad ← / →</span>
+            <div class="difficulty-buttons"><button type="button" data-difficulty="easy" aria-pressed="false">Easy</button><button type="button" data-difficulty="normal" aria-pressed="true">Normal</button></div>
+            <small data-difficulty-status aria-live="polite">Next wave: Normal</small>
+          </div>
           <div class="actions"><button class="primary" id="retry"></button><button id="menu">Title screen</button></div>
         </div>
       </div>
@@ -93,7 +103,7 @@
     <p><b>Two-hit kick</b> Hold ← or → while attacking, or press Q / E or LB / RB. <b>Pause</b> Esc / Start</p>
     <p><b>Flaming Kick</b> F / RT / Fire. Two hits, then a six-second recharge.</p>
     <p><b>Career</b> A knockout records a loss, never resets your career. Review the live data after each wave and press A or Enter to continue. Hits count enemy contacts; kicks count attempted strikes reaching their contact frame.</p>
-    <p><b>Opponents</b> Fast fighters move and attack more quickly; strong fighters have more health and deal more damage; balanced fighters sit between them. Eight outfit variations rotate through the waves. Defeat a marked FAST + enemy to gain 50% movement speed until the wave ends; the bonus does not stack.</p>
+    <p><b>Opponents</b> Fast fighters move and attack more quickly; strong fighters have more health and deal more damage; balanced fighters sit between them. Eight outfit variations rotate through the waves. Defeat a marked FAST + enemy to gain 50% movement speed until the wave ends; the bonus does not stack. <b>Difficulty:</b> Easy reduces enemy damage and speed and limits combat to one enemy at a time. Normal retains the original rules. Select with D-pad left/right or click Easy / Normal on the title screen or pause menu; changes apply from the next wave.</p>
     <p><b>Pickups</b> Tap Down to grab the nearest power-up, or press any attack while standing over it. Walking over a power-up also picks it up.</p>
   </footer>
 </main>

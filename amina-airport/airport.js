@@ -49,6 +49,43 @@ let ready = false;
 let run;
 let best = 0;
 const CAREER_KEY = 'amina-terminal3-career-v1';
+const DIFFICULTY_KEY='amina-terminal3-difficulty-v1';
+const DIFFICULTIES=Object.freeze({
+  easy:Object.freeze({label:'Easy',damage:.75,speed:.8,attackTime:1.25,limit:1}),
+  normal:Object.freeze({label:'Normal',damage:1,speed:1,attackTime:1,limit:2})
+});
+const validDifficulty=name=>name==='easy'||name==='normal';
+let preferredDifficulty='normal';
+try{const saved=localStorage.getItem(DIFFICULTY_KEY);if(validDifficulty(saved))preferredDifficulty=saved;}catch{}
+const waveDifficulty=()=>validDifficulty(run?.waveStats?.difficulty)?run.waveStats.difficulty:preferredDifficulty;
+function difficultyRole(role,name){
+  const d=DIFFICULTIES[validDifficulty(name)?name:'normal'];
+  return {...role,damage:role.damage*d.damage,speed:role.speed*d.speed,
+    windup:role.windup*d.attackTime,recovery:role.recovery*d.attackTime,cooldown:role.cooldown*d.attackTime};
+}
+function enemyLimit(name,wave){
+  return Math.min(DIFFICULTIES[validDifficulty(name)?name:'normal'].limit,wave<=2?1:2);
+}
+function syncDifficultyControls(){
+  for(const btn of document.querySelectorAll('[data-difficulty]')){
+    btn.setAttribute('aria-pressed',String(btn.dataset.difficulty===preferredDifficulty));
+  }
+  const active=run?.waveStats&&!run.waveStats.recorded;
+  const next=DIFFICULTIES[preferredDifficulty].label;
+  const current=DIFFICULTIES[waveDifficulty()].label;
+  const hint=active?'Current wave: '+current+' · Next wave: '+next:'Next wave: '+next;
+  for(const el of document.querySelectorAll('[data-difficulty-status]'))el.textContent=hint;
+  const badge=byId('wave-difficulty');
+  if(badge)badge.textContent=active?current:'';
+}
+function chooseDifficulty(name){
+  if(!validDifficulty(name)||(state!=='title'&&state!=='paused'))return false;
+  preferredDifficulty=name;
+  try{localStorage.setItem(DIFFICULTY_KEY,name);}catch{}
+  syncDifficultyControls();
+  return true;
+}
+
 const SAMPLE_SECONDS = 5;
 const BASE_SPEED=173, SPEED_FACTOR=1.5;
 const waveSpeed=w=>BASE_SPEED*(w?.speedAt!=null?SPEED_FACTOR:1);
@@ -157,7 +194,7 @@ function reviewWave(outcome) {
   for (const k of ['hits','received','kicks','blocks']) totals[k]+=w[k];
   totals.cleared=run.cleared;
   totals.egp=run.egp;
-  const review={wave:run.wave,outcome,samples:w.samples.map(s=>({...s})),speedAt:w.speedAt==null?null:sampleTime(w.speedAt),speedTracked:true};
+  const review={wave:run.wave,outcome,samples:w.samples.map(s=>({...s})),speedAt:w.speedAt==null?null:sampleTime(w.speedAt),speedTracked:true,difficulty:waveDifficulty()};
   run.review=review;
   best=Math.max(best,run.wave);
   try { localStorage.setItem('amina-terminal3-best',String(best)); } catch {}
@@ -170,7 +207,7 @@ function renderReview(review) {
   const rise=last.hits-first.hits;
   const slope=intervalRate(first,last,'hits');
   const healthRate=intervalRate(first,last,'hp');
-  byId('review-title').textContent='Wave '+review.wave+' · '+(review.outcome==='win'?'WIN':'LOSS');
+  byId('review-title').textContent='Wave '+review.wave+' · '+(review.outcome==='win'?'WIN':'LOSS')+(validDifficulty(review.difficulty)?' · '+DIFFICULTIES[review.difficulty].label:'');
   byId('review-summary').textContent='Career: '+total.wins+' wins · '+total.losses+' losses · '+total.cleared+' opponents defeated · '+total.egp+' EGP. Progress and earnings are kept.';
   byId('review-totals').textContent='This wave: '+last.hits+' hits landed · '+last.received+' hits received · '+last.kicks+' kicks attempted · '+last.blocks+' blocks · '+last.cleared+' opponents defeated · '+last.egp+' EGP.';
   byId('review-slope').textContent='Rise = '+last.hits+' − '+first.hits+' = '+rise+' hits. Run = '+decimal(last.t)+' − '+decimal(first.t)+' = '+decimal(duration)+' seconds. Slope = rise ÷ run = '+(slope===null?'undefined (zero elapsed time)':rise+' ÷ '+decimal(duration)+' = '+decimal(slope)+' hits per second')+'.';
@@ -425,6 +462,7 @@ function setScreen(next) {
   ui.hud.hidden = next === 'title' || next === 'story';
   ui.touch.hidden = next !== 'play';
   ui.notice.hidden = true;
+  syncDifficultyControls();
   if (next !== 'play') {
     heldKeys.clear();
     touches.clear();
@@ -501,7 +539,8 @@ function nextWave() {
   Object.assign(run.player,{x:W/2,hp:100,attack:null,stagger:0,finish:0,guard:0,rush:0,flame:0,walking:false,crouched:false});
   pressed.clear();heldKeys.clear();touches.clear();
   run.waveStats={elapsed:0,nextSample:SAMPLE_SECONDS,hits:0,received:0,kicks:0,blocks:0,
-    startCleared:run.cleared,startEgp:run.egp,samples:[],recorded:false,speedAt:null,fastCount:0,speedSamplePending:false};
+    startCleared:run.cleared,startEgp:run.egp,samples:[],recorded:false,speedAt:null,fastCount:0,speedSamplePending:false,difficulty:preferredDifficulty};
+  syncDifficultyControls();
   addSample();
   run.queued = 3 + Math.min(4, Math.floor((run.wave - 1) / 2));
   run.remaining = run.queued;
@@ -515,6 +554,7 @@ function syncHud() {
   ui.health.value = run.player.hp;
   syncFlame();
   ui.wave.textContent = String(run.wave).padStart(2, '0');
+  syncDifficultyControls();
   ui.cleared.textContent = run.cleared;
   ui.egp.textContent = run.egp.toLocaleString('en-EG') + ' EGP';
 }
@@ -545,11 +585,14 @@ byId('pause').onclick = pause;
 byId('retry').onclick = () => state === 'paused' ? pause() : start();
 byId('review-next').onclick = continueCareer;
 byId('menu').onclick = goBack;
+for(const btn of document.querySelectorAll('[data-difficulty]'))btn.onclick=()=>chooseDifficulty(btn.dataset.difficulty);
+syncDifficultyControls();
 field.tabIndex = -1;
 window.addEventListener('blur', () => { heldKeys.clear(); touches.clear(); });
 document.addEventListener('visibilitychange', () => { if (document.hidden && state === 'play') pause(); });
 
 function press(action) {
+  if((state==='title'||state==='paused')&&(action==='left'||action==='right'))return chooseDifficulty(action==='left'?'easy':'normal');
   if (action === 'pause') return state === 'story' ? goBack() : pause();
   if (action === 'confirm' || action === 'a') {
     if (state === 'title' && ready) return ui.begin.click();
@@ -697,7 +740,8 @@ function ko(mob) {
 function spawn() {
   const side = run.side;
   run.side *= -1;
-  const {kind,palette,role} = TerminalMobVariants.pick(run);
+  const {kind,palette,role:baseRole} = TerminalMobVariants.pick(run);
+  const role=difficultyRole(baseRole,waveDifficulty());
   const hp = role.hp;
   const speedReward=role.label==='FAST' && (++run.waveStats.fastCount%2===1);
   run.enemies.push({
@@ -846,7 +890,7 @@ function update(dt) {
   pressed.clear();
   const active = run.enemies.filter(mob => mob.hp > 0);
   run.spawnClock -= dt;
-  if (run.queued && active.length < (run.wave <= 2 ? 1 : 2) && run.spawnClock <= 0) spawn();
+  if (run.queued && active.length < enemyLimit(waveDifficulty(),run.wave) && run.spawnClock <= 0) spawn();
   run.enemies.forEach(mob => moveMob(mob, dt, active));
   run.enemies = run.enemies.filter(mob => mob.hp > 0 || mob.fade > 0);
   run.effects = run.effects.filter(effect => (effect.time -= dt) > 0);

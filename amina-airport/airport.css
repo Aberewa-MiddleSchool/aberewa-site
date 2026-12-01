@@ -86,3 +86,7 @@ progress::-moz-progress-bar{background:#f49d60}
 #speed-graph,#review-speed-graph{display:block;width:100%;height:auto;max-height:none;aspect-ratio:auto;object-fit:contain}.cabinet:fullscreen #speed-graph,.cabinet:fullscreen #review-speed-graph{width:100%;height:auto;max-height:none;object-fit:contain}
 .speed-review{margin:8px 0;padding:8px 12px;background:#132427;border:1px solid var(--edge);border-radius:6px}.speed-review h3{margin:0;color:#8fe8c4;font-size:1em}#review-speed-graph{max-width:520px}.speed-review p{margin:3px 0 0}
 @media(max-width:650px){.speed-panel{width:min(156px,39%);padding:4px;font-size:9px}.speed-timer{font-size:9px}}
+
+/* Two difficulty options; controller, keyboard and pointer accessible. */
+.difficulty-options{display:flex;flex-direction:column;align-items:flex-start;gap:5px;margin:9px 0 12px}.difficulty-label{font-size:.72rem;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:#ffc676}.difficulty-buttons{display:flex;gap:6px}.difficulty-buttons button{min-width:75px;padding:7px 13px;min-height:32px}.difficulty-buttons button[aria-pressed="true"]{background:var(--gold);color:#20130d;border-color:var(--gold)}.difficulty-options small,.wave-difficulty{color:#b9d5cc;font-size:.74rem;font-weight:650}.wave-difficulty:empty{display:none}
+@media(max-width:650px){.difficulty-options{margin:5px 0 8px;gap:3px}.difficulty-buttons button{padding:4px 9px;min-height:27px}.difficulty-label,.difficulty-options small,.wave-difficulty{font-size:10px}}
