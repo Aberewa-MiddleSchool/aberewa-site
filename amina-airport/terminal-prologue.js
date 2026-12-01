@@ -1,52 +1,26 @@
 'use strict';
 
 const TerminalPrologue = (() => {
-  // The two numbered pages anchor the unnumbered scenes. The final page is an
-  // epilogue, reached from the wave review after both bosses have been defeated.
-  const pages = [
-    {title:'Nestor & Bento · The Evil Roda', panels:[
-      {caption:'Before Amina arrives in Cairo, Nestor and Bento train together. Nestor believes mercy weakens the roda. Bento is ready to teach through fear.'}
-    ]},
-    {title:'The Nestor Experiment', panels:[
-      {src:'comic-2.webp', alt:'An airport worker stops Amina inside Terminal 3.', caption:'Airport staff tell Amina that the attackers are copies of Zinga. Nestor is behind the operation, and Bento is protecting it.'}
-    ]},
-    {title:'The clones are released', panels:[
-      {caption:'Nestor unleashes the Zinga series into the concourse. Amina realizes the real Zinga is elsewhere and tells the workers to get travelers to safety.'}
-    ]},
-    {title:'Ambush in the concourse', panels:[
-      {src:'comic-5.webp', alt:'Amina helps airport staff get travelers to safety.', caption:'A worker warns Amina that more clones are behind her while other staff move passengers away from the fight.'}
-    ]},
-    {title:'Bento blocks the way', panels:[
-      {caption:'The evacuation is underway when Amina confronts Bento. She tells him to stop. He refuses, with Zinga’s copies closing in around them.'}
-    ]},
-    {title:'The restricted lab', panels:[
-      {caption:'Amina reaches the cloning lab. Nestor and Bento stand in front of the tanks. Nestor claims Terminal 3 belongs to them now.'}
-    ]}
+  const sections = [
+    {file:'01-worker-warning', title:'The workers’ warning', alt:'Airport workers tell Amina that Nestor is cloning Zinga. Amina vows to stop the clones, Nestor and Bento.'},
+    {file:'02-nestors-cloning-lab', title:'Nestor’s cloning lab', alt:'Beneath the airport, Nestor explains his plan to build an army of Zinga clones. Bento challenges Amina to get through him first.'},
+    {file:'03-nestor-and-bento-confrontation', title:'The restricted lab', alt:'Amina confronts Nestor and Bento in front of the cloning tanks. Nestor tells her they now control the terminal.'},
+    {file:'04-clone-army-released', title:'The clones are released', alt:'The clones fill the concourse. Amina recognizes that they are copies and urges airport staff to protect the passengers.'},
+    {file:'05-terminal-3-clone-battle', title:'Ambush in the concourse', alt:'Airport workers warn Amina that clones are surrounding her while passengers shelter behind them.'},
+    {file:'06-bento-showdown', title:'Bento blocks the way', alt:'Bento refuses Amina’s demand to stop. Amina confronts him while airport staff lead passengers toward the emergency exit.'},
+    {file:'07-final-showdown', title:'Terminal 3 is secure', alt:'Amina defeats the clones and confronts Nestor. The passengers are safe, but Bento tells Amina the fight is far from over.'}
   ];
-  const epilogue = {title:'Terminal 3 is secure', panels:[
-    {caption:'The clones are down, the experiment has failed, and the passengers are safe. Bento warns Amina that their fight is far from over.'}
-  ]};
+  const pages = sections.slice(0,-1);
+  const epilogue = sections.at(-1);
 
-  const art = new Map();
-  const ready = Promise.all([...pages,epilogue].flatMap(({panels}) => panels).filter(panel => panel.src).map(async ({src}) => {
-    const image = new Image();
-    image.src = src;
-    try {
-      await image.decode();
-      art.set(src,image.src);
-    } catch {
-      // Keep the readable caption available if its illustration fails to load.
-    }
-  }));
-
-  function illustration({src,alt}) {
-    if (!art.has(src)) return null;
-    const image = new Image();
+  function illustration({file,alt}) {
+    const image = new Image(1672,941);
     image.className = 'prologue-illustration';
     image.alt = alt;
-    image.src = art.get(src);
+    image.decoding = 'async';
+    image.src = 'comic-nestor/'+file+'.webp';
     return image;
   }
 
-  return Object.freeze({pages,epilogue,ready,illustration});
+  return Object.freeze({pages,epilogue,illustration});
 })();

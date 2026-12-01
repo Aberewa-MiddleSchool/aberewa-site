@@ -538,19 +538,14 @@ function epilogueUnlocked() {
 function showStory(index) {
   page=clamp(index,0,comics.length-1);
   const chapter=readingEpilogue?TerminalPrologue.epilogue:comics[page];
-  byId('story-count').textContent=readingEpilogue?'EPILOGUE':'PROLOGUE · Page '+(page+1)+' / '+comics.length;
+  const section=readingEpilogue?comics.length+1:page+1;
+  byId('story-count').textContent='COMIC · Section '+section+' / '+(comics.length+1);
   byId('story-title').textContent=chapter.title;
-  const panels=chapter.panels.map(data=>{
-    const panel=document.createElement('figure');
-    const illustration=TerminalPrologue.illustration(data);
-    const caption=document.createElement('figcaption');
-    if(illustration)panel.append(illustration);
-    if(data.caption){caption.textContent=data.caption;panel.append(caption);}
-    return panel;
-  });
-  byId('panels').replaceChildren(...panels);
+  const panel=document.createElement('figure');
+  panel.append(TerminalPrologue.illustration(chapter));
+  byId('panels').replaceChildren(panel);
   byId('back').hidden=readingEpilogue;
-  byId('next').textContent=readingEpilogue?'Back to wave results':page===comics.length-1?(run||careerCheckpoint?'Resume career':'Enter the terminal'):'Next page';
+  byId('next').textContent=readingEpilogue?'Back to wave results':page===comics.length-1?(run||careerCheckpoint?'Resume career':'Enter the terminal'):'Next section';
   setScreen('story');
   byId('next').focus({preventScroll:true});
 }
@@ -1442,7 +1437,7 @@ function frame(now) {
 }
 requestAnimationFrame(frame);
 
-Promise.all([... [backdrop,walk,...Object.values(nestorArt),...Object.values(frames).map(frame=>frame.image)].map(asset=>asset.decode()),TerminalWardrobe.ready.then(ok=>{if(!ok)throw Error('Replacement enemy art unavailable');}),swordAssetsReady,TerminalPrologue.ready,TerminalRodaGuests.ready])
+Promise.all([... [backdrop,walk,...Object.values(nestorArt),...Object.values(frames).map(frame=>frame.image)].map(asset=>asset.decode()),TerminalWardrobe.ready.then(ok=>{if(!ok)throw Error('Replacement enemy art unavailable');}),swordAssetsReady,TerminalRodaGuests.ready])
   .then(() => {
     ready = true;
     ui.begin.disabled = false;
