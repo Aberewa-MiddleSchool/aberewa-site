@@ -341,7 +341,8 @@ const TerminalMobVariants = (() => {
   ]);
   const outfits = Object.freeze([
     {kind:0,palette:null},{kind:1,palette:null},{kind:2,palette:null},{kind:3,palette:null},
-    {kind:3,palette:'jade'},{kind:3,palette:'wine'},{kind:3,palette:'violet'},{kind:3,palette:'charcoal'}
+    {kind:3,palette:'jade'},{kind:3,palette:'wine'},{kind:3,palette:'violet'},{kind:3,palette:'charcoal'},
+    ...AminaNpc.looks
   ]);
   function pick(run,random=Math.random) {
     if (!run.mobRoleBag?.length) run.mobRoleBag=[0,1,2];
@@ -946,12 +947,12 @@ function spawn() {
   run.side *= -1;
   const boss=run.queued===1;
   const sword=!boss&&randomSword(swordReady);
-  const {kind,palette,role:baseRole}=boss?{kind:3,palette:'wine',role:bossRole(waveDifficulty())}:sword?{kind:3,palette:null,role:swordRole()}:TerminalMobVariants.pick(run);
+  const {kind,palette,clone,role:baseRole}=boss?{kind:3,palette:'wine',role:bossRole(waveDifficulty())}:sword?{kind:3,palette:null,role:swordRole()}:TerminalMobVariants.pick(run);
   const role=difficultyRole(baseRole,waveDifficulty());
   const hp = role.hp;
   const speedReward=role.label==='FAST' && (++run.waveStats.fastCount%2===1);
   run.enemies.push({
-    x:side === 1 ? W + 70 : -70, face:-side, kind, palette, role, boss, sword, speedReward, hp, maxHp:hp, damage:role.damage * 1.0005 ** (run.wave - 1), steps:0,
+    x:side === 1 ? W + 70 : -70, face:-side, kind, palette, clone, role, boss, sword, speedReward, hp, maxHp:hp, damage:role.damage * 1.0005 ** (run.wave - 1), steps:0,
     windup:0, windupTotal:0, recovery:0, fade:0, stun:0, cooldown:.50, moving:false, attackPose:'kick', attackCount:0,
     guardTime:0,guardCooldown:0,counterWindow:0,countering:false,guardAttack:null,guardIndex:-1,whiffAttack:null,whiffIndex:-1
   });
@@ -989,6 +990,7 @@ function defenseProfile(mob,difficulty){
   return difficulty==='easy'?{guard:guard*.48,counter:counter*.55,windupScale:.85}:{guard,counter,windupScale:.68};
 }
 function beginMobAttack(mob,counter=false){
+  if(mob.clone)mob.cloneAttack=AminaNpc.attack(mob.attackCount);
   mob.attackPose=(mob.attackCount++ + mob.kind)%2===0?'kick':'high';
   mob.countering=counter;
   const profile=defenseProfile(mob,waveDifficulty());
@@ -1056,7 +1058,8 @@ function moveMob(mob, dt, others) {
       mob.cooldown = mob.role.cooldown;
       mob.countering=false;
       const forwardDistance = (p.x - mob.x) * mob.face;
-      if (forwardDistance >= -12 && forwardDistance <= mob.role.reach) hurt(mob);
+      const reach=mob.clone?(frames[mob.cloneAttack||'straight'].reach+11)*SCALE:mob.role.reach;
+      if (forwardDistance >= -12 && forwardDistance <= reach) hurt(mob);
       else combatSound(false);
     }
     return;
@@ -1279,6 +1282,7 @@ function drawPlayer(p) {
 
 function mobPose(mob, time) {
   if(mob.sword&&swordReady)return swordPose(mob,time);
+  if(mob.clone)return AminaNpc.pose(mob,frames,walk,SCALE,MOB_KO);
   const hero=mob.boss&&bossAtlas.naturalWidth>0;
   const kit=hero?BOSS_KIT:mobFrames[mob.kind];
   let name = 'ginga', index = Math.floor((time * 3.6 + mob.kind * .5)) % kit.ginga.length;
@@ -1312,9 +1316,10 @@ function drawMob(mob) {
   shadow(mob.x, mob.hp <= 0 ? 64 : 48);
   ctx.translate(mob.x, FLOOR);
   ctx.scale(mob.face * pose.size, pose.size);
-  const tinted=pose.hero||pose.sword?null:TerminalMobVariants.art(mobsters,mob.palette,pose.rect);
+  const source=pose.source||pose.sword||(pose.hero?bossAtlas:mobsters);
+  const tinted=pose.clone?AminaNpc.art(source,mob.clone,pose.rect):pose.hero||pose.sword?null:TerminalMobVariants.art(mobsters,mob.palette,pose.rect);
   if(tinted)ctx.drawImage(tinted,-pivotX,-pivotY,w,h);
-  else ctx.drawImage(pose.sword|| (pose.hero?bossAtlas:mobsters),sx,sy,w,h,-pivotX,-pivotY,w,h);
+  else ctx.drawImage(source,sx,sy,w,h,-pivotX,-pivotY,w,h);
   ctx.restore();
   if (mob.hp <= 0) return;
   ctx.fillStyle = '#111c20';
