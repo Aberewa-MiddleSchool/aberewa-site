@@ -286,6 +286,22 @@ const backdrop = image('arrival-hall.webp');
 const mobsters = image('mobsters-v6.webp');
 // Existing superhero-inspired pink combat costume, used only in Terminal 3.
 const bossAtlas=image('../roda-lua-iara/lua-pink-combat.webp');
+// Preserve the original TFW swordsman artwork; only enter the random pool when all sheets decode.
+const SWORD_CLIPS=Object.freeze({idle:4,run:4,attack:6,hit:12,knockdown:6});
+const swordArt=Object.fromEntries(Object.keys(SWORD_CLIPS).map(k=>[k,image('swordsman/'+k+'.webp')]));
+let swordReady=false;
+function swordRole(){return {label:'SWORDSMAN',hp:58,damage:18,speed:151,range:125,reach:170,windup:.54,recovery:.40,cooldown:.95,reward:40,hitStun:.28,hitCooldown:.28,pushFactor:.85};}
+function randomSword(eligible,random=Math.random){return eligible&&random()<.24;}
+Promise.all(Object.values(swordArt).map(asset=>asset.decode())).then(()=>{swordReady=true;const el=byId('sword-availability');if(el)el.hidden=false;}).catch(()=>{swordReady=false;});
+function swordPose(mob,time){
+  let clip='idle',frame=Math.floor(time*5)%SWORD_CLIPS.idle;
+  if(mob.hp<=0){clip='knockdown';frame=Math.min(5,Math.floor(clamp((MOB_KO-mob.fade)/.74,0,1)*6));}
+  else if(mob.stun>0){clip='hit';frame=Math.min(11,Math.floor(clamp(1-mob.stun/(mob.stunTotal||MOB_STUN),0,1)*12));}
+  else if(mob.windup>0){clip='attack';frame=Math.min(2,Math.floor(clamp(1-mob.windup/mob.windupTotal,0,1)*3));}
+  else if(mob.recovery>0){clip='attack';frame=Math.min(5,3+Math.floor(clamp(1-mob.recovery/mob.role.recovery,0,1)*3));}
+  else if(mob.moving){clip='run';frame=Math.floor(mob.steps/24)%4;}
+  return {rect:[frame%4*448,Math.floor(frame/4)*384,448,384,224,360],size:.86,hero:false,sword:swordArt[clip]};
+}
 const BOSS_KIT={"ginga":[[0,0,173,250,86.5,249,0.9918]],"walk":[[1536,256,171,250,85.5,249,1.0092],[1792,256,116,250,58,249,1.015],[0,512,94,250,47,249,1.0034],[256,512,90,250,45,249,0.9976]],"kick":[[512,512,129,250,64.5,249,1.0904],[1024,512,99,250,49.5,249,1.0846],[1536,512,175,250,54.3,249,1.0788],[1792,512,95,250,47.5,249,1.073],[256,768,130,250,65,249,1.0788]],"high":[[0,1024,150,250,75,249,0.87],[512,1024,128,250,64,249,0.928],[1024,1024,207,250,70.4,249,1.0382],[1280,1024,185,250,74,249,0.957],[1792,1024,158,250,79,249,0.87]],"hit":[[1280,0,174,250,87,249,0.8816],[1536,0,177,250,88.5,249,1.0092]],"fall":[[1536,0,177,250,88.5,249,1.0092],[1024,0,250,241,125,240,0.6618],[768,0,250,107,125,106,0.9893]]};
 
 const mobFrames = [{"ginga":[[3,3,133,125,67.5,123],[233,3,133,131,65.5,129],[463,3,141,128,70,125],[693,3,129,135,64,133]],"walk":[[923,3,124,153,64,151],[1153,3,111,154,50,151],[1383,3,121,153,59,151],[1613,3,105,153,42,151]],"kick":[[3,177,123,140,59.5,138],[233,177,84,140,35,138],[463,177,139,141,52,139],[693,177,102,132,51,130]],"high":[[923,177,101,138,36,135],[1153,177,113,141,52.5,138],[1383,177,154,137,66.5,135],[1613,177,95,141,47.5,139]],"hit":[[3,351,110,127,55,125],[233,351,117,126,58.5,124],[463,351,115,127,57.5,125],[693,351,101,119,50.5,117]],"fall":[[923,351,87,127,43.5,125],[1153,351,97,125,48.5,123],[1383,351,110,106,55,104],[1613,351,135,92,67.5,90],[3,525,138,81,69,79],[233,525,204,43,102,41]],"scale":1.6689},{"ginga":[[463,525,137,133,68,133],[693,525,143,133,80.5,133],[923,525,131,133,65,133],[1153,525,129,131,64,130]],"walk":[[1383,525,95,133,46,132],[1613,525,88,134,39,133],[3,699,99,134,49,133],[233,699,87,133,42,132],[463,699,109,133,44,132],[693,699,99,133,52,132],[923,699,99,133,53,132],[1153,699,87,133,47,133]],"kick":[[1383,699,105,118,52,117],[1613,699,104,118,51.5,117],[3,873,144,118,71.5,117],[233,873,114,115,60,114],[463,873,107,118,56,117]],"high":[[693,873,117,107,58,106],[923,873,130,99,64.5,99],[1153,873,140,109,79,108],[1383,873,88,108,45.5,107],[1613,873,103,108,51,108]],"hit":[[3,1047,118,147,59,145],[233,1047,123,147,61.5,145],[463,1047,124,145,62,143],[693,1047,133,145,66.5,143],[923,1047,118,142,59,140],[1153,1047,115,125,57.5,123]],"fall":[[1383,1047,134,131,67,129],[1613,1047,189,66,94.5,64],[3,1221,188,55,94,53]],"scale":1.8947},{"ginga":[[233,1221,133,125,67.5,123],[463,1221,133,131,65.5,129],[693,1221,141,128,70,125],[923,1221,129,135,64,133]],"walk":[[1153,1221,124,153,64,151],[1383,1221,111,154,50,151],[1613,1221,121,153,59,151],[3,1395,105,153,42,151]],"kick":[[233,1395,123,140,59.5,138],[463,1395,84,140,35,138],[693,1395,139,141,52,139],[923,1395,102,132,51,130]],"high":[[1153,1395,101,138,36,135],[1383,1395,113,141,52.5,138],[1613,1395,154,137,66.5,135],[3,1569,95,141,47.5,139]],"hit":[[233,1569,110,127,55,125],[463,1569,117,126,58.5,124],[693,1569,115,127,57.5,125],[923,1569,101,119,50.5,117]],"fall":[[1153,1569,87,127,43.5,125],[1383,1569,97,125,48.5,123],[1613,1569,110,106,55,104],[3,1743,135,92,67.5,90],[233,1743,138,81,69,79],[463,1743,204,43,102,41]],"scale":1.6689},{"ginga":[[693,1743,137,133,68,133],[923,1743,143,133,80.5,133],[1153,1743,131,133,65,133],[1383,1743,129,131,64,130]],"walk":[[1613,1743,95,133,46,132],[3,1917,88,134,39,133],[233,1917,99,134,49,133],[463,1917,87,133,42,132],[693,1917,109,133,44,132],[923,1917,99,133,52,132],[1153,1917,99,133,53,132],[1383,1917,87,133,47,133]],"kick":[[1613,1917,105,118,52,117],[3,2091,104,118,51.5,117],[233,2091,144,118,71.5,117],[463,2091,114,115,60,114],[693,2091,107,118,56,117]],"high":[[923,2091,117,107,58,106],[1153,2091,130,99,64.5,99],[1383,2091,140,109,79,108],[1613,2091,88,108,45.5,107],[3,2265,103,108,51,108]],"hit":[[233,2265,118,147,59,145],[463,2265,123,147,61.5,145],[693,2265,124,145,62,143],[923,2265,133,145,66.5,143],[1153,2265,118,142,59,140],[1383,2265,115,125,57.5,123]],"fall":[[1613,2265,134,131,67,129],[3,2439,189,66,94.5,64],[233,2439,188,55,94,53]],"scale":1.8947}];
@@ -788,12 +804,13 @@ function spawn() {
   const side = run.side;
   run.side *= -1;
   const boss=run.queued===1;
-  const {kind,palette,role:baseRole}=boss?{kind:3,palette:'wine',role:bossRole(waveDifficulty())}:TerminalMobVariants.pick(run);
+  const sword=!boss&&randomSword(swordReady);
+  const {kind,palette,role:baseRole}=boss?{kind:3,palette:'wine',role:bossRole(waveDifficulty())}:sword?{kind:3,palette:null,role:swordRole()}:TerminalMobVariants.pick(run);
   const role=difficultyRole(baseRole,waveDifficulty());
   const hp = role.hp;
   const speedReward=role.label==='FAST' && (++run.waveStats.fastCount%2===1);
   run.enemies.push({
-    x:side === 1 ? W + 70 : -70, face:-side, kind, palette, role, boss, speedReward, hp, maxHp:hp, damage:role.damage * 1.0005 ** (run.wave - 1), steps:0,
+    x:side === 1 ? W + 70 : -70, face:-side, kind, palette, role, boss, sword, speedReward, hp, maxHp:hp, damage:role.damage * 1.0005 ** (run.wave - 1), steps:0,
     windup:0, windupTotal:0, recovery:0, fade:0, stun:0, cooldown:.50, moving:false, attackPose:'kick', attackCount:0
   });
   run.queued--;
@@ -1052,6 +1069,7 @@ function drawPlayer(p) {
 }
 
 function mobPose(mob, time) {
+  if(mob.sword&&swordReady)return swordPose(mob,time);
   const hero=mob.boss&&bossAtlas.naturalWidth>0;
   const kit=hero?BOSS_KIT:mobFrames[mob.kind];
   let name = 'ginga', index = Math.floor((time * 3.6 + mob.kind * .5)) % kit.ginga.length;
@@ -1085,9 +1103,9 @@ function drawMob(mob) {
   shadow(mob.x, mob.hp <= 0 ? 64 : 48);
   ctx.translate(mob.x, FLOOR);
   ctx.scale(mob.face * pose.size, pose.size);
-  const tinted=pose.hero?null:TerminalMobVariants.art(mobsters,mob.palette,pose.rect);
+  const tinted=pose.hero||pose.sword?null:TerminalMobVariants.art(mobsters,mob.palette,pose.rect);
   if(tinted)ctx.drawImage(tinted,-pivotX,-pivotY,w,h);
-  else ctx.drawImage(pose.hero?bossAtlas:mobsters,sx,sy,w,h,-pivotX,-pivotY,w,h);
+  else ctx.drawImage(pose.sword|| (pose.hero?bossAtlas:mobsters),sx,sy,w,h,-pivotX,-pivotY,w,h);
   ctx.restore();
   if (mob.hp <= 0) return;
   ctx.fillStyle = '#111c20';
@@ -1097,7 +1115,7 @@ function drawMob(mob) {
   ctx.font = 'bold 11px system-ui';
   ctx.textAlign = 'center';
   ctx.fillStyle = '#111c20';
-  ctx.fillRect(mob.x-37,FLOOR-290,74,16);
+  ctx.fillRect(mob.x-(mob.sword?46:37),FLOOR-290,mob.sword?92:74,16);
   ctx.fillStyle = mob.boss?'#ff8fc8':mob.role.label==='FAST'?'#9deaff':mob.role.label==='STRONG'?'#ffb175':'#fff2da';
   ctx.fillText(mob.speedReward?'FAST +':mob.role.label,mob.x,FLOOR-278);
   if (mob.windup > 0) {
