@@ -380,6 +380,17 @@ const frames = Object.fromEntries([...normal, ...crouch, ...combos.flat(), 'idle
 const art = Array.from({length:6}, (_, i) => image('comic-' + (i + 1) + '.webp'));
 const audioFile = name => name + '.mp3';
 const music = new Audio(audioFile('stage-music'));
+let currentBeat=0, beatStarted=false;
+function selectWaveBeat(){
+  if(!beatStarted){beatStarted=true;return;}
+  const next=CairoBeats.choose(currentBeat);
+  try{
+    const source=CairoBeats.source(next);
+    music.pause();music.src=source;currentBeat=next;
+    music.loop=true;music.volume=.72;musicBlocked=false;
+    syncMusic();
+  }catch(error){console.warn('Beat switch unavailable',error);syncMusic();}
+}
 music.loop = true;
 music.volume = .72;
 music.preload = 'auto';
@@ -606,8 +617,92 @@ function banner(label, duration = 1.8) {
   ui.notice.hidden = false;
   run.noticeClock = duration;
 }
+// Occasional arcade hazards. A fixed, clearly marked landing zone allows evasion.
+const BOMB_WARNING=1.8, BOMB_RADIUS=100, BOMB_FLASH=.55;
+function makeBombWave(wave,random=Math.random){
+  return wave>1&&random()<.25?{left:2+Math.floor(random()*2),clock:5+random()*3,bomb:null}:null;
+}
+function explosionSound(){
+  if(!audioEnabled||audioContext?.state!=='running')return;
+  const at=audioContext.currentTime, duration=.65;
+  const buffer=audioContext.createBuffer(1,Math.ceil(audioContext.sampleRate*duration),audioContext.sampleRate);
+  const data=buffer.getChannelData(0);
+  for(let i=0;i<data.length;i++)data[i]=Math.random()*2-1;
+  const noise=audioContext.createBufferSource(),filter=audioContext.createBiquadFilter(),gain=audioContext.createGain();
+  noise.buffer=buffer;filter.type='lowpass';
+  filter.frequency.setValueAtTime(1800,at);filter.frequency.exponentialRampToValueAtTime(160,at+duration);
+  gain.gain.setValueAtTime(.5,at);gain.gain.exponentialRampToValueAtTime(.001,at+duration);
+  noise.connect(filter).connect(gain).connect(effectsMix);
+  noise.start(at);noise.stop(at+duration);
+  sound([75],'sine',.27);
+}
+function updateBombs(dt){
+  const hazard=run.bombHazard,p=run.player;
+  if(!hazard)return;
+  if(hazard.bomb){
+    const b=hazard.bomb;b.age+=dt;
+    if(!b.exploded&&b.age>=BOMB_WARNING){
+      b.exploded=true;explosionSound();
+      if(Math.abs(p.x-b.x)<=BOMB_RADIUS&&p.hp>0){
+        if(p.guard>0){
+          run.waveStats.blocks++;
+          spark(p.x,FLOOR-165,'#a7f3ff');
+        }else{
+          p.hp=Math.max(0,p.hp-(waveDifficulty()==='easy'?8:12));
+          run.waveStats.received++;p.stagger=.34;p.attack=null;p.walking=false;p.crouched=false;
+          spark(p.x,FLOOR-165,'#ff624f');
+          if(p.hp===0)playCombatSample('fall',.9,.24);
+        }
+        syncHud();liveStats();
+      }
+    }
+    if(b.age>=BOMB_WARNING+BOMB_FLASH){
+      hazard.bomb=null;hazard.clock=6+Math.random()*5;
+    }
+    return;
+  }
+  if(hazard.left<=0)return;
+  hazard.clock-=dt;
+  if(hazard.clock<=0){
+    hazard.left--;
+    hazard.bomb={x:p.x,age:0,exploded:false};
+    sound([660,520],'triangle',.12);
+    banner('LOOK OUT! · Move away from the marked landing zone',1.3);
+  }
+}
+function drawBombs(){
+  const b=run.bombHazard?.bomb;
+  if(!b)return;
+  ctx.save();
+  if(!b.exploded){
+    const progress=Math.min(1,b.age/BOMB_WARNING);
+    ctx.globalAlpha=.55+.2*Math.sin(b.age*14);
+    ctx.fillStyle='#ff372f';ctx.strokeStyle='#ffcb60';ctx.lineWidth=3;
+    ctx.beginPath();ctx.ellipse(b.x,FLOOR,BOMB_RADIUS,22,0,0,Math.PI*2);ctx.fill();ctx.stroke();
+    ctx.globalAlpha=1;
+    ctx.font='bold 18px system-ui';ctx.textAlign='center';ctx.fillStyle='#fff5be';
+    ctx.fillText('MOVE!',b.x,FLOOR+40);
+    const y=-35+(FLOOR+35)*progress*progress;
+    ctx.fillStyle='#282b35';ctx.strokeStyle='#ffb750';ctx.lineWidth=3;
+    ctx.beginPath();ctx.arc(b.x,y,19,0,Math.PI*2);ctx.fill();ctx.stroke();
+    ctx.fillStyle='#ffb750';ctx.fillRect(b.x-4,y-29,8,12);
+  }else{
+    const progress=Math.min(1,(b.age-BOMB_WARNING)/BOMB_FLASH);
+    ctx.globalAlpha=Math.max(0,1-progress);
+    const radius=28+BOMB_RADIUS*progress;
+    const flash=ctx.createRadialGradient(b.x,FLOOR-32,2,b.x,FLOOR-32,radius);
+    flash.addColorStop(0,'#fff5bd');flash.addColorStop(.38,'#ffb53c');flash.addColorStop(1,'#fa371500');
+    ctx.fillStyle=flash;ctx.beginPath();ctx.arc(b.x,FLOOR-32,radius,0,Math.PI*2);ctx.fill();
+    ctx.strokeStyle='#ffb750';ctx.lineWidth=4;
+    ctx.beginPath();ctx.ellipse(b.x,FLOOR,radius,25+12*progress,0,0,Math.PI*2);ctx.stroke();
+  }
+  ctx.restore();
+}
+
 function nextWave() {
   run.wave++;
+  selectWaveBeat();
+  run.bombHazard=makeBombWave(run.wave);
   run.enemies=[];run.drops=[];run.effects=[];run.breakClock=0;
   Object.assign(run.player,{x:W/2,hp:100,attack:null,stagger:0,finish:0,guard:0,rush:0,flame:0,walking:false,crouched:false});
   pressed.clear();heldKeys.clear();touches.clear();
@@ -619,7 +714,7 @@ function nextWave() {
   run.queued = 4 + Math.min(4, Math.floor((run.wave - 1) / 2));
   run.remaining = run.queued;
   run.spawnClock = 1.25;
-  banner('Wave ' + run.wave);
+  banner('Wave ' + run.wave+(run.bombHazard?' · Falling bomb hazard':''));
   syncHud();liveStats();
   sound([380, 520, 660]);
 }
@@ -939,12 +1034,14 @@ function update(dt) {
     if (run.noticeClock <= 0) ui.notice.hidden = true;
   }
   if (p.hp <= 0) {
+    run.bombHazard=null;
     p.finish += dt;
     if (p.finish >= .76) finish();
     pressed.clear();
     return;
   }
   if (!run.remaining) {
+    run.bombHazard=null;
     run.breakClock += dt;
     run.enemies.forEach(mob=>{if(mob.hp<=0)mob.fade-=dt;});
     run.enemies=run.enemies.filter(mob=>mob.fade>0);
@@ -978,6 +1075,8 @@ function update(dt) {
       p.x = nextX;
     }
   }
+  updateBombs(dt);
+  if(p.hp<=0){pressed.clear();return;}
   collect(dt, attackPressed);
   pressed.clear();
   const active = run.enemies.filter(mob => mob.hp > 0);
@@ -992,6 +1091,7 @@ function update(dt) {
     run.waveStats.nextSample += SAMPLE_SECONDS;
   }
   if (!run.remaining && p.hp > 0) {
+    run.bombHazard=null;
     banner('Wave cleared · Review incoming');
     sound([580, 730]);
   }
@@ -1183,6 +1283,7 @@ function draw() {
   run.drops.forEach(drawDrop);
   run.enemies.forEach(drawMob);
   drawPlayer(run.player);
+  drawBombs();
   run.effects.forEach(effect => {
     ctx.strokeStyle = effect.color;
     ctx.lineWidth = 2.5;
