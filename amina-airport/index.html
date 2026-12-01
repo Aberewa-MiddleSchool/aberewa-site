@@ -6,9 +6,9 @@
 <meta name="theme-color" content="#101a1c">
 <meta name="description" content="An endless RODA airport survival campaign starring Amina Djinn.">
 <title>Amina Djinn · Terminal 3</title>
-<link rel="stylesheet" href="airport.css?v=6-easy-normal">
+<link rel="stylesheet" href="airport.css?v=7-boss-colors">
 <script defer src="../roda-amina/frames.js?v=amina-movement"></script>
-<script defer src="airport.js?v=10-easy-normal"></script>
+<script defer src="airport.js?v=11-boss-colors"></script>
 </head>
 <body>
 <main>
@@ -44,6 +44,7 @@
         <div id="speed-timer" class="speed-timer">Earn speed from FAST +</div>
         <canvas id="speed-graph" width="250" height="92" aria-label="Graph of movement speed in pixels per second over wave time in seconds"></canvas>
       </aside>
+      <aside id="boss-panel" class="boss-panel" aria-label="Final boss health" hidden><div><strong>FINAL BOSS</strong><span id="boss-health-value"></span></div><progress id="boss-health" aria-label="Boss health" max="90" value="90"></progress></aside>
       <div class="overlay" id="overlay">
         <div class="title-card" id="title">
           <p class="eyebrow">AMINA DJINN / SURVIVAL CAMPAIGN</p>
@@ -54,6 +55,7 @@
             <div class="difficulty-buttons"><button type="button" data-difficulty="easy" aria-pressed="false">Easy</button><button type="button" data-difficulty="normal" aria-pressed="true">Normal</button></div>
             <small data-difficulty-status aria-live="polite">Next wave: Normal</small>
           </div>
+          <div class="costume-options" role="group" aria-label="Amina outfit color"><span class="difficulty-label">Amina color · LB / RB</span><div class="costume-buttons"><button type="button" data-costume="red" aria-pressed="true">Red</button><button type="button" data-costume="blue" aria-pressed="false">Blue</button><button type="button" data-costume="green" aria-pressed="false">Green</button><button type="button" data-costume="gold" aria-pressed="false">Gold</button><button type="button" data-costume="violet" aria-pressed="false">Violet</button></div></div>
           <button class="primary" id="begin" disabled>Loading campaign…</button>
           <p id="load-error" role="alert" hidden>Some game assets could not load. Reload the page to try again.</p>
         </div>
@@ -65,7 +67,7 @@
         <section id="wave-review" class="wave-review" hidden aria-labelledby="review-title">
           <p class="eyebrow">Career record · Algebra review</p>
           <h2 id="review-title">Wave results</h2>
-          <p id="review-summary"></p><p id="review-totals"></p>
+          <p id="review-summary"></p><p id="review-totals"></p><p id="review-boss" class="review-boss" hidden></p>
           <div class="math-explanation"><h3>Slope and rise over run</h3><p id="review-slope"></p><h3>Rate of change</h3><p id="review-health"></p><p id="review-explanation"></p></div>
           <section id="speed-review" class="speed-review" hidden aria-labelledby="speed-review-title">
             <h3 id="speed-review-title">Movement speed vs. time (px/s)</h3>
@@ -88,6 +90,7 @@
             <div class="difficulty-buttons"><button type="button" data-difficulty="easy" aria-pressed="false">Easy</button><button type="button" data-difficulty="normal" aria-pressed="true">Normal</button></div>
             <small data-difficulty-status aria-live="polite">Next wave: Normal</small>
           </div>
+          <div class="costume-options" role="group" aria-label="Amina outfit color"><span class="difficulty-label">Amina color · LB / RB</span><div class="costume-buttons"><button type="button" data-costume="red" aria-pressed="true">Red</button><button type="button" data-costume="blue" aria-pressed="false">Blue</button><button type="button" data-costume="green" aria-pressed="false">Green</button><button type="button" data-costume="gold" aria-pressed="false">Gold</button><button type="button" data-costume="violet" aria-pressed="false">Violet</button></div></div>
           <div class="actions"><button class="primary" id="retry"></button><button id="menu">Title screen</button></div>
         </div>
       </div>
@@ -103,7 +106,7 @@
     <p><b>Two-hit kick</b> Hold ← or → while attacking, or press Q / E or LB / RB. <b>Pause</b> Esc / Start</p>
     <p><b>Flaming Kick</b> F / RT / Fire. Two hits, then a six-second recharge.</p>
     <p><b>Career</b> A knockout records a loss, never resets your career. Review the live data after each wave and press A or Enter to continue. Hits count enemy contacts; kicks count attempted strikes reaching their contact frame.</p>
-    <p><b>Opponents</b> Fast fighters move and attack more quickly; strong fighters have more health and deal more damage; balanced fighters sit between them. Eight outfit variations rotate through the waves. Defeat a marked FAST + enemy to gain 50% movement speed until the wave ends; the bonus does not stack. <b>Difficulty:</b> Easy reduces enemy damage and speed and limits combat to one enemy at a time. Normal retains the original rules. Select with D-pad left/right or click Easy / Normal on the title screen or pause menu; changes apply from the next wave.</p>
+    <p><b>Opponents</b> Fast fighters move and attack more quickly; strong fighters have more health and deal more damage; balanced fighters sit between them. Eight outfit variations rotate through the waves. Defeat a marked FAST + enemy to gain 50% movement speed until the wave ends; the bonus does not stack. <b>Difficulty:</b> Easy reduces enemy damage and speed and limits combat to one enemy at a time. Normal retains the original rules. Select with D-pad left/right or click Easy / Normal on the title screen or pause menu; changes apply from the next wave. <b>Final boss:</b> a superhero-costumed fighter enters alone after every wave's regular opponents; defeat her to finish the wave and earn 75 EGP. <b>Outfit:</b> use LB / RB on the title screen or pause menu, or click a color. The outfit changes immediately without changing combat stats.</p>
     <p><b>Pickups</b> Tap Down to grab the nearest power-up, or press any attack while standing over it. Walking over a power-up also picks it up.</p>
   </footer>
 </main>

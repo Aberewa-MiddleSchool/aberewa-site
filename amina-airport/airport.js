@@ -49,6 +49,38 @@ let ready = false;
 let run;
 let best = 0;
 const CAREER_KEY = 'amina-terminal3-career-v1';
+const COSTUME_KEY='amina-terminal3-costume-v1';
+const AMINA_COLORS=Object.freeze(['red','blue','green','gold','violet']);
+const AMINA_TINT={blue:[45,131,255],green:[40,214,111],gold:[255,190,42],violet:[194,96,255]};
+let aminaColor='red';
+try{const saved=localStorage.getItem(COSTUME_KEY);if(AMINA_COLORS.includes(saved))aminaColor=saved;}catch{}
+function tintAmina(data,name){const color=AMINA_TINT[name];if(!color)return;for(let i=0;i<data.length;i+=4){const r=data[i],g=data[i+1],b=data[i+2];if(data[i+3]<24||r<65||g>r*.56||b>r*.65||r-g<40||r-b<36)continue;const blend=Math.min(1,(r-g-40)/45,(r-b-36)/45);for(let j=0;j<3;j++)data[i+j]=Math.round(data[i+j]*(1-blend)+color[j]*(r/255)*blend);}}
+const aminaTintCache=new WeakMap();
+function costumeFrame(source,sx,sy,w,h){
+  if(aminaColor==='red')return null;
+  let cache=aminaTintCache.get(source);
+  if(!cache){cache=new Map();aminaTintCache.set(source,cache);}
+  const key=[aminaColor,sx,sy,w,h].join(':');
+  if(cache.has(key))return cache.get(key);
+  try{const canvas=document.createElement('canvas');canvas.width=w;canvas.height=h;
+    const g=canvas.getContext('2d',{willReadFrequently:true});
+    g.drawImage(source,sx,sy,w,h,0,0,w,h);
+    const pixels=g.getImageData(0,0,w,h);tintAmina(pixels.data,aminaColor);g.putImageData(pixels,0,0);
+    cache.set(key,canvas);return canvas;
+  }catch{cache.set(key,null);return null;}
+}
+function syncCostumeControls(){for(const b of document.querySelectorAll('[data-costume]'))b.setAttribute('aria-pressed',String(b.dataset.costume===aminaColor));}
+function chooseCostume(name){if(!AMINA_COLORS.includes(name)||(state!=='title'&&state!=='paused'))return false;aminaColor=name;try{localStorage.setItem(COSTUME_KEY,name);}catch{}syncCostumeControls();return true;}
+function cycleCostume(delta){return chooseCostume(AMINA_COLORS[(AMINA_COLORS.indexOf(aminaColor)+delta+AMINA_COLORS.length)%AMINA_COLORS.length]);}
+function bossRole(name){return {label:'BOSS',hp:name==='easy'?72:90,damage:18,speed:148,range:116,reach:145,windup:.52,recovery:.32,cooldown:1.05,reward:75};}
+function canSpawnWaveMob(queued,activeCount,clock,limit){return queued>0&&clock<=0&&(queued===1?activeCount===0:activeCount<limit);}
+function syncBossHud(){
+  const panel=byId('boss-panel');
+  const boss=state==='play'&&run?.enemies?.find(m=>m.boss&&m.hp>0);
+  panel.hidden=!boss;
+  if(boss){const bar=byId('boss-health');bar.max=boss.maxHp;bar.value=boss.hp;const value=byId('boss-health-value'),label=Math.ceil(boss.hp)+' / '+boss.maxHp;if(value.textContent!==label)value.textContent=label;}
+}
+
 const DIFFICULTY_KEY='amina-terminal3-difficulty-v1';
 const DIFFICULTIES=Object.freeze({
   easy:Object.freeze({label:'Easy',damage:.75,speed:.8,attackTime:1.25,limit:1}),
@@ -175,6 +207,7 @@ function liveStats() {
     if (el.textContent !== str) el.textContent=str;
   }
   updateSpeedPanel();
+  syncBossHud();
 }
 function persistCareer(review) {
   careerCheckpoint = {totals:{...run.totals},review};
@@ -194,7 +227,7 @@ function reviewWave(outcome) {
   for (const k of ['hits','received','kicks','blocks']) totals[k]+=w[k];
   totals.cleared=run.cleared;
   totals.egp=run.egp;
-  const review={wave:run.wave,outcome,samples:w.samples.map(s=>({...s})),speedAt:w.speedAt==null?null:sampleTime(w.speedAt),speedTracked:true,difficulty:waveDifficulty()};
+  const review={wave:run.wave,outcome,samples:w.samples.map(s=>({...s})),speedAt:w.speedAt==null?null:sampleTime(w.speedAt),speedTracked:true,difficulty:waveDifficulty(),bossReached:!!w.bossReached,bossDefeated:!!w.bossDefeated};
   run.review=review;
   best=Math.max(best,run.wave);
   try { localStorage.setItem('amina-terminal3-best',String(best)); } catch {}
@@ -222,6 +255,8 @@ function renderReview(review) {
     return tr;
   });
   byId('review-rows').replaceChildren(...rows);
+  const bossReview=byId('review-boss');bossReview.hidden=typeof review.bossReached!=='boolean';
+  bossReview.textContent=review.bossDefeated?'Final boss defeated · 75 EGP earned.':review.bossReached?'Final boss encounter · not defeated.':'Wave ended before the final boss appeared.';
   const speedReview=byId('speed-review');
   speedReview.hidden=!review.speedTracked;
   if(review.speedTracked){
@@ -249,6 +284,10 @@ function image(src) {
 const backdrop = image('arrival-hall.webp');
 // Terminal 3: transparent, grounded, unarmed mobster animation atlas.
 const mobsters = image('mobsters-v6.webp');
+// Existing superhero-inspired pink combat costume, used only in Terminal 3.
+const bossAtlas=image('../roda-lua-iara/lua-pink-combat.webp');
+const BOSS_KIT={"ginga":[[0,0,173,250,86.5,249,0.9918]],"walk":[[1536,256,171,250,85.5,249,1.0092],[1792,256,116,250,58,249,1.015],[0,512,94,250,47,249,1.0034],[256,512,90,250,45,249,0.9976]],"kick":[[512,512,129,250,64.5,249,1.0904],[1024,512,99,250,49.5,249,1.0846],[1536,512,175,250,54.3,249,1.0788],[1792,512,95,250,47.5,249,1.073],[256,768,130,250,65,249,1.0788]],"high":[[0,1024,150,250,75,249,0.87],[512,1024,128,250,64,249,0.928],[1024,1024,207,250,70.4,249,1.0382],[1280,1024,185,250,74,249,0.957],[1792,1024,158,250,79,249,0.87]],"hit":[[1280,0,174,250,87,249,0.8816],[1536,0,177,250,88.5,249,1.0092]],"fall":[[1536,0,177,250,88.5,249,1.0092],[1024,0,250,241,125,240,0.6618],[768,0,250,107,125,106,0.9893]]};
+
 const mobFrames = [{"ginga":[[3,3,133,125,67.5,123],[233,3,133,131,65.5,129],[463,3,141,128,70,125],[693,3,129,135,64,133]],"walk":[[923,3,124,153,64,151],[1153,3,111,154,50,151],[1383,3,121,153,59,151],[1613,3,105,153,42,151]],"kick":[[3,177,123,140,59.5,138],[233,177,84,140,35,138],[463,177,139,141,52,139],[693,177,102,132,51,130]],"high":[[923,177,101,138,36,135],[1153,177,113,141,52.5,138],[1383,177,154,137,66.5,135],[1613,177,95,141,47.5,139]],"hit":[[3,351,110,127,55,125],[233,351,117,126,58.5,124],[463,351,115,127,57.5,125],[693,351,101,119,50.5,117]],"fall":[[923,351,87,127,43.5,125],[1153,351,97,125,48.5,123],[1383,351,110,106,55,104],[1613,351,135,92,67.5,90],[3,525,138,81,69,79],[233,525,204,43,102,41]],"scale":1.6689},{"ginga":[[463,525,137,133,68,133],[693,525,143,133,80.5,133],[923,525,131,133,65,133],[1153,525,129,131,64,130]],"walk":[[1383,525,95,133,46,132],[1613,525,88,134,39,133],[3,699,99,134,49,133],[233,699,87,133,42,132],[463,699,109,133,44,132],[693,699,99,133,52,132],[923,699,99,133,53,132],[1153,699,87,133,47,133]],"kick":[[1383,699,105,118,52,117],[1613,699,104,118,51.5,117],[3,873,144,118,71.5,117],[233,873,114,115,60,114],[463,873,107,118,56,117]],"high":[[693,873,117,107,58,106],[923,873,130,99,64.5,99],[1153,873,140,109,79,108],[1383,873,88,108,45.5,107],[1613,873,103,108,51,108]],"hit":[[3,1047,118,147,59,145],[233,1047,123,147,61.5,145],[463,1047,124,145,62,143],[693,1047,133,145,66.5,143],[923,1047,118,142,59,140],[1153,1047,115,125,57.5,123]],"fall":[[1383,1047,134,131,67,129],[1613,1047,189,66,94.5,64],[3,1221,188,55,94,53]],"scale":1.8947},{"ginga":[[233,1221,133,125,67.5,123],[463,1221,133,131,65.5,129],[693,1221,141,128,70,125],[923,1221,129,135,64,133]],"walk":[[1153,1221,124,153,64,151],[1383,1221,111,154,50,151],[1613,1221,121,153,59,151],[3,1395,105,153,42,151]],"kick":[[233,1395,123,140,59.5,138],[463,1395,84,140,35,138],[693,1395,139,141,52,139],[923,1395,102,132,51,130]],"high":[[1153,1395,101,138,36,135],[1383,1395,113,141,52.5,138],[1613,1395,154,137,66.5,135],[3,1569,95,141,47.5,139]],"hit":[[233,1569,110,127,55,125],[463,1569,117,126,58.5,124],[693,1569,115,127,57.5,125],[923,1569,101,119,50.5,117]],"fall":[[1153,1569,87,127,43.5,125],[1383,1569,97,125,48.5,123],[1613,1569,110,106,55,104],[3,1743,135,92,67.5,90],[233,1743,138,81,69,79],[463,1743,204,43,102,41]],"scale":1.6689},{"ginga":[[693,1743,137,133,68,133],[923,1743,143,133,80.5,133],[1153,1743,131,133,65,133],[1383,1743,129,131,64,130]],"walk":[[1613,1743,95,133,46,132],[3,1917,88,134,39,133],[233,1917,99,134,49,133],[463,1917,87,133,42,132],[693,1917,109,133,44,132],[923,1917,99,133,52,132],[1153,1917,99,133,53,132],[1383,1917,87,133,47,133]],"kick":[[1613,1917,105,118,52,117],[3,2091,104,118,51.5,117],[233,2091,144,118,71.5,117],[463,2091,114,115,60,114],[693,2091,107,118,56,117]],"high":[[923,2091,117,107,58,106],[1153,2091,130,99,64.5,99],[1383,2091,140,109,79,108],[1613,2091,88,108,45.5,107],[3,2265,103,108,51,108]],"hit":[[233,2265,118,147,59,145],[463,2265,123,147,61.5,145],[693,2265,124,145,62,143],[923,2265,133,145,66.5,143],[1153,2265,118,142,59,140],[1383,2265,115,125,57.5,123]],"fall":[[1613,2265,134,131,67,129],[3,2439,189,66,94.5,64],[233,2439,188,55,94,53]],"scale":1.8947}];
 const MOB_STUN = .36;
 const MOB_KO = 1.10;
@@ -463,6 +502,7 @@ function setScreen(next) {
   ui.touch.hidden = next !== 'play';
   ui.notice.hidden = true;
   syncDifficultyControls();
+  syncCostumeControls();syncBossHud();
   if (next !== 'play') {
     heldKeys.clear();
     touches.clear();
@@ -539,10 +579,11 @@ function nextWave() {
   Object.assign(run.player,{x:W/2,hp:100,attack:null,stagger:0,finish:0,guard:0,rush:0,flame:0,walking:false,crouched:false});
   pressed.clear();heldKeys.clear();touches.clear();
   run.waveStats={elapsed:0,nextSample:SAMPLE_SECONDS,hits:0,received:0,kicks:0,blocks:0,
-    startCleared:run.cleared,startEgp:run.egp,samples:[],recorded:false,speedAt:null,fastCount:0,speedSamplePending:false,difficulty:preferredDifficulty};
+    startCleared:run.cleared,startEgp:run.egp,samples:[],recorded:false,speedAt:null,fastCount:0,speedSamplePending:false,difficulty:preferredDifficulty,bossReached:false,bossDefeated:false};
   syncDifficultyControls();
   addSample();
-  run.queued = 3 + Math.min(4, Math.floor((run.wave - 1) / 2));
+  // Reserve the last queue slot for a solo boss encounter before wave review.
+  run.queued = 4 + Math.min(4, Math.floor((run.wave - 1) / 2));
   run.remaining = run.queued;
   run.spawnClock = 1.25;
   banner('Wave ' + run.wave);
@@ -554,7 +595,7 @@ function syncHud() {
   ui.health.value = run.player.hp;
   syncFlame();
   ui.wave.textContent = String(run.wave).padStart(2, '0');
-  syncDifficultyControls();
+  syncDifficultyControls();syncBossHud();
   ui.cleared.textContent = run.cleared;
   ui.egp.textContent = run.egp.toLocaleString('en-EG') + ' EGP';
 }
@@ -586,12 +627,14 @@ byId('retry').onclick = () => state === 'paused' ? pause() : start();
 byId('review-next').onclick = continueCareer;
 byId('menu').onclick = goBack;
 for(const btn of document.querySelectorAll('[data-difficulty]'))btn.onclick=()=>chooseDifficulty(btn.dataset.difficulty);
-syncDifficultyControls();
+for(const btn of document.querySelectorAll('[data-costume]'))btn.onclick=()=>chooseCostume(btn.dataset.costume);
+syncDifficultyControls();syncCostumeControls();
 field.tabIndex = -1;
 window.addEventListener('blur', () => { heldKeys.clear(); touches.clear(); });
 document.addEventListener('visibilitychange', () => { if (document.hidden && state === 'play') pause(); });
 
 function press(action) {
+  if((state==='title'||state==='paused')&&(action==='lb'||action==='rb'))return cycleCostume(action==='lb'?-1:1);
   if((state==='title'||state==='paused')&&(action==='left'||action==='right'))return chooseDifficulty(action==='left'?'easy':'normal');
   if (action === 'pause') return state === 'story' ? goBack() : pause();
   if (action === 'confirm' || action === 'a') {
@@ -725,6 +768,7 @@ function ko(mob) {
   run.remaining--;
   run.spawnClock = Math.max(run.spawnClock, 1.25);
   run.egp += mob.role.reward;
+  if(mob.boss)run.waveStats.bossDefeated=true;
   if(awardSpeed(run.waveStats,mob.speedReward)){
     run.waveStats.speedSamplePending=true;
     banner('Speed +50% · until wave ends');
@@ -740,15 +784,17 @@ function ko(mob) {
 function spawn() {
   const side = run.side;
   run.side *= -1;
-  const {kind,palette,role:baseRole} = TerminalMobVariants.pick(run);
+  const boss=run.queued===1;
+  const {kind,palette,role:baseRole}=boss?{kind:3,palette:'wine',role:bossRole(waveDifficulty())}:TerminalMobVariants.pick(run);
   const role=difficultyRole(baseRole,waveDifficulty());
   const hp = role.hp;
   const speedReward=role.label==='FAST' && (++run.waveStats.fastCount%2===1);
   run.enemies.push({
-    x:side === 1 ? W + 70 : -70, face:-side, kind, palette, role, speedReward, hp, maxHp:hp, damage:role.damage * 1.0005 ** (run.wave - 1), steps:0,
+    x:side === 1 ? W + 70 : -70, face:-side, kind, palette, role, boss, speedReward, hp, maxHp:hp, damage:role.damage * 1.0005 ** (run.wave - 1), steps:0,
     windup:0, windupTotal:0, recovery:0, fade:0, stun:0, cooldown:.50, moving:false, attackPose:'kick', attackCount:0
   });
   run.queued--;
+  if(boss){run.waveStats.bossReached=true;banner('FINAL BOSS · Wave '+run.wave,2.5);syncBossHud();sound([300,420,520]);}
   run.spawnClock = Math.max(2, 3 - (run.wave - 1) * .1);
 }
 
@@ -890,7 +936,7 @@ function update(dt) {
   pressed.clear();
   const active = run.enemies.filter(mob => mob.hp > 0);
   run.spawnClock -= dt;
-  if (run.queued && active.length < enemyLimit(waveDifficulty(),run.wave) && run.spawnClock <= 0) spawn();
+  if (canSpawnWaveMob(run.queued,active.length,run.spawnClock,enemyLimit(waveDifficulty(),run.wave))) spawn();
   run.enemies.forEach(mob => moveMob(mob, dt, active));
   run.enemies = run.enemies.filter(mob => mob.hp > 0 || mob.fade > 0);
   run.effects = run.effects.filter(effect => (effect.time -= dt) > 0);
@@ -920,7 +966,9 @@ function drawFrame(name, index, x, face, size = SCALE) {
   ctx.save();
   ctx.translate(x, FLOOR);
   ctx.scale(face * size, size);
-  ctx.drawImage(entry.image, sx, sy, w, h, -pivotX, -pivotY, w, h);
+  const colored=costumeFrame(entry.image,sx,sy,w,h);
+  if(colored)ctx.drawImage(colored,-pivotX,-pivotY,w,h);
+  else ctx.drawImage(entry.image, sx, sy, w, h, -pivotX, -pivotY, w, h);
   ctx.restore();
 }
 
@@ -990,7 +1038,10 @@ function drawPlayer(p) {
     ctx.save();
     ctx.translate(p.x, FLOOR);
     ctx.scale(p.face * SCALE, SCALE);
-    ctx.drawImage(walk, index % 4 * 360, Math.floor(index / 4) * 360, 360, 360, -180, -350, 360, 360);
+    const sx=index%4*360,sy=Math.floor(index/4)*360;
+    const colored=costumeFrame(walk,sx,sy,360,360);
+    if(colored)ctx.drawImage(colored,-180,-350,360,360);
+    else ctx.drawImage(walk,sx,sy,360,360,-180,-350,360,360);
     ctx.restore();
   } else {
     drawFrame(p.crouched ? 'crouch' : 'idle', 0, p.x, p.face);
@@ -998,7 +1049,8 @@ function drawPlayer(p) {
 }
 
 function mobPose(mob, time) {
-  const kit = mobFrames[mob.kind];
+  const hero=mob.boss&&bossAtlas.naturalWidth>0;
+  const kit=hero?BOSS_KIT:mobFrames[mob.kind];
   let name = 'ginga', index = Math.floor((time * 3.6 + mob.kind * .5)) % kit.ginga.length;
   if (mob.hp <= 0) {
     name = 'fall';
@@ -1017,7 +1069,8 @@ function mobPose(mob, time) {
     name = 'walk';
     index = Math.floor(mob.steps / (110 / kit.walk.length)) % kit.walk.length;
   }
-  return {name, index, rect:kit[name][index], size:kit.scale};
+  const rect=kit[name][index];
+  return {name,index,rect,size:hero?rect[6]:kit.scale,hero};
 }
 
 function drawMob(mob) {
@@ -1029,9 +1082,9 @@ function drawMob(mob) {
   shadow(mob.x, mob.hp <= 0 ? 64 : 48);
   ctx.translate(mob.x, FLOOR);
   ctx.scale(mob.face * pose.size, pose.size);
-  const tinted = TerminalMobVariants.art(mobsters,mob.palette,pose.rect);
-  if(tinted) ctx.drawImage(tinted,-pivotX,-pivotY,w,h);
-  else ctx.drawImage(mobsters, sx, sy, w, h, -pivotX, -pivotY, w, h);
+  const tinted=pose.hero?null:TerminalMobVariants.art(mobsters,mob.palette,pose.rect);
+  if(tinted)ctx.drawImage(tinted,-pivotX,-pivotY,w,h);
+  else ctx.drawImage(pose.hero?bossAtlas:mobsters,sx,sy,w,h,-pivotX,-pivotY,w,h);
   ctx.restore();
   if (mob.hp <= 0) return;
   ctx.fillStyle = '#111c20';
@@ -1042,7 +1095,7 @@ function drawMob(mob) {
   ctx.textAlign = 'center';
   ctx.fillStyle = '#111c20';
   ctx.fillRect(mob.x-37,FLOOR-290,74,16);
-  ctx.fillStyle = mob.role.label==='FAST'?'#9deaff':mob.role.label==='STRONG'?'#ffb175':'#fff2da';
+  ctx.fillStyle = mob.boss?'#ff8fc8':mob.role.label==='FAST'?'#9deaff':mob.role.label==='STRONG'?'#ffb175':'#fff2da';
   ctx.fillText(mob.speedReward?'FAST +':mob.role.label,mob.x,FLOOR-278);
   if (mob.windup > 0) {
     ctx.fillStyle = '#ff8b76';
@@ -1114,7 +1167,7 @@ function frame(now) {
 }
 requestAnimationFrame(frame);
 
-Promise.all([backdrop, mobsters, walk, ...art, ...Object.values(frames).map(frame => frame.image)].map(asset => asset.decode()))
+Promise.all([... [backdrop,mobsters,walk,...art,...Object.values(frames).map(frame=>frame.image)].map(asset=>asset.decode()),bossAtlas.decode().catch(()=>null)])
   .then(() => {
     ready = true;
     ui.begin.disabled = false;
