@@ -295,8 +295,8 @@ const MOB_RECOVERY = .30;
 const TerminalMobVariants = (() => {
   const roles = Object.freeze([
     Object.freeze({label:'BALANCED',hp:31,damage:11,speed:120,range:95,reach:120,windup:.70,recovery:.30,cooldown:1.35,reward:20}),
-    Object.freeze({label:'FAST',hp:27,damage:9,speed:164,range:90,reach:115,windup:.43,recovery:.24,cooldown:1.02,reward:20}),
-    Object.freeze({label:'STRONG',hp:47,damage:17,speed:100,range:116,reach:145,windup:.62,recovery:.36,cooldown:1.18,reward:35})
+    Object.freeze({label:'FAST',hp:38,damage:13,speed:205,range:90,reach:115,windup:.32,recovery:.18,cooldown:.62,reward:20,hitStun:.20,hitCooldown:.18,pushFactor:1}),
+    Object.freeze({label:'STRONG',hp:65,damage:20,speed:111,range:116,reach:145,windup:.56,recovery:.30,cooldown:.86,reward:35,hitStun:.26,hitCooldown:.24,pushFactor:.65})
   ]);
   const outfits = Object.freeze([
     {kind:0,palette:null},{kind:1,palette:null},{kind:2,palette:null},{kind:3,palette:null},
@@ -734,11 +734,14 @@ function stepAttack(dt) {
       if (mob.hp <= 0 || distance < -16 || distance > (frame.reach + 11) * SCALE) continue;
       run.waveStats.hits++;
       mob.hp -= a.flaming ? 18 : a.chain.length > 1 ? 12 : 18;
-      mob.stun = MOB_STUN;
+      // Tougher roles recover faster, while Easy mode preserves a wider opening.
+      const recoveryScale=DIFFICULTIES[waveDifficulty()].attackTime;
+      mob.stunTotal=mob.role.hitStun==null?MOB_STUN:Math.min(MOB_STUN,mob.role.hitStun*recoveryScale);
+      mob.stun=mob.stunTotal;
       mob.windup = 0;
       mob.recovery = 0;
-      mob.cooldown = .42;
-      const push = a.flaming ? [10, 30][a.index] : 17;
+      mob.cooldown = mob.role.hitCooldown==null?.42:Math.min(.42,mob.role.hitCooldown*recoveryScale);
+      const push = (a.flaming ? [10, 30][a.index] : 17)*(mob.role.pushFactor??1);
       mob.x = clamp(mob.x + p.face * push, 55, W - 55);
       spark(mob.x, FLOOR - 165, a.flaming ? '#ff780f' : '#ffcc7e');
       connected = true;
@@ -1057,7 +1060,7 @@ function mobPose(mob, time) {
     index = Math.min(kit.fall.length - 1, Math.floor(clamp((MOB_KO - mob.fade) / .74, 0, 1) * kit.fall.length));
   } else if (mob.stun > 0) {
     name = 'hit';
-    index = Math.min(kit.hit.length - 1, Math.floor(clamp((MOB_STUN - mob.stun) / MOB_STUN, 0, 1) * kit.hit.length));
+    index = Math.min(kit.hit.length - 1, Math.floor(clamp(1 - mob.stun / (mob.stunTotal || MOB_STUN), 0, 1) * kit.hit.length));
   } else if (mob.windup > 0) {
     name = mob.attackPose;
     index = Math.min(1, Math.floor(clamp(1 - mob.windup / mob.windupTotal, 0, 1) * 2));
