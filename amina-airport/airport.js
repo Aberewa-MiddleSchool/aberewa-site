@@ -869,7 +869,9 @@ function stepAttack(dt) {
     for (const mob of run.enemies) {
       const distance = (mob.x - p.x) * p.face;
       if (mob.hp <= 0 || distance < -16 || distance > (frame.reach + 11) * SCALE) continue;
+      if(blockIncomingStrike(mob,p))continue;
       run.waveStats.hits++;
+      mob.guardTime=0;mob.counterWindow=0;mob.countering=false;
       mob.hp -= a.flaming ? 18 : a.chain.length > 1 ? 12 : 18;
       // Tougher roles recover faster, while Easy mode preserves a wider opening.
       const recoveryScale=DIFFICULTIES[waveDifficulty()].attackTime;
@@ -932,7 +934,8 @@ function spawn() {
   const speedReward=role.label==='FAST' && (++run.waveStats.fastCount%2===1);
   run.enemies.push({
     x:side === 1 ? W + 70 : -70, face:-side, kind, palette, role, boss, sword, speedReward, hp, maxHp:hp, damage:role.damage * 1.0005 ** (run.wave - 1), steps:0,
-    windup:0, windupTotal:0, recovery:0, fade:0, stun:0, cooldown:.50, moving:false, attackPose:'kick', attackCount:0
+    windup:0, windupTotal:0, recovery:0, fade:0, stun:0, cooldown:.50, moving:false, attackPose:'kick', attackCount:0,
+    guardTime:0,guardCooldown:0,counterWindow:0,countering:false,guardAttack:null,guardIndex:-1,whiffAttack:null,whiffIndex:-1
   });
   run.queued--;
   if(boss){run.waveStats.bossReached=true;banner('FINAL BOSS · Wave '+run.wave,2.5);syncBossHud();sound([300,420,520]);}
@@ -960,12 +963,71 @@ function hurt(mob) {
   if (p.hp === 0) playCombatSample('fall', .9, .24);
   syncHud();liveStats();
 }
+// A defensive decision is made once per incoming strike, not per animation frame.
+function defenseProfile(mob,difficulty){
+  const role=mob.role.label;
+  const guard=role==='BOSS'?.56:role==='STRONG'?.46:role==='SWORDSMAN'?.39:role==='FAST'?.35:.32;
+  const counter=role==='BOSS'?.81:role==='FAST'?.76:role==='SWORDSMAN'?.68:role==='STRONG'?.60:.48;
+  return difficulty==='easy'?{guard:guard*.48,counter:counter*.55,windupScale:.85}:{guard,counter,windupScale:.68};
+}
+function beginMobAttack(mob,counter=false){
+  mob.attackPose=(mob.attackCount++ + mob.kind)%2===0?'kick':'high';
+  mob.countering=counter;
+  const profile=defenseProfile(mob,waveDifficulty());
+  mob.windupTotal=counter?Math.max(waveDifficulty()==='easy'?.35:.24,mob.role.windup*profile.windupScale):mob.role.windup;
+  mob.windup=mob.windupTotal;
+  mob.counterWindow=0;
+}
+function mobCanAttack(mob,others){
+  return !others.some(other=>other!==mob&&other.hp>0&&(other.windup>0||other.recovery>0));
+}
+function blockIncomingStrike(mob,player,random=Math.random){
+  if(mob.guardTime<=0||mob.stun>0||mob.hp<=0)return false;
+  if((player.x-mob.x)*mob.face < -12)return false;
+  const profile=defenseProfile(mob,waveDifficulty());
+  // Blocked attacks do not count as landed hits. Guard has a finite duration.
+  if(random()<profile.counter)mob.counterWindow=1.0;
+  spark(mob.x,FLOOR-165,'#9deaff');
+  sound([285,190],'triangle',.11);
+  return true;
+}
+function considerDefense(mob,p,distance,others,random=Math.random){
+  const a=p.attack;
+  if(!a||p.hp<=0)return false;
+  const profile=defenseProfile(mob,waveDifficulty());
+  const incoming=(mob.x-p.x)*p.face;
+  const reach=(frames[a.chain[a.index]].reach+11)*SCALE;
+  if(!a.hit&&incoming>=-16&&incoming<=reach+20&&
+     (mob.guardAttack!==a||mob.guardIndex!==a.index)){
+    mob.guardAttack=a;mob.guardIndex=a.index;
+    if(mob.guardCooldown<=0&&random()<profile.guard){
+      mob.guardTime=waveDifficulty()==='easy'?.38:.46;
+      mob.guardCooldown=waveDifficulty()==='easy'?2.1:1.4;
+      mob.counterWindow=0;
+      return true;
+    }
+  }
+  // A missed or avoided strike creates a punish opportunity.
+  if(a.hit&&distance<=mob.role.reach&&
+     (mob.whiffAttack!==a||mob.whiffIndex!==a.index)){
+    mob.whiffAttack=a;mob.whiffIndex=a.index;
+    if(mob.cooldown<=.15&&mobCanAttack(mob,others)&&random()<profile.counter*.65){
+      beginMobAttack(mob,true);
+      return true;
+    }
+  }
+  return false;
+}
+
 function moveMob(mob, dt, others) {
   const p = run.player;
   const direction = Math.sign(p.x - mob.x) || mob.face;
   const distance = Math.abs(p.x - mob.x);
   mob.moving = false;
   if (mob.hp <= 0) { mob.fade -= dt; return; }
+  mob.guardCooldown=Math.max(0,mob.guardCooldown-dt);
+  mob.counterWindow=Math.max(0,mob.counterWindow-dt);
+  if(mob.guardTime>0){mob.guardTime=Math.max(0,mob.guardTime-dt);return;}
   if (mob.stun > 0) { mob.stun = Math.max(0, mob.stun - dt); return; }
   if (mob.recovery > 0) { mob.recovery = Math.max(0, mob.recovery - dt); return; }
   if (mob.windup > 0) {
@@ -974,6 +1036,7 @@ function moveMob(mob, dt, others) {
       mob.windup = 0;
       mob.recovery = mob.role.recovery;
       mob.cooldown = mob.role.cooldown;
+      mob.countering=false;
       const forwardDistance = (p.x - mob.x) * mob.face;
       if (forwardDistance >= -12 && forwardDistance <= mob.role.reach) hurt(mob);
       else combatSound(false);
@@ -982,6 +1045,10 @@ function moveMob(mob, dt, others) {
   }
   mob.face = direction;
   mob.cooldown -= dt;
+  if(mob.counterWindow>0&&distance<=mob.role.reach&&mobCanAttack(mob,others)){
+    beginMobAttack(mob,true);return;
+  }
+  if(considerDefense(mob,p,distance,others))return;
   const blocked = others.some(other => other !== mob && other.hp > 0 && (other.x - mob.x) * direction > 0 && (other.x - mob.x) * direction < 63);
   const range = mob.role.range;
   if ((distance > range || mob.x < 35 || mob.x > W - 35) && !blocked) {
@@ -991,9 +1058,7 @@ function moveMob(mob, dt, others) {
     mob.moving = true;
   } else if (distance <= range && mob.cooldown <= 0 &&
              !others.some(other => other !== mob && other.hp > 0 && (other.windup > 0 || other.recovery > 0))) {
-    mob.attackPose = (mob.attackCount++ + mob.kind) % 2 === 0 ? 'kick' : 'high';
-    mob.windupTotal = mob.role.windup;
-    mob.windup = mob.windupTotal;
+    beginMobAttack(mob);
   }
 }
 
@@ -1244,10 +1309,14 @@ function drawMob(mob) {
   ctx.fillRect(mob.x-(mob.sword?46:37),FLOOR-290,mob.sword?92:74,16);
   ctx.fillStyle = mob.boss?'#ff8fc8':mob.role.label==='FAST'?'#9deaff':mob.role.label==='STRONG'?'#ffb175':'#fff2da';
   ctx.fillText(mob.speedReward?'FAST +':mob.role.label,mob.x,FLOOR-278);
-  if (mob.windup > 0) {
+  if(mob.guardTime>0){
+    ctx.save();ctx.strokeStyle='#9deaff';ctx.lineWidth=3;
+    ctx.beginPath();ctx.ellipse(mob.x+mob.face*15,FLOOR-135,39,83,0,Math.PI*2);ctx.stroke();
+    ctx.font='bold 14px system-ui';ctx.fillStyle='#bff5ff';ctx.fillText('BLOCK',mob.x,FLOOR-305);ctx.restore();
+  }else if (mob.windup > 0) {
     ctx.fillStyle = '#ff8b76';
-    ctx.font = 'bold 26px system-ui';
-    ctx.fillText('!', mob.x, FLOOR - 300);
+    ctx.font = mob.countering?'bold 14px system-ui':'bold 26px system-ui';
+    ctx.fillText(mob.countering?'COUNTER':'!', mob.x, FLOOR - 300);
   }
 }
 
