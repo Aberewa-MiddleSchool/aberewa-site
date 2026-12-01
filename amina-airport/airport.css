@@ -136,3 +136,8 @@ figure .prologue-illustration{display:block;width:100%;height:clamp(124px,29vw,3
 #lesson-steps{line-height:1.5}#lesson-steps li{padding:3px 0}#lesson-steps li:last-child{color:#fff2bc}
 .story .panels:has(figure:only-child){grid-template-columns:1fr}.story figure:only-child .prologue-illustration{height:auto;max-height:65vh;object-fit:contain;background:#10171c}
 @media(max-width:650px){.live-stats{width:min(145px,32%);left:4px;top:5px}.speed-panel{width:min(150px,31%);right:4px;top:5px}.money-panel{width:29%;top:5px}.money-panel>strong{font-size:clamp(12px,3.3vw,20px)}#money-graph{max-height:60px}.boss-panel{bottom:4px}.boss-panel:not([hidden])+.money-panel{top:5px}}
+
+.story figure:has(> figcaption:only-child) figcaption {
+  padding: clamp(16px, 3vw, 28px);
+  border-top: 0;
+}
