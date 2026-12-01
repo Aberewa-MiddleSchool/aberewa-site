@@ -297,10 +297,6 @@ function image(src) {
   return asset;
 }
 const backdrop = image('arrival-hall.webp');
-// Terminal 3: transparent, grounded, unarmed mobster animation atlas.
-const mobsters = image('mobsters-v6.webp');
-// Existing superhero-inspired pink combat costume, used only in Terminal 3.
-const bossAtlas=image('../roda-lua-iara/lua-pink-combat.webp');
 // Preserve the original TFW swordsman artwork; only enter the random pool when all sheets decode.
 const SWORD_CLIPS=Object.freeze({idle:4,run:4,attack:6,hit:12,knockdown:6});
 const swordArt=Object.fromEntries(Object.keys(SWORD_CLIPS).map(k=>[k,image('swordsman/'+k+'.webp')]));
@@ -317,9 +313,6 @@ function swordPose(mob,time){
   else if(mob.moving){clip='run';frame=Math.floor(mob.steps/24)%4;}
   return {rect:[frame%4*448,Math.floor(frame/4)*384,448,384,224,360],size:.86,hero:false,sword:swordArt[clip]};
 }
-const BOSS_KIT={"ginga":[[0,0,173,250,86.5,249,0.9918]],"walk":[[1536,256,171,250,85.5,249,1.0092],[1792,256,116,250,58,249,1.015],[0,512,94,250,47,249,1.0034],[256,512,90,250,45,249,0.9976]],"kick":[[512,512,129,250,64.5,249,1.0904],[1024,512,99,250,49.5,249,1.0846],[1536,512,175,250,54.3,249,1.0788],[1792,512,95,250,47.5,249,1.073],[256,768,130,250,65,249,1.0788]],"high":[[0,1024,150,250,75,249,0.87],[512,1024,128,250,64,249,0.928],[1024,1024,207,250,70.4,249,1.0382],[1280,1024,185,250,74,249,0.957],[1792,1024,158,250,79,249,0.87]],"hit":[[1280,0,174,250,87,249,0.8816],[1536,0,177,250,88.5,249,1.0092]],"fall":[[1536,0,177,250,88.5,249,1.0092],[1024,0,250,241,125,240,0.6618],[768,0,250,107,125,106,0.9893]]};
-
-const mobFrames = [{"ginga":[[3,3,133,125,67.5,123],[233,3,133,131,65.5,129],[463,3,141,128,70,125],[693,3,129,135,64,133]],"walk":[[923,3,124,153,64,151],[1153,3,111,154,50,151],[1383,3,121,153,59,151],[1613,3,105,153,42,151]],"kick":[[3,177,123,140,59.5,138],[233,177,84,140,35,138],[463,177,139,141,52,139],[693,177,102,132,51,130]],"high":[[923,177,101,138,36,135],[1153,177,113,141,52.5,138],[1383,177,154,137,66.5,135],[1613,177,95,141,47.5,139]],"hit":[[3,351,110,127,55,125],[233,351,117,126,58.5,124],[463,351,115,127,57.5,125],[693,351,101,119,50.5,117]],"fall":[[923,351,87,127,43.5,125],[1153,351,97,125,48.5,123],[1383,351,110,106,55,104],[1613,351,135,92,67.5,90],[3,525,138,81,69,79],[233,525,204,43,102,41]],"scale":1.6689},{"ginga":[[463,525,137,133,68,133],[693,525,143,133,80.5,133],[923,525,131,133,65,133],[1153,525,129,131,64,130]],"walk":[[1383,525,95,133,46,132],[1613,525,88,134,39,133],[3,699,99,134,49,133],[233,699,87,133,42,132],[463,699,109,133,44,132],[693,699,99,133,52,132],[923,699,99,133,53,132],[1153,699,87,133,47,133]],"kick":[[1383,699,105,118,52,117],[1613,699,104,118,51.5,117],[3,873,144,118,71.5,117],[233,873,114,115,60,114],[463,873,107,118,56,117]],"high":[[693,873,117,107,58,106],[923,873,130,99,64.5,99],[1153,873,140,109,79,108],[1383,873,88,108,45.5,107],[1613,873,103,108,51,108]],"hit":[[3,1047,118,147,59,145],[233,1047,123,147,61.5,145],[463,1047,124,145,62,143],[693,1047,133,145,66.5,143],[923,1047,118,142,59,140],[1153,1047,115,125,57.5,123]],"fall":[[1383,1047,134,131,67,129],[1613,1047,189,66,94.5,64],[3,1221,188,55,94,53]],"scale":1.8947},{"ginga":[[233,1221,133,125,67.5,123],[463,1221,133,131,65.5,129],[693,1221,141,128,70,125],[923,1221,129,135,64,133]],"walk":[[1153,1221,124,153,64,151],[1383,1221,111,154,50,151],[1613,1221,121,153,59,151],[3,1395,105,153,42,151]],"kick":[[233,1395,123,140,59.5,138],[463,1395,84,140,35,138],[693,1395,139,141,52,139],[923,1395,102,132,51,130]],"high":[[1153,1395,101,138,36,135],[1383,1395,113,141,52.5,138],[1613,1395,154,137,66.5,135],[3,1569,95,141,47.5,139]],"hit":[[233,1569,110,127,55,125],[463,1569,117,126,58.5,124],[693,1569,115,127,57.5,125],[923,1569,101,119,50.5,117]],"fall":[[1153,1569,87,127,43.5,125],[1383,1569,97,125,48.5,123],[1613,1569,110,106,55,104],[3,1743,135,92,67.5,90],[233,1743,138,81,69,79],[463,1743,204,43,102,41]],"scale":1.6689},{"ginga":[[693,1743,137,133,68,133],[923,1743,143,133,80.5,133],[1153,1743,131,133,65,133],[1383,1743,129,131,64,130]],"walk":[[1613,1743,95,133,46,132],[3,1917,88,134,39,133],[233,1917,99,134,49,133],[463,1917,87,133,42,132],[693,1917,109,133,44,132],[923,1917,99,133,52,132],[1153,1917,99,133,53,132],[1383,1917,87,133,47,133]],"kick":[[1613,1917,105,118,52,117],[3,2091,104,118,51.5,117],[233,2091,144,118,71.5,117],[463,2091,114,115,60,114],[693,2091,107,118,56,117]],"high":[[923,2091,117,107,58,106],[1153,2091,130,99,64.5,99],[1383,2091,140,109,79,108],[1613,2091,88,108,45.5,107],[3,2265,103,108,51,108]],"hit":[[233,2265,118,147,59,145],[463,2265,123,147,61.5,145],[693,2265,124,145,62,143],[923,2265,133,145,66.5,143],[1153,2265,118,142,59,140],[1383,2265,115,125,57.5,123]],"fall":[[1613,2265,134,131,67,129],[3,2439,189,66,94.5,64],[233,2439,188,55,94,53]],"scale":1.8947}];
 const MOB_STUN = .36;
 const MOB_KO = 1.10;
 const MOB_RECOVERY = .30;
@@ -329,50 +322,12 @@ const TerminalMobVariants = (() => {
     Object.freeze({label:'FAST',hp:38,damage:13,speed:205,range:90,reach:115,windup:.32,recovery:.18,cooldown:.62,reward:20,hitStun:.20,hitCooldown:.18,pushFactor:1}),
     Object.freeze({label:'STRONG',hp:65,damage:20,speed:111,range:116,reach:145,windup:.56,recovery:.30,cooldown:.86,reward:35,hitStun:.26,hitCooldown:.24,pushFactor:.65})
   ]);
-  const outfits = Object.freeze([
-    {kind:0,palette:null},{kind:1,palette:null},{kind:2,palette:null},{kind:3,palette:null},
-    {kind:3,palette:'jade'},{kind:3,palette:'wine'},{kind:3,palette:'violet'},{kind:3,palette:'charcoal'},
-    ...AminaNpc.looks
-  ]);
   function pick(run,random=Math.random) {
-    if (!run.mobRoleBag?.length) run.mobRoleBag=[0,1,2];
+    if(!run.mobRoleBag?.length)run.mobRoleBag=[0,1,2];
     const bag=run.mobRoleBag;
-    const role=roles[bag.splice(Math.floor(random()*bag.length),1)[0]];
-    if (!run.mobOutfitBag?.length) run.mobOutfitBag=outfits.map((_,i)=>i);
-    const choices=run.mobOutfitBag;
-    const eligible=choices.filter(i=>i!==run.lastMobOutfit);
-    const pool=eligible.length?eligible:choices;
-    const outfit=pool[Math.floor(random()*pool.length)];
-    choices.splice(choices.indexOf(outfit),1);
-    run.lastMobOutfit=outfit;
-    return {...outfits[outfit],role};
+    return roles[bag.splice(Math.floor(random()*bag.length),1)[0]];
   }
-  const frameCache=new Map();
-  function recolor(data,palette) {
-    for(let i=0;i<data.length;i+=4){
-      const r=data[i],g=data[i+1],b=data[i+2];
-      if(data[i+3]<24||b-r<14||b-g<8)continue;
-      if(palette==='jade'){data[i]=r*.70;data[i+1]=b*1.02;data[i+2]=g*.83;}
-      else if(palette==='wine'){data[i]=b*1.12;data[i+1]=g*.67;data[i+2]=r*.92;}
-      else if(palette==='violet'){data[i]=g*.98;data[i+1]=r*.71;data[i+2]=b*1.08;}
-      else if(palette==='charcoal'){const shade=.25*r+.45*g+.30*b;data[i]=shade*.92;data[i+1]=shade;data[i+2]=shade*1.08;}
-    }
-  }
-  function art(source,palette,rect) {
-    if(!palette)return null;
-    const [sx,sy,w,h]=rect;
-    const key=[palette,sx,sy,w,h].join(':');
-    if(frameCache.has(key))return frameCache.get(key);
-    try{
-      const c=document.createElement('canvas');c.width=w;c.height=h;
-      const context=c.getContext('2d',{willReadFrequently:true});
-      context.drawImage(source,sx,sy,w,h,0,0,w,h);
-      const pixels=context.getImageData(0,0,w,h);
-      recolor(pixels.data,palette);
-      context.putImageData(pixels,0,0);frameCache.set(key,c);return c;
-    }catch{frameCache.set(key,null);return null;}
-  }
-  return Object.freeze({roles,outfits,pick,recolor,art});
+  return Object.freeze({roles,pick});
 })();
 
 const walk = image('walk-grounded.webp');
@@ -936,15 +891,15 @@ function spawn() {
   run.side *= -1;
   const boss=run.queued===1;
   const sword=!boss&&randomSword(swordReady);
-  const {kind,palette,clone,role:baseRole}=boss?{kind:3,palette:'wine',role:bossRole(waveDifficulty())}:sword?{kind:3,palette:null,role:swordRole()}:TerminalMobVariants.pick(run);
+  const baseRole=boss?bossRole(waveDifficulty()):sword?swordRole():TerminalMobVariants.pick(run);
   const wardrobe=sword?null:TerminalWardrobe.pick(run,boss);
-  const femaleLook=null;
+  if(!sword&&!wardrobe)throw Error('No valid replacement enemy atlas');
   const role=difficultyRole(baseRole,waveDifficulty());
   if(wardrobe){role.reach=Math.max(role.reach,wardrobe.base==='celina'?175:170);}
   const hp = role.hp;
   const speedReward=role.label==='FAST' && (++run.waveStats.fastCount%2===1);
   run.enemies.push({
-    x:side === 1 ? W + 70 : -70, face:-side, kind, palette, clone:wardrobe?null:clone, wardrobe, femaleLook, role, boss, sword, speedReward, hp, maxHp:hp, damage:role.damage * 1.0005 ** (run.wave - 1), steps:0,
+    x:side === 1 ? W + 70 : -70, face:-side, kind:wardrobe?.base==='celina'?0:1, wardrobe, role, boss, sword, speedReward, hp, maxHp:hp, damage:role.damage * 1.0005 ** (run.wave - 1), steps:0,
     windup:0, windupTotal:0, recovery:0, fade:0, stun:0, cooldown:.50, moving:false, attackPose:'kick', attackCount:0,
     guardTime:0,guardCooldown:0,counterWindow:0,countering:false,guardAttack:null,guardIndex:-1,whiffAttack:null,whiffIndex:-1
   });
@@ -982,7 +937,6 @@ function defenseProfile(mob,difficulty){
   return difficulty==='easy'?{guard:guard*.48,counter:counter*.55,windupScale:.85}:{guard,counter,windupScale:.68};
 }
 function beginMobAttack(mob,counter=false){
-  if(mob.clone)mob.cloneAttack=AminaNpc.attack(mob.attackCount);
   mob.attackPose=(mob.attackCount++ + mob.kind)%2===0?'kick':'high';
   mob.countering=counter;
   const profile=defenseProfile(mob,waveDifficulty());
@@ -1050,7 +1004,7 @@ function moveMob(mob, dt, others) {
       mob.cooldown = mob.role.cooldown;
       mob.countering=false;
       const forwardDistance = (p.x - mob.x) * mob.face;
-      const reach=mob.clone?(frames[mob.cloneAttack||'straight'].reach+11)*SCALE:mob.role.reach;
+      const reach=mob.role.reach;
       if (forwardDistance >= -12 && forwardDistance <= reach) hurt(mob);
       else combatSound(false);
     }
@@ -1272,39 +1226,12 @@ function drawPlayer(p) {
   }
 }
 
-function mobPose(mob, time) {
+function mobPose(mob,time) {
   if(mob.sword&&swordReady)return swordPose(mob,time);
-  if(mob.wardrobe)return TerminalWardrobe.pose(mob,SCALE,MOB_KO);
-  if(mob.femaleLook!=null&&typeof TerminalFemaleNpc!=='undefined'){
-    const femalePose=TerminalFemaleNpc.pose(mob,SCALE,MOB_KO);if(femalePose)return femalePose;
-  }
-  if(mob.clone)return AminaNpc.pose(mob,frames,walk,SCALE,MOB_KO);
-  const hero=mob.boss&&bossAtlas.naturalWidth>0;
-  const kit=hero?BOSS_KIT:mobFrames[mob.kind];
-  let name = 'ginga', index = Math.floor((time * 3.6 + mob.kind * .5)) % kit.ginga.length;
-  if (mob.hp <= 0) {
-    name = 'fall';
-    index = Math.min(kit.fall.length - 1, Math.floor(clamp((MOB_KO - mob.fade) / .74, 0, 1) * kit.fall.length));
-  } else if (mob.stun > 0) {
-    name = 'hit';
-    index = Math.min(kit.hit.length - 1, Math.floor(clamp(1 - mob.stun / (mob.stunTotal || MOB_STUN), 0, 1) * kit.hit.length));
-  } else if (mob.windup > 0) {
-    name = mob.attackPose;
-    index = Math.min(1, Math.floor(clamp(1 - mob.windup / mob.windupTotal, 0, 1) * 2));
-  } else if (mob.recovery > 0) {
-    name = mob.attackPose;
-    const length = kit[name].length;
-    index = Math.min(length - 1, 2 + Math.floor(clamp(1 - mob.recovery / mob.role.recovery, 0, 1) * (length - 2)));
-  } else if (mob.moving) {
-    name = 'walk';
-    index = Math.floor(mob.steps / (110 / kit.walk.length)) % kit.walk.length;
-  }
-  const rect=kit[name][index];
-  return {name,index,rect,size:hero?rect[6]:kit.scale,hero};
+  return mob.wardrobe?TerminalWardrobe.pose(mob,SCALE,MOB_KO):null;
 }
 
 function drawMob(mob) {
-  if (!mobsters.naturalWidth) return;
   const pose = mobPose(mob, run.time);
   if(!pose?.rect)return;
   const [sx, sy, w, h, pivotX, pivotY] = pose.rect;
@@ -1313,9 +1240,9 @@ function drawMob(mob) {
   shadow(mob.x, mob.hp <= 0 ? 64 : 48);
   ctx.translate(mob.x, FLOOR);
   ctx.scale(mob.face * pose.size, pose.size);
-  const source=pose.source||pose.sword||(pose.hero?bossAtlas:mobsters);
+  const source=pose.source||pose.sword;
   if(!source?.naturalWidth){ctx.restore();return;}
-  const tinted=pose.celinaNpc?TerminalCelina.art(pose):pose.wardrobe?TerminalWardrobe.art(pose.sheet,pose.frame,pose.look.outfit,pose.look.base):pose.female?null:pose.clone?AminaNpc.art(source,mob.clone,pose.rect):pose.hero||pose.sword?null:TerminalMobVariants.art(mobsters,mob.palette,pose.rect);
+  const tinted=pose.celinaNpc?TerminalCelina.art(pose):pose.wardrobe?TerminalWardrobe.art(pose.sheet,pose.frame,pose.look.outfit,pose.look.base):null;
   if(tinted)ctx.drawImage(tinted,-pivotX,-pivotY,w,h);
   else ctx.drawImage(source,sx,sy,w,h,-pivotX,-pivotY,w,h);
   ctx.restore();
@@ -1405,13 +1332,14 @@ function frame(now) {
 }
 requestAnimationFrame(frame);
 
-Promise.all([... [backdrop,mobsters,walk,...Object.values(frames).map(frame=>frame.image)].map(asset=>asset.decode()),bossAtlas.decode().catch(()=>null),TerminalWardrobe.ready])
+Promise.all([... [backdrop,walk,...Object.values(frames).map(frame=>frame.image)].map(asset=>asset.decode()),TerminalWardrobe.ready.then(ok=>{if(!ok)throw Error('Replacement enemy art unavailable');}),TerminalPrologue.ready])
   .then(() => {
     ready = true;
     ui.begin.disabled = false;
     ui.begin.textContent = 'Read the mandatory prologue';
   })
-  .catch(() => {
+  .catch(error => {
+    console.error('Terminal 3 load failed',error);
     ui.begin.textContent = 'Campaign unavailable';
     byId('load-error').hidden = false;
   });

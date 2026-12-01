@@ -1,9 +1,9 @@
 'use strict';
 // Terminal-only wardrobe and face treatment. Never mutates RODA images.
 const TerminalCelina=(()=>{
-  const root='../roda-celina-update/celina/';
+  const root='enemies/';
   const movement=new Image(),combat=new Image();
-  movement.src=root+'movement-v2.webp';combat.src=root+'combat-v2.webp';
+  movement.src=root+'celina-movement.webp?v=1';combat.src=root+'celina-combat.webp?v=1';
   let available=false,full=false;
   const ready=Promise.all([movement.decode().then(()=>movement.naturalWidth>=3840&&movement.naturalHeight>=1920).catch(()=>false),combat.decode().then(()=>combat.naturalWidth>=3840&&combat.naturalHeight>=5760).catch(()=>false)]).then(([m,c])=>{available=m;full=c;return m;});
   const cap=n=>Math.max(0,Math.min(1,n));

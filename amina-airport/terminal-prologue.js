@@ -1,45 +1,102 @@
 'use strict';
-// Independent vector comic artwork. No gameplay sprite-sheet dependencies.
+// Use the original high-detail, independently illustrated RODA artwork, never combat sprites.
+// Character portrait crops are recolored only within clothing and head regions to match the NPC uniforms.
 const TerminalPrologue=(()=>{
-  const pages=[
-    {title:'Home at dawn',panels:[['arrival','An airliner outside the terminal at sunrise.','Cairo. Dawn. Amina Djinn returns home after months away. All she wants is a quiet morning.'],['amina','Amina in her red headscarf beneath the arrivals sign.','AMINA: “Finally. Home.” Her relief lasts only a moment.']]},
-    {title:'The alarm',panels:[['alert','An emergency announcement interrupts the arrivals display.','An emergency announcement warns of an attack. Airport staff begin helping travelers reach safety.'],['resolve','Amina turns toward the frightened crowd.','AMINA: “Stay calm. Listen to the staff. Help anyone who needs you.” She refuses to leave people behind.']]},
-    {title:'The women in the hall',panels:[['green','An attacker in forest green, with dark hair and a cloth face covering.','A woman in a forest-green uniform and dark face covering appears. She belongs to a terrorist cell threatening innocent travelers.'],['cream','The second attacker in a slate-blue uniform.','A woman in slate blue joins her. The group intends to spread fear.']]},
-    {title:'The commander',panels:[['strong','The muscular commander in a burgundy uniform and matching head wrap.','A powerful fighter in burgundy leads the group. COMMANDER: “You should have stayed away, Amina.”'],['faceoff','Amina faces the commander across the terminal.','AMINA: “You are threatening innocent people. I am not going anywhere.”']]},
-    {title:'No one left behind',panels:[['evacuate','Airport staff assist travelers and families.','Amina waits until the travelers reach airport staff. Their safety matters more than winning a fight.'],['watch','The three attackers and a shadowed swordsman.','The women are joined by a mysterious swordsman. Amina realizes the danger is far from over.']]},
-    {title:'Stand your ground',panels:[['three','The three women confront Amina.','The attackers close in. Amina takes a breath, steadies her stance and prepares to defend herself.'],['hero','A determined close-up of Amina.','AMINA: “No one else gets hurt today. I am stopping this.” The first wave begins.']]}
-  ];
-  const colors={amina:['#c18a65','#f0bb91','#794f43','#171a25','#ad3040','#d7ad6a'],green:['#ce9875','#f2c5a2','#8f604e','#342821','#357d54','#26333b'],cream:['#b47b4e','#e8ad77','#704736','#322820','#4f82c2','#2d416f'],strong:['#b47b4e','#e8ad77','#704736','#322820','#973757','#652d41']};
-  const ink='#202631';
-  function portrait(who,x,y,k,flip=false,speak=false){
-    const [skin,hi,shade,hair,dress,accent]=colors[who],a=who==='amina',cel=who==='green'?(typeof TerminalWardrobe==='undefined'||TerminalWardrobe.celina):(!a&&typeof TerminalWardrobe!=='undefined'&&!TerminalWardrobe.zinga&&TerminalWardrobe.celina),g=false,b=!a&&!cel,c=false;
-    const backHair=cel?'<path d="M-64 -35Q-96 -62 -76 -89Q-62 -103 -46 -90Q-15 -125 36 -101Q72 -82 65 -30L50 -7 -51 2Z" fill="#342821" stroke="#202631" stroke-width="5"/>':a?'<path d="M-63 -57Q-100 0 -80 115L-57 178 -29 132 -44 -22ZM51 -65Q96 -18 80 88L75 176 34 144 44 -22Z" fill="'+hair+'"/>':g?'<path d="M-65 -40Q-82 10 -57 86L-42 4ZM51 -38Q88 4 74 61Q90 92 67 117Q83 143 55 172L42 150Q68 123 49 103Q70 79 54 62L39 -8Z" fill="'+hair+'" stroke="'+ink+'" stroke-width="4"/><path d="M66 60L49 77M71 90L55 104M66 119L53 132" stroke="#df8c61" stroke-width="4"/>':'<path d="M-67 -25Q-94 -62 -61 -87Q-55 -113 -26 -110Q-8 -132 15 -114Q39 -128 58 -101Q87 -95 82 -62Q103 -39 77 -17L55 7 43 -26 -48 -25Z" fill="'+hair+'" stroke="'+ink+'" stroke-width="5"/><path d="M-52 -79q-20 18 0 31m27 -57q-14 22 1 34m22 -36q22 0 21 25m21 -12q24 17 11 36" stroke="#7b5a47" stroke-width="4" fill="none"/>';
-    const shoulders=b?'M-141 159Q-133 91 -79 78L-32 63 32 63 79 78Q133 91 141 159L140 225H-140Z':'M-115 167Q-115 100 -67 83L-30 62 30 62 67 83Q115 100 115 167L103 225H-103Z';
-    const clothes=cel?'<path d="M-103 118Q-64 85 -36 75L0 97 36 75Q64 85 103 118L90 157 73 138 65 225H-65L-73 138 -90 157Z" fill="'+dress+'"/><path d="M-36 75L0 101 36 75M-100 127L-77 143M100 127L77 143" stroke="#a9c6a7" stroke-width="6" fill="none"/><path d="M-65 204H65V225H-65Z" fill="#343c40"/>':b?'<path d="M-141 155Q-136 93 -91 88L-75 138 -95 213 -138 216ZM141 155Q136 93 91 88L75 138 95 213 138 216Z" fill="'+skin+'"/><path d="M-132 146L-108 114M132 146L108 114" stroke="'+hi+'" stroke-width="7"/><path d="M-94 199H94L99 225H-99Z" fill="#332a35"/>':c?'<path d="M-105 110L-65 83 -32 70 0 95 32 70 65 83 105 110 84 143 67 121 60 174H-60L-67 121 -84 143Z" fill="#efe3cd"/><path d="M-104 174L104 168 95 225H-95Z" fill="#315678"/><path d="M-96 160L96 177 90 199 -96 181Z" fill="#b54443"/><path d="M-32 75Q0 131 32 75" fill="none" stroke="#e0af58" stroke-width="5"/>':g?'<path d="M-44 79L0 115 44 79 21 145 18 225H-18L-21 145Z" fill="#d4ac65"/><path d="M-31 75L0 101 31 75 18 111 0 119 -18 111Z" fill="#e9dbbb"/><path d="M0 124V225" stroke="#2c352d" stroke-width="4"/><g fill="#49392c"><circle cy="145" r="4"/><circle cy="170" r="4"/><circle cy="195" r="4"/></g>':'<path d="M-70 85L-29 65 0 112 29 65 70 85 45 225H-45Z" fill="#252532"/><path d="M-105 169L-51 184M105 169L51 184" stroke="#dc6259" stroke-width="5"/><path d="M-35 157H35L20 179H-20Z" fill="#c49c56"/>';
-    const head=cel?'<path d="M-65 -31Q-75 -72 -49 -96Q-9 -117 32 -96Q69 -86 63 -33L46 -49Q12 -55 -4 -78Q-24 -54 -53 -46Z" fill="#342821" stroke="#24212a" stroke-width="5"/><path d="M-50 -72Q-24 -96 -5 -87M10 -89Q36 -62 52 -63" fill="none" stroke="#665047" stroke-width="4"/>':a?'<path d="M-68 -28Q-81 -67 -52 -96Q0 -129 52 -96Q81 -67 68 -28L51 -49Q20 -80 -8 -61L-51 -43Z" fill="#b52d3a" stroke="#561f2b" stroke-width="5"/><path d="M-60 -51Q-12 -96 54 -66M-41 -80Q4 -104 41 -87" fill="none" stroke="#e26359" stroke-width="4"/>':g?'<path d="M-65 -32Q-80 -81 -45 -104Q0 -125 46 -100Q72 -84 65 -32L51 -54Q27 -63 9 -83Q-15 -54 -53 -45Z" fill="'+hair+'" stroke="#492b27" stroke-width="5"/><path d="M-53 -66Q-21 -100 3 -93M15 -91Q38 -66 54 -68" fill="none" stroke="#e39867" stroke-width="4"/>':'<path d="M-70 -55Q0 -82 70 -55L64 -36Q0 -55 -64 -36Z" fill="'+accent+'" stroke="#6b4b44" stroke-width="3"/>';
-    return '<g transform="translate('+x+' '+y+') scale('+(flip?-k:k)+' '+k+')" stroke-linejoin="round" stroke-linecap="round">'+backHair+'<path d="'+shoulders+'" fill="'+dress+'" stroke="'+ink+'" stroke-width="6"/>'+clothes+'<path d="M-27 42L-29 77Q0 101 29 77L27 42Z" fill="'+shade+'" stroke="#33262b" stroke-width="4"/><path d="M-60 -41Q-59 -85 0 -91Q59 -85 60 -41L54 16Q50 45 30 62Q0 83 -30 62Q-50 45 -54 16Z" fill="'+skin+'" stroke="#392b30" stroke-width="5"/><path d="M-51 -34Q-51 -62 -23 -66L-31 6 -24 39 -43 24Z" fill="'+hi+'" opacity=".65"/><path d="M31 -60Q55 -52 55 -24L49 26 30 48 39 1Z" fill="'+shade+'" opacity=".55"/>'+head+'<path d="M-36 -21L-8 -13M8 -13L36 -21" stroke="#39262b" stroke-width="5" fill="none"/><path d="M-35 -8Q-22 -15 -9 -5Q-23 3 -35 -8ZM9 -5Q22 -15 35 -8Q23 3 9 -5Z" fill="#f0ddd0" stroke="#44313a" stroke-width="2"/><circle cx="-21" cy="-7" r="4" fill="'+ink+'"/><circle cx="21" cy="-7" r="4" fill="'+ink+'"/><path d="M-1 -6L-7 15 5 18" stroke="'+shade+'" stroke-width="3" fill="none"/><path d="'+(speak?'M-17 31Q0 24 17 31Q0 46 -17 31Z':'M-18 33Q0 29 18 33')+'" fill="'+(speak?'#61333a':'none')+'" stroke="#583139" stroke-width="3"/>'+(b||c?'<g fill="none" stroke="#e5b65d" stroke-width="4"><circle cx="-56" cy="18" r="10"/><circle cx="56" cy="18" r="10"/></g>':'')+'<path d="M-29 51Q0 66 29 51" stroke="'+shade+'" stroke-width="2" fill="none"/>'+(cel?'<path d="M-55 5Q-20 21 0 13Q22 23 55 6L48 32Q36 63 0 65Q-36 63 -48 32Z" fill="#26333b" stroke="#1d252c" stroke-width="3"/><path d="M-39 24Q0 42 39 24M-27 42Q0 54 27 42" stroke="#52606a" stroke-width="2" fill="none"/>':'')+'</g>';
-  }
-  function terminal(dawn=false){
-    return '<rect width="640" height="340" fill="#223746"/><rect width="640" height="220" fill="'+(dawn?'#eab578':'#526f87')+'"/><circle cx="492" cy="62" r="56" fill="'+(dawn?'#ffdfa2':'#c9d4dd')+'" opacity=".56"/><path d="M0 158L88 141 176 166 264 146 363 165 453 138 640 162V220H0Z" fill="#405969"/><g stroke="#263846" stroke-width="10"><path d="M0 0V236M160 0V236M320 0V236M480 0V236M640 0V236M0 9H640M0 218H640"/></g><g stroke="#7893a4" stroke-width="2" opacity=".48"><path d="M320 218L0 340M320 218L145 340M320 218L495 340M320 218L640 340M0 252H640M0 292H640"/></g><path d="M0 220H640" stroke="#d9c18f" stroke-width="5"/>';
-  }
-  function sign(text,x=24,y=22,w=270,red=false){return '<g transform="translate('+x+' '+y+')"><rect width="'+w+'" height="42" rx="3" fill="'+(red?'#8e2e37':'#182734')+'" stroke="'+(red?'#e6aaa4':'#d7c28a')+'" stroke-width="2"/><text x="'+w/2+'" y="27" font-size="16" text-anchor="middle" fill="#fff1d3" font-weight="800" letter-spacing="1.5">'+text+'</text></g>';}
-  function person(x,y,k,color='#243742'){return '<g transform="translate('+x+' '+y+') scale('+k+')" fill="'+color+'" stroke="#1a2833" stroke-width="2"><circle cy="-37" r="14"/><path d="M-15 -22L15 -22 26 29 13 34 10 76 -1 76 -5 34 -10 76 -21 76 -20 29 -31 24Z"/></g>';}
-  function splash(bg,fg){return '<rect width="640" height="340" fill="'+bg+'"/><path d="M0 0H240L0 340ZM640 0H400L640 340Z" fill="'+fg+'" opacity=".14"/><g stroke="'+fg+'" stroke-width="3" opacity=".25">'+Array.from({length:18},(_,i)=>{const a=i*Math.PI/9;return '<path d="M'+(320+Math.cos(a)*140).toFixed(1)+' '+(170+Math.sin(a)*140).toFixed(1)+'L'+(320+Math.cos(a)*460).toFixed(1)+' '+(170+Math.sin(a)*460).toFixed(1)+'"/>';}).join('')+'</g>';}
-  const scenes={
-    arrival:()=>terminal(true)+'<path d="M77 158L260 151 329 115 351 116 329 152 507 166 528 181 501 193 327 182 254 211 233 210 259 180 85 181 43 170Z" fill="#e8e0d1" stroke="#3b4652" stroke-width="3"/><path d="M82 168H252M342 171H494" stroke="#587389" stroke-width="5"/>'+sign('CAIRO INTERNATIONAL',24,20,314),
-    amina:()=>terminal(true)+portrait('amina',365,157,1.37)+sign('ARRIVALS',24,24,202),
-    alert:()=>terminal()+'<rect width="640" height="340" fill="#9b242c" opacity=".24"/>'+sign('EMERGENCY ALERT',103,46,434,true)+'<g fill="#fff0c5" font-size="17" font-weight="700" text-anchor="middle"><text x="320" y="130">PLEASE FOLLOW AIRPORT STAFF</text><text x="320" y="154">AND REMAIN CALM</text></g>'+person(144,246,.88)+person(213,252,1.1)+person(287,265,.63)+person(414,249,1)+person(482,265,.7),
-    resolve:()=>terminal()+person(105,248,.8)+person(180,249,1.05)+portrait('amina',430,150,1.42,true,true)+sign('TERMINAL 3',20,20,200,true),
-    green:()=>splash('#25372f','#99bd93')+portrait('green',330,155,1.4),
-    cream:()=>splash('#263749','#ddaa83')+portrait('cream',310,155,1.35,true),
-    strong:()=>splash('#3b2937','#d4a46c')+portrait('strong',320,155,1.4,false,true),
-    faceoff:()=>'<rect width="640" height="340" fill="#213746"/><path d="M352 0H640V340H248Z" fill="#543041"/>'+portrait('amina',135,155,1.2)+portrait('strong',500,150,1.25,true)+'<path d="M352 0L248 340" stroke="#dfb875" stroke-width="4"/>',
-    evacuate:()=>terminal()+sign('AIRPORT STAFF',30,26,262)+person(127,231,1.13,'#507284')+person(214,236,.94,'#8d8e88')+person(269,260,.62,'#a78a70')+person(338,237,1,'#536a67')+person(399,258,.68,'#926760'),
-    watch:()=>terminal()+'<rect width="640" height="340" fill="#101921" opacity=".42"/>'+portrait('green',112,192,.76)+portrait('cream',266,185,.78)+portrait('strong',420,174,.84)+'<g transform="translate(555 210)" fill="#151b25" stroke="#5d6871" stroke-width="2"><path d="M-31 -79L-14 -106 17 -106 34 -76 25 -32 47 -8 63 112H-58L-45 -8 -24 -32Z"/><path d="M-8 -72H19" stroke="#ad9a87" stroke-width="3"/></g>',
-    three:()=>splash('#2d2e39','#deab6e')+portrait('green',111,170,.98)+portrait('cream',528,175,.98,true)+portrait('strong',320,154,1.18),
-    hero:()=>splash('#3d2835','#f6bc81')+portrait('amina',320,156,1.4,false,true)
+  const files={
+    departure:'comic-art/amina-departure.webp',arrival:'comic-1.webp',alert:'comic-2.webp',evidence:'comic-3.webp',
+    evacuation:'comic-5.webp',celina:'comic-art/celina-portrait.webp',zinga:'comic-art/zinga-portrait.webp'
   };
-  function markup(scene){const id='dots-'+scene;return '<defs><pattern id="'+id+'" width="7" height="7" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r=".8" fill="#101722" opacity=".18"/></pattern></defs><g font-family="system-ui,sans-serif">'+scenes[scene]()+'<rect width="640" height="340" fill="url(#'+id+')" pointer-events="none"/><rect x="2" y="2" width="636" height="336" fill="none" stroke="#191c25" stroke-width="4"/></g>';}
-  function illustration(panel){const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 640 340');svg.setAttribute('role','img');svg.setAttribute('aria-label',panel[1]);svg.setAttribute('class','prologue-illustration');svg.innerHTML=markup(panel[0]);return svg;}
-  return Object.freeze({pages,illustration,markup});
+  const art={};
+  const ready=Promise.all(Object.entries(files).map(([key,path])=>{
+    const im=new Image();im.src=path;art[key]=im;return im.decode();
+  }));
+  // crop coordinates are normalized to the source illustration, not an animation frame.
+  const pages=[
+    {title:'Home at dawn',panels:[
+      ['departure','Amina reflects on the journey home.','After months away, Amina Djinn returns to Egypt. She is ready to put her fighting days behind her.',[.50,.006,.495,.49]],
+      ['arrival','Amina looks across the Cairo runway at dawn.','CAIRO. TERMINAL 3. The sun rises as her plane arrives. For a moment, everything seems peaceful.']]},
+    {title:'The warning',panels:[
+      ['alert','A baggage worker urgently warns Amina.','WORKER: “There are people here who want to hurt the passengers. Please help us.” Amina listens.'],
+      ['evidence','The worker hands Amina a small piece of evidence.','The frightened worker has evidence of a fictional terrorist cell. Amina urges him to give it to airport authorities.']]},
+    {title:'The women in the hall',panels:[
+      ['forest','The forest-green attacker.','A woman in forest green steps into view. She is one of the cell’s fighters.'],
+      ['slate','The slate-blue attacker.','A second woman in slate blue joins her. AMINA: “Leave these people alone.”']]},
+    {title:'The commander',panels:[
+      ['command','The commander in burgundy.','The cell’s commander watches Amina. COMMANDER: “You should have stayed away.”'],
+      ['departure','Amina looks up with determination.','AMINA: “I just came home. I will not let you harm innocent people.”',[.002,.004,.49,.49]]]},
+    {title:'No one left behind',panels:[
+      ['evacuation','Amina helps families reach safety.','Airport staff guide the travelers away from danger. Amina stays until the families are safe.'],
+      ['alert','Amina reassures the worker.','AMINA: “Stay with the staff. I’ll do what I can to protect everyone.”',[0,0,.53,.91]]]},
+    {title:'Stand your ground',panels:[
+      ['command','The commander prepares for the confrontation.','The women confront Amina. More fighters remain in the terminal.'],
+      ['departure','Amina turns toward the confrontation.','AMINA: “No one else gets hurt today. I’m stopping this.”',[.005,.525,.485,.47]]]}
+  ];
+  const palette={forest:[53,125,84],slate:[79,130,194],command:[151,55,87]};
+  const wrap={forest:[38,90,63],slate:[45,65,111],command:[101,45,65]};
+  const cap=n=>Math.max(0,Math.min(1,n));
+  function inPoly(x,y,p){
+    let inside=false;
+    for(let i=0,j=p.length-1;i<p.length;j=i++){
+      const [xi,yi]=p[i],[xj,yj]=p[j];
+      if(((yi>y)!==(yj>y))&&(x<(xj-xi)*(y-yi)/(yj-yi)+xi))inside=!inside;
+    }
+    return inside;
+  }
+  const regions={
+    zinga:{
+      shirt:[[.315,.244],[.414,.215],[.535,.221],[.62,.255],[.654,.332],[.602,.421],[.424,.414],[.351,.379],[.376,.312]],
+      hair:[[.39,.08],[.55,.083],[.579,.128],[.557,.197],[.445,.205],[.394,.167]]
+    },
+    celina:{
+      shirt:[[.345,.329],[.39,.285],[.455,.27],[.51,.318],[.558,.276],[.613,.292],[.65,.395],[.609,.414],[.61,.556],[.391,.56],[.385,.411],[.347,.405]],
+      hair:[[.416,.157],[.443,.132],[.486,.118],[.544,.125],[.58,.16],[.578,.205],[.551,.199],[.538,.172],[.505,.161],[.476,.177],[.457,.202],[.47,.23],[.438,.247],[.414,.228],[.415,.204]],
+      mask:[[.452,.209],[.477,.217],[.51,.218],[.543,.211],[.56,.203],[.561,.226],[.545,.248],[.514,.259],[.483,.253],[.461,.237]]
+    }
+  };
+  function portrait(outfit){
+    const base=TerminalWardrobe.baseFor(outfit);
+    return {base,key:base,crop:base==='celina'?[.305,.125,.39,.35]:[.252,.103,.49,.34]};
+  }
+  function recolor(data,width,height,crop,base,outfit){
+    const region=regions[base];
+    for(let y=0;y<height;y++)for(let x=0;x<width;x++){
+      const sx=crop[0]+x/width*crop[2],sy=crop[1]+y/height*crop[3],i=(y*width+x)*4;
+      if(data[i+3]<20)continue;
+      const r=data[i],g=data[i+1],b=data[i+2],lum=.299*r+.587*g+.114*b;
+      let target=null,weight=0;
+      if(base==='celina'&&inPoly(sx,sy,region.mask)){
+        if(r>60&&r>g+6){target=[lum*.19+12,lum*.22+15,lum*.25+18];weight=.96;}
+      }else if(inPoly(sx,sy,region.hair)){
+        if(base==='zinga'){
+          weight=cap((r/(g+1)-2.0)/1.5)*cap((r/(b+1)-1.8)/1.8);
+          target=wrap[outfit].map(n=>n*Math.max(.2,lum/105));
+        }else{
+          weight=cap((42-Math.max(r,g,b)+Math.min(r,g,b))/35)*cap((r-48)/55);
+          target=[lum*.28+10,lum*.22+8,lum*.18+8];
+        }
+      }else if(inPoly(sx,sy,region.shirt)){
+        if(base==='zinga')weight=cap((g/(r||1)-.60)/.23)*cap((.64-b/(g||1))/.28)*cap((r-65)/55);
+        else weight=cap((g/(r||1)-.64)/.23)*cap((b/(r||1)-.38)/.36)*cap((r-48)/65);
+        target=palette[outfit].map(n=>n*Math.max(.12,lum/170));
+      }
+      if(target)for(let k=0;k<3;k++)data[i+k]=Math.round(255*cap((data[i+k]*(1-weight)+target[k]*weight)/255));
+    }
+  }
+  const cache=new Map();
+  function illustration(panel){
+    const key=panel[0],isPortrait=Object.hasOwn(palette,key),look=isPortrait?portrait(key):null;
+    const src=art[look?.key||key],crop=look?.crop||panel[3]||[0,0,1,1];
+    const cacheKey=[key,...crop,look?.base||''].join(':');
+    if(!cache.has(cacheKey)){
+      const canvas=document.createElement('canvas');
+      const sw=src.naturalWidth*crop[2],sh=src.naturalHeight*crop[3],scale=Math.min(1,900/Math.max(sw,sh));
+      canvas.width=Math.max(1,Math.round(sw*scale));canvas.height=Math.max(1,Math.round(sh*scale));
+      const g=canvas.getContext('2d',{willReadFrequently:isPortrait});
+      g.drawImage(src,src.naturalWidth*crop[0],src.naturalHeight*crop[1],sw,sh,0,0,canvas.width,canvas.height);
+      if(isPortrait){const pixels=g.getImageData(0,0,canvas.width,canvas.height);recolor(pixels.data,canvas.width,canvas.height,crop,look.base,key);g.putImageData(pixels,0,0);}
+      cache.set(cacheKey,canvas.toDataURL('image/webp',.94));
+    }
+    const im=new Image();im.className='prologue-illustration';im.alt=panel[1];im.src=cache.get(cacheKey);return im;
+  }
+  return Object.freeze({pages,illustration,ready});
 })();

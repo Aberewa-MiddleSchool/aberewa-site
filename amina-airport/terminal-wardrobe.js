@@ -11,14 +11,15 @@ const TerminalWardrobe=(()=>{
       return true;
     });
   }
-  const zingaReady=Promise.all(Object.entries(zingaFrames).map(([name,rects])=>load(name,'../roda-zinga-update/'+name+'.webp',rects))).then(()=>true).catch(()=>false);
+  const zingaReady=Promise.all(Object.entries(zingaFrames).map(([name,rects])=>load(name,'enemies/zinga-'+name+'.webp?v=1',rects))).then(()=>true).catch(()=>false);
   let zinga=false,celina=false;
   const ready=Promise.all([zingaReady,TerminalCelina.ready]).then(([z,c])=>{zinga=z;celina=c;return z||c;});
   const unit=n=>Math.max(0,Math.min(1,n));
+  function baseFor(outfit){return outfit==='forest'?(celina?'celina':'zinga'):(zinga?'zinga':'celina');}
   function pick(run,boss=false,random=Math.random){
     if(!zinga&&!celina)return null;
-    if(boss)return {base:zinga?'zinga':'celina',outfit:'command'};
-    const looks=[{base:celina?'celina':'zinga',outfit:'forest'},{base:zinga?'zinga':'celina',outfit:'slate'}];
+    if(boss)return {base:baseFor('command'),outfit:'command'};
+    const looks=['forest','slate'].map(outfit=>({base:baseFor(outfit),outfit}));
     const key=l=>l.base+':'+l.outfit;
     if(!run.wardrobeBag?.length)run.wardrobeBag=looks.slice();
     const available=run.wardrobeBag.filter(l=>key(l)!==run.lastWardrobe),bag=available.length?available:run.wardrobeBag;
@@ -69,5 +70,5 @@ const TerminalWardrobe=(()=>{
     const size=scale*338/(isH?304:335);
     return {rect:[x,y,w,h,px,h-1],size,source:assets[sheet].image,wardrobe:true,sheet,frame,look};
   }
-  return Object.freeze({ready,get zinga(){return zinga;},get celina(){return celina;},pick,pose,art,tint});
+  return Object.freeze({ready,get zinga(){return zinga;},get celina(){return celina;},baseFor,pick,pose,art,tint});
 })();
