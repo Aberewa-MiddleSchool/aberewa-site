@@ -17,11 +17,11 @@ const comics = [
   ],
   [
     ['A baggage ticket conceals a red memory card.', 'The card holds the manifests for a smuggling ring. Someone has been sending its cargo through the airport under the workers’ names.'],
-    ['Men in suits gather in the baggage corridor.', 'The suits block the corridor. One points at the worker. “He’s the one who opened it.”']
+    ['Men in suits gather in the baggage corridor.', 'The mob blocks the corridor. One points at the worker. “He’s the one who opened it.”']
   ],
   [
     ['Amina holds a service door open for travelers and a worker.', 'Amina pushes the last family through the service door and puts the card back in the worker’s hand. “Take it to someone you trust. I’ll keep them here.”'],
-    ['Amina plants her feet as the mob approaches.', 'The lock clicks behind her. More suits file out of the terminal. “All right,” she says. “Which one of you is first?”']
+    ['Amina plants her feet as the mob approaches.', 'The lock clicks behind her. More mobsters file out of the terminal. “All right,” she says. “Which one of you is first?”']
   ]
 ];
 
@@ -57,7 +57,12 @@ function image(src) {
   return asset;
 }
 const backdrop = image('arrival-hall.webp');
-const suits = image('suits.webp');
+// Terminal 3: transparent, grounded, unarmed mobster animation atlas.
+const mobsters = image('mobsters-v6.webp');
+const mobFrames = [{"ginga":[[3,3,133,125,67.5,123],[233,3,133,131,65.5,129],[463,3,141,128,70,125],[693,3,129,135,64,133]],"walk":[[923,3,124,153,64,151],[1153,3,111,154,50,151],[1383,3,121,153,59,151],[1613,3,105,153,42,151]],"kick":[[3,177,123,140,59.5,138],[233,177,84,140,35,138],[463,177,139,141,52,139],[693,177,102,132,51,130]],"high":[[923,177,101,138,36,135],[1153,177,113,141,52.5,138],[1383,177,154,137,66.5,135],[1613,177,95,141,47.5,139]],"hit":[[3,351,110,127,55,125],[233,351,117,126,58.5,124],[463,351,115,127,57.5,125],[693,351,101,119,50.5,117]],"fall":[[923,351,87,127,43.5,125],[1153,351,97,125,48.5,123],[1383,351,110,106,55,104],[1613,351,135,92,67.5,90],[3,525,138,81,69,79],[233,525,204,43,102,41]],"scale":1.6689},{"ginga":[[463,525,137,133,68,133],[693,525,143,133,80.5,133],[923,525,131,133,65,133],[1153,525,129,131,64,130]],"walk":[[1383,525,95,133,46,132],[1613,525,88,134,39,133],[3,699,99,134,49,133],[233,699,87,133,42,132],[463,699,109,133,44,132],[693,699,99,133,52,132],[923,699,99,133,53,132],[1153,699,87,133,47,133]],"kick":[[1383,699,105,118,52,117],[1613,699,104,118,51.5,117],[3,873,144,118,71.5,117],[233,873,114,115,60,114],[463,873,107,118,56,117]],"high":[[693,873,117,107,58,106],[923,873,130,99,64.5,99],[1153,873,140,109,79,108],[1383,873,88,108,45.5,107],[1613,873,103,108,51,108]],"hit":[[3,1047,118,147,59,145],[233,1047,123,147,61.5,145],[463,1047,124,145,62,143],[693,1047,133,145,66.5,143],[923,1047,118,142,59,140],[1153,1047,115,125,57.5,123]],"fall":[[1383,1047,134,131,67,129],[1613,1047,189,66,94.5,64],[3,1221,188,55,94,53]],"scale":1.8947},{"ginga":[[233,1221,133,125,67.5,123],[463,1221,133,131,65.5,129],[693,1221,141,128,70,125],[923,1221,129,135,64,133]],"walk":[[1153,1221,124,153,64,151],[1383,1221,111,154,50,151],[1613,1221,121,153,59,151],[3,1395,105,153,42,151]],"kick":[[233,1395,123,140,59.5,138],[463,1395,84,140,35,138],[693,1395,139,141,52,139],[923,1395,102,132,51,130]],"high":[[1153,1395,101,138,36,135],[1383,1395,113,141,52.5,138],[1613,1395,154,137,66.5,135],[3,1569,95,141,47.5,139]],"hit":[[233,1569,110,127,55,125],[463,1569,117,126,58.5,124],[693,1569,115,127,57.5,125],[923,1569,101,119,50.5,117]],"fall":[[1153,1569,87,127,43.5,125],[1383,1569,97,125,48.5,123],[1613,1569,110,106,55,104],[3,1743,135,92,67.5,90],[233,1743,138,81,69,79],[463,1743,204,43,102,41]],"scale":1.6689},{"ginga":[[693,1743,137,133,68,133],[923,1743,143,133,80.5,133],[1153,1743,131,133,65,133],[1383,1743,129,131,64,130]],"walk":[[1613,1743,95,133,46,132],[3,1917,88,134,39,133],[233,1917,99,134,49,133],[463,1917,87,133,42,132],[693,1917,109,133,44,132],[923,1917,99,133,52,132],[1153,1917,99,133,53,132],[1383,1917,87,133,47,133]],"kick":[[1613,1917,105,118,52,117],[3,2091,104,118,51.5,117],[233,2091,144,118,71.5,117],[463,2091,114,115,60,114],[693,2091,107,118,56,117]],"high":[[923,2091,117,107,58,106],[1153,2091,130,99,64.5,99],[1383,2091,140,109,79,108],[1613,2091,88,108,45.5,107],[3,2265,103,108,51,108]],"hit":[[233,2265,118,147,59,145],[463,2265,123,147,61.5,145],[693,2265,124,145,62,143],[923,2265,133,145,66.5,143],[1153,2265,118,142,59,140],[1383,2265,115,125,57.5,123]],"fall":[[1613,2265,134,131,67,129],[3,2439,189,66,94.5,64],[233,2439,188,55,94,53]],"scale":1.8947}];
+const MOB_STUN = .36;
+const MOB_KO = 1.10;
+const MOB_RECOVERY = .30;
 const walk = image('walk-grounded.webp');
 const frames = Object.fromEntries([...normal, ...crouch, ...combos.flat(), 'idle', 'hit', 'fall', 'crouch'].map(name => [
   name, { ...aminaFrames[name], image: image('../roda-amina/' + aminaFrames[name].file) }
@@ -420,8 +425,9 @@ function stepAttack(dt) {
       const distance = (mob.x - p.x) * p.face;
       if (mob.hp <= 0 || distance < -16 || distance > (frame.reach + 11) * SCALE) continue;
       mob.hp -= a.flaming ? 18 : a.chain.length > 1 ? 12 : 18;
-      mob.stun = .18;
+      mob.stun = MOB_STUN;
       mob.windup = 0;
+      mob.recovery = 0;
       mob.cooldown = .42;
       const push = a.flaming ? [10, 30][a.index] : 17;
       mob.x = clamp(mob.x + p.face * push, 55, W - 55);
@@ -446,7 +452,7 @@ function spark(x, y, color) {
 }
 
 function ko(mob) {
-  mob.fade = .43;
+  mob.fade = MOB_KO;
   playCombatSample('fall', .8, .15);
   run.cleared++;
   run.remaining--;
@@ -463,11 +469,12 @@ function ko(mob) {
 function spawn() {
   const side = run.side;
   run.side *= -1;
-  const kind = run.wave <= 1 ? Math.floor(Math.random() * 3) : Math.floor(Math.random() * 4);
+  const kind = (run.lastMobKind === undefined ? Math.floor(Math.random() * 4) : (run.lastMobKind + 1 + Math.floor(Math.random() * 3)) % 4);
+  run.lastMobKind = kind;
   const hp = kind === 3 ? 47 : 31;
   run.enemies.push({
     x:side === 1 ? W + 70 : -70, face:-side, kind, hp, maxHp:hp, damage:(kind === 3 ? 17 : 11) * 1.0005 ** (run.wave - 1), steps:0,
-    windup:0, recovery:0, fade:0, stun:0, cooldown:.50, moving:false
+    windup:0, windupTotal:0, recovery:0, fade:0, stun:0, cooldown:.50, moving:false, attackPose:'kick', attackCount:0
   });
   run.queued--;
   run.spawnClock = Math.max(2, 3 - (run.wave - 1) * .1);
@@ -498,12 +505,13 @@ function moveMob(mob, dt, others) {
   const distance = Math.abs(p.x - mob.x);
   mob.moving = false;
   if (mob.hp <= 0) { mob.fade -= dt; return; }
-  if (mob.stun > 0) { mob.stun -= dt; return; }
-  if (mob.recovery > 0) { mob.recovery -= dt; return; }
+  if (mob.stun > 0) { mob.stun = Math.max(0, mob.stun - dt); return; }
+  if (mob.recovery > 0) { mob.recovery = Math.max(0, mob.recovery - dt); return; }
   if (mob.windup > 0) {
     mob.windup -= dt;
     if (mob.windup <= 0) {
-      mob.recovery = .25;
+      mob.windup = 0;
+      mob.recovery = MOB_RECOVERY;
       mob.cooldown = mob.kind === 3 ? 1.1 : 1.35;
       const forwardDistance = (p.x - mob.x) * mob.face;
       if (forwardDistance >= -12 && forwardDistance <= (mob.kind === 3 ? 145 : 115)) hurt(mob);
@@ -522,7 +530,9 @@ function moveMob(mob, dt, others) {
     mob.moving = true;
   } else if (distance <= range && mob.cooldown <= 0 &&
              !others.some(other => other !== mob && other.hp > 0 && (other.windup > 0 || other.recovery > 0))) {
-    mob.windup = mob.kind === 3 ? .55 : .7;
+    mob.attackPose = (mob.attackCount++ + mob.kind) % 2 === 0 ? 'kick' : 'high';
+    mob.windupTotal = mob.kind === 3 ? .55 : .7;
+    mob.windup = mob.windupTotal;
   }
 }
 
@@ -703,22 +713,45 @@ function drawPlayer(p) {
   }
 }
 
+function mobPose(mob, time) {
+  const kit = mobFrames[mob.kind];
+  let name = 'ginga', index = Math.floor((time * 3.6 + mob.kind * .5)) % kit.ginga.length;
+  if (mob.hp <= 0) {
+    name = 'fall';
+    index = Math.min(kit.fall.length - 1, Math.floor(clamp((MOB_KO - mob.fade) / .74, 0, 1) * kit.fall.length));
+  } else if (mob.stun > 0) {
+    name = 'hit';
+    index = Math.min(kit.hit.length - 1, Math.floor(clamp((MOB_STUN - mob.stun) / MOB_STUN, 0, 1) * kit.hit.length));
+  } else if (mob.windup > 0) {
+    name = mob.attackPose;
+    index = Math.min(1, Math.floor(clamp(1 - mob.windup / mob.windupTotal, 0, 1) * 2));
+  } else if (mob.recovery > 0) {
+    name = mob.attackPose;
+    const length = kit[name].length;
+    index = Math.min(length - 1, 2 + Math.floor(clamp(1 - mob.recovery / MOB_RECOVERY, 0, 1) * (length - 2)));
+  } else if (mob.moving) {
+    name = 'walk';
+    index = Math.floor(mob.steps / (110 / kit.walk.length)) % kit.walk.length;
+  }
+  return {name, index, rect:kit[name][index], size:kit.scale};
+}
+
 function drawMob(mob) {
-  if (!suits.naturalWidth) return;
-  const size = mob.kind === 2 ? 1 : .91;
-  const pose = mob.hp <= 0 || mob.stun > 0 ? 3 : mob.recovery > .11 ? 2 : mob.moving ? Math.floor(mob.steps / 17) % 2 : 0;
+  if (!mobsters.naturalWidth) return;
+  const pose = mobPose(mob, run.time);
+  const [sx, sy, w, h, pivotX, pivotY] = pose.rect;
   ctx.save();
-  if (mob.hp <= 0) ctx.globalAlpha = clamp(mob.fade / .43, 0, 1);
-  shadow(mob.x, 48);
+  if (mob.hp <= 0) ctx.globalAlpha = clamp(mob.fade / .28, 0, 1);
+  shadow(mob.x, mob.hp <= 0 ? 64 : 48);
   ctx.translate(mob.x, FLOOR);
-  ctx.scale(mob.face * size, size);
-  ctx.drawImage(suits, pose * 300, mob.kind * 300, 300, 300, -150, -286, 300, 300);
+  ctx.scale(mob.face * pose.size, pose.size);
+  ctx.drawImage(mobsters, sx, sy, w, h, -pivotX, -pivotY, w, h);
   ctx.restore();
   if (mob.hp <= 0) return;
   ctx.fillStyle = '#111c20';
   ctx.fillRect(mob.x - 29, FLOOR - 268, 58, 6);
   ctx.fillStyle = mob.windup > 0 ? '#ff6857' : '#ffd089';
-  ctx.fillRect(mob.x - 28, FLOOR - 267, 56 * (mob.hp / mob.maxHp), 4);
+  ctx.fillRect(mob.x - 28, FLOOR - 267, 56 * clamp(mob.hp / mob.maxHp, 0, 1), 4);
   if (mob.windup > 0) {
     ctx.fillStyle = '#ff8b76';
     ctx.font = 'bold 26px system-ui';
@@ -790,7 +823,7 @@ function frame(now) {
 }
 requestAnimationFrame(frame);
 
-Promise.all([backdrop, suits, walk, ...art, ...Object.values(frames).map(frame => frame.image)].map(asset => asset.decode()))
+Promise.all([backdrop, mobsters, walk, ...art, ...Object.values(frames).map(frame => frame.image)].map(asset => asset.decode()))
   .then(() => {
     ready = true;
     ui.begin.disabled = false;
