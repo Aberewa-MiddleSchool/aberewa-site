@@ -6,9 +6,9 @@
 <meta name="theme-color" content="#101a1c">
 <meta name="description" content="An endless RODA airport survival campaign starring Amina Djinn.">
 <title>Amina Djinn · Terminal 3</title>
-<link rel="stylesheet" href="airport.css?v=3">
+<link rel="stylesheet" href="airport.css?v=4-career-math">
 <script defer src="../roda-amina/frames.js?v=amina-movement"></script>
-<script defer src="airport.js?v=6-mobsters"></script>
+<script defer src="airport.js?v=7-career-math"></script>
 </head>
 <body>
 <main>
@@ -29,6 +29,16 @@
     </div>
     <section class="screen" aria-label="Airport campaign">
       <canvas id="field" width="1280" height="660" aria-label="Amina’s airport fight"></canvas>
+      <aside id="live-stats" class="live-stats" aria-label="Live wave data" hidden>
+        <table><caption>LIVE WAVE DATA</caption><tbody>
+          <tr><th scope="row">Time</th><td id="stat-clock">0.00 s</td></tr>
+          <tr><th scope="row">Hits landed</th><td id="stat-hits">0</td></tr>
+          <tr><th scope="row">Hits received</th><td id="stat-received">0</td></tr>
+          <tr><th scope="row">Kicks / blocks</th><td><span id="stat-kicks">0</span> / <span id="stat-blocks">0</span></td></tr>
+          <tr><th scope="row">Career W / L</th><td><span id="stat-wins">0</span> / <span id="stat-losses">0</span></td></tr>
+          <tr><th scope="row">Hits / second</th><td id="stat-rate">0.00</td></tr>
+        </tbody></table>
+      </aside>
       <div class="overlay" id="overlay">
         <div class="title-card" id="title">
           <p class="eyebrow">AMINA DJINN / SURVIVAL CAMPAIGN</p>
@@ -42,6 +52,19 @@
           <div class="panels" id="panels"></div>
           <footer><button id="back">Back</button><button class="primary" id="next">Next page</button></footer>
         </article>
+        <section id="wave-review" class="wave-review" hidden aria-labelledby="review-title">
+          <p class="eyebrow">Career record · Algebra review</p>
+          <h2 id="review-title">Wave results</h2>
+          <p id="review-summary"></p><p id="review-totals"></p>
+          <div class="math-explanation"><h3>Slope and rise over run</h3><p id="review-slope"></p><h3>Rate of change</h3><p id="review-health"></p><p id="review-explanation"></p></div>
+          <div class="review-scroll" tabindex="0" role="region" aria-label="Recorded wave data">
+            <table><caption>Recorded gameplay data · every 5 seconds and at wave end</caption>
+              <thead><tr><th scope="col">Time (s)</th><th scope="col">Hits</th><th scope="col">Received</th><th scope="col">Kicks</th><th scope="col">Blocks</th><th scope="col">KOs</th><th scope="col">EGP</th><th scope="col">Health (%)</th><th scope="col">Rise (hits)</th><th scope="col">Run (s)</th><th scope="col">Hits/s</th></tr></thead>
+              <tbody id="review-rows"></tbody>
+            </table>
+          </div>
+          <p class="career-save" id="career-save"></p><button class="primary" id="review-next">Continue · A / Enter</button>
+        </section>
         <div class="title-card" id="message" hidden>
           <p class="eyebrow" id="message-tag"></p><h2 id="message-title"></h2>
           <p id="message-body"></p>
@@ -59,6 +82,7 @@
     <p><b>Move</b> ← → / D-pad or left stick <b>Crouch</b> ↓ (hold for four low kicks) <b>Kick</b> Z X C V / A B X Y</p>
     <p><b>Two-hit kick</b> Hold ← or → while attacking, or press Q / E or LB / RB. <b>Pause</b> Esc / Start</p>
     <p><b>Flaming Kick</b> F / RT / Fire. Two hits, then a six-second recharge.</p>
+    <p><b>Career</b> A knockout records a loss, never resets your career. Review the live data after each wave and press A or Enter to continue. Hits count enemy contacts; kicks count attempted strikes reaching their contact frame.</p>
     <p><b>Pickups</b> Tap Down to grab the nearest power-up, or press any attack while standing over it. Walking over a power-up also picks it up.</p>
   </footer>
 </main>

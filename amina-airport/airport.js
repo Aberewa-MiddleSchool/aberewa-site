@@ -48,6 +48,103 @@ let page = 0;
 let ready = false;
 let run;
 let best = 0;
+const CAREER_KEY = 'amina-terminal3-career-v1';
+const SAMPLE_SECONDS = 5;
+const zeroCareer = () => ({wave:0, wins:0, losses:0, hits:0, received:0, kicks:0, blocks:0, cleared:0, egp:0});
+let careerCheckpoint = null;
+try {
+  const saved = JSON.parse(localStorage.getItem(CAREER_KEY) || 'null');
+  if (saved && Object.keys(zeroCareer()).every(k => Number.isSafeInteger(saved.totals?.[k]) && saved.totals[k] >= 0) &&
+      saved.totals.wave === saved.totals.wins + saved.totals.losses &&
+      saved.review && Array.isArray(saved.review.samples) && saved.review.wave === saved.totals.wave) careerCheckpoint = saved;
+} catch {}
+const decimal = value => Number(value).toFixed(2);
+const sampleTime = time => Math.round(time * 100) / 100;
+const signed = value => (value > 0 ? '+' : '') + decimal(value);
+function snapshot() {
+  const w = run.waveStats;
+  return {t:sampleTime(w.elapsed), hits:w.hits, received:w.received, kicks:w.kicks,
+    blocks:w.blocks, cleared:run.cleared-w.startCleared, egp:run.egp-w.startEgp,
+    hp:Math.round(run.player.hp*100)/100};
+}
+function addSample() {
+  const w = run.waveStats;
+  const point = snapshot();
+  const last = w.samples[w.samples.length-1];
+  if (last && last.t === point.t) w.samples[w.samples.length-1] = point;
+  else w.samples.push(point);
+}
+function intervalRate(a,b,key) {
+  const dt = b.t-a.t;
+  return dt > 0 ? (b[key]-a[key])/dt : null;
+}
+function liveStats() {
+  if (!run?.waveStats) return;
+  const w = run.waveStats, totals = run.totals;
+  const row = {'stat-clock':decimal(w.elapsed)+' s','stat-hits':w.hits,'stat-received':w.received,
+    'stat-kicks':w.kicks,'stat-blocks':w.blocks,'stat-wins':totals.wins,'stat-losses':totals.losses,
+    'stat-rate':w.elapsed>0 ? decimal(w.hits/w.elapsed) : '0.00'};
+  for (const [id,value] of Object.entries(row)) {
+    const el=byId(id), str=String(value);
+    if (el.textContent !== str) el.textContent=str;
+  }
+}
+function persistCareer(review) {
+  careerCheckpoint = {totals:{...run.totals},review};
+  try {
+    localStorage.setItem(CAREER_KEY,JSON.stringify(careerCheckpoint));
+    byId('career-save').textContent='Career saved in this browser.';
+  } catch { byId('career-save').textContent='Career retained for this session; browser storage unavailable.'; }
+}
+function reviewWave(outcome) {
+  if (state !== 'play' || run.waveStats.recorded) return;
+  const w = run.waveStats;
+  w.recorded = true;
+  addSample();
+  const totals=run.totals;
+  totals.wave=run.wave;
+  totals[outcome === 'win' ? 'wins' : 'losses']++;
+  for (const k of ['hits','received','kicks','blocks']) totals[k]+=w[k];
+  totals.cleared=run.cleared;
+  totals.egp=run.egp;
+  const review={wave:run.wave,outcome,samples:w.samples.map(s=>({...s}))};
+  run.review=review;
+  best=Math.max(best,run.wave);
+  try { localStorage.setItem('amina-terminal3-best',String(best)); } catch {}
+  persistCareer(review);
+  renderReview(review);
+}
+function renderReview(review) {
+  const data=review.samples, first=data[0], last=data[data.length-1], total=run.totals;
+  const duration=last.t-first.t;
+  const rise=last.hits-first.hits;
+  const slope=intervalRate(first,last,'hits');
+  const healthRate=intervalRate(first,last,'hp');
+  byId('review-title').textContent='Wave '+review.wave+' · '+(review.outcome==='win'?'WIN':'LOSS');
+  byId('review-summary').textContent='Career: '+total.wins+' wins · '+total.losses+' losses · '+total.cleared+' opponents defeated · '+total.egp+' EGP. Progress and earnings are kept.';
+  byId('review-totals').textContent='This wave: '+last.hits+' hits landed · '+last.received+' hits received · '+last.kicks+' kicks attempted · '+last.blocks+' blocks · '+last.cleared+' opponents defeated · '+last.egp+' EGP.';
+  byId('review-slope').textContent='Rise = '+last.hits+' − '+first.hits+' = '+rise+' hits. Run = '+decimal(last.t)+' − '+decimal(first.t)+' = '+decimal(duration)+' seconds. Slope = rise ÷ run = '+(slope===null?'undefined (zero elapsed time)':rise+' ÷ '+decimal(duration)+' = '+decimal(slope)+' hits per second')+'.';
+  byId('review-health').textContent='Health rate of change = ('+decimal(last.hp)+' − '+decimal(first.hp)+') ÷ '+decimal(duration)+' = '+(healthRate===null?'undefined':signed(healthRate)+' health percentage points per second')+'. Health pickups are included; recovery between waves is excluded.';
+  byId('review-explanation').textContent='Time is x (run); cumulative landed hits are y (rise). A positive slope means hits accumulated, zero means no new hits. Each interval below has its own rate; the overall slope uses the first and final points. A negative health rate means net health loss. Rates are averages, not constant speeds.';
+  const rows=data.map((s,i)=>{
+    const prev=data[i-1], rate=prev?intervalRate(prev,s,'hits'):null;
+    const tr=document.createElement('tr');
+    for(const value of [decimal(s.t),s.hits,s.received,s.kicks,s.blocks,s.cleared,s.egp,decimal(s.hp),prev?s.hits-prev.hits:'—',prev?decimal(s.t-prev.t):'—',rate===null?'—':decimal(rate)]){
+      const td=document.createElement('td');td.textContent=String(value);tr.append(td);
+    }
+    return tr;
+  });
+  byId('review-rows').replaceChildren(...rows);
+  byId('review-next').textContent='Continue to wave '+(review.wave+1)+' · A / Enter';
+  setScreen('review');
+  byId('review-next').focus({preventScroll:true});
+}
+function continueCareer() {
+  if (state !== 'review') return;
+  setScreen('play');
+  nextWave();
+}
+
 try { best = Number(localStorage.getItem('amina-terminal3-best')) || 0; } catch {}
 const ui = Object.fromEntries(['hud','health','wave','egp','cleared','flame-status','overlay','title','story','message','begin','touch','notice','audio'].map(id => [id, byId(id)]));
 
@@ -214,7 +311,9 @@ function setScreen(next) {
   ui.overlay.hidden = next === 'play';
   ui.title.hidden = next !== 'title';
   ui.story.hidden = next !== 'story';
-  ui.message.hidden = next !== 'paused' && next !== 'over';
+  ui.message.hidden = next !== 'paused';
+  byId('wave-review').hidden = next !== 'review';
+  byId('live-stats').hidden = next !== 'play';
   ui.hud.hidden = next === 'title' || next === 'story';
   ui.touch.hidden = next !== 'play';
   ui.notice.hidden = true;
@@ -260,13 +359,26 @@ function goBack() {
 }
 
 function start() {
+  if (run) {
+    if (run.waveStats?.recorded && run.review) { renderReview(run.review); return; }
+    setScreen('play'); syncHud(); liveStats(); return;
+  }
+  const totals={...zeroCareer(),...(careerCheckpoint?.totals||{})};
   run = {
-    wave:0, cleared:0, egp:0, enemies:[], drops:[], effects:[], queued:0, spawnClock:0,
+    wave:totals.wave, cleared:totals.cleared, egp:totals.egp, totals, enemies:[], drops:[], effects:[], queued:0, spawnClock:0,
     breakClock:0, noticeClock:0, side:1, remaining:0, time:0,
     player:{x:W/2, face:1, hp:100, steps:0, attack:null, stagger:0, finish:0, guard:0, rush:0, flame:0, walking:false, crouched:false}
   };
   wakeSound();
   try { music.currentTime = 0; } catch {}
+  if(careerCheckpoint?.review){
+    run.review=careerCheckpoint.review;
+    run.waveStats={recorded:true,elapsed:0,hits:0,received:0,kicks:0,blocks:0};
+    byId('career-save').textContent='Restored saved career checkpoint.';
+    syncHud();
+    renderReview(run.review);
+    return;
+  }
   setScreen('play');
   nextWave();
 }
@@ -277,11 +389,17 @@ function banner(label, duration = 1.8) {
 }
 function nextWave() {
   run.wave++;
+  run.enemies=[];run.drops=[];run.effects=[];run.breakClock=0;
+  Object.assign(run.player,{x:W/2,hp:100,attack:null,stagger:0,finish:0,guard:0,rush:0,flame:0,walking:false,crouched:false});
+  pressed.clear();heldKeys.clear();touches.clear();
+  run.waveStats={elapsed:0,nextSample:SAMPLE_SECONDS,hits:0,received:0,kicks:0,blocks:0,
+    startCleared:run.cleared,startEgp:run.egp,samples:[],recorded:false};
+  addSample();
   run.queued = 3 + Math.min(4, Math.floor((run.wave - 1) / 2));
   run.remaining = run.queued;
   run.spawnClock = 1.25;
   banner('Wave ' + run.wave);
-  syncHud();
+  syncHud();liveStats();
   sound([380, 520, 660]);
 }
 
@@ -309,21 +427,15 @@ function pause() {
 }
 
 function finish() {
-  best = Math.max(best, run.wave);
-  try { localStorage.setItem('amina-terminal3-best', String(best)); } catch {}
-  setScreen('over');
-  byId('message-tag').textContent = 'Survival run';
-  byId('message-title').textContent = 'Last call';
-  byId('message-body').textContent = 'Wave ' + run.wave + ' · ' + run.cleared + ' cleared · ' + run.egp + ' EGP · Best wave ' + best;
-  byId('retry').textContent = 'Fight again';
-  byId('retry').focus();
+  reviewWave('loss');
 }
 
-ui.begin.onclick = () => { wakeSound(); showStory(0); };
+ui.begin.onclick = () => { wakeSound(); if (run || careerCheckpoint) start(); else showStory(0); };
 byId('back').onclick = goBack;
 byId('next').onclick = advance;
 byId('pause').onclick = pause;
 byId('retry').onclick = () => state === 'paused' ? pause() : start();
+byId('review-next').onclick = continueCareer;
 byId('menu').onclick = goBack;
 field.tabIndex = -1;
 window.addEventListener('blur', () => { heldKeys.clear(); touches.clear(); });
@@ -334,7 +446,8 @@ function press(action) {
   if (action === 'confirm' || action === 'a') {
     if (state === 'title' && ready) return ui.begin.click();
     if (state === 'story') return advance();
-    if (state === 'paused' || state === 'over') return byId('retry').click();
+    if (state === 'paused') return byId('retry').click();
+    if (state === 'review') return continueCareer();
   }
   if (state === 'play') {
     if (audioEnabled && (musicBlocked || audioContext?.state !== 'running')) {
@@ -420,10 +533,12 @@ function stepAttack(dt) {
   a.age += dt;
   if (!a.hit && a.age >= duration * frame.contact / frame.rects.length) {
     a.hit = true;
+    run.waveStats.kicks++;
     let connected = false;
     for (const mob of run.enemies) {
       const distance = (mob.x - p.x) * p.face;
       if (mob.hp <= 0 || distance < -16 || distance > (frame.reach + 11) * SCALE) continue;
+      run.waveStats.hits++;
       mob.hp -= a.flaming ? 18 : a.chain.length > 1 ? 12 : 18;
       mob.stun = MOB_STUN;
       mob.windup = 0;
@@ -436,6 +551,7 @@ function stepAttack(dt) {
       if (mob.hp <= 0) ko(mob);
     }
     if (connected) combatSound(true);
+    liveStats();
   }
   if (a.age >= duration) {
     if (++a.index >= a.chain.length) p.attack = null;
@@ -482,12 +598,14 @@ function spawn() {
 
 function hurt(mob) {
   const p = run.player;
-  if (p.stagger > 0) return;
+  if (p.hp <= 0 || p.stagger > 0) return;
   if (p.guard > 0) {
+    run.waveStats.blocks++;liveStats();
     spark(p.x, FLOOR - 168, '#a7f3ff');
     sound([250], 'sine');
     return;
   }
+  run.waveStats.received++;
   p.hp = Math.max(0, p.hp - mob.damage);
   p.stagger = .34;
   p.attack = null;
@@ -497,7 +615,7 @@ function hurt(mob) {
   spark(p.x, FLOOR - 165, '#ff624f');
   combatSound(true);
   if (p.hp === 0) playCombatSample('fall', .9, .24);
-  syncHud();
+  syncHud();liveStats();
 }
 function moveMob(mob, dt, others) {
   const p = run.player;
@@ -578,6 +696,16 @@ function update(dt) {
     pressed.clear();
     return;
   }
+  if (!run.remaining) {
+    run.breakClock += dt;
+    run.enemies.forEach(mob=>{if(mob.hp<=0)mob.fade-=dt;});
+    run.enemies=run.enemies.filter(mob=>mob.fade>0);
+    run.effects=run.effects.filter(effect=>(effect.time-=dt)>0);
+    if(run.breakClock>=MOB_KO) reviewWave('win');
+    pressed.clear();
+    return;
+  }
+  run.waveStats.elapsed+=dt;
   p.guard = Math.max(0, p.guard - dt);
   p.rush = Math.max(0, p.rush - dt);
   if (p.flame > 0) {
@@ -610,16 +738,15 @@ function update(dt) {
   run.enemies.forEach(mob => moveMob(mob, dt, active));
   run.enemies = run.enemies.filter(mob => mob.hp > 0 || mob.fade > 0);
   run.effects = run.effects.filter(effect => (effect.time -= dt) > 0);
-  if (!run.remaining) {
-    if (run.breakClock === 0 && p.hp > 0) {
-      p.hp = 100;
-      syncHud();
-      banner('Wave cleared · Power restored');
-      sound([580, 730]);
-    }
-    run.breakClock += dt;
-    if (run.breakClock >= 3.25 && p.hp > 0) { run.breakClock = 0; nextWave(); }
+  if (run.waveStats.elapsed+1e-8 >= run.waveStats.nextSample) {
+    addSample();
+    run.waveStats.nextSample += SAMPLE_SECONDS;
   }
+  if (!run.remaining && p.hp > 0) {
+    banner('Wave cleared · Review incoming');
+    sound([580, 730]);
+  }
+  liveStats();
 }
 
 function shadow(x, width, color = '#03060890') {
@@ -827,7 +954,7 @@ Promise.all([backdrop, mobsters, walk, ...art, ...Object.values(frames).map(fram
   .then(() => {
     ready = true;
     ui.begin.disabled = false;
-    ui.begin.textContent = 'Read the opening comics';
+    ui.begin.textContent = careerCheckpoint ? 'Continue saved career' : 'Read the opening comics';
   })
   .catch(() => {
     ui.begin.textContent = 'Campaign unavailable';
