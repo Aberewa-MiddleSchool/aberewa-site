@@ -13,14 +13,15 @@ const TerminalWardrobe=(()=>{
   }
   const zingaReady=Promise.all(Object.entries(zingaFrames).map(([name,rects])=>load(name,'enemies/zinga-'+name+'.webp?v=1',rects))).then(()=>true).catch(()=>false);
   let zinga=false,celina=false;
-  const ready=Promise.all([zingaReady,TerminalCelina.ready]).then(([z,c])=>{zinga=z;celina=c;return z||c;});
+  const ready=zingaReady.then(z=>{zinga=z;return z;});
   const unit=n=>Math.max(0,Math.min(1,n));
-  function baseFor(outfit){return (outfit==='forest'||outfit==='rust')?(celina?'celina':'zinga'):(zinga?'zinga':'celina');}
+  function baseFor(outfit){return 'zinga';}
   function pick(run,boss=false,random=Math.random){
-    if(!zinga&&!celina)return null;
+    if(!zinga)return null;
     if(boss)return {base:baseFor('command'),outfit:'command'};
     const looks=['forest','slate','rust','plum','teal'].map(outfit=>({base:baseFor(outfit),outfit}));
     const key=l=>l.base+':'+l.outfit;
+    if(run.wardrobeBag?.some(l=>l.base==='celina'))run.wardrobeBag=[];
     if(!run.wardrobeBag?.length)run.wardrobeBag=looks.slice();
     const available=run.wardrobeBag.filter(l=>key(l)!==run.lastWardrobe),bag=available.length?available:run.wardrobeBag;
     const selected=bag[Math.min(bag.length-1,Math.floor(random()*bag.length))];
@@ -55,7 +56,7 @@ const TerminalWardrobe=(()=>{
   }
   function pose(mob,scale,koDuration){
     const look=mob.wardrobe;if(!look)return null;
-    if(look.base==='celina')return TerminalCelina.pose(mob,scale,koDuration);
+    if(look.base==='celina')return null;
     const isH=false;let sheet=isH?'heather':'movement',frame=0;
     if(mob.hp<=0)frame=mob.fade>koDuration-.15?(isH?2:6):(isH?3:7);
     else if(mob.stun>0)frame=isH?2:6;
