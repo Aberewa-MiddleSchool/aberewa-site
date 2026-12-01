@@ -160,6 +160,57 @@ const mobFrames = [{"ginga":[[3,3,133,125,67.5,123],[233,3,133,131,65.5,129],[46
 const MOB_STUN = .36;
 const MOB_KO = 1.10;
 const MOB_RECOVERY = .30;
+const TerminalMobVariants = (() => {
+  const roles = Object.freeze([
+    Object.freeze({label:'BALANCED',hp:31,damage:11,speed:120,range:95,reach:120,windup:.70,recovery:.30,cooldown:1.35,reward:20}),
+    Object.freeze({label:'FAST',hp:27,damage:9,speed:164,range:90,reach:115,windup:.43,recovery:.24,cooldown:1.02,reward:20}),
+    Object.freeze({label:'STRONG',hp:47,damage:17,speed:100,range:116,reach:145,windup:.62,recovery:.36,cooldown:1.18,reward:35})
+  ]);
+  const outfits = Object.freeze([
+    {kind:0,palette:null},{kind:1,palette:null},{kind:2,palette:null},{kind:3,palette:null},
+    {kind:3,palette:'jade'},{kind:3,palette:'wine'},{kind:3,palette:'violet'},{kind:3,palette:'charcoal'}
+  ]);
+  function pick(run,random=Math.random) {
+    if (!run.mobRoleBag?.length) run.mobRoleBag=[0,1,2];
+    const bag=run.mobRoleBag;
+    const role=roles[bag.splice(Math.floor(random()*bag.length),1)[0]];
+    if (!run.mobOutfitBag?.length) run.mobOutfitBag=outfits.map((_,i)=>i);
+    const choices=run.mobOutfitBag;
+    const eligible=choices.filter(i=>i!==run.lastMobOutfit);
+    const pool=eligible.length?eligible:choices;
+    const outfit=pool[Math.floor(random()*pool.length)];
+    choices.splice(choices.indexOf(outfit),1);
+    run.lastMobOutfit=outfit;
+    return {...outfits[outfit],role};
+  }
+  const frameCache=new Map();
+  function recolor(data,palette) {
+    for(let i=0;i<data.length;i+=4){
+      const r=data[i],g=data[i+1],b=data[i+2];
+      if(data[i+3]<24||b-r<14||b-g<8)continue;
+      if(palette==='jade'){data[i]=r*.70;data[i+1]=b*1.02;data[i+2]=g*.83;}
+      else if(palette==='wine'){data[i]=b*1.12;data[i+1]=g*.67;data[i+2]=r*.92;}
+      else if(palette==='violet'){data[i]=g*.98;data[i+1]=r*.71;data[i+2]=b*1.08;}
+      else if(palette==='charcoal'){const shade=.25*r+.45*g+.30*b;data[i]=shade*.92;data[i+1]=shade;data[i+2]=shade*1.08;}
+    }
+  }
+  function art(source,palette,rect) {
+    if(!palette)return null;
+    const [sx,sy,w,h]=rect;
+    const key=[palette,sx,sy,w,h].join(':');
+    if(frameCache.has(key))return frameCache.get(key);
+    try{
+      const c=document.createElement('canvas');c.width=w;c.height=h;
+      const context=c.getContext('2d',{willReadFrequently:true});
+      context.drawImage(source,sx,sy,w,h,0,0,w,h);
+      const pixels=context.getImageData(0,0,w,h);
+      recolor(pixels.data,palette);
+      context.putImageData(pixels,0,0);frameCache.set(key,c);return c;
+    }catch{frameCache.set(key,null);return null;}
+  }
+  return Object.freeze({roles,outfits,pick,recolor,art});
+})();
+
 const walk = image('walk-grounded.webp');
 const frames = Object.fromEntries([...normal, ...crouch, ...combos.flat(), 'idle', 'hit', 'fall', 'crouch'].map(name => [
   name, { ...aminaFrames[name], image: image('../roda-amina/' + aminaFrames[name].file) }
@@ -573,7 +624,7 @@ function ko(mob) {
   run.cleared++;
   run.remaining--;
   run.spawnClock = Math.max(run.spawnClock, 1.25);
-  run.egp += mob.kind === 3 ? 35 : 20;
+  run.egp += mob.role.reward;
   const roll = Math.random();
   if (roll < .36) {
     const kind = roll < .17 ? 'drink' : roll < .27 ? 'guard' : 'rush';
@@ -585,11 +636,10 @@ function ko(mob) {
 function spawn() {
   const side = run.side;
   run.side *= -1;
-  const kind = (run.lastMobKind === undefined ? Math.floor(Math.random() * 4) : (run.lastMobKind + 1 + Math.floor(Math.random() * 3)) % 4);
-  run.lastMobKind = kind;
-  const hp = kind === 3 ? 47 : 31;
+  const {kind,palette,role} = TerminalMobVariants.pick(run);
+  const hp = role.hp;
   run.enemies.push({
-    x:side === 1 ? W + 70 : -70, face:-side, kind, hp, maxHp:hp, damage:(kind === 3 ? 17 : 11) * 1.0005 ** (run.wave - 1), steps:0,
+    x:side === 1 ? W + 70 : -70, face:-side, kind, palette, role, hp, maxHp:hp, damage:role.damage * 1.0005 ** (run.wave - 1), steps:0,
     windup:0, windupTotal:0, recovery:0, fade:0, stun:0, cooldown:.50, moving:false, attackPose:'kick', attackCount:0
   });
   run.queued--;
@@ -629,10 +679,10 @@ function moveMob(mob, dt, others) {
     mob.windup -= dt;
     if (mob.windup <= 0) {
       mob.windup = 0;
-      mob.recovery = MOB_RECOVERY;
-      mob.cooldown = mob.kind === 3 ? 1.1 : 1.35;
+      mob.recovery = mob.role.recovery;
+      mob.cooldown = mob.role.cooldown;
       const forwardDistance = (p.x - mob.x) * mob.face;
-      if (forwardDistance >= -12 && forwardDistance <= (mob.kind === 3 ? 145 : 115)) hurt(mob);
+      if (forwardDistance >= -12 && forwardDistance <= mob.role.reach) hurt(mob);
       else combatSound(false);
     }
     return;
@@ -640,16 +690,16 @@ function moveMob(mob, dt, others) {
   mob.face = direction;
   mob.cooldown -= dt;
   const blocked = others.some(other => other !== mob && other.hp > 0 && (other.x - mob.x) * direction > 0 && (other.x - mob.x) * direction < 63);
-  const range = mob.kind === 3 ? 116 : 90;
+  const range = mob.role.range;
   if ((distance > range || mob.x < 35 || mob.x > W - 35) && !blocked) {
-    const step = Math.min(Math.max(distance - range, 35 - mob.x, mob.x - W + 35), (109 + mob.kind * 9) * dt);
+    const step = Math.min(Math.max(distance - range, 35 - mob.x, mob.x - W + 35), mob.role.speed * dt);
     mob.x += direction * step;
     mob.steps += step;
     mob.moving = true;
   } else if (distance <= range && mob.cooldown <= 0 &&
              !others.some(other => other !== mob && other.hp > 0 && (other.windup > 0 || other.recovery > 0))) {
     mob.attackPose = (mob.attackCount++ + mob.kind) % 2 === 0 ? 'kick' : 'high';
-    mob.windupTotal = mob.kind === 3 ? .55 : .7;
+    mob.windupTotal = mob.role.windup;
     mob.windup = mob.windupTotal;
   }
 }
@@ -855,7 +905,7 @@ function mobPose(mob, time) {
   } else if (mob.recovery > 0) {
     name = mob.attackPose;
     const length = kit[name].length;
-    index = Math.min(length - 1, 2 + Math.floor(clamp(1 - mob.recovery / MOB_RECOVERY, 0, 1) * (length - 2)));
+    index = Math.min(length - 1, 2 + Math.floor(clamp(1 - mob.recovery / mob.role.recovery, 0, 1) * (length - 2)));
   } else if (mob.moving) {
     name = 'walk';
     index = Math.floor(mob.steps / (110 / kit.walk.length)) % kit.walk.length;
@@ -872,18 +922,25 @@ function drawMob(mob) {
   shadow(mob.x, mob.hp <= 0 ? 64 : 48);
   ctx.translate(mob.x, FLOOR);
   ctx.scale(mob.face * pose.size, pose.size);
-  ctx.drawImage(mobsters, sx, sy, w, h, -pivotX, -pivotY, w, h);
+  const tinted = TerminalMobVariants.art(mobsters,mob.palette,pose.rect);
+  if(tinted) ctx.drawImage(tinted,-pivotX,-pivotY,w,h);
+  else ctx.drawImage(mobsters, sx, sy, w, h, -pivotX, -pivotY, w, h);
   ctx.restore();
   if (mob.hp <= 0) return;
   ctx.fillStyle = '#111c20';
   ctx.fillRect(mob.x - 29, FLOOR - 268, 58, 6);
   ctx.fillStyle = mob.windup > 0 ? '#ff6857' : '#ffd089';
   ctx.fillRect(mob.x - 28, FLOOR - 267, 56 * clamp(mob.hp / mob.maxHp, 0, 1), 4);
+  ctx.font = 'bold 11px system-ui';
+  ctx.textAlign = 'center';
+  ctx.fillStyle = '#111c20';
+  ctx.fillRect(mob.x-37,FLOOR-290,74,16);
+  ctx.fillStyle = mob.role.label==='FAST'?'#9deaff':mob.role.label==='STRONG'?'#ffb175':'#fff2da';
+  ctx.fillText(mob.role.label,mob.x,FLOOR-278);
   if (mob.windup > 0) {
     ctx.fillStyle = '#ff8b76';
     ctx.font = 'bold 26px system-ui';
-    ctx.textAlign = 'center';
-    ctx.fillText('!', mob.x, FLOOR - 277);
+    ctx.fillText('!', mob.x, FLOOR - 300);
   }
 }
 
