@@ -1,10 +1,11 @@
 'use strict';
 
 const TerminalAminaPink = (() => {
+  const root=new URL('./',document.currentScript.src);
   const movement = new Image();
-  movement.src = 'amina-pink/movement.webp';
+  movement.src = new URL('amina-pink/movement.webp',root).href;
   const combat = new Image();
-  combat.src = 'amina-pink/combat.webp';
+  combat.src = new URL('amina-pink/combat.webp',root).href;
   const width=480, height=368, pivotX=186, pivotY=350;
   const rect = i => [i%4*width,Math.floor(i/4)*height,width,height,pivotX,pivotY];
   const cells = (source,indices) => ({image:source,rects:indices.map(rect)});
