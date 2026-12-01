@@ -735,10 +735,10 @@ function nextWave() {
   // Reserve the last queue slot for a solo boss encounter before wave review.
   run.queued = 4 + Math.min(4, Math.floor((run.wave - 1) / 2));
   run.remaining = run.queued;
-  // Keep a clone in every wave and reserve one slot for a visiting capoeirista.
+  // Keep a clone in every wave and reserve one slot for a hired capoeirista.
   const regularOpponents=run.queued-1;
-  run.waveStats.guestSlot=TerminalRodaGuests.available?Math.floor(Math.random()*regularOpponents)+1:0;
-  run.waveStats.swordRemaining=Math.min(Math.ceil(regularOpponents*2/3),regularOpponents-1-Number(run.waveStats.guestSlot>0));
+  run.waveStats.capoeiristaSlot=TerminalCapoeiristas.available?Math.floor(Math.random()*regularOpponents)+1:0;
+  run.waveStats.swordRemaining=Math.min(Math.ceil(regularOpponents*2/3),regularOpponents-1-Number(run.waveStats.capoeiristaSlot>0));
   run.spawnClock = 1.25;
   banner('Wave ' + run.wave);
   syncHud();liveStats();
@@ -988,20 +988,20 @@ function spawn() {
   run.side *= -1;
   const boss=run.queued===1;
   const bossName=boss?(run.wave%2===0?'Bento':'Nestor'):null;
-  const guest=!boss&&run.queued-1===run.waveStats.guestSlot?TerminalRodaGuests.pick(run,Math.random):null;
-  const swordSlots=run.queued-1-Number(run.waveStats.guestSlot>0&&run.waveStats.guestSlot<=run.queued-1);
-  const sword=!boss&&!guest&&randomSword(swordReady,swordSlots,run.waveStats.swordRemaining);
+  const capoeirista=!boss&&run.queued-1===run.waveStats.capoeiristaSlot?TerminalCapoeiristas.pick(run,Math.random):null;
+  const swordSlots=run.queued-1-Number(run.waveStats.capoeiristaSlot>0&&run.waveStats.capoeiristaSlot<=run.queued-1);
+  const sword=!boss&&!capoeirista&&randomSword(swordReady,swordSlots,run.waveStats.swordRemaining);
   if(sword)run.waveStats.swordRemaining--;
   const baseRole=boss?bossRole(waveDifficulty()):sword?swordRole():TerminalMobVariants.pick(run);
-  const wardrobe=sword||boss||guest?null:TerminalWardrobe.pick(run,false);
-  if(!sword&&!boss&&!guest&&!wardrobe)throw Error('No valid replacement enemy atlas');
+  const wardrobe=sword||boss||capoeirista?null:TerminalWardrobe.pick(run,false);
+  if(!sword&&!boss&&!capoeirista&&!wardrobe)throw Error('No valid replacement enemy atlas');
   const role=difficultyRole(baseRole,waveDifficulty());
-  if(guest)role.reach=guest==='Jurema'?148:140;
+  if(capoeirista)role.reach=152;
   if(wardrobe){role.reach=Math.max(role.reach,wardrobe.base==='celina'?175:170);}
   const hp = role.hp;
   const speedReward=role.label==='FAST' && (++run.waveStats.fastCount%2===1);
   run.enemies.push({
-    x:side === 1 ? W + 70 : -70, face:-side, kind:wardrobe?.base==='celina'?0:1, wardrobe, role, boss, bossName, sword, guest, speedReward, hp, maxHp:hp, damage:role.damage * 1.0005 ** (run.wave - 1), steps:0,
+    x:side === 1 ? W + 70 : -70, face:-side, kind:wardrobe?.base==='celina'?0:1, wardrobe, role, boss, bossName, sword, capoeirista, speedReward, hp, maxHp:hp, damage:role.damage * 1.0005 ** (run.wave - 1), steps:0,
     windup:0, windupTotal:0, recovery:0, fade:0, stun:0, cooldown:.50, moving:false, attackPose:'kick', attackCount:0,
     guardTime:0,guardCooldown:0,counterWindow:0,countering:false,guardAttack:null,guardIndex:-1,whiffAttack:null,whiffIndex:-1
   });
@@ -1373,7 +1373,7 @@ function drawPlayer(p) {
 function mobPose(mob,time) {
   if(mob.boss)return nestorPose(mob,time);
   if(mob.sword&&swordReady)return swordPose(mob,time);
-  if(mob.guest)return TerminalRodaGuests.pose(mob,time,MOB_KO);
+  if(mob.capoeirista)return TerminalCapoeiristas.pose(mob,SCALE,MOB_KO);
   return mob.wardrobe?TerminalWardrobe.pose(mob,SCALE,MOB_KO):null;
 }
 
@@ -1401,7 +1401,7 @@ function drawMob(mob) {
   ctx.font = 'bold 11px system-ui';
   ctx.textAlign = 'center';
   ctx.fillStyle = '#111c20';
-  const label=mob.boss?mob.bossName.toUpperCase():mob.sword?mob.role.label:mob.guest?mob.guest.toUpperCase()+(mob.speedReward?' · FAST +':''):'CLONE · '+mob.role.label+(mob.speedReward?' +':'');
+  const label=mob.boss?mob.bossName.toUpperCase():mob.sword?mob.role.label:mob.capoeirista?mob.capoeirista.toUpperCase()+(mob.speedReward?' · FAST +':''):'CLONE · '+mob.role.label+(mob.speedReward?' +':'');
   const labelWidth=Math.max(74,ctx.measureText(label).width+12);
   ctx.fillRect(mob.x-labelWidth/2,FLOOR-290,labelWidth,16);
   ctx.fillStyle = mob.boss?'#ff8fc8':mob.role.label==='FAST'?'#9deaff':mob.role.label==='STRONG'?'#ffb175':'#fff2da';
@@ -1487,7 +1487,7 @@ function frame(now) {
 }
 requestAnimationFrame(frame);
 
-Promise.all([... [backdrop,walk,...Object.values(nestorArt),...Object.values(frames).map(frame=>frame.image)].map(asset=>asset.decode()),TerminalWardrobe.ready.then(ok=>{if(!ok)throw Error('Replacement enemy art unavailable');}),swordAssetsReady,TerminalRodaGuests.ready])
+Promise.all([... [backdrop,walk,...Object.values(nestorArt),...Object.values(frames).map(frame=>frame.image)].map(asset=>asset.decode()),TerminalWardrobe.ready.then(ok=>{if(!ok)throw Error('Replacement enemy art unavailable');}),swordAssetsReady,TerminalCapoeiristas.ready])
   .then(() => {
     ready = true;
     ui.begin.disabled = false;
