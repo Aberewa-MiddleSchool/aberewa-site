@@ -50,31 +50,10 @@ let ready = false;
 let run;
 let best = 0;
 const CAREER_KEY = 'amina-terminal3-career-v1';
-const STYLE_KEY='amina-terminal3-style-v1';
-const styleLabels={classic:'Classic',pink:'Pink & Black'};
-let preferredStyle='classic';
-try{if(localStorage.getItem(STYLE_KEY)==='pink')preferredStyle='pink';}catch{}
-const selectedStyle=()=>TerminalAminaPink.available?preferredStyle:'classic';
-function syncStyleControls(){
-  for(const button of document.querySelectorAll('[data-fighting-style]')){
-    const pink=button.dataset.fightingStyle==='pink';
-    button.disabled=pink&&!TerminalAminaPink.available;
-    button.setAttribute('aria-pressed',String(button.dataset.fightingStyle===selectedStyle()));
-  }
-  const active=run?.waveStats&&!run.waveStats.recorded?run.style:null;
-  for(const hint of document.querySelectorAll('[data-style-status]')){
-    hint.textContent=active&&active!==selectedStyle()?'Current wave: '+styleLabels[active]+' · Next wave: '+styleLabels[selectedStyle()]:'';
-    hint.hidden=!hint.textContent;
-  }
-}
-function chooseStyle(style){
-  if((state!=='title'&&state!=='paused')||!Object.hasOwn(styleLabels,style))return;
-  if(style==='pink'&&!TerminalAminaPink.available)return;
-  preferredStyle=style;
-  try{localStorage.setItem(STYLE_KEY,style);}catch{}
-  syncStyleControls();
-}
-function attackFrame(name){return TerminalAminaPink.frames[name]||frames[name];}
+const selectedStyle=()=> 'classic';
+function syncStyleControls(){}
+function chooseStyle(){}
+function attackFrame(name){return frames[name];}
 function attackDuration(name,player){
   return (attackFrame(name).duration||durations[name]||.33)*(player.rush>0?.78:1);
 }
@@ -790,7 +769,7 @@ for(const btn of document.querySelectorAll('[data-difficulty]'))btn.onclick=()=>
 for(const btn of document.querySelectorAll('[data-fighting-style]'))btn.onclick=()=>chooseStyle(btn.dataset.fightingStyle);
 syncDifficultyControls();
 syncStyleControls();
-TerminalAminaPink.ready.then(syncStyleControls);
+syncStyleControls();
 field.tabIndex = -1;
 byId('touch-toggle').onclick=()=>{touchPreference=touchEnabled()?'off':'on';try{localStorage.setItem('amina-terminal3-touch-v1',touchPreference);}catch{}syncTouchControls();};
 if(touchMedia.addEventListener)touchMedia.addEventListener('change',syncTouchControls);else touchMedia.addListener?.(syncTouchControls);
@@ -876,7 +855,7 @@ function isHeld(action) {
 
 function beginAttack(action, direction, player) {
   const flaming = action === 'flame';
-  const pink=run.style==='pink'?TerminalAminaPink:null;
+  const pink=null;
   let chain, basicPair=false;
   if (flaming) {
     if (player.flame > 0) return;
@@ -1269,7 +1248,7 @@ function cachePlayerCrop(key,source,rect){
   playerFrameCache.set(key,frame);return frame;
 }
 function croppedPlayerFrame(name,index,style='classic'){
-  const entry=style==='pink'?TerminalAminaPink.frames[name]:frames[name];if(!entry?.rects?.length)return null;
+  const entry=frames[name];if(!entry?.rects?.length)return null;
   const i=clamp(Number.isFinite(index)?Math.floor(index):0,0,entry.rects.length-1);
   return cachePlayerCrop((style==='pink'?'pink:':'')+name+':'+i,entry.image,entry.rects[i]);
 }
