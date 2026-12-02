@@ -40,9 +40,14 @@
 }
 
 @media (orientation: landscape) and (max-height: 520px) and (any-pointer: coarse) {
+  #roda-touch-menu { flex-direction: row; width: auto; }
   #cabinet:has(#roda-touch:not([hidden])) .screen {
     width: min(100%, calc((100dvh - 112px) * 1.94));
     aspect-ratio: 1280 / 660;
     margin-inline: auto;
   }
+}
+
+@media (orientation: landscape) and (max-width: 505px) and (any-pointer: coarse) {
+  #cabinet:has(#roda-touch:not([hidden])) .screen { width: min(100%, calc((100dvh - 160px) * 1.94)); }
 }
