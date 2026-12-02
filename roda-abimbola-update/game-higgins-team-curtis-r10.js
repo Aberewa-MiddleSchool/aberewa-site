@@ -298,8 +298,8 @@ function moveFor(p,n){
 }
 function crouchingMove(base,n){const key=n===1||n===4?'rasteira':n===3||n===5?'costas':'chapa';const tech=techniqueBook[key];const phases=[{...base.phases[0],...tech,visual:n===3||n===5?'lowback':'lowpush',level:'low',travel:0,frames:base.active,range:base.range*.9,damage:base.damage,knockdown:n>=2,push:3}];return {...base,...phases[0],phases,name:['Chapa baixa','Rasteira curta','Chapa baixa forte','Meia-lua baixa','Varredura','Contra-ataque baixo'][n],signature:n>=4?'BAIXA · '+base.signature:null,active:phases[0].frames,start:Math.max(4,base.start-1),crouching:true};}
 const ROUND_SECONDS=99;
-let campaignTwo=false;
-const playModes=['solo','cinza','training','watcharcade','coxa','track'];
+let campaignTwo=true;
+const playModes=['cinza','watcharcade','training','coxa','track'];
 let roundLimit=5,suddenDeath=false,introDuration=0;
 function winsNeeded(){if(mode==='track')return 4;return roundLimit===1?1:3}
 function formatLabel(){if(mode==='track')return 'BEST OF SEVEN';return roundLimit===1?'ONE ROUND':'BEST OF FIVE'}
@@ -406,8 +406,9 @@ function startTrackBout(){
  chosen=[1,trackOpponent()[0]];wins=[0,0];round=1;startRound();
 }
 function setMode(m){
+ if(m==='solo')m='cinza';
  if(!playModes.includes(m))return;
- campaignTwo=m==='cinza';arcadeAutoplay=m==='watcharcade';mode=campaignTwo?'solo':m;menuMode=playModes.indexOf(m);setRounds();cinzaRewards.paint();
+ campaignTwo=m==='cinza'||m==='watcharcade';arcadeAutoplay=m==='watcharcade';mode=campaignTwo?'solo':m;menuMode=playModes.indexOf(m);setRounds();cinzaRewards.paint();
  $('#choose').textContent=m==='track'?'START JUREMA’S CHALLENGE':m==='coxa'?'START COXA MODE':'CHOOSE YOUR FIGHTER';
  $$('[data-mode]').forEach(b=>b.classList.toggle('selected',b.dataset.mode===m));
 }
@@ -427,7 +428,7 @@ function choose(){stopResultSound();if(!loaded){$('#padhelp').textContent='Loadi
    :'Loading Higgins alumni artwork… Select Start again when ready.';
   return;
  }
- trackIndex=0;trackWins=0;startTrackBout();return}if(mode==='coxa'){beginCoxaRun();return}if(mode==='watcharcade'){mode='solo';arcadeAutoplay=true;}scene='select';pickStage=0;pick=mode==='training'?CONSTANCA_ID:selectionRoster().includes(chosen[0])?chosen[0]:selectionRoster()[0];show('select');updatePick()}
+ trackIndex=0;trackWins=0;startTrackBout();return}if(mode==='coxa'){beginCoxaRun();return}scene='select';pickStage=0;pick=mode==='training'?CONSTANCA_ID:selectionRoster().includes(chosen[0])?chosen[0]:selectionRoster()[0];show('select');updatePick()}
 $('#choose').onclick=choose;$('#backmenu').onclick=()=>{if(cancelPauseSelection())return;if(mode===cinzaRewards.versus)setMode('cinza');scene='menu';show('menu')};$('#confirm').onclick=confirmPick;
 let heatherWhiteSelected=false;
 const luaIaraAltSelected=new Set();
@@ -461,9 +462,9 @@ function updatePick(){
   if(preview)facePortrait(preview,pick);
  }
  document.getElementById('roda-player-name-wrap').style.display=mode==='solo'&&!arcadeAutoplay?'flex':'none';
- $('#arenachoice').textContent=mode==='solo'?(campaignTwo?'A ÚLTIMA VOLTA · ':'ARCADE · ')+(campaignTwo?cinza.route(pick,false):buildCelinaArcadeOrder(pick,false)).length+' BOUTS · OPPONENT HOME ARENAS':'STAGE '+(stageChoice+1)+'/'+stageNames.length+' · '+stageNames[stageChoice]+' · LT / RT TO CHANGE';
+ $('#arenachoice').textContent=mode==='solo'?(campaignTwo?'A ÚLTIMA VOLTA · ':'STORY MODE · ')+(campaignTwo?cinza.route(pick,false):buildCelinaArcadeOrder(pick,false)).length+' BOUTS · OPPONENT HOME ARENAS':'STAGE '+(stageChoice+1)+'/'+stageNames.length+' · '+stageNames[stageChoice]+' · LT / RT TO CHANGE';
  $('#nextarena').hidden=mode==='solo';
- $('#picklabel').textContent=mode===cinzaRewards.versus?'PLAYER '+(pickStage+1)+' · CHOOSE YOUR FIGHTER':arcadeAutoplay?'WATCH ARCADE · SELECT A FIGHTER':'SELECT YOUR FIGHTER';
+ $('#picklabel').textContent=mode===cinzaRewards.versus?'PLAYER '+(pickStage+1)+' · CHOOSE YOUR FIGHTER':arcadeAutoplay?'WATCH STORY · SELECT A FIGHTER':'SELECT YOUR FIGHTER';
  $('#fightername').textContent=roster[pick][0].toUpperCase();$('#fighterstyle').textContent=pinkAmina?.matches(pick)?'CAPOEIRA INTERNATIONAL · NO POWER MOVES · '+characterRank(pick):pick===AMINA_ID?'CAPOEIRA INTERNATIONAL · '+characterRank(pick):pick===CURTIS_ID?fighterTraits[CURTIS_ID].style.toUpperCase()+' · 3 HITS · NO POWER'+' · '+characterRank(pick):pick===IDRIS_ID?'CAPOEIRA ANGOLA · RT POWER COMBO · '+characterRank(pick):characterRank(pick);
  if(pauseSelection){
   $('#picklabel').textContent=mode===cinzaRewards.versus?'PLAYER '+(pickStage+1)+' · CHANGE FIGHTER':'CHANGE FIGHTER · RESTART CURRENT BOUT';
@@ -487,7 +488,7 @@ function confirmPick(){
   if(luaIaraStory.isMatch())luaIaraStory.open(false);
   return;
  }
- if(mode==='solo'&&!arcadeAutoplay&&!arcadeNameInput().value.trim()){$('#picklabel').textContent='ENTER YOUR NAME TO START ARCADE';arcadeNameInput().focus();return;}
+ if(mode==='solo'&&!campaignTwo&&!arcadeAutoplay&&!arcadeNameInput().value.trim()){$('#picklabel').textContent='ENTER YOUR NAME TO START STORY';arcadeNameInput().focus();return;}
  if(mode==='training')trainingBout=0;
  chosen[0]=pick;pickStage=0;
  if(mode==='solo')makeArcade();else chosen[1]=pick===ABIMBOLA_ID?7:nextFighter(chosen[0],5);
@@ -505,7 +506,7 @@ function playerStartsRight(){
 function startRound(newBout=round===1){
  setRounds();firstHitClaimed=false;roundRewarded=false;roundIntro=true;stopResultSound();musicCommand('setVolume',[35]);
  if(typeof localMusic!=='undefined'&&localMusic)localMusic.volume=.32;
- $('#restart').textContent=mode==='coxa'?'RESTART COXA MODE':mode==='solo'?'RESTART ARCADE RUN':'RESTART MATCH';$('#resume').classList.remove('hidden');
+ $('#restart').textContent=mode==='coxa'?'RESTART COXA MODE':mode==='solo'?'RESTART STORY':'RESTART MATCH';$('#resume').classList.remove('hidden');
  activeStage=mode==='track'?homeStageFor(1):mode==='coxa'?(coxaRun?.arena??DEFAULT_STAGE):mode==='solo'?(arcadeStages[arcadeIndex]??DEFAULT_STAGE):stageChoice;
  if(activeStage<0||activeStage>=stageNames.length||!arenaAvailable(activeStage))activeStage=DEFAULT_STAGE;
  setStageMusic(activeStage);const startsRight=playerStartsRight();players=[fighter(chosen[0],startsRight?890:390,startsRight?-1:1),fighter(chosen[1],startsRight?390:890,startsRight?1:-1)];
@@ -522,7 +523,7 @@ function startRound(newBout=round===1){
  scene='fight';show(null);announcement=mode==='training'?'TRAINING ROOM':round===1?'ENTER THE RODA':roundLabel();
  if(newBout&&mode!=='training')rodaAnnouncer.mark(fightName(players[0]),fightName(players[1]));
  introDuration=mode==='training'?60:round===1?270:120;announceTime=introDuration;
- $('#sessionlabel').textContent=(mode==='track'?trackLabel()+' · '+trackOpponent()[2]:mode===cinzaRewards.versus?'CAMPAIGN TWO · LOCAL VERSUS · BOUT '+(cinzaRewards.bout+1):mode==='coxa'?'COXA MODE · STAGE '+coxaRun.stage+'/20 · '+difficulty.toUpperCase():mode==='training'?'TRAINING':(arcadeAutoplay?'WATCH ARCADE ':'ARCADE ')+(arcadeIndex+1)+'/'+arcadeOrder.length+' · '+difficulty.toUpperCase())+' · '+stageNames[activeStage];
+ $('#sessionlabel').textContent=(mode==='track'?trackLabel()+' · '+trackOpponent()[2]:mode===cinzaRewards.versus?'CAMPAIGN TWO · LOCAL VERSUS · BOUT '+(cinzaRewards.bout+1):mode==='coxa'?'COXA MODE · STAGE '+coxaRun.stage+'/20 · '+difficulty.toUpperCase():mode==='training'?'TRAINING':(arcadeAutoplay?'WATCH STORY ':'STORY MODE ')+(arcadeIndex+1)+'/'+arcadeOrder.length+' · '+difficulty.toUpperCase())+' · '+stageNames[activeStage];
  if(newBout&&mode===cinzaRewards.versus){
   if(luaIaraStory.isMatch())luaIaraStory.open(false);
   else if(chosen.includes(IDRIS_ID))idris.comic(false);
@@ -1384,9 +1385,9 @@ function showResults(){recordNamedBout();renderNamedRecords();scene='result';res
  if(mode!=='solo'||arcadeAutoplay)$('#roda-bout-record').textContent='';
  if(campaignTwo&&mode==='solo'&&cinzaRewards.justEarned)$('#roda-bout-record').textContent+=' · UNLOCKED: COMEDY CLUB + CAMPAIGN TWO LOCAL VERSUS';
  if(mode==='coxa')recordCoxaBout();
- $('#resume').classList.remove('hidden');$('#restart').textContent=mode==='coxa'?'RESTART COXA MODE':mode==='solo'?'RESTART ARCADE RUN':'RESTART MATCH';stopResultSound();resultSound=playSample(mode==='solo'&&wi===1?'defeat':'victory',.65);musicCommand('setVolume',[12]);if(localMusic)localMusic.volume=.15}
+ $('#resume').classList.remove('hidden');$('#restart').textContent=mode==='coxa'?'RESTART COXA MODE':mode==='solo'?'RESTART STORY':'RESTART MATCH';stopResultSound();resultSound=playSample(mode==='solo'&&wi===1?'defeat':'victory',.65);musicCommand('setVolume',[12]);if(localMusic)localMusic.volume=.15}
 function restartWatchArcade(){
- mode='solo';arcadeAutoplay=true;menuMode=playModes.indexOf('watcharcade');
+ mode='solo';campaignTwo=true;arcadeAutoplay=true;menuMode=playModes.indexOf('watcharcade');
  makeArcade();wins=[0,0];round=1;setRounds();startRound();openStory();
 }
 function autoContinue(){
@@ -1541,7 +1542,7 @@ trackButton.onclick=()=>setMode('track');document.querySelector('.mode-buttons')
 const trackFinish=document.createElement('div');trackFinish.id='track-complete';trackFinish.className='overlay hidden';
 trackFinish.innerHTML='<div class="menupanel"><h2>Higgins Track Challenge complete</h2><p id="track-summary"></p><button id="track-done">RETURN TO MAIN MENU</button></div>';
 document.querySelector('.screen').append(trackFinish);$('#track-done').onclick=()=>returnToMenu();
-if(!document.querySelector('[data-mode="watcharcade"]')){const b=document.createElement('button');b.dataset.mode='watcharcade';b.innerHTML='<b>WATCH ARCADE</b><span>CPU PLAYS THE STORY LADDER</span>';b.onclick=()=>setMode('watcharcade');document.querySelector('.mode-buttons').append(b);}
+if(!document.querySelector('[data-mode="watcharcade"]')){const b=document.createElement('button');b.dataset.mode='watcharcade';b.innerHTML='<b>WATCH STORY</b><span>CPU PLAYS A ÚLTIMA VOLTA · DONA CINZA</span>';b.onclick=()=>setMode('watcharcade');document.querySelector('.mode-buttons').append(b);}
 installCoxaUI();
 function returnToMenu(){
  setMode('solo');stopResultSound();scene='menu';players=[];freeze=0;endWait=0;storyEnding=false;activeStage=DEFAULT_STAGE;show('menu');setStageMusic(-1);}
