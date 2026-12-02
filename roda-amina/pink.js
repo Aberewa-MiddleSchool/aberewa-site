@@ -4,45 +4,76 @@ window.RODAPinkAmina = (() => {
   const id=8;
   const title='Amina Djinn · Pink & Black';
   const root=new URL('./',document.currentScript.src);
-  const defense=new Image();
-  defense.src=new URL('pink-defense.webp',root).href;
-  const portrait=new Image();
-  portrait.src=new URL('pink-portrait.jpg',root).href;
-  const ready=Promise.all([TerminalAminaPink.ready,defense.decode(),portrait.decode()])
-    .then(([loaded])=>loaded&&defense.naturalWidth===1920&&defense.naturalHeight===1104)
+  const width=480,height=384;
+  function image(file){
+    const asset=new Image();
+    asset.src=new URL(file,root).href;
+    return asset;
+  }
+  const acrobatics=image('pink-acrobatics.webp');
+  const techniques=image('pink-techniques.webp');
+  const portrait=image('pink-portrait.jpg');
+  const ready=Promise.all([TerminalAminaPink.ready,acrobatics.decode(),techniques.decode(),portrait.decode()])
+    .then(([loaded])=>loaded&&acrobatics.naturalWidth===4*width&&acrobatics.naturalHeight===5*height&&
+      techniques.naturalWidth===4*width&&techniques.naturalHeight===3*height)
     .catch(()=>false);
+  const cell=i=>[i%4*width,Math.floor(i/4)*height,width,height,196,358];
+  const technique=(row,duration,reach)=>({
+    image:techniques,rects:[0,1,2,3].map(i=>cell(row*4+i)),contact:2,duration,reach
+  });
+  const frames={
+    ...TerminalAminaPink.frames,
+    compasso:technique(0,.37,228),
+    chapa:technique(1,.32,212),
+    frente:technique(2,.34,207)
+  };
   const buttons=['A','B','X','Y','LB','RB'];
   const steps={
-    'pink-hop':{name:'Hop kick',level:'mid',rank:1,damage:7},
-    'pink-high-hop':{name:'High hop kick',level:'high',rank:2,damage:8},
-    'pink-martelo':{name:'Martelo',level:'high',rank:2,damage:8},
-    'pink-rasteira':{name:'Rasteira',level:'low',rank:1,damage:6,key:'rasteira'},
-    'pink-bencao':{name:'Bênção',level:'mid',rank:1,damage:7}
+    compasso:{name:'Meia-lua de compasso',level:'mid',rank:2,damage:6},
+    chapa:{name:'Chapa baixa',level:'low',rank:1,damage:5},
+    frente:{name:'Meia-lua de frente',level:'high',rank:2,damage:6},
+    'pink-martelo':{name:'Martelo',level:'high',rank:2,damage:6},
+    'pink-rasteira':{name:'Rasteira',level:'low',rank:1,damage:5,key:'rasteira'},
+    'pink-bencao':{name:'Bênção',level:'mid',rank:1,damage:5}
   };
-  const standing=TerminalAminaPink.standing.concat(TerminalAminaPink.shoulders).map(build);
-  const low=TerminalAminaPink.crouching.map(build);
+  const standing=[
+    ['frente','chapa','compasso'],
+    ['chapa','pink-bencao','pink-martelo'],
+    ['compasso','frente','pink-rasteira'],
+    ['pink-martelo','pink-rasteira','compasso'],
+    ['pink-bencao','compasso','chapa'],
+    ['pink-rasteira','pink-martelo','frente']
+  ].map(build);
+  const low=[
+    ['chapa','compasso','pink-rasteira'],
+    ['pink-rasteira','chapa','pink-bencao'],
+    ['compasso','chapa','frente'],
+    ['chapa','pink-martelo','pink-rasteira'],
+    ['pink-rasteira','pink-bencao','compasso'],
+    ['chapa','frente','compasso']
+  ].map(build);
   let installed=false;
   let alumniMoves;
 
   function build(clips,slot){
     const phases=clips.map((clip,index)=>{
-      const art=TerminalAminaPink.frames[clip];
+      const art=frames[clip];
       return {
-        key:clip,clip,...steps[clip],frames:Math.round(art.duration*45),range:art.reach*.89,
+        key:clip,clip,...steps[clip],frames:Math.round(art.duration*45),range:art.reach*.92,
         travel:0,push:index===clips.length-1?3:0,knockdown:false
       };
     });
     return {
       ...phases[0],phases,button:buttons[slot],name:phases.map(step=>step.name).join(' → '),
-      start:6,active:phases.reduce((sum,step)=>sum+step.frames,0),end:10,cost:0,power:false
+      start:5,active:phases.reduce((sum,step)=>sum+step.frames,0),end:10,cost:0,power:false
     };
   }
 
   function install(){
     profiles[id]={...profiles[AMINA_ID],name:title,home:'Cairo, Egypt',
-      personality:'Amina’s pink-and-black fighting style pairs compact hop kicks with low sweeps.',pitch:162};
+      personality:'Amina’s pink-and-black style uses low sweeps, crescent kicks and a tucked somersault.',pitch:162};
     fighterTraits[id]={...fighterTraits[id],style:'Capoeira International'};
-    fighterPlans[id]='A / LB: Martelo → Rasteira · B / Y: hop kicks · six combinations · no power moves';
+    fighterPlans[id]='Six three-kick chains · LT roll · Up tuck flip · no power moves';
     alumniMoves=characterMoves[id];
     characterMoves[id]=standing;
     roster[id]=[title,'Capoeira International · Cairo'];
@@ -56,34 +87,77 @@ window.RODAPinkAmina = (() => {
   const frameIndex=(phase,art)=>Math.min(art.rects.length-1,Math.floor(Math.max(0,phase.phaseFrame)/phase.frames*art.rects.length));
 
   function strike(p,opponent,phase){
-    const art=TerminalAminaPink.frames[phase.clip];
+    const art=frames[phase.clip];
     const distance=(opponent.x-p.x)*p.dir;
     return distance>=0&&distance<=phase.range&&frameIndex(phase,art)===art.contact;
   }
 
+  const rollLength=26;
+  function roll(p,input,dt){
+    const axis=input?.x||0;
+    const direction=Math.abs(axis)>.48?Math.sign(axis):0;
+    const newTap=direction&&direction!==p.pinkTapHeld;
+    p.pinkTapHeld=direction;
+    p.pinkTapLeft=Math.max(0,(p.pinkTapLeft||0)-dt);
+    if(p.hp<=0||p.down>0||p.stun>0){
+      p.rollTime=0;p.pinkTapLeft=0;
+      return false;
+    }
+    if(!(p.rollTime>0)){
+      const grounded=p.attack===null&&!inJump(p)&&!(input?.y<-.55);
+      if(!grounded){p.pinkTapLeft=0;return false;}
+      const doubleTap=newTap&&p.pinkTapLeft>0&&direction===p.pinkTapDirection&&!(input?.y>.55);
+      if(!input?.edge?.[6]&&!doubleTap){
+        if(newTap&&!(input?.y>.55)){p.pinkTapLeft=22;p.pinkTapDirection=direction;}
+        return false;
+      }
+      p.rollTime=rollLength;p.rollDirection=direction||p.dir;p.pinkRollFacing=p.dir;
+      p.pinkTapLeft=0;p.buffer=null;p.jumpBuffer=0;
+      p.travelDirection=0;p.travelDistance=0;
+    }
+    const step=Math.min(dt,p.rollTime);
+    p.x=clamp(p.x+p.rollDirection*4.7*step,100,1180);
+    p.vx=0;p.block=false;p.crouch=true;
+    p.jumpHeld=input?.y<-.6;
+    p.moveText=p.rollDirection===p.pinkRollFacing?'FORWARD ROLL':'BACKWARD ROLL';
+    p.rollTime-=step;
+    return true;
+  }
+
+  function flipCell(p){
+    if(p.takeoff>0)return 0;
+    if(p.landing>0)return 10;
+    // The shared jump starts at 14.8 and lands around -18 vertical speed.
+    const progress=p.vy>=0?.5*(1-p.vy/14.8):.5-p.vy/36;
+    return 1+clamp(Math.floor(progress*9),0,8);
+  }
+
   function draw(p){
-    const frames=TerminalAminaPink.frames;
-    let art=frames.idle,index=0,lift=0,defenseFrame=null;
+    let art=frames.idle,index=0,motionCell=null,facing=p.dir;
     if(p.hp<=0||p.down>0){
-      art=frames.fall;
-      index=p.hp>0&&p.down<13?1:Math.min(3,Math.floor(Math.max(0,tick-p.hitAt)/4));
+      if(p.hp>0&&p.down<7)motionCell=p.down<4?19:16;
+      else{
+        art=frames.fall;
+        index=p.hp>0&&p.down<13?1:Math.min(3,Math.floor(Math.max(0,tick-p.hitAt)/4));
+      }
     }else if(p.stun>0&&!p.guardStun){
       art=frames.hit;
     }else if(p.rollTime>0){
-      const progress=Math.min(3,Math.floor((24-p.rollTime)/6));
-      defenseFrame=p.rollDirection===p.dir?8+progress:11-progress;
+      facing=p.pinkRollFacing??p.dir;
+      const elapsed=rollLength-p.rollTime;
+      const progress=clamp(Math.floor(elapsed*6/rollLength),0,5);
+      motionCell=p.rollDirection===facing?11+progress:16-progress;
     }else if(p.takeoff>0||p.y>0||p.vy||p.landing>0){
-      defenseFrame=p.takeoff>0?3:p.landing>0?7:p.vy>5?4:p.vy>-4?5:6;
+      facing=p.pinkFlipFacing??p.dir;
+      motionCell=flipCell(p);
     }else if(p.block){
-      defenseFrame=p.crouch?2:1;
+      motionCell=p.crouch?18:17;
     }else if(p.attack!==null){
       const attack=move(p.attack,p.attackCrouched);
       if(p.at>=attack.start&&p.at<attack.start+attack.active){
         const phase=attackPhase(attack,p.at);
         art=frames[phase.clip];
         index=frameIndex(phase,art);
-        lift=art.lift?.[index]||0;
-        if(art.lift&&index===art.rects.length-1){art=frames.land;index=0;}
       }else if(p.attackCrouched){art=frames.crouch;}
     }else if(p.crouch){
       art=frames.crouch;
@@ -93,16 +167,15 @@ window.RODAPinkAmina = (() => {
       if(p.travelDirection!==p.dir)index=art.rects.length-1-index;
     }
 
-    const [x,y,w,h,px,py]=defenseFrame===null?art.rects[index]:
-      [defenseFrame%4*480,Math.floor(defenseFrame/4)*368,480,368,186,350];
+    const [x,y,w,h,px,py]=motionCell===null?art.rects[index]:cell(motionCell);
     ctx.save();
     ctx.fillStyle='#1d101580';
     ctx.beginPath();
-    ctx.ellipse(p.x,592,Math.max(25,64-.2*(p.y+lift)),9,0,0,Math.PI*2);
+    ctx.ellipse(p.x,592,Math.max(25,64-.2*p.y),9,0,0,Math.PI*2);
     ctx.fill();
-    ctx.translate(p.x,590-p.y-lift);
-    ctx.scale(p.dir,1);
-    ctx.drawImage(defenseFrame===null?art.image:defense,x,y,w,h,-px,-py,w,h);
+    ctx.translate(p.x,590-p.y);
+    ctx.scale(facing,1);
+    ctx.drawImage(motionCell===null?art.image:acrobatics,x,y,w,h,-px,-py,w,h);
     ctx.restore();
   }
 
@@ -112,5 +185,5 @@ window.RODAPinkAmina = (() => {
     g.drawImage(portrait,44,18,172,115,0,0,canvas.width,canvas.height);
   }
 
-  return Object.freeze({ready,install,matches,plays,move,alumniMove:slot=>alumniMoves[slot],strike,draw,face});
+  return Object.freeze({ready,install,matches,plays,move,alumniMove:slot=>alumniMoves[slot],strike,roll,draw,face});
 })();
