@@ -66,6 +66,7 @@ if (typeof ResizeObserver === 'function') {
 }
 const roster=[['Dandara','The rhythm keeper'],['Jurema','Braided thunder'],['Celina','Forty years of Capoeira Angola'],['Zinga','The fearless flame'],['Lua','Moonlit malícia'],['Iara','The flowing tide'],['Nala','Quiet lightning'],['Meilin','The gilded low guard'],['Jaci','Blue horizon'],['Sol','The golden hour'],['Ayana','The white braid'],['Bento','The steady mountain'],,['Nestor','The old fox'],['Mestre Maré','Two-hit combinations • 15% per full combo • no power moves'],,['Heather','Oakland to Bahia'],['Coxa','Capoeira Angola novice'],['Abimbola','Meilin’s rival · Lagos, Nigeria'],['Dona Cinza','A última volta']];
 const pinkAmina=window.RODAPinkAmina;
+const localInput=window.RODALocalInput;
 // Sprite sheets and saved ranks use stable fighter IDs.
 const playableIds=roster.flatMap((fighter,id)=>fighter?[id]:[]); // Freeze after the optional Coxa artwork preflight.
 function nextFighter(id,offset){
@@ -479,7 +480,7 @@ function updatePick(){
 function confirmPick(){
  if(!['solo','training',cinzaRewards.versus].includes(mode)||!Number.isInteger(pick)||!selectionRoster().includes(pick))return;
  if(mode===cinzaRewards.versus){cinzaRewards.pickFighter();if(scene==='fight'||(scene==='story'&&['idris-fight','lua-iara-fight'].includes(storyReturn))){pauseSelection=null;suddenDeath=false;}return;}
- if(!connected().length&&!arcadeAutoplay){$('#picklabel').textContent='CONNECT A CONTROLLER · PRESS A BUTTON TO ACTIVATE';return;}
+ if(!localInput&&!connected().length&&!arcadeAutoplay){$('#picklabel').textContent='CONNECT A CONTROLLER · PRESS A BUTTON TO ACTIVATE';return;}
  if(pauseSelection&&mode==='solo'){
   chosen[0]=pick;pauseSelection=null;wins=[0,0];round=1;suddenDeath=false;
   arcadeStages[arcadeIndex]=arcadeStageFor(chosen[0],chosen[1],arcadeIndex);
@@ -536,7 +537,7 @@ function togglePause(reason){
   resumeScene=scene;scene='pause';pauseFocus=0;$('#pausetitle').textContent='PAUSED';$('#pausereason').textContent=reason||'Start to resume';show('pause');paintPause();
  }else if(scene==='pause'){
   if(mode===cinzaRewards.versus&&!cinzaRewards.reconnect()){$('#pausereason').textContent='Reconnect both controllers to resume';return;}
-  if(!connected().length&&!arcadeAutoplay&&!isMenuPrologue(resumeScene)){$('#pausereason').textContent='Reconnect the controller to resume';return;}
+  if(!localInput&&!connected().length&&!arcadeAutoplay&&!isMenuPrologue(resumeScene)){$('#pausereason').textContent='Reconnect the controller to resume';return;}
   scene=resumeScene;if(activeStage===homeStageFor(CELINA_ID)&&sound&&musicEnabled)setStageMusic(activeStage);show(scene==='result'?'result':scene==='story'?(storyEnding?'ending':'story'):null);
  }
 }
@@ -639,9 +640,11 @@ function pollPads(){
  lastPads=connected();
  const versus=mode===cinzaRewards.versus;
  const pads=versus?cinzaRewards.pads(lastPads):lastPads;
- $('#connection').textContent=lastPads.length?`● ${lastPads.length} CONTROLLER${lastPads.length>1?'S':''} CONNECTED`:'● CONNECT A CONTROLLER';
- $('#status').textContent=arcadeAutoplay?'CPU CONTROL · NO CONTROLLER REQUIRED':lastPads.length?'CONTROLLER READY':'AWAITING CONTROLLER';
- const needsController=!arcadeAutoplay&&!isMenuPrologue()&&['fight','result','story'].includes(scene);
+ const localReady=!!localInput&&!versus;
+ $('#connection').textContent=lastPads.length?`● ${lastPads.length} CONTROLLER${lastPads.length>1?'S':''} CONNECTED`:localReady?'● KEYBOARD / TOUCH READY':'● CONNECT A CONTROLLER';
+ $('#status').textContent=arcadeAutoplay?'CPU CONTROL · NO CONTROLLER REQUIRED':lastPads.length?'CONTROLLER READY':localReady?'KEYBOARD / TOUCH READY':'AWAITING CONTROLLER';
+ const nativeLocal=localInput?.read(scene,versus);
+ const needsController=(versus||!localInput)&&!arcadeAutoplay&&!isMenuPrologue()&&['fight','result','story'].includes(scene);
  const controllerMissing=versus?(!pads[0]||!pads[1]):!pads[0];
  if(needsController&&controllerMissing){
   // A short Gamepad API dropout should suspend the bout without opening the pause menu.
@@ -653,6 +656,7 @@ function pollPads(){
  missingPadTicks=0;
  if(scene==='setup'){calibratePads(lastPads);return [];}
  const states=pads.map(p=>p?padState(p):null);
+ if(nativeLocal)states[0]=localInput.merge(states[0],nativeLocal);
  if(scene==='constanca-film'){if(states[0]?.edge[1])familyFilm.close();return states;}
  if(scene==='rivalryfilm'){if(states[0]?.edge[1])document.querySelector('.screen video[data-rivalry]')?.nextElementSibling?.click();return states;}
  const s=versus&&scene==='select'?states[pickStage]:states[0]||(versus&&scene==='pause'?states[1]:null);if(!s)return states;

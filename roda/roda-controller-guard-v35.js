@@ -2,8 +2,8 @@
 (() => {
 'use strict';
 const padMemory=new Map(),axisDeadzone=.34,startupFrames=12,uiScenes=new Set(['title','menu','select','pause','setup']);
-const standardPad=p=>p?.mapping==='standard'||/\b(?:xinput|f310|f710|xbox)\b/i.test(String(p?.id||''));
-const press=b=>typeof b==='object'&&b!==null?Boolean(b.pressed):Boolean(b);
+const standardPad=p=>p?.mapping==='standard';
+const press=b=>typeof b==='object'&&b!==null?(b.pressed||b.value>.5):Boolean(b);
 const normalized=typeof normalizedButtons==='function'?normalizedButtons:null;
 const originalPad=typeof padState==='function'?padState:null;
 if(!originalPad||!normalized){console.warn('[RODA 3.5] Engine input functions not found; old input preserved.');return;}
@@ -23,7 +23,7 @@ const b=buttons(p),old=typeof prevPads!=='undefined'?prevPads[p.index]||[]:[];
 const edge=b.map((held,i)=>held&&!old[i]);if(typeof prevPads!=='undefined')prevPads[p.index]=b.slice();
 const m=memory(p);
 if(!m.ready&&!([12,13,14,15].some(i=>b[i]))){
-for(let i=0;i<2;i++){const v=Number(p?.axes?.[i]??0);m.sum[i]+=Number.isFinite(v)?v:0;}
+for(let i=0;i<2;i++){const v=Number(p?.axes?.[i]??0);m.sum[i]+=Number.isFinite(v)&&Math.abs(v)<.34?v:0;}
 m.observations++;
 if(m.observations>=startupFrames){m.base=m.sum.map(v=>v/m.observations);m.ready=true;}
 }
