@@ -543,7 +543,7 @@ const arenas = [
  {name:'OAKLAND–BAHIA EXCHANGE',file:'arenas/oakland-bahia.webp',owner:HEATHER_ID},
  {name:'CELINA’S HOME · SALVADOR, BAHIA',file:CELINA_ASSET_ROOT+'stage.webp',owner:CELINA_ID},
  {name:'ABIMBOLA’S STUDIO · LAGOS, NIGERIA',file:abimbola.arena.src,owner:ABIMBOLA_ID},
- {name:'LÍDIA’S SOCIAL CLUB · SALVADOR',file:cinza.asset('social-club-jurema.webp'),owner:CINZA_ID,owners:[CINZA_ID,1],
+ {name:'LÍDIA’S SOCIAL CLUB · SALVADOR',file:cinza.asset('social-club-jurema.webp?v=jurema-wall-1'),owner:CINZA_ID,owners:[CINZA_ID,1],
   theme:{title:'Donna',src:cinza.asset('music/donna.mp3')}},
  /* Higgins-only arena removed from adult offline edition. */
 ];
