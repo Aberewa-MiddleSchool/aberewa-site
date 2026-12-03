@@ -14,6 +14,12 @@
   ];
   const techniques = {b:'bencao', f:'frente', r:'rasteira'};
   const lowTechniques = {b:'lowpush', f:'lowback', r:'rasteira'};
+  // Atlas-measured forward kick extents, in source pixels, relative to the shared foot anchor.
+  // Add the opposing hurtbox margin in world pixels, rather than testing only centre distance.
+  const kickExtent = {30:{b:152,f:159,r:180},31:{b:150,f:157,r:188},32:{b:173,f:152,r:184},33:{b:165,f:146,r:186}};
+  function phaseRange(id, letter, crouching) {
+    return Math.round(kickExtent[id][letter] * spriteScale(id) + 38 - (crouching && letter !== 'r' ? 12 : 0));
+  }
   const attackPose = {bencao:3, frente:4, rasteira:5, lowpush:3, lowback:4};
   // Hold the entry and the planted recovery. Travel happens through the
   // shoulder roll, rather than carrying through to the ready stance.
@@ -105,7 +111,9 @@
     return portrait;
   });
 
-  const ready = Promise.all([atlas, movement, jumps, livingRoom, ...masks, ...cards].map(image => image.decode()));
+  const ready = Promise.all([atlas, movement, jumps, livingRoom].map(image => image.decode()));
+  // A missing optional card or outfit mask must not remove four playable fighters.
+  for (const optional of [...masks, ...cards]) optional.decode().catch(() => {});
   ready.catch(() => {}); // The roster preflight handles unavailable assets.
 
   function install({roster, profiles, fighterTraits, fighterPlans, characterMoves, moves, techniqueBook}) {
@@ -128,7 +136,7 @@
           const name = key === 'lowback' ? 'Meia-lua de frente baixa' : techniqueBook[key].name;
           return {
             ...techniqueBook[key], name, key, frames:14 + (index + phase) % 3,
-            range:reach + (letter === 'f' ? 10 : 0) - (crouching ? 8 : 0),
+            range:phaseRange(id, letter, crouching),
             damage:finish ? 7 : 5, travel:0, push:finish ? 3.5 : 0,
             knockdown:finish && key === 'rasteira'
           };
@@ -173,7 +181,12 @@
 
   function face(canvas, id) {
     const image = portrait(id);
-    if (!image?.naturalWidth) return;
+    if (!image?.naturalWidth) {
+      if (image && !image.complete) image.addEventListener('load', () => face(canvas,id), {once:true});
+      const context = canvas.getContext('2d');
+      if (atlas.naturalWidth) context.drawImage(atlas,ids.indexOf(id)*384,0,384,256,0,0,canvas.width,canvas.height);
+      return;
+    }
     const context = canvas.getContext('2d');
     const width = image.naturalWidth;
     const height = Math.min(image.naturalHeight, width * canvas.height / canvas.width);
@@ -184,7 +197,7 @@
   function cpu(player, other, dt, normal, moveFor, requestAttack, random = Math.random) {
     const fighter = byId.get(player.id);
     const gap = Math.abs(other.x - player.x);
-    const approach = Math.min(...moveFor(player, 0).phases.map(phase => phase.range)) - 5;
+    const approach = Math.min(...Array.from({length:6}, (_,slot) => moveFor(player,slot)).flatMap(move => move.phases.map(phase => phase.range))) - 32;
     player.aiWait -= dt;
     player.noviceGuard = Math.max(0, (player.noviceGuard || 0) - dt);
     if (player.noviceGuard > 0) return {x:0, y:0, guard:true};
@@ -261,7 +274,7 @@
   }
 
   function contact(move) {
-    return move.phaseFrame >= 5 && move.phaseFrame < 10;
+    return move.phaseFrame >= 3 && move.phaseFrame < 11;
   }
 
   function impact(player, tick, particles) {
@@ -326,7 +339,7 @@
     const airbornePose = player.hp > 0 && !player.down && player.stun <= 0 && player.y > 0;
     const preparingJump = player.hp > 0 && !player.down && player.stun <= 0 && (player.takeoff > 0 || player.landing > 0);
     const cell = preparingJump ? 2 : pose(player, tick, moveFor, attackPhase);
-    const outfit = player.id === outfitId && selected > 0;
+    const outfit = player.id === outfitId && selected > 0 && masks.every(mask => mask.naturalWidth > 0);
     const column = ids.indexOf(player.id);
     const scale = spriteScale(player.id);
     const airborne = Math.max(0, player.y);
