@@ -217,8 +217,15 @@
   // Its later tiles duplicate the forward flight, so keep the guard throughout retreat.
   const forwardCycle = [0,1,2,3,2,1];
   const retreatCycle = [0,1];
-  const retreatFrameEnds = [9,18,27,36,48,62,76,90,104,118,132,146];
-  const backwardRoll = {distance:retreatFrameEnds.at(-1)};
+  const retreatFrameEnds = [2,4,6,8,10,13,16,19,22,25,28,30];
+  // The painted ball shrinks through the roll. Align its lower rim to
+  // the floor on every cel so it reads as rolling along the mat.
+  const retreatBaselines = [473,472,473,473,440,421,399,390,389,394,397,476];
+  const backwardRoll = {duration:retreatFrameEnds.at(-1), distance:108};
+
+  function rollOffset(age) {
+    return backwardRoll.distance * ease((age-4)/22);
+  }
 
   function drawFlight(context,p) {
     const forward = p.travelDirection === p.dir;
@@ -249,7 +256,8 @@
     context.ellipse(p.x,ground+2,Math.max(26,63-p.y*.13),Math.max(4,12-p.y*.04),0,0,Math.PI*2);
     context.fill();
     context.translate(p.x,ground-p.y);
-    context.scale(p.dir*scale,scale);
+    const rolling = p.rollTime > 0 && p.hp > 0 && p.down <= 0 && p.stun <= 0;
+    context.scale((rolling ? -p.rollDirection : p.dir)*scale,scale);
     if (p.hp <= 0 || p.down > 0) {
       const recovering = p.hp > 0 && p.down < 14;
       atlas = recovering ? 'recovery' : 'knockdown';
@@ -267,17 +275,17 @@
       frame = p.landing > 0 ? 4 : p.takeoff > 0 ? 0 : p.vy > 4 ? 1 : p.vy > -5 ? 2 : 3;
       baseline = frame === 4 ? 470 : 399;
       pivot = frame === 4 ? 360 : 310;
+    } else if (rolling) {
+      const age = backwardRoll.duration-p.rollTime;
+      frame = retreatFrameEnds.findIndex(end => age < end);
+      drawCell(context,'backward_roll',frame,290,retreatBaselines[frame]);
+      context.restore();
+      return;
     } else if (p.crouch) {
       atlas = 'DOWN_A';
       frame = 1;
     } else if (p.travelDirection) {
-      if (p.prismaRetreatDistance != null) {
-        const distance = p.prismaRetreatDistance % backwardRoll.distance;
-        const frame = retreatFrameEnds.findIndex(end => distance < end);
-        drawCell(context,'backward_roll',frame,290,470);
-      } else {
-        drawFlight(context,p);
-      }
+      drawFlight(context,p);
       context.restore();
       return;
     } else {
@@ -289,5 +297,5 @@
     context.restore();
   }
 
-  window.RODAPrisma = {id,arena,ready,portrait,backwardRoll,spriteFile,install,move,face,drawArena,draw};
+  window.RODAPrisma = {id,arena,ready,portrait,backwardRoll,rollOffset,spriteFile,install,move,face,drawArena,draw};
 })();

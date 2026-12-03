@@ -79,7 +79,6 @@ const cinza = (() => {
     5:'Iara comes in carrying fresh coffee. The cups go on the windowsill, away from the game.',
     6:'Nala sits beside the photograph for a moment before she joins the circle.',
     7:'Meilin sets her new studio key next to the domino tin. “Nobody has to wait outside today.”',
-    8:'Jaci has written down the names of everyone who played here with Lídia. She leaves space at the bottom of the page.',
     9:'Sol opens the high shutter. A stripe of sunlight reaches all the way across the floor.',
     10:'Ayana brushes the dust from an old bench. Someone has carved the score of a very close game into the underside.',
     14:'Maré turns the photograph toward the light. “She always hated that frame. Loved the picture, though.”',
