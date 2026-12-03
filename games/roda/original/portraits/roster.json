@@ -1,0 +1,72 @@
+[
+  {
+    "name": "DANDARA",
+    "home": "Salvador, Bahia",
+    "image": "dandara.webp"
+  },
+  {
+    "name": "JUREMA",
+    "home": "Recife, Pernambuco",
+    "image": "jurema.webp"
+  },
+  {
+    "name": "CELINA",
+    "home": "Cachoeira, Bahia",
+    "image": "celina-v24.webp"
+  },
+  {
+    "name": "ZINGA",
+    "home": "São Luís, Maranhão",
+    "image": "zinga.webp"
+  },
+  {
+    "name": "LUA",
+    "home": "Belém, Pará",
+    "image": "lua.webp"
+  },
+  {
+    "name": "IARA",
+    "home": "Manaus, Amazonas",
+    "image": "iara.webp"
+  },
+  {
+    "name": "NALA",
+    "home": "São Paulo, São Paulo",
+    "image": "nala.webp"
+  },
+  {
+    "name": "MEILIN",
+    "home": "Curitiba, Paraná",
+    "image": "meilin-v24.webp"
+  },
+  {
+    "name": "JACI",
+    "home": "Fortaleza, Ceará",
+    "image": "jaci.webp"
+  },
+  {
+    "name": "SOL",
+    "home": "Rio de Janeiro, Rio de Janeiro",
+    "image": "sol-v24.webp"
+  },
+  {
+    "name": "AYANA",
+    "home": "Belo Horizonte, Minas Gerais",
+    "image": "ayana.webp"
+  },
+  {
+    "name": "BENTO",
+    "home": "Porto Alegre, Rio Grande do Sul",
+    "image": "bento.webp"
+  },
+  {
+    "name": "NESTOR",
+    "home": "Ouro Preto, Minas Gerais",
+    "image": "nestor.webp"
+  },
+  {
+    "name": "MESTRE MARÉ",
+    "home": "Salvador, Bahia",
+    "image": "mestre-mare.webp"
+  }
+]
