@@ -53,11 +53,20 @@ function startOpeningFilm(){
  if(scene!=='title')return;
  initAudio();localMusic?.pause();musicCommand('pauseVideo');
  scene='openingfilm';show(null);openingScreen.hidden=false;
- openingFilm.src='comic/roda-opening.mp4';playOpeningFilm();
+ openingFilm.src='../roda-character-films/constanca-reveal.mp4';
+ openingSkip.focus();
+ playOpeningFilm();
 }
 function finishOpeningFilm(){
  if(scene!=='openingfilm')return;
  openingFilm.pause();openingScreen.hidden=true;openOpeningComic('menu');
 }
-openingPlay.onclick=playOpeningFilm;openingSkip.onclick=finishOpeningFilm;
-openingFilm.onended=finishOpeningFilm;openingFilm.onerror=finishOpeningFilm;
+openingPlay.onclick=playOpeningFilm;
+openingSkip.onclick=()=>finishOpeningFilm();
+openingFilm.onended=openingFilm.onerror=()=>finishOpeningFilm();
+document.addEventListener('keydown',event=>{
+ if(scene!=='openingfilm'||event.key!=='Escape')return;
+ event.preventDefault();
+ event.stopImmediatePropagation();
+ finishOpeningFilm();
+},true);

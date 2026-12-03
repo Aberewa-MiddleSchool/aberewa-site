@@ -91,9 +91,93 @@
   // Heather's stance is 303 world pixels tall. Prisma's source stance is 444.
   const scale = 303 / 444;
   const ground = 590;
+  const ease = t => {
+    const value = Math.max(0, Math.min(1,t));
+    return value * value * (3-2*value);
+  };
+
+  function drawCell(context,atlas,frame,pivot,baseline,opacity=1) {
+    context.globalAlpha = opacity;
+    context.drawImage(sprites[atlas],frame%4*width,Math.floor(frame/4)*height,
+      width,height,-pivot,-baseline,width,height);
+  }
+
+  function drawAttack(context,p,attackPhase) {
+    const attack = move(p.attack,p.attackCrouched);
+    const first = attack.phases[0].pose;
+    const last = attack.phases.at(-1).pose;
+    const recovery = attack.atlas === 'X' ? 4 : p.attack >= 4 ? 5 : 4;
+    const age = p.at-attack.start;
+    let frame, next, blend, lean, drive;
+    if (age < 0) {
+      const t = p.at/attack.start;
+      frame = p.attack >= 4 && t >= .4 ? 1 : 0;
+      next = first;
+      blend = .48*ease((t-.62)/.38);
+      lean = -.04*Math.sin(t*Math.PI);
+      drive = -5*Math.sin(t*Math.PI);
+    } else if (age < attack.active) {
+      const phase = attackPhase(attack,p.at);
+      const t = phase.phaseFrame/phase.frames;
+      frame = phase.pose;
+      next = attack.phases[phase.phase+1]?.pose ?? recovery;
+      // Show the painted strike at full opacity through its contact window.
+      blend = .44*ease((phase.phaseFrame-6)/Math.max(1,phase.frames-7));
+      lean = .025*Math.sin(t*Math.PI*2);
+      drive = 10*Math.sin(t*Math.PI);
+    } else {
+      const t = (age-attack.active)/attack.end;
+      frame = t < .22 ? last : recovery;
+      next = t < .22 ? recovery : 0;
+      blend = t < .22 ? ease(t/.22) : ease((t-.22)/.55);
+      lean = .025*Math.sin((1-t)*Math.PI);
+      drive = 4*(1-t);
+    }
+    context.translate(drive,0);
+    context.rotate(lean);
+    const incoming = blend >= .5;
+    const secondary = incoming ? frame : next;
+    const primary = incoming ? next : frame;
+    const trail = .34 * Math.min(blend,1-blend);
+    if (trail > .01) drawCell(context,attack.atlas,secondary,360,470,trail);
+    drawCell(context,attack.atlas,primary,360,470);
+  }
+
+  // The supplied retreat sheet's first two poses have Prisma's hand up.
+  // Its later tiles duplicate the forward flight, so keep the guard throughout retreat.
+  const forwardCycle = [0,1,2,3,2,1];
+  const retreatCycle = [0,1];
+
+  function drawFlight(context,p) {
+    const forward = p.travelDirection === p.dir;
+    const atlas = forward ? 'fly_forward' : 'fly_backward';
+    const cycle = forward ? forwardCycle : retreatCycle;
+    const time = p.travelDistance/(forward ? 37 : 46);
+    const index = Math.floor(time);
+    const sway = Math.sin(time*Math.PI);
+    context.translate(0,-3*sway);
+    // Turn around the upper body, keeping the guard facing the opponent
+    // while the legs and weight lead the backward glide.
+    if (!forward) {
+      context.translate(35,-235);
+      context.rotate(-.78+.028*sway);
+      context.translate(-35,198);
+    }
+    const blend = ease((time-index-.64)/.36);
+    drawCell(context,atlas,cycle[index%cycle.length],320,431,1-blend);
+    if (blend > .01) drawCell(context,atlas,cycle[(index+1)%cycle.length],320,431,blend);
+  }
+
   function draw(context,p,tick,attackPhase) {
     let atlas = 'idle_ginga', frame = 0, pivot = 360, baseline = 470;
     const hitAge = tick - p.hitAt;
+    context.save();
+    context.fillStyle = '#141a2355';
+    context.beginPath();
+    context.ellipse(p.x,ground+2,Math.max(26,63-p.y*.13),Math.max(4,12-p.y*.04),0,0,Math.PI*2);
+    context.fill();
+    context.translate(p.x,ground-p.y);
+    context.scale(p.dir*scale,scale);
     if (p.hp <= 0 || p.down > 0) {
       const recovering = p.hp > 0 && p.down < 14;
       atlas = recovering ? 'recovery' : 'knockdown';
@@ -107,15 +191,9 @@
       pivot = 316;
       baseline = (p.prismaHeavyHit ? [458,455,468] : [461,453,457,458])[frame];
     } else if (p.attack !== null) {
-      const attack = move(p.attack,p.attackCrouched);
-      atlas = attack.atlas;
-      if (p.at >= attack.start && p.at < attack.start+attack.active) {
-        frame = attackPhase(attack,p.at).pose;
-      } else if (p.at < attack.start) {
-        frame = p.attack >= 4 && p.at >= attack.start/2 ? 1 : 0;
-      } else {
-        frame = (atlas === 'X' || p.attack >= 4 ? 4 : 3) + (p.at >= attack.start+attack.active+4 ? 1 : 0);
-      }
+      drawAttack(context,p,attackPhase);
+      context.restore();
+      return;
     } else if (p.takeoff > 0 || p.y > 0 || p.landing > 0) {
       atlas = 'super_jump';
       frame = p.landing > 0 ? 4 : p.takeoff > 0 ? 0 : p.vy > 4 ? 1 : p.vy > -5 ? 2 : 3;
@@ -125,21 +203,13 @@
       atlas = 'DOWN_A';
       frame = 1;
     } else if (p.travelDirection) {
-      atlas = p.travelDirection === p.dir ? 'fly_forward' : 'fly_backward';
-      frame = Math.floor(p.travelDistance/30)%6;
-      pivot = 320;
-      baseline = 431;
+      drawFlight(context,p);
+      context.restore();
+      return;
     } else {
       frame = Math.floor(tick/11)%6;
     }
-    context.save();
-    context.fillStyle = '#141a2355';
-    context.beginPath();
-    context.ellipse(p.x,ground+2,Math.max(26,63-p.y*.13),Math.max(4,12-p.y*.04),0,0,Math.PI*2);
-    context.fill();
-    context.translate(p.x,ground-p.y);
-    context.scale(p.dir*scale,scale);
-    context.drawImage(sprites[atlas],frame%4*width,Math.floor(frame/4)*height,width,height,-pivot,-baseline,width,height);
+    drawCell(context,atlas,frame,pivot,baseline);
     context.restore();
   }
 

@@ -560,7 +560,8 @@ const homeStages=new Map(arenas.flatMap((arena,index)=>
  (arena.owners??(arena.owner===undefined?[]:[arena.owner])).map(owner=>[owner,index])
 ));
 function homeStageFor(id){return homeStages.get(id)??DEFAULT_STAGE;}
-let activeStage=DEFAULT_STAGE,stageChoice=DEFAULT_STAGE;
+const openingStage=homeStageFor(CINZA_ID);
+let activeStage=openingStage,stageChoice=DEFAULT_STAGE;
 const arcadeStages=[];
 $('#cinza-versus').onclick=cinzaRewards.startVersus;
 cinzaRewards.restore();
@@ -1298,7 +1299,7 @@ function drawCompleteFighter(p){
 }
 const flipNames={7:'Jade Inversion',9:'Solar Arc',2:'Memória no Ar',14:'Maré Invertida'};
 function drawVeteranFlip(p){if(p.id===14){drawMare(p);return;}const b=moveFor(p,p.attack),m=attackPhase(b,p.at),index=p.at<b.start?0:p.at>=b.start+b.active?7:1+m.phase*2+(m.phaseFrame>=7?1:0);const d=flipData[p.id],ref=combatData[p.id],rd=redesignData[p.id];const stance=ref?305*ref.stanceHeight/ref.referenceHeight:305*rd.rects[0][3]/rd.referenceHeight;drawPacked(p,flipImages[p.id],index,stance/d.stanceHeight);}
-function returnToMenu(){setMode(playModes[0]);stopResultSound();scene='menu';players=[];freeze=0;endWait=0;storyEnding=false;activeStage=DEFAULT_STAGE;show('menu');setStageMusic(-1);}
+function returnToMenu(){setMode(playModes[0]);stopResultSound();scene='menu';players=[];freeze=0;endWait=0;storyEnding=false;activeStage=openingStage;show('menu');setStageMusic(-1);}
 const watchExit=document.createElement('button');watchExit.textContent='RETURN TO MAIN MENU';watchExit.hidden=true;watchExit.onclick=returnToMenu;document.querySelector('.cabinet-top').append(watchExit);
 const menuStyle=document.createElement('style');menuStyle.textContent='#menu{overflow-y:auto}.mode-buttons{gap:5px}.mode-buttons button{padding:8px 12px;min-height:44px}#menu .menupanel{padding:12px 24px}.cabinet-top button{font-size:11px}';document.head?.append(menuStyle);
 $('#quit').onclick=returnToMenu;
