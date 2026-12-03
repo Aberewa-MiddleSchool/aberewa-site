@@ -1,9 +1,10 @@
 // Idris uses the same combat loop as the other Campaign Two fighters.
-const IDRIS_ID = 21;
+const IDRIS_ID = Number(document.currentScript.dataset.fighterId || 21);
 const idris = (() => {
   const name = 'Pastor Idris El-Masri';
   const title = 'Idris’s Sanctuary';
   const root = new URL('./', document.currentScript.src);
+  const bossOnly = document.currentScript.hasAttribute('data-boss-only');
   const asset = filename => new URL(filename, root).href;
   const art = filename => {
     const image = new Image();
@@ -18,7 +19,7 @@ const idris = (() => {
     'chapa-de-frente', 'meia-lua-baixa', 'martelo-de-solo', 'armada', 'chibata', 'knockdown',
     'esquiva', 'chapa-de-costas-baixa', 'rasteira-baixa'
   ];
-  const costumes = ['', '-alternate'].map(suffix =>
+  const costumes = (bossOnly ? [''] : ['', '-alternate']).map(suffix =>
     Object.fromEntries(clips.map(clip => [clip, art(clip + suffix + '.webp')]))
   );
   const ready = Promise.all([stage, portrait, ...costumes.flatMap(set => Object.values(set))]
@@ -81,7 +82,7 @@ const idris = (() => {
     characterMoves[IDRIS_ID] = regular;
     lowMoves = low.map((keys, slot) => build(keys, slot, true));
     roster[IDRIS_ID] = [name, 'Capoeira Angola · Cairo'];
-    playableIds.push(IDRIS_ID);
+    if (!bossOnly) playableIds.push(IDRIS_ID);
   }
   function move(slot, crouched) {
     return (crouched && lowMoves[slot]) || characterMoves[IDRIS_ID][slot];
@@ -165,5 +166,5 @@ const idris = (() => {
     $('#storyplace').textContent = title;
     $('#storyadvance').textContent = after ? 'A · MATCH RESULTS' : 'A · ENTER THE RODA';
   }
-  return { name, title, stage, portrait, ready, install, move, cpuReach, cpuMove, strike, draw, planted, face, comic };
+  return { name, title, asset, stage, portrait, ready, install, move, cpuReach, cpuMove, strike, draw, planted, face, comic };
 })();

@@ -42,6 +42,7 @@ const cinza = (() => {
     }
   }
   function finalOpponent(player){
+    if(player===PRISMA_ID && roster[IDRIS_BOSS_ID])return IDRIS_BOSS_ID;
     if(player!==PRISMA_ID && playableIds.includes(PRISMA_ID))return PRISMA_ID;
     return player===COXA_ID || !playableIds.includes(COXA_ID) ? (player===14?7:14) : COXA_ID;
   }
@@ -87,6 +88,13 @@ const cinza = (() => {
     18:'Abimbola recognizes the cups Doralice brought that morning. She fills them both and brings them inside.'
   };
   function chapter(){
+    if(chosen[1]===IDRIS_BOSS_ID){
+      openShortChapter('The last roda',idrisBoss.title,[
+        [idrisBoss.asset('before.webp'),'Idris ties his sash as the roda gathers at the sanctuary.'],
+        [idrisBoss.portrait.src,'Prisma takes the floor for the final game.']
+      ],'A ÚLTIMA VOLTA','NEXT: IDRIS','Bout '+(arcadeIndex+1)+' of '+arcadeOrder.length+' · '+formatLabel());
+      return;
+    }
     if(chosen[1]===PRISMA_ID){
       openShortChapter('The last roda','Rio de Janeiro, Brasil',[
         [prisma.arena.file,'At sunset, the roda gathers on the Pride Terrace.'],
