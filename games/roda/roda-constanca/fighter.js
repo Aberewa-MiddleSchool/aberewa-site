@@ -1,4 +1,4 @@
-const CONSTANCA_ID=20;
+const CONSTANCA_ID=21;
 const constanca=(()=>{
  const root=new URL('.',document.currentScript.src);
  function image(file){const img=new Image();img.src=new URL(file,root);return img;}
@@ -62,10 +62,10 @@ function brideAttackFrame(a){
   return { x:p.dir*Math.max(0,gap-40)*swoop, y:22*swoop-30 };
  }
  function install(){
-  profiles[20]={name:'Dona Constança da Luz',home:'Transylvania · Born and raised in Brasil',personality:'Born and raised in Brasil, Constança remembers the earliest rodas. She now calls Transylvania home.',win:'I still hear the roda after the music stops.',lose:'The sun will find me here tomorrow.',pitch:175};
-  fighterTraits[20]={height:183,build:1,speed:5,tempo:1,reach:1,power:1,style:'Bridal Angola',signature:'Bat Drain',accent:'#ef445a',variant:0};
-  fighterPlans[20]='A · Three-hit Bat Drain · up to 10% health. B/X/Y/LB/RB · regular kicks. Down + B/X/Y · high kicks. Move sideways to fly.';
-  standing=moves.map((_,i)=>make(i,false));low=moves.map((_,i)=>make(i,true));characterMoves[20]=standing;
+  profiles[CONSTANCA_ID]={name:'Dona Constança da Luz',home:'Transylvania · Born and raised in Brasil',personality:'Born and raised in Brasil, Constança remembers the earliest rodas. She now calls Transylvania home.',win:'I still hear the roda after the music stops.',lose:'The sun will find me here tomorrow.',pitch:175};
+  fighterTraits[CONSTANCA_ID]={height:183,build:1,speed:5,tempo:1,reach:1,power:1,style:'Bridal Angola',signature:'Bat Drain',accent:'#ef445a',variant:0};
+  fighterPlans[CONSTANCA_ID]='A · Three-hit Bat Drain · up to 10% health. B/X/Y/LB/RB · regular kicks. Down + B/X/Y · high kicks. Move sideways to fly.';
+  standing=moves.map((_,i)=>make(i,false));low=moves.map((_,i)=>make(i,true));characterMoves[CONSTANCA_ID]=standing;
  }
  function move(slot,crouched){return (crouched?low:standing)[slot];}
  function draw(p){
@@ -95,5 +95,7 @@ function brideAttackFrame(a){
  function face(c){if(!portrait.naturalWidth){portrait.addEventListener('load',()=>face(c),{once:true});return;}
   const scale=Math.min(c.width/portrait.width,c.height/portrait.height),w=portrait.width*scale,h=portrait.height*scale;
   const g=c.getContext('2d');g.fillStyle='#17130f';g.fillRect(0,0,c.width,c.height);g.drawImage(portrait,(c.width-w)/2,(c.height-h)/2,w,h);}
- return {install,draw,face,move,portrait};
+ const ready=Promise.all([portrait,...Object.values(sheets)].map(image=>image.decode()));
+ ready.catch(()=>{});
+ return {install,draw,face,move,portrait,ready};
 })();
