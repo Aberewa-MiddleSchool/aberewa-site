@@ -14,6 +14,12 @@
   ];
   const techniques = {b:'bencao', f:'frente', r:'rasteira', p:'lowpush', c:'lowback', s:'lowsweep'};
   const triggerButtons = ['LT','RT'];
+  const finishers = {
+    30:{name:'Bênção de recuo', cell:12, level:'mid', frames:19, contactStart:6, range:197, windupMotion:-.65, travel:0, push:6, lowOrder:['s','p','r','c']},
+    31:{name:'Meia-lua alta', cell:13, level:'high', frames:16, contactStart:4, range:220, windupMotion:0, travel:.9, push:4.5, lowOrder:['p','r','c','s']},
+    32:{name:'Rasteira de duas mãos', cell:5, level:'low', frames:22, contactStart:7, range:241, windupMotion:0, travel:0, push:1.5, lowOrder:[]},
+    33:{name:'Meia-lua cruzada', cell:12, level:'mid', frames:13, contactStart:3, range:218, windupMotion:0, travel:.65, push:2.5, lowOrder:['c','s','p','r']}
+  };
   // Atlas-measured forward kick extents, in source pixels, relative to the shared foot anchor.
   // Add the opposing hurtbox margin in world pixels, rather than testing only centre distance.
   const kickExtent = {30:{b:152,f:159,r:180},31:{b:150,f:157,r:188},32:{b:173,f:152,r:184},33:{b:165,f:146,r:186}};
@@ -30,6 +36,7 @@
     {tick:16, x:74}, {tick:22, x:96}, {tick:28, x:96}
   ];
   const rollDuration = rollTimeline.at(-1).tick;
+  const movingAttackPrep = -1;
   // Bendita and Femur use 331 px of standing art for a 172 cm fighter.
   const atlasStandingHeight = 268;
   const worldStandingHeight = 331;
@@ -46,7 +53,7 @@
     return asset;
   }
   const atlas = image('fighters.webp?v=2');
-  const movement = image('movement.webp?v=2');
+  const movement = image('movement.webp?v=3');
   const jumps = image('jumps.webp');
   const outfitId = 33;
   const palettes = [
@@ -62,7 +69,7 @@
     if (Number.isInteger(saved?.unlocked)) unlocked = Math.max(0, Math.min(palettes.length - 1, saved.unlocked));
     if (Number.isInteger(saved?.selected)) selected = Math.max(0, Math.min(unlocked, saved.selected));
   } catch {}
-  const masks = [image('tais-outfit-mask.png'), image('tais-movement-mask.png?v=2'), image('tais-jump-mask.png')];
+  const masks = [image('tais-outfit-mask.png'), image('tais-movement-mask.png?v=3'), image('tais-jump-mask.png')];
   const tinted = new Map();
 
   function saveOutfits() {
@@ -109,7 +116,7 @@
   const arena = {name:'SHARED LIVING ROOM', file:livingRoom.src, owners:ids};
   const cards = definitions.map(({id}) => {
     const portrait = new Image();
-    portrait.src = new URL('character-card-' + id + '.jpg', assetRoot).href;
+    portrait.src = new URL('character-card-' + id + '-framed.jpg', assetRoot).href;
     return portrait;
   });
 
@@ -130,24 +137,37 @@
         win:'I found my rhythm.', lose:'I’ll try the roda again.'
       };
       fighterTraits[id] = {height, build:1, speed, tempo:1, reach:1, power:1, accent};
-      fighterPlans[id] = 'Capoeira Angola beginner · two-hit chains';
+      fighterPlans[id] = 'Capoeira Angola · '+finishers[id].name+' finisher';
       const buildMove = (chain, slot, crouching) => {
         const phases = [...chain].map((letter, phase) => {
           const key = techniques[letter];
-          const finish = phase === 1;
           const name = key === 'lowback' ? 'Meia-lua baixa' : key === 'lowsweep' ? 'Rasteira curta' : techniqueBook[key].name;
           return {
             ...techniqueBook[key], name, key, frames:beat[phase], contactStart,
             range:phaseRange(id, letter, crouching),
-            damage:finish ? 7 : 5, travel:0, push:finish ? 3.5 : 0,
-            knockdown:finish && key === 'rasteira'
+            damage:phase === 0 ? 3 : 4, travel:0, push:0, knockdown:false,
+            spriteCell:id === 32 && (letter === 'r' || letter === 's') ? 12 : attackPose[key]
           };
         });
+        const finish = finishers[id];
+        const lowLetter = crouching ? finish.lowOrder.find(letter => !chain.includes(letter)) : undefined;
+        const lowKey = techniques[lowLetter];
+        const level = crouching ? 'low' : finish.level;
+        const name = lowKey === 'lowpush' ? 'Chapa baixa' : lowKey === 'lowback' ? 'Meia-lua baixa'
+          : lowKey === 'lowsweep' ? 'Rasteira curta' : lowKey === 'rasteira' ? 'Rasteira' : finish.name;
+        phases.push({
+          key:`finisher-${id}`, name, level, frames:finish.frames, contactStart:finish.contactStart,
+          spriteCell:lowKey ? attackPose[lowKey] : finish.cell,
+          visual:lowKey ? techniqueBook[lowKey].visual : id === 32 ? 'sweep' : 'kick',
+          range:lowLetter ? phaseRange(id, lowLetter, true) : finish.range,
+          damage:5, travel:finish.travel, push:finish.push,
+          knockdown:id === 32 || lowKey === 'rasteira' || chain[1] === 'r'
+        });
         return {
-          ...moves[slot], ...phases[0], phases, crouching,
+          ...moves[slot], ...phases[0], phases, crouching, retreat:finish.windupMotion,
           button:moves[slot]?.button ?? triggerButtons[slot-6],
           name:phases.map(phase => phase.name).join(' → '), signature:null,
-          label:'TWO-HIT COMBO', rank:1, cost:0, start:windup + slot % 3,
+          label:'THREE-HIT COMBO', rank:1, cost:0, start:windup + slot % 3,
           active:phases.reduce((length, phase) => length + phase.frames, 0), end:recovery
         };
       };
@@ -329,7 +349,8 @@
       const move = moveFor(player, player.attack);
       if (player.at >= move.start && player.at < move.start + move.active) {
         const phase = attackPhase(move, player.at);
-        if (contact(phase)) return attackPose[phase.key];
+        if (contact(phase)) return phase.spriteCell;
+        if (phase.phase === 2 && phase.travel && phase.phaseFrame < phase.contactStart) return movingAttackPrep;
       }
       return move.crouching ? 2 : 1;
     }
@@ -356,8 +377,8 @@
     context.translate(player.x, 590 - airborne);
     const facing = player.rollTime > 0 ? player.rollFacing : player.dir;
     context.scale(facing * scale, scale);
-    if (player.rollTime > 0 || stepping || (cell >= 9 && player.id !== 32)) {
-      const frame = player.rollTime > 0 ? rollCell(player) : stepping ? stepCell(player) : cell;
+    if (player.rollTime > 0 || stepping || cell === movingAttackPrep || cell >= 12 || (cell >= 9 && player.id !== 32)) {
+      const frame = player.rollTime > 0 ? rollCell(player) : stepping ? stepCell(player) : cell === movingAttackPrep ? 8 : cell;
       context.drawImage(outfit ? outfitAtlas(1, movement, 384, movement.naturalHeight) : movement,
         outfit ? 0 : column * 384, frame * 320, 384, 320, -192, -304, 384, 320);
     } else if (airbornePose) {
