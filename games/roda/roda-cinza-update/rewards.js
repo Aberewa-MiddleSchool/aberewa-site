@@ -67,7 +67,7 @@ const cinzaRewards = (() => {
     if(!pickStage){seats.splice(0,seats.length,active[0].index,active[1].index);}
     const side=pickStage;
     chosen[side]=pick;
-    kit[side]={cinzaCostume:cinzaArt.selected,coxaColor:coxaSelected,whiteUniform:pick===HEATHER_ID&&heatherWhiteSelected};
+    kit[side]={cinzaCostume:cinzaArt.selected,coxaColor:coxaSelected,whiteUniform:pick===HEATHER_ID&&heatherWhiteSelected,alternateOutfit:rodaAlternateOutfits.selected(pick)};
     if(!side){
       pickStage=1;
       pick=selectionRoster().includes(chosen[1])?chosen[1]:selectionRoster()[0];

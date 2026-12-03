@@ -1,0 +1,56 @@
+'use strict';
+
+const rodaAlternateOutfits = (() => {
+  const root = new URL('.', document.currentScript.src);
+  function image(file) {
+    const art = new Image();
+    art.src = new URL(file, root);
+    return art;
+  }
+  const skins = {
+    4:{base:'BELÉM', alternate:'PINK RANGER', atlas:image('lua-pink-combat.webp'), portrait:image('lua-pink-portrait.webp')},
+    5:{base:'MANAUS', alternate:'RANGER SLAYER', atlas:image('iara-slayer-combat.webp'), portrait:image('iara-slayer-portrait.webp')},
+  };
+  const selectedIds = new Set();
+  const ready = Promise.allSettled(Object.values(skins).flatMap(skin=>[skin.atlas.decode(),skin.portrait.decode()]));
+  const loaded = image => !!image?.naturalWidth;
+  const available = id => loaded(skins[id]?.atlas)&&loaded(skins[id]?.portrait);
+  const selected = id => selectedIds.has(id)&&available(id);
+  function toggle(id) {
+    if (!available(id)) return false;
+    if (selectedIds.has(id)) selectedIds.delete(id);
+    else selectedIds.add(id);
+    return true;
+  }
+  function label(id) {
+    return selected(id)?skins[id].alternate:skins[id].base;
+  }
+  function portrait(id,alternate) {
+    return alternate&&available(id)?skins[id].portrait:undefined;
+  }
+  function face(canvas,id) {
+    const img=portrait(id,selected(id));
+    if (!img) return false;
+    const context=canvas.getContext('2d');
+    const width=img.naturalWidth;
+    const height=Math.min(img.naturalHeight,width*canvas.height/canvas.width);
+    context.clearRect(0,0,canvas.width,canvas.height);
+    context.drawImage(img,0,Math.min(img.naturalHeight-height,img.naturalHeight*.14),width,height,0,0,canvas.width,canvas.height);
+    return true;
+  }
+  const filename=new WeakMap();
+  function draw(context,id,render) {
+    if (!available(id)) return render();
+    const nativeDraw=context.drawImage;
+    context.drawImage=function (image,...coords) {
+      if (coords.length===8&&image.src) {
+        if (!filename.has(image)) filename.set(image,new URL(image.src).pathname.split('/').at(-1));
+        const rect=rodaAlternateFrames[id][filename.get(image)+':'+coords.slice(0,4).join(',')];
+        if (rect) return nativeDraw.call(this,skins[id].atlas,...rect,...coords.slice(4));
+      }
+      return nativeDraw.call(this,image,...coords);
+    };
+    try {render();} finally {context.drawImage=nativeDraw;}
+  }
+  return {ready,available,selected,toggle,label,portrait,face,draw};
+})();

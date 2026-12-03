@@ -36,6 +36,7 @@
     {tick:16, x:74}, {tick:22, x:96}, {tick:28, x:96}
   ];
   const rollDuration = rollTimeline.at(-1).tick;
+  const rollBuffer = 12;
   const movingAttackPrep = -1;
   // Bendita and Femur use 331 px of standing art for a 172 cm fighter.
   const atlasStandingHeight = 268;
@@ -263,6 +264,29 @@
     return sequence[cycle];
   }
 
+  function captureRollInput(player, input, dt) {
+    if (!input || player.hp <= 0 || Math.abs(input.y || 0) > .5) {
+      player.queuedRoll = null;
+      return;
+    }
+    const left = Boolean(input.b?.[14] || input.edge?.[14]);
+    const right = Boolean(input.b?.[15] || input.edge?.[15]);
+    if (left && right) {
+      player.queuedRoll = null;
+      return;
+    }
+    const direction = Number(right) - Number(left);
+    const pressed = direction < 0 ? input.edge?.[14] : direction > 0 && input.edge?.[15];
+    if (pressed) {
+      player.queuedRoll = {direction, remaining:rollBuffer};
+    } else if (player.queuedRoll) {
+      const intent = player.queuedRoll;
+      // An unreleased press stays queued through recovery. Consume it once, so holding the pad never loops rolls.
+      if (direction === intent.direction) intent.remaining = rollBuffer;
+      else if (direction || (intent.remaining -= dt) <= 0) player.queuedRoll = null;
+    }
+  }
+
   function roll(player, input, dt, airborne) {
     if (player.stun > 0 || player.down > 0 || player.hp <= 0) {
       player.rollTime = 0;
@@ -270,11 +294,10 @@
     }
     if (!player.rollTime) {
       if (airborne || player.attack !== null) return false;
-      const left = input?.edge?.[14] && !input?.b?.[15] && !input.edge[15];
-      const right = input?.edge?.[15] && !input?.b?.[14] && !input.edge[14];
       const direction = input?.roll === 'forward' ? player.dir : input?.roll === 'backward' ? -player.dir
-        : Math.abs(input?.y || 0) <= .5 ? Number(Boolean(right))-Number(Boolean(left)) : 0;
+        : player.queuedRoll?.direction;
       if (!direction) return false;
+      player.queuedRoll = null;
       player.rollTime = rollDuration;
       player.rollFacing = player.dir;
       player.rollDirection = direction;
@@ -394,5 +417,5 @@
   }
 
   window.RODAIniciantes = {ids, arena, ready, has:id => byId.has(id), install, move, portrait, face, hasOutfits:id => id === outfitId, cycleOutfit, outfitLabel, rewardOutfit,
-    cpu, roll, contact, impact, defeatOnTime, updateReaction, draw, drawArena, shadeArena};
+    cpu, captureRollInput, roll, contact, impact, defeatOnTime, updateReaction, draw, drawArena, shadeArena};
 })();
