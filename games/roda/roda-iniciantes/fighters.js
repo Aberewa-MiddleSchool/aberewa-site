@@ -109,7 +109,7 @@
   const arena = {name:'SHARED LIVING ROOM', file:livingRoom.src, owners:ids};
   const cards = definitions.map(({id}) => {
     const portrait = new Image();
-    portrait.src = new URL('fighter-' + id + '.webp', assetRoot).href;
+    portrait.src = new URL('character-card-' + id + '.jpg', assetRoot).href;
     return portrait;
   });
 
@@ -186,8 +186,6 @@
     const image = portrait(id);
     if (!image?.naturalWidth) {
       if (image && !image.complete) image.addEventListener('load', () => face(canvas,id), {once:true});
-      const context = canvas.getContext('2d');
-      if (atlas.naturalWidth) context.drawImage(atlas,ids.indexOf(id)*384,0,384,256,0,0,canvas.width,canvas.height);
       return;
     }
     const context = canvas.getContext('2d');
