@@ -19,7 +19,7 @@ canvas{display:block;width:100%;height:auto}.controls{justify-content:flex-start
 </style>
 </head>
 <body>
-<header class="top"><nav class="wrap" aria-label="RODA"><a href="../">RODA</a><a href="Play%20RODA.html?v=prisma-electric-retreat-1">Play the game</a></nav></header>
+<header class="top"><nav class="wrap" aria-label="RODA"><a href="../">RODA</a><a href="Play%20RODA.html?v=prisma-keyboard-retreat-1">Play the game</a></nav></header>
 <main class="wrap">
   <div class="hero">
     <div>
@@ -91,7 +91,7 @@ function updateSelection(){
     ['idle_ginga','fly_backward','hit_light','hit_heavy','knockdown','recovery'].includes(current.atlas)?512:1024;
   sheet.src=source.href='roda-prisma/'+prisma.spriteFile(current.atlas);
   note.textContent=current.atlas==='idle_ginga'?'The game uses a fixed ginga pose with an animated cape.':
-    current.atlas==='backward_roll'?'In a match, press the D-pad direction away from the opponent.':'';
+    current.atlas==='backward_roll'?'Press the arrow key or D-pad direction away from the opponent.':'';
   document.querySelector('#extra-links').hidden=!current.move;
   if(loaded)render();
 }
