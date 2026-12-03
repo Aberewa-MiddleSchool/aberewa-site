@@ -53,7 +53,7 @@
       pose, frames: timings[slot], range: (low ? lowReaches : reaches)[slot][index],
       level: low ? 'low' : levels[slot][index],
       key: low && index === 2 ? 'rasteira' : 'chapa',
-      damage: index === 2 ? 4 : 3,
+      damage: index === 2 ? (power ? 5 : 4) : 3,
       knockdown: power && index === 2, travel: index === 0 ? .45 : 0, push: index === 2 ? 3 : 0,
       rank: power ? 3 : 1
     }));
