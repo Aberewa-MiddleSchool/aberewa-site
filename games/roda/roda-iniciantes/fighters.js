@@ -3,24 +3,26 @@
 
   const assetRoot = new URL('.', document.currentScript.src);
   const definitions = [
-    {id:30, name:'Janaína', accent:'#65b87a', height:171, speed:3.3, windup:15, recovery:23, reach:144,
-      chains:['bf','rb','fb','br','rf','fr'], pause:65, breath:218},
-    {id:31, name:'Marina', accent:'#c1c5cc', height:174, speed:3.65, windup:12, recovery:26, reach:153,
-      chains:['fb','br','rf','fr','rb','bf'], pause:51, breath:228},
-    {id:32, name:'Catarina', accent:'#658ae3', height:168, speed:2.95, windup:18, recovery:22, reach:147,
-      chains:['rf','bf','fr','rb','fb','br'], pause:72, breath:211},
-    {id:33, name:'Taís', accent:'#d29d61', height:175, speed:3.8, windup:14, recovery:25, reach:150,
-      chains:['br','fr','rb','bf','fb','rf'], pause:57, breath:224}
+    {id:30, name:'Janaína', accent:'#65b87a', height:171, speed:3.3, windup:15, recovery:23, beat:[14,18], contactStart:4,
+      chains:['bp','rp','fb','br','cp','fr','pr','bc'], lowChains:['pr','rp','cp','rs','rc','cr','sp','cs'], pause:65, breath:218},
+    {id:31, name:'Marina', accent:'#c1c5cc', height:174, speed:3.65, windup:12, recovery:26, beat:[13,15], contactStart:3,
+      chains:['fb','bc','rf','cf','pb','br','pc','cr'], lowChains:['cp','pc','rc','sc','ps','sr','cs','pr'], pause:51, breath:228},
+    {id:32, name:'Catarina', accent:'#658ae3', height:168, speed:2.95, windup:18, recovery:22, beat:[17,14], contactStart:5,
+      chains:['rf','bf','fr','rb','fb','br','rp','cr'], lowChains:['rc','pr','cr','rp','sp','ps','sr','cp'], pause:72, breath:211},
+    {id:33, name:'Taís', accent:'#d29d61', height:175, speed:3.8, windup:14, recovery:25, beat:[15,12], contactStart:3,
+      chains:['br','fr','rb','pf','fb','rf','cp','fc'], lowChains:['sr','cr','rp','pc','cp','rc','ps','sc'], pause:57, breath:224}
   ];
-  const techniques = {b:'bencao', f:'frente', r:'rasteira'};
-  const lowTechniques = {b:'lowpush', f:'lowback', r:'rasteira'};
+  const techniques = {b:'bencao', f:'frente', r:'rasteira', p:'lowpush', c:'lowback', s:'lowsweep'};
+  const triggerButtons = ['LT','RT'];
   // Atlas-measured forward kick extents, in source pixels, relative to the shared foot anchor.
   // Add the opposing hurtbox margin in world pixels, rather than testing only centre distance.
   const kickExtent = {30:{b:152,f:159,r:180},31:{b:150,f:157,r:188},32:{b:173,f:152,r:184},33:{b:165,f:146,r:186}};
   function phaseRange(id, letter, crouching) {
-    return Math.round(kickExtent[id][letter] * spriteScale(id) + 38 - (crouching && letter !== 'r' ? 12 : 0));
+    const extents = kickExtent[id];
+    const reach = extents[letter] ?? (letter === 's' ? extents.r-16 : letter === 'p' ? extents.b-12 : extents.f-12);
+    return Math.round(reach * spriteScale(id) + 38 - (crouching && letter !== 'r' ? 7 : 0));
   }
-  const attackPose = {bencao:3, frente:4, rasteira:5, lowpush:3, lowback:4};
+  const attackPose = {bencao:3, frente:4, rasteira:5, lowsweep:11, lowpush:9, lowback:10};
   // Hold the entry and the planted recovery. Travel happens through the
   // shoulder roll, rather than carrying through to the ready stance.
   const rollTimeline = [
@@ -44,7 +46,7 @@
     return asset;
   }
   const atlas = image('fighters.webp?v=2');
-  const movement = image('movement.webp');
+  const movement = image('movement.webp?v=2');
   const jumps = image('jumps.webp');
   const outfitId = 33;
   const palettes = [
@@ -60,7 +62,7 @@
     if (Number.isInteger(saved?.unlocked)) unlocked = Math.max(0, Math.min(palettes.length - 1, saved.unlocked));
     if (Number.isInteger(saved?.selected)) selected = Math.max(0, Math.min(unlocked, saved.selected));
   } catch {}
-  const masks = [image('tais-outfit-mask.png'), image('tais-movement-mask.png'), image('tais-jump-mask.png')];
+  const masks = [image('tais-outfit-mask.png'), image('tais-movement-mask.png?v=2'), image('tais-jump-mask.png')];
   const tinted = new Map();
 
   function saveOutfits() {
@@ -117,8 +119,8 @@
   ready.catch(() => {}); // The roster preflight handles unavailable assets.
 
   function install({roster, profiles, fighterTraits, fighterPlans, characterMoves, moves, techniqueBook}) {
-    for (const [index, fighter] of definitions.entries()) {
-      const {id, name, accent, height, speed, windup, recovery, reach, chains, breath} = fighter;
+    for (const fighter of definitions) {
+      const {id, name, accent, height, speed, windup, recovery, beat, contactStart, chains, lowChains, breath} = fighter;
       if (roster[id] || profiles[id] || fighterTraits[id]) {
         throw new Error('Roda de Iniciantes fighter ID is already in use: ' + id);
       }
@@ -131,11 +133,11 @@
       fighterPlans[id] = 'Capoeira Angola beginner · two-hit chains';
       const buildMove = (chain, slot, crouching) => {
         const phases = [...chain].map((letter, phase) => {
-          const key = (crouching ? lowTechniques : techniques)[letter];
+          const key = techniques[letter];
           const finish = phase === 1;
-          const name = key === 'lowback' ? 'Meia-lua de frente baixa' : techniqueBook[key].name;
+          const name = key === 'lowback' ? 'Meia-lua baixa' : key === 'lowsweep' ? 'Rasteira curta' : techniqueBook[key].name;
           return {
-            ...techniqueBook[key], name, key, frames:14 + (index + phase) % 3,
+            ...techniqueBook[key], name, key, frames:beat[phase], contactStart,
             range:phaseRange(id, letter, crouching),
             damage:finish ? 7 : 5, travel:0, push:finish ? 3.5 : 0,
             knockdown:finish && key === 'rasteira'
@@ -143,13 +145,14 @@
         });
         return {
           ...moves[slot], ...phases[0], phases, crouching,
+          button:moves[slot]?.button ?? triggerButtons[slot-6],
           name:phases.map(phase => phase.name).join(' → '), signature:null,
           label:'TWO-HIT COMBO', rank:1, cost:0, start:windup + slot % 3,
           active:phases.reduce((length, phase) => length + phase.frames, 0), end:recovery
         };
       };
       characterMoves[id] = chains.map((chain, slot) => buildMove(chain, slot, false));
-      crouchingMoves.set(id, chains.map((chain, slot) => buildMove(chains[(slot + 1) % 6], slot, true)));
+      crouchingMoves.set(id, lowChains.map((chain, slot) => buildMove(chain, slot, true)));
       fighter.moves = characterMoves[id];
     }
   }
@@ -197,7 +200,7 @@
   function cpu(player, other, dt, normal, moveFor, requestAttack, random = Math.random) {
     const fighter = byId.get(player.id);
     const gap = Math.abs(other.x - player.x);
-    const approach = Math.min(...Array.from({length:6}, (_,slot) => moveFor(player,slot)).flatMap(move => move.phases.map(phase => phase.range))) - 32;
+    const approach = Math.min(...fighter.moves.flatMap(move => move.phases.map(phase => phase.range))) - 32;
     player.aiWait -= dt;
     player.noviceGuard = Math.max(0, (player.noviceGuard || 0) - dt);
     if (player.noviceGuard > 0) return {x:0, y:0, guard:true};
@@ -213,7 +216,7 @@
       player.noviceGuard = 17;
       return {x:0, y:0, guard:true};
     }
-    if (random() < (normal ? .88 : .72)) requestAttack(player, Math.floor(random() * 6), random() < .25);
+    if (random() < (normal ? .88 : .72)) requestAttack(player, Math.floor(random() * fighter.moves.length), random() < .25);
     return input;
   }
 
@@ -249,12 +252,14 @@
     }
     if (!player.rollTime) {
       if (airborne || player.attack !== null) return false;
-      const forward = input?.edge?.[7] || input?.roll === 'forward';
-      const backward = input?.edge?.[6] || input?.roll === 'backward';
-      if (Boolean(forward) === Boolean(backward)) return false;
+      const left = input?.edge?.[14] && !input?.b?.[15] && !input.edge[15];
+      const right = input?.edge?.[15] && !input?.b?.[14] && !input.edge[14];
+      const direction = input?.roll === 'forward' ? player.dir : input?.roll === 'backward' ? -player.dir
+        : Math.abs(input?.y || 0) <= .5 ? Number(Boolean(right))-Number(Boolean(left)) : 0;
+      if (!direction) return false;
       player.rollTime = rollDuration;
       player.rollFacing = player.dir;
-      player.rollDirection = player.dir * (forward ? 1 : -1);
+      player.rollDirection = direction;
       player.pushV = 0;
       player.travelDistance = 0;
       player.travelDirection = 0;
@@ -274,7 +279,7 @@
   }
 
   function contact(move) {
-    return move.phaseFrame >= 3 && move.phaseFrame < 11;
+    return move.phaseFrame >= move.contactStart && move.phaseFrame < move.contactStart + 6;
   }
 
   function impact(player, tick, particles) {
@@ -326,7 +331,7 @@
       const move = moveFor(player, player.attack);
       if (player.at >= move.start && player.at < move.start + move.active) {
         const phase = attackPhase(move, player.at);
-        if (phase.phaseFrame >= 3 && phase.phaseFrame < 11) return attackPose[phase.key];
+        if (contact(phase)) return attackPose[phase.key];
       }
       return move.crouching ? 2 : 1;
     }
@@ -353,19 +358,18 @@
     context.translate(player.x, 590 - airborne);
     const facing = player.rollTime > 0 ? player.rollFacing : player.dir;
     context.scale(facing * scale, scale);
-    if (player.rollTime > 0 || stepping) {
-      const frame = player.rollTime > 0 ? rollCell(player) : stepCell(player);
+    if (player.rollTime > 0 || stepping || (cell >= 9 && player.id !== 32)) {
+      const frame = player.rollTime > 0 ? rollCell(player) : stepping ? stepCell(player) : cell;
       context.drawImage(outfit ? outfitAtlas(1, movement, 384, movement.naturalHeight) : movement,
         outfit ? 0 : column * 384, frame * 320, 384, 320, -192, -304, 384, 320);
     } else if (airbornePose) {
       context.drawImage(outfit ? outfitAtlas(2, jumps, 384, 640) : jumps,
         outfit ? 0 : column * 384, player.vy > 0 ? 0 : 320, 384, 320, -192, -304, 384, 320);
     } else {
-      if ((cell === 3 || cell === 4) && player.attackCrouched) {
-        context.rotate(cell === 3 ? .26 : .49);
-      }
+      const baseCell = cell >= 9 ? cell-6 : cell;
+      if (cell === 9 || cell === 10) context.rotate(cell === 9 ? .26 : .49);
       context.drawImage(outfit ? outfitAtlas(0, atlas, 384, 2880) : atlas,
-        outfit ? 0 : column * 384, cell * 320, 384, 320, -192, -304, 384, 320);
+        outfit ? 0 : column * 384, baseCell * 320, 384, 320, -192, -304, 384, 320);
     }
     context.restore();
   }

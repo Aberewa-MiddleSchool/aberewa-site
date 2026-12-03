@@ -101,7 +101,7 @@ window.RODALocalInput=(()=>{
   return {
    b:local.b.map((down,i)=>down||!!pad.b?.[i]),
    edge:local.edge.map((down,i)=>down||!!pad.edge?.[i]),
-   x:local.x||pad.x,y:local.y||pad.y,guard:local.guard||pad.guard
+   stickX:pad.stickX,x:local.x||pad.x,y:local.y||pad.y,guard:local.guard||pad.guard
   };
  }
  return Object.freeze({read,merge});
