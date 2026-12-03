@@ -105,5 +105,25 @@ const TerminalEarnings=(()=>{
     const later=series(history.filter(r=>r.wave>wave),total);
     return series(history.filter(r=>r.wave>wave-5&&r.wave<=wave),later.start);
   }
-  return {live,lesson,stop,series,isBusy,explanation,reportData};
+  function quadratic(review){
+    const first=review.samples[0],last=review.samples.at(-1),h=Math.max(0,last.hits-first.hits),a=Math.max(1,h),c=first.hits;
+    return {a,c,h,vertex:c+4*a,formula:'f(x) = −'+a+'x² + '+4*a+'x + '+c};
+  }
+  function quadraticLesson(review,callback){
+    const old=$('quadratic-lesson');if(old)old.remove();
+    if(review.wave%5!==0)return;
+    const d=quadratic(review),section=document.createElement('section');section.id='quadratic-lesson';section.className='speed-review';
+    section.innerHTML='<h3>Quadratic functions · combat-data model</h3><p></p><canvas width="600" height="300" style="width:100%;max-width:600px" aria-label="Downward-opening parabola"></canvas><p></p><div></div><p role="status"></p><button type="button">Replay parabola</button>';
+    $('earnings-lesson').after(section);
+    const [intro,question,feedback]=section.querySelectorAll('p'),canvas=section.querySelector('canvas'),g=canvas.getContext('2d'),choices=section.querySelector('div'),replayButton=section.querySelector('button');
+    intro.textContent='Recorded landed hits: '+d.h+'. Model coefficient a = −max(1, hits). '+d.formula+'. x is a hypothetical practice interval, not recorded time. This model illustrates a parabola, not measured combat performance. Vertex form: f(x) = −'+d.a+'(x − 2)² + '+d.vertex+'. Axis of symmetry: x = 2; opens downward because a is negative.';
+    if(!review.quadratic){const options=[d.vertex,d.c,d.c+3*d.a];for(let i=options.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[options[i],options[j]]=[options[j],options[i]];}review.quadratic={formula:d.formula,hits:d.h,options,correct:options.indexOf(d.vertex),explanation:'Substitute x = 2: −'+d.a+' × 4 + '+4*d.a+' × 2 + '+d.c+' = '+d.vertex+'. The vertex is (2, '+d.vertex+').'};}
+    const q=review.quadratic;question.textContent='What is the maximum value of f(x)?';
+    function refresh(){for(const b of choices.children)b.disabled=q.response!==undefined;feedback.textContent=q.response===undefined?'Choose A, B or C.':(q.response===q.correct?'Correct. ':'Incorrect. ')+q.explanation;}
+    q.options.forEach((v,i)=>{const b=document.createElement('button');b.type='button';b.textContent='ABC'[i]+'. '+v;b.onclick=()=>{if(q.response!==undefined)return;q.response=i;refresh();callback?.();};choices.append(b);});
+    function draw(p){if(!g)return;const X=x=>50+125*x,Y=y=>260-220*(y-d.c)/(4*d.a);g.clearRect(0,0,600,300);g.strokeStyle='#cbd5e1';g.fillStyle='#fff';g.font='14px system-ui';g.beginPath();g.moveTo(50,20);g.lineTo(50,260);g.lineTo(560,260);g.stroke();for(let i=0;i<=4;i++){g.fillText(String(i),X(i)-4,280);g.fillText(String(d.c+i*d.a),3,Y(d.c+i*d.a));}g.strokeStyle='#f6ce75';g.lineWidth=3;g.beginPath();for(let i=0;i<=Math.floor(100*p);i++){const x=i/25,y=d.c+d.a*x*(4-x);if(i===0)g.moveTo(X(x),Y(y));else g.lineTo(X(x),Y(y));}g.stroke();if(p>=1){g.setLineDash([5,5]);g.beginPath();g.moveTo(X(2),20);g.lineTo(X(2),260);g.stroke();g.setLineDash([]);g.fillText('Vertex (2, '+d.vertex+')',X(2)+8,32);}}
+    let token=0;function animate(){const id=++token;let start=null;function tick(t){if(id!==token||!section.isConnected)return;if(start===null)start=t;const p=Math.min(1,(t-start)/2200);draw(p);if(p<1)requestAnimationFrame(tick);}if(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches)draw(1);else requestAnimationFrame(tick);}
+    replayButton.onclick=animate;refresh();animate();
+  }
+  return {live,lesson,stop,series,isBusy,explanation,reportData,quadraticLesson};
 })();
