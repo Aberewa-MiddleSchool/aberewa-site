@@ -22,6 +22,7 @@
   const spriteKeys = ['idle_ginga', 'fly_forward', 'fly_backward', 'super_jump',
     'hit_light', 'hit_heavy', 'knockdown', 'recovery', ...buttons, ...buttons.slice(0, 4).map(button => 'DOWN_' + button)];
   const sprites = Object.fromEntries(spriteKeys.map(key => [key, image(key + '.webp')]));
+  const attackTransitions = image('attack-transitions.webp');
   const portrait = image('card.jpg');
   const stage = image('stage.webp');
   const arena = {
@@ -30,7 +31,7 @@
     owner:id,
     theme:{title:'Triumph in the Beat',src:new URL('triumph-in-the-beat.mp3',root).href}
   };
-  const ready = Promise.all([...Object.values(sprites), portrait, stage].map(asset => asset.decode()));
+  const ready = Promise.all([...Object.values(sprites), attackTransitions, portrait, stage].map(asset => asset.decode()));
   ready.catch(() => {});
 
   const timings = [9, 11, 8, 10, 10, 11];
@@ -96,51 +97,120 @@
     return value * value * (3-2*value);
   };
 
+  // Uniform corrections measured from shoulders, hips and limbs. Keep
+  // the same calibration every time a painted pose appears in a chain.
+  const poseCalibration = {
+    fly_forward:[[0.96,17],[1.11,-7],[0.89,-41],[0.89,-19],[0.89,-41],[1.11,-7]],
+    fly_backward:[[0.93,42],[0.86,41],[0.89,-19],[0.89,-41],[0.89,-19],[0.86,41]],
+    super_jump:[[1.19,-21],[1.11,-7],[0.89,-19],[0.93,-28],[1.0,0]],
+    X:[[1.0,0],[1.12,-35],[1.14,-9],[1.07,6],[1.0,-9],[1.0,0]],
+    Y:[[1.0,0],[0.87,-27],[1.22,22],[1.0,-25],[1.0,0]],
+    A:[[1.0,0],[0.92,-62],[0.9,-57],[0.93,39],[1.0,0]],
+    B:[[1.0,0],[1.03,7],[1.03,42],[0.97,6],[1.0,0]],
+    DOWN_X:[[1.0,0],[0.92,-50],[1.0,-20],[0.78,-54],[1.0,0]],
+    DOWN_Y:[[1.0,0],[0.86,-39],[0.78,-18],[0.93,39],[1.0,0]],
+    DOWN_A:[[1.0,0],[0.78,-43],[1.17,-18],[0.78,-65],[1.0,0]],
+    DOWN_B:[[1.0,0],[0.92,-62],[0.93,39],[0.79,-45],[1.0,0]],
+    LB:[[1.0,0],[0.86,22],[1.04,15],[1.12,8],[1.06,-26],[1.0,0]],
+    RB:[[1.0,0],[1.02,34],[1.17,36],[1.05,3],[0.98,-2],[1.0,0]],
+  };
+
+  const transitionCells = {
+    X:{"0:1":0,"1:2":2,"2:3":4,"3:4":6,"4:5":8},
+    Y:{"0:1":10,"1:2":12,"2:3":14,"3:4":16},
+    A:{"0:1":18,"1:2":20,"2:3":22,"3:4":24},
+    B:{"0:1":26,"1:2":28,"2:3":30,"3:4":32},
+    DOWN_X:{"0:1":34,"1:2":36,"2:3":38,"3:4":40},
+    DOWN_Y:{"0:1":42,"1:2":44,"2:3":46,"3:4":48},
+    DOWN_A:{"0:1":50,"1:2":52,"2:3":54,"3:4":56},
+    DOWN_B:{"0:1":58,"1:2":60,"2:3":62,"3:4":64},
+    LB:{"0:1":66,"1:2":68,"2:3":70,"3:4":72,"4:5":74},
+    RB:{"0:1":76,"1:2":78,"2:3":80,"3:4":82,"4:5":84},
+  };
+
   function drawCell(context,atlas,frame,pivot,baseline,opacity=1) {
+    const [size,anchorShift] = poseCalibration[atlas]?.[frame] ?? [1,0];
+    const attackPivot = transitionCells[atlas] ? anchorShift : 0;
     context.globalAlpha = opacity;
     context.drawImage(sprites[atlas],frame%4*width,Math.floor(frame/4)*height,
-      width,height,-pivot,-baseline,width,height);
+      width,height,-size*(pivot+attackPivot),-size*baseline,size*width,size*height);
   }
 
-  function drawAttack(context,p,attackPhase) {
+  // Cut along the free fabric beside the torso. The shoulders and the
+  // entire fighter are painted from the same cel every frame.
+  const idlePivot = 360;
+  const idleBaseline = 470;
+  const capeBands = Array.from({length:32},(_,index)=>{
+    const y = 208 + index*6;
+    const edge = Math.round(y < 278 ? 237+(y-208)*.21 : 252-(y-278)*.32);
+    const weight = Math.sin(index*Math.PI/31) * (.48+index/31*.52);
+    return {y,edge,weight};
+  });
+
+  function drawIdleCape(context,tick) {
+    const image = sprites.idle_ginga;
+    context.save();
+    context.beginPath();
+    context.rect(-idlePivot,-idleBaseline,width,height);
+    for (const {y,edge} of capeBands) context.rect(-idlePivot,y-idleBaseline,edge,6);
+    context.clip('evenodd');
+    drawCell(context,'idle_ginga',0,idlePivot,idleBaseline);
+    context.restore();
+    for (const {y,edge,weight} of capeBands) {
+      const swell = 14*weight*Math.sin(tick*.07-y*.032);
+      context.drawImage(image,0,y,edge,6,-idlePivot-swell,y-idleBaseline,edge+swell,6);
+    }
+  }
+
+  function drawAttackFrame(context,atlas,from,to,progress) {
+    const slot = transitionCells[atlas][from+':'+to];
+    if (slot !== undefined && progress >= .25 && progress < .89) {
+      const tween = slot + (progress >= .56 ? 1 : 0);
+      // The generated in-between cells use a half-resolution canvas with
+      // the same fighter axis and floor anchor as the full-resolution poses.
+      const w = 384, h = 304;
+      context.drawImage(attackTransitions,tween%4*w,Math.floor(tween/4)*h,w,h,-384,-560,w*2,h*2);
+      return;
+    }
+    drawCell(context,atlas,progress >= .89 ? to : from,360,470);
+  }
+
+  function drawAttack(context,p) {
     const attack = move(p.attack,p.attackCrouched);
     const first = attack.phases[0].pose;
     const last = attack.phases.at(-1).pose;
-    const recovery = attack.atlas === 'X' ? 4 : p.attack >= 4 ? 5 : 4;
+    const recovery = last+1;
     const age = p.at-attack.start;
-    let frame, next, blend, lean, drive;
+    let from, to, progress, lean, drive;
     if (age < 0) {
       const t = p.at/attack.start;
-      frame = p.attack >= 4 && t >= .4 ? 1 : 0;
-      next = first;
-      blend = .48*ease((t-.62)/.38);
+      const powered = p.attack >= 4;
+      from = powered && t >= .4 ? 1 : 0;
+      to = powered && t < .4 ? 1 : first;
+      progress = powered ? t < .4 ? t/.4 : (t-.4)/.6 : ease((t-.15)/.85);
       lean = -.04*Math.sin(t*Math.PI);
       drive = -5*Math.sin(t*Math.PI);
     } else if (age < attack.active) {
-      const phase = attackPhase(attack,p.at);
-      const t = phase.phaseFrame/phase.frames;
-      frame = phase.pose;
-      next = attack.phases[phase.phase+1]?.pose ?? recovery;
-      // Show the painted strike at full opacity through its contact window.
-      blend = .44*ease((phase.phaseFrame-6)/Math.max(1,phase.frames-7));
-      lean = .025*Math.sin(t*Math.PI*2);
-      drive = 10*Math.sin(t*Math.PI);
+      const length = attack.phases[0].frames;
+      const step = Math.min(attack.phases.length-1,Math.floor(age/length));
+      const frameTime = age-step*length;
+      const t = frameTime/length;
+      from = attack.phases[step].pose;
+      to = attack.phases[step+1]?.pose ?? recovery;
+      progress = Math.max(0,(frameTime-4.8)/(length-4.8));
+      lean = .023*Math.sin(t*Math.PI*2);
+      drive = 7*Math.sin(t*Math.PI);
     } else {
       const t = (age-attack.active)/attack.end;
-      frame = t < .22 ? last : recovery;
-      next = t < .22 ? recovery : 0;
-      blend = t < .22 ? ease(t/.22) : ease((t-.22)/.55);
-      lean = .025*Math.sin((1-t)*Math.PI);
-      drive = 4*(1-t);
+      from = recovery;
+      to = attack.atlas === 'X' ? 5 : recovery;
+      progress = ease((t-.12)/.65);
+      lean = .02*Math.sin((1-t)*Math.PI);
+      drive = 3*(1-t);
     }
     context.translate(drive,0);
     context.rotate(lean);
-    const incoming = blend >= .5;
-    const secondary = incoming ? frame : next;
-    const primary = incoming ? next : frame;
-    const trail = .34 * Math.min(blend,1-blend);
-    if (trail > .01) drawCell(context,attack.atlas,secondary,360,470,trail);
-    drawCell(context,attack.atlas,primary,360,470);
+    drawAttackFrame(context,attack.atlas,from,to,progress);
   }
 
   // The supplied retreat sheet's first two poses have Prisma's hand up.
@@ -168,7 +238,7 @@
     if (blend > .01) drawCell(context,atlas,cycle[(index+1)%cycle.length],320,431,blend);
   }
 
-  function draw(context,p,tick,attackPhase) {
+  function draw(context,p,tick) {
     let atlas = 'idle_ginga', frame = 0, pivot = 360, baseline = 470;
     const hitAge = tick - p.hitAt;
     context.save();
@@ -191,7 +261,7 @@
       pivot = 316;
       baseline = (p.prismaHeavyHit ? [458,455,468] : [461,453,457,458])[frame];
     } else if (p.attack !== null) {
-      drawAttack(context,p,attackPhase);
+      drawAttack(context,p);
       context.restore();
       return;
     } else if (p.takeoff > 0 || p.y > 0 || p.landing > 0) {
@@ -207,7 +277,9 @@
       context.restore();
       return;
     } else {
-      frame = Math.floor(tick/11)%6;
+      drawIdleCape(context,tick);
+      context.restore();
+      return;
     }
     drawCell(context,atlas,frame,pivot,baseline);
     context.restore();

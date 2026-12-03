@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prisma · RODA Sprite Gallery</title>
+<meta name="description" content="Watch Prisma’s animations and browse her original RODA sprite sheets.">
+<style>
+:root{color-scheme:dark;--paper:#f6efdd;--muted:#c7c6b6;--gold:#eac66f;--line:#454c3e;--surface:#1b231c}
+*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;background:#101610;color:var(--paper);font:1rem/1.5 system-ui,sans-serif}a{color:var(--gold);text-underline-offset:.23em}
+.wrap{width:min(1120px,calc(100% - 32px));margin-inline:auto}.top{border-bottom:1px solid var(--line);padding:16px 0}.top .wrap,.section-head,.controls{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.top a:first-child{font-weight:900;letter-spacing:.13em;text-decoration:none}main{padding-block:32px 48px}h1,h2{margin:0;line-height:1.12}h1{font-size:clamp(2.8rem,9vw,6rem);letter-spacing:-.06em;text-transform:uppercase}h2{font-size:clamp(1.35rem,3vw,2rem)}p{margin:.45em 0 0;color:var(--muted)}
+.hero{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,1fr);gap:24px;align-items:end;margin-bottom:24px}.links{display:flex;flex-wrap:wrap;gap:.45rem 1.2rem;margin-top:12px}.portrait{width:min(192px,100%);height:auto;justify-self:end;border:1px solid var(--line);border-radius:6px}
+.layout{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:20px}section{min-width:0}.panel{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:14px}.preview{background:#232d24;border:1px solid var(--line);border-radius:5px;overflow:hidden;margin:14px 0 12px}
+canvas{display:block;width:100%;height:auto}.controls{justify-content:flex-start}.controls button,select{padding:.48rem .7rem;min-height:44px;color:inherit;background:#283128;border:1px solid #64715e;border-radius:5px;font:inherit}.controls label{font-size:.875rem;font-weight:650}.controls select{max-width:100%}.controls button{cursor:pointer}.controls button:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+#action{flex:1;min-width:165px}.sprite-sheet{width:100%;height:auto;margin-top:14px;background:repeating-conic-gradient(#2b362b 0% 25%,#1a231b 0% 50%) 50%/20px 20px;border:1px solid var(--line);border-radius:5px}
+#status{font-size:.875rem;min-height:1.5em}
+@media(max-width:700px){.layout{grid-template-columns:1fr}.hero{grid-template-columns:minmax(0,1fr) minmax(72px,26%);gap:12px}main{padding-top:22px}.panel{padding:12px}}
+</style>
+</head>
+<body>
+<header class="top"><nav class="wrap" aria-label="RODA"><a href="../">RODA</a><a href="Play%20RODA.html?v=prisma-motion-1">Play the game</a></nav></header>
+<main class="wrap">
+  <div class="hero">
+    <div>
+      <h1>Prisma</h1>
+      <p>Mutante do Brasil · Rio de Janeiro</p>
+      <div class="links"><a href="roda-prisma/card.jpg">Character card</a><a href="roda-prisma/stage.webp">Pride Terrace artwork</a></div>
+    </div>
+    <img class="portrait" src="roda-prisma/card.jpg" alt="Prisma in her white suit and rainbow cape" width="1024" height="1536">
+  </div>
+  <div class="layout">
+    <section class="panel" aria-labelledby="animations">
+      <h2 id="animations">Animations</h2>
+      <div class="preview"><canvas id="preview" width="600" height="400" aria-label="Prisma animation preview"></canvas></div>
+      <div class="controls">
+        <label for="action">Move</label><select id="action"></select>
+        <button id="play" type="button">Pause</button><button id="face" type="button">Face left</button>
+      </div>
+      <p id="status" aria-live="polite">Loading animation art…</p>
+    </section>
+    <section class="panel" aria-labelledby="sheets">
+      <div class="section-head"><h2 id="sheets">Sprite sheet</h2><a id="open-sheet" href="roda-prisma/idle_ginga.webp">Open full size</a></div>
+      <img id="sheet" class="sprite-sheet" alt="Prisma’s ginga sprite sheet" width="640" height="512" src="roda-prisma/idle_ginga.webp">
+      <p id="sheet-note">The game uses a fixed ginga pose with an animated cape.</p>
+      <div class="links" id="extra-links" hidden><a href="roda-prisma/attack-transitions.webp">Attack transition sheet</a></div>
+    </section>
+  </div>
+</main>
+<script src="roda-prisma/fighter.js?v=calibrated-motion-1"></script>
+<script>
+'use strict';
+const prisma = window.RODAPrisma;
+const options = [
+  {title:'Ginga · cape',atlas:'idle_ginga',frames:130},
+  {title:'Forward flight',atlas:'fly_forward',frames:75},
+  {title:'Backward flight',atlas:'fly_backward',frames:75},
+  {title:'Jump',atlas:'super_jump',frames:76},
+  ...[false,true].flatMap(low=>Array.from({length:low?4:6},(_,slot)=>{
+    const move=prisma.move(slot,low);
+    return {title:move.button+' · '+move.name,atlas:move.atlas,frames:move.start+move.active+move.end+24,move,slot,low};
+  })),
+  {title:'Light hit',atlas:'hit_light',frames:54},
+  {title:'Heavy hit',atlas:'hit_heavy',frames:54},
+  {title:'Knockdown',atlas:'knockdown',frames:62},
+  {title:'Recovery',atlas:'recovery',frames:48}
+];
+const select=document.querySelector('#action');
+const control=document.querySelector('#play');
+const face=document.querySelector('#face');
+const sheet=document.querySelector('#sheet');
+const source=document.querySelector('#open-sheet');
+const note=document.querySelector('#sheet-note');
+const status=document.querySelector('#status');
+const context=document.querySelector('#preview').getContext('2d');
+const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let paused=reduced, direction=1, tick=0, previous=0, loaded=false, current=options[0];
+
+for(const [i,item] of options.entries())select.add(new Option(item.title,i));
+
+function updateSelection(){
+  current=options[Number(select.value)];
+  tick=0;
+  sheet.alt='Prisma sprite sheet for '+current.title;
+  sheet.width=current.atlas==='idle_ginga'?640:current.atlas==='fly_backward'?1280:2560;
+  sheet.height=['idle_ginga','fly_backward','hit_light','hit_heavy','knockdown','recovery'].includes(current.atlas)?512:1024;
+  sheet.src=source.href='roda-prisma/'+current.atlas+'.webp';
+  note.textContent=current.atlas==='idle_ginga'?'The game uses a fixed ginga pose with an animated cape.':
+    current.atlas==='fly_backward'?'The preview uses the two distinct retreat poses.':'';
+  document.querySelector('#extra-links').hidden=!current.move;
+  if(loaded)render();
+}
+
+function render(){
+  const time=tick%current.frames;
+  const actor={x:300,y:0,dir:direction,hp:100,down:0,hitAt:-100,stun:0,attack:null,takeoff:0,landing:0,travelDirection:0};
+  if(current.move && time<current.frames-24){
+    Object.assign(actor,{attack:current.slot,attackCrouched:current.low,at:time});
+  }else if(current.atlas==='fly_forward'||current.atlas==='fly_backward'){
+    const drive=current.atlas==='fly_forward'?direction:-direction;
+    Object.assign(actor,{x:300+drive*(time-36)*3.5,travelDirection:drive,travelDistance:time*4.5});
+  }else if(current.atlas==='super_jump'&&time<57){
+    const age=Math.max(0,time-3);
+    Object.assign(actor,{y:Math.max(0,age*(16-age*.32)),takeoff:time<3?3-time:0,vy:16-age*.64,landing:time>=53?57-time:0});
+  }else if(current.atlas.startsWith('hit_')&&time<24){
+    Object.assign(actor,{stun:25-time,hitAt:tick-time,prismaHeavyHit:current.atlas==='hit_heavy'});
+  }else if(current.atlas==='knockdown'){
+    Object.assign(actor,{hp:0,down:999,hitAt:tick-time});
+  }else if(current.atlas==='recovery'&&time<36){
+    Object.assign(actor,{down:Math.max(1,13-time/3),hitAt:tick-30});
+  }
+  context.clearRect(0,0,600,400);
+  context.save();
+  context.translate(0,-217);
+  prisma.draw(context,actor,tick);
+  context.restore();
+}
+
+function changePlayback(){
+  control.textContent=paused?'Play':'Pause';
+  control.setAttribute('aria-pressed',String(paused));
+}
+select.addEventListener('change',updateSelection);
+control.addEventListener('click',()=>{paused=!paused;changePlayback()});
+face.addEventListener('click',()=>{direction*=-1;face.textContent=direction===1?'Face left':'Face right';if(loaded)render()});
+changePlayback();
+updateSelection();
+prisma.ready.then(()=>{
+  loaded=true;
+  status.textContent='';
+  function animate(time){
+    if(!paused)tick+=Math.min(2,(time-previous)*.06);
+    previous=time;
+    if(!paused)render();
+    requestAnimationFrame(animate);
+  }
+  render();
+  requestAnimationFrame(animate);
+}).catch(()=>{status.textContent='The animations could not load. The sprite sheets are still available.'});
+</script>
+</body>
+</html>
