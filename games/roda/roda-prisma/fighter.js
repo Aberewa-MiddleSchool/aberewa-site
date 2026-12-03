@@ -24,7 +24,12 @@
   const sprites = Object.fromEntries(spriteKeys.map(key => [key, image(key + '.webp')]));
   const portrait = image('card.jpg');
   const stage = image('stage.webp');
-  const arena = {name:'PRISMA’S PRIDE TERRACE · RIO DE JANEIRO', file:stage.src, owner:id};
+  const arena = {
+    name:'PRISMA’S PRIDE TERRACE · RIO DE JANEIRO',
+    file:stage.src,
+    owner:id,
+    theme:{title:'Triumph in the Beat',src:new URL('triumph-in-the-beat.mp3',root).href}
+  };
   const ready = Promise.all([...Object.values(sprites), portrait, stage].map(asset => asset.decode()));
   ready.catch(() => {});
 
