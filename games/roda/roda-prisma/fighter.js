@@ -21,7 +21,10 @@
   ];
   const spriteKeys = ['idle_ginga', 'fly_forward', 'fly_backward', 'backward_roll', 'super_jump',
     'hit_light', 'hit_heavy', 'knockdown', 'recovery', ...buttons, ...buttons.slice(0, 4).map(button => 'DOWN_' + button)];
-  const sprites = Object.fromEntries(spriteKeys.map(key => [key, image(key + '.webp')]));
+  const reactionKeys = ['hit_light', 'hit_heavy', 'knockdown', 'recovery'];
+  const sprites = Object.fromEntries(spriteKeys.map(key => [
+    key, image(key + (reactionKeys.includes(key) ? '-clean-v1' : '') + '.webp')
+  ]));
   const attackTransitions = image('attack-transitions.webp');
   const portrait = image('card.jpg');
   const stage = image('stage.webp');
@@ -50,7 +53,7 @@
       pose, frames: timings[slot], range: (low ? lowReaches : reaches)[slot][index],
       level: low ? 'low' : levels[slot][index],
       key: low && index === 2 ? 'rasteira' : 'chapa',
-      damage: power && index === 2 ? 5 : 4,
+      damage: index === 2 ? (power ? 5 : 4) : 3,
       knockdown: power && index === 2, travel: index === 0 ? .45 : 0, push: index === 2 ? 3 : 0,
       rank: power ? 3 : 1
     }));
@@ -248,13 +251,9 @@
       atlas = recovering ? 'recovery' : 'knockdown';
       frame = recovering ? Math.min(3, Math.floor((14-p.down)/3.5)) : Math.min(3,Math.floor(hitAge/6));
       frame = Math.max(0,frame);
-      pivot = recovering ? [271,224,251,264][frame] : [292,258,246,235][frame];
-      baseline = recovering ? [475,475,470,471][frame] : [440,446,452,475][frame];
     } else if (p.stun > 0 && !p.guardStun) {
       atlas = p.prismaHeavyHit ? 'hit_heavy' : 'hit_light';
-      frame = Math.min(p.prismaHeavyHit ? 2 : 3,Math.floor(hitAge/6));
-      pivot = 316;
-      baseline = (p.prismaHeavyHit ? [458,455,468] : [461,453,457,458])[frame];
+      frame = Math.max(0, Math.min(3, Math.floor(hitAge/6)));
     } else if (p.attack !== null) {
       drawAttack(context,p);
       context.restore();
