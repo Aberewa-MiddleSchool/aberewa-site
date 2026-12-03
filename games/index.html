@@ -22,6 +22,8 @@ article{border-top:1px solid #85704b;padding-top:1.5rem}
 section{scroll-margin-top:1.5rem}
 .actions{display:flex;flex-wrap:wrap;align-items:center;gap:.7rem 1.2rem}
 .play{padding:.76rem 1.1rem;background:#efc879;color:#1d241b;font-weight:750;text-decoration:none}
+.play:is(button){font:inherit;font-weight:750;border:0;cursor:pointer}
+.play:disabled{opacity:.66;cursor:wait}
 .play:hover{background:#ffe0a1}
 .play:focus-visible{outline:3px solid #fff;outline-offset:4px}
 small{font-size:.9rem;color:#e1d9c6}
@@ -40,8 +42,9 @@ li+li{margin-top:.45rem}
 <p>Janaína, Marina, Catarina, and Taís join the main roster with their shared living-room stage.</p>
 <div class="actions">
 <a class="play" href="./roda/Play%20RODA.html">Play in browser</a>
-<a class="play" href="https://github.com/Aberewa-MiddleSchool/aberewa-site/releases/download/roda-adult-browser-v1/RODA-Adult-Offline-Browser.zip">Download standalone ZIP</a>
+<button class="play" id="download-roda" type="button">Download standalone ZIP</button>
 </div>
+<p id="roda-download-status" role="status" aria-live="polite">Standalone ZIP · 230 MB</p>
 <p>Use the on-screen controls on Android or connect an Xbox controller on a computer.</p>
 <div class="install">
 <h3>Play offline</h3>
@@ -50,5 +53,6 @@ li+li{margin-top:.45rem}
 </article>
 </section>
 </main>
+<script src="./roda-download.js"></script>
 </body>
 </html>
