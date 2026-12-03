@@ -80,6 +80,14 @@ function difficultyRole(role,name){
   return {...role,damage:role.damage*d.damage,speed:role.speed*d.speed,
     windup:role.windup*d.attackTime,recovery:role.recovery*d.attackTime,cooldown:role.cooldown*d.attackTime};
 }
+// All combat NPCs press harder, without changing player speed or rewards.
+function enemyStrength(wave){return 1.001**Math.max(0,wave-1);}
+function aggressiveRole(base,name,wave){
+  const r=difficultyRole(base,name),strength=enemyStrength(wave),easy=name==='easy';
+  return {...r,hp:r.hp*strength,damage:r.damage*strength,speed:r.speed*(easy?1.15:1.30),
+    windup:Math.max(easy?.30:.20,r.windup*(easy?.90:.75)),
+    recovery:r.recovery*(easy?.90:.78),cooldown:r.cooldown*(easy?.80:.62)};
+}
 function enemyLimit(name,wave){
   return Math.min(DIFFICULTIES[validDifficulty(name)?name:'normal'].limit,wave<=2?1:2);
 }
@@ -258,13 +266,14 @@ function renderReview(review) {
   byId('review-next').textContent='Continue to wave '+(review.wave+1)+' · A / Enter';
   setScreen('review');
   TerminalEarnings.lesson(run,review,()=>renderCheckpoint(review));
-  TerminalEarnings.quadraticLesson(review,()=>{persistCareer(review);renderCheckpoint(review);});
+  TerminalEarnings.quadraticLesson(review,()=>{persistCareer(review);renderCheckpoint(review);},run.history);
   persistCareer(review);
   renderCheckpoint(review);
 }
 function renderCheckpoint(review){
   const q=review.question, panel=byId('math-checkpoint'), pending=q&&q.response===undefined;
-  panel.hidden=!q;
+  const quadraticPending=review.quadratic&&review.quadratic.response===undefined;
+  panel.hidden=!q||!!quadraticPending;
   byId('review-next').disabled=!!pending||TerminalEarnings.isBusy()||!!(review.quadratic&&review.quadratic.response===undefined);
   byId('read-epilogue').disabled=byId('review-next').disabled;
   if(q){
@@ -274,7 +283,7 @@ function renderCheckpoint(review){
     byId('checkpoint-false').disabled=!pending;
     byId('checkpoint-feedback').textContent=pending?'Choose True (A / Z) or False (B / X).':(q.response===q.correct?'Correct. ':'Incorrect. ')+'Answer: '+(q.correct?'True. ':'False. ')+q.explanation;
   }
-  if(!TerminalEarnings.isBusy())byId(pending?'checkpoint-true':'review-next').focus({preventScroll:true});
+  if(!TerminalEarnings.isBusy()){if(quadraticPending)document.querySelector('#quadratic-lesson div button:not([disabled])')?.focus({preventScroll:true});else byId(pending?'checkpoint-true':'review-next').focus({preventScroll:true});}
 }
 function answerCheckpoint(response){
   if(state!=='review')return;
@@ -520,6 +529,7 @@ if (typeof cabinet.requestFullscreen === 'function' && document.fullscreenEnable
 
 function setScreen(next) {
   state = next;
+  byId('main-menu').hidden=next==='title';
   ui.overlay.hidden = next === 'play';
   ui.title.hidden = next !== 'title';
   ui.story.hidden = next !== 'story';
@@ -576,6 +586,14 @@ function openEpilogue() {
   readingEpilogue=true;
   showStory(0);
 }
+function mainMenu(){
+  if(state==='title')return;
+  readingEpilogue=false;
+  if(run?.review&&run.waveStats?.recorded)persistCareer(run.review);
+  setScreen('title');
+  if(run||careerCheckpoint)ui.begin.textContent='Resume career';
+  ui.begin.focus({preventScroll:true});
+}
 function goBack() {
   if(readingEpilogue)return closeEpilogue();
   if (state === 'story' && page > 0) showStory(page - 1);
@@ -619,17 +637,18 @@ function banner(label, duration = 1.8) {
   run.noticeClock = duration;
 }
 // Occasional surprise arcade hazards. Offset drops leave room to dodge.
-const BOMB_FALL=.42, BOMB_RADIUS=225, BOMB_FLASH=.55;
-function bombLandingX(x,width,random=Math.random){
+const BOMB_RADIUS=225, BOMB_FLASH=.38;
+function bombFall(random=Math.random){return .24+random()*.10;}
+function bombLandingX(x,width,fall,random=Math.random){
   // Larger and faster arcade blast; preserve an escape route near screen edges.
-  const escape=BASE_SPEED*BOMB_FALL*.60;
+  const escape=BASE_SPEED*fall*.60;
   const options=[-1,1].filter(d=>(d<0?x:width-x)>=BOMB_RADIUS-escape&&(d<0?width-60-x:x-60)>=escape);
   if(!options.length){const d=x<width/2?1:-1;return clamp(x+d*(BOMB_RADIUS+8),0,width);}
   const direction=options[Math.floor(random()*options.length)];
   return clamp(x+direction*(BOMB_RADIUS-escape*(.55+random()*.4)),0,width);
 }
 function makeBombWave(wave,random=Math.random){
-  return wave>1&&random()<.25?{left:2+Math.floor(random()*2),clock:5+random()*3,bomb:null}:null;
+  return wave>1&&random()<.45?{left:2+Math.floor(random()*4),clock:1.5+random()*4.5,bomb:null}:null;
 }
 function explosionSound(){
   if(!audioEnabled||audioContext?.state!=='running')return;
@@ -650,7 +669,7 @@ function updateBombs(dt){
   if(!hazard)return;
   if(hazard.bomb){
     const b=hazard.bomb;b.age+=dt;
-    if(!b.exploded&&b.age>=BOMB_FALL){
+    if(!b.exploded&&b.age>=b.fall){
       b.exploded=true;explosionSound();
       if(Math.abs(p.x-b.x)<=BOMB_RADIUS&&p.hp>0){
         if(p.guard>0){
@@ -665,8 +684,8 @@ function updateBombs(dt){
         syncHud();liveStats();
       }
     }
-    if(b.age>=BOMB_FALL+BOMB_FLASH){
-      hazard.bomb=null;hazard.clock=6+Math.random()*5;
+    if(b.age>=b.fall+BOMB_FLASH){
+      hazard.bomb=null;hazard.clock=1.2+Math.random()*5.0;
     }
     return;
   }
@@ -674,7 +693,8 @@ function updateBombs(dt){
   hazard.clock-=dt;
   if(hazard.clock<=0){
     hazard.left--;
-    hazard.bomb={x:bombLandingX(p.x,W),age:0,exploded:false};
+    const fall=bombFall();
+    hazard.bomb={x:bombLandingX(p.x,W,fall),fall,age:0,exploded:false};
   }
 }
 function drawBombs(){
@@ -682,13 +702,13 @@ function drawBombs(){
   if(!b)return;
   ctx.save();
   if(!b.exploded){
-    const progress=Math.min(1,b.age/BOMB_FALL);
+    const progress=Math.min(1,b.age/b.fall);
     const y=-35+(FLOOR+35)*progress;
     ctx.fillStyle='#282b35';ctx.strokeStyle='#ffb750';ctx.lineWidth=3;
     ctx.beginPath();ctx.arc(b.x,y,19,0,Math.PI*2);ctx.fill();ctx.stroke();
     ctx.fillStyle='#ffb750';ctx.fillRect(b.x-4,y-29,8,12);
   }else{
-    const progress=Math.min(1,(b.age-BOMB_FALL)/BOMB_FLASH);
+    const progress=Math.min(1,(b.age-b.fall)/BOMB_FLASH);
     ctx.globalAlpha=Math.max(0,1-progress);
     const radius=BOMB_RADIUS;
     const flash=ctx.createRadialGradient(b.x,FLOOR-32,2,b.x,FLOOR-32,radius);
@@ -754,7 +774,7 @@ function finish() {
   reviewWave('loss');
 }
 
-ui.begin.onclick = () => { if(!ready||state!=='title')return;wakeSound();prologueComplete=false;showStory(0); };
+ui.begin.onclick = () => { if(!ready||state!=='title')return;wakeSound();if(run&&prologueComplete)return start();if(careerCheckpoint){prologueComplete=true;return start();}prologueComplete=false;showStory(0); };
 byId('back').onclick = goBack;
 byId('next').onclick = advance;
 byId('pause').onclick = pause;
@@ -766,7 +786,8 @@ byId('checkpoint-false').onclick=()=>answerCheckpoint(false);
 byId('export-live').onclick=exportAssessment;
 byId('export-review').onclick=exportAssessment;
 byId('export-paused').onclick=exportAssessment;
-byId('menu').onclick = goBack;
+byId('menu').onclick = mainMenu;
+byId('main-menu').onclick = mainMenu;
 for(const btn of document.querySelectorAll('[data-difficulty]'))btn.onclick=()=>chooseDifficulty(btn.dataset.difficulty);
 for(const btn of document.querySelectorAll('[data-fighting-style]'))btn.onclick=()=>chooseStyle(btn.dataset.fightingStyle);
 syncDifficultyControls();
@@ -785,12 +806,13 @@ window.addEventListener('pagehide',clearHeldInput);
 document.addEventListener('visibilitychange', () => { if(document.hidden){clearHeldInput();if(state==='play')pause();} });
 
 function press(action) {
+  if(action==='menu')return mainMenu();
+  if(state==='review'&&run.review?.quadratic&&run.review.quadratic.response===undefined){const q=run.review.quadratic,i=(q.type==='true-false'?['a','b']:['a','b','x']).indexOf(action);if(i>=0)document.querySelectorAll('#quadratic-lesson div button')[i]?.click();return;}
   if(state==='review'&&run.review?.question&&run.review.question.response===undefined){
     if(action==='a')return answerCheckpoint(true);
     if(action==='b')return answerCheckpoint(false);
     return;
   }
-  if(state==='review'&&run.review?.quadratic&&run.review.quadratic.response===undefined){const i=['a','b','x'].indexOf(action);if(i>=0)document.querySelectorAll('#quadratic-lesson div button')[i]?.click();return;}
   if(state==='review'&&action==='b')return openEpilogue();
   if((state==='title'||state==='paused')&&(action==='up'||action==='down'))return chooseStyle(action==='up'?'classic':'pink');
   if((state==='title'||state==='paused')&&(action==='left'||action==='right'))return chooseDifficulty(action==='left'?'easy':'normal');
@@ -841,6 +863,7 @@ function readPad() {
   if (controller) {
     ['a','b','x','y','lb','rb'].forEach((action, i) => { if (controller.buttons?.[i]?.pressed) current.add(action); });
     if (controller.buttons?.[7]?.pressed || controller.buttons?.[7]?.value > .55) current.add('flame');
+    if (controller.buttons?.[8]?.pressed) current.add('menu');
     if (controller.buttons?.[9]?.pressed) current.add('pause');
     if (controller.buttons?.[12]?.pressed) current.add('up');
     if (controller.buttons?.[13]?.pressed || controller.axes?.[1] > .55) current.add('down');
@@ -949,7 +972,7 @@ function ko(mob) {
   playCombatSample('fall', .8, .15);
   run.cleared++;
   run.remaining--;
-  run.spawnClock = Math.max(run.spawnClock, 1.25);
+  run.spawnClock = Math.max(run.spawnClock, waveDifficulty()==='easy'?1.25:.70);
   run.egp += mob.role.reward;
   addSample();
   if(mob.boss)run.waveStats.bossDefeated=true;
@@ -977,19 +1000,19 @@ function spawn() {
   const baseRole=boss?bossRole(waveDifficulty()):sword?swordRole():TerminalMobVariants.pick(run);
   const wardrobe=sword||boss||capoeirista?null:TerminalWardrobe.pick(run,false);
   if(!sword&&!boss&&!capoeirista&&!wardrobe)throw Error('No valid replacement enemy atlas');
-  const role=difficultyRole(baseRole,waveDifficulty());
+  const role=aggressiveRole(baseRole,waveDifficulty(),run.wave);
   if(capoeirista)role.reach=152;
   if(wardrobe){role.reach=Math.max(role.reach,wardrobe.base==='celina'?175:170);}
   const hp = role.hp;
   const speedReward=role.label==='FAST' && (++run.waveStats.fastCount%2===1);
   run.enemies.push({
-    x:side === 1 ? W + 70 : -70, face:-side, kind:wardrobe?.base==='celina'?0:1, wardrobe, role, boss, bossName, sword, capoeirista, speedReward, hp, maxHp:hp, damage:role.damage * 1.0005 ** (run.wave - 1), steps:0,
-    windup:0, windupTotal:0, recovery:0, fade:0, stun:0, cooldown:.50, moving:false, attackPose:'kick', attackCount:0,
+    x:side === 1 ? W + 70 : -70, face:-side, kind:wardrobe?.base==='celina'?0:1, wardrobe, role, boss, bossName, sword, capoeirista, speedReward, hp, maxHp:hp, damage:role.damage, steps:0,
+    windup:0, windupTotal:0, recovery:0, fade:0, stun:0, cooldown:waveDifficulty()==='easy'?.40:.20, moving:false, attackPose:'kick', attackCount:0,
     guardTime:0,guardCooldown:0,counterWindow:0,countering:false,guardAttack:null,guardIndex:-1,whiffAttack:null,whiffIndex:-1
   });
   run.queued--;
   if(boss){run.waveStats.bossReached=true;run.waveStats.bossName=bossName;banner((bossName==='Nestor'?'NESTOR · CLONE SCIENTIST':'BENTO · FINAL BOSS')+' · Wave '+run.wave,2.5);syncBossHud();sound([300,420,520]);}
-  run.spawnClock = Math.max(2, 3 - (run.wave - 1) * .1);
+  run.spawnClock = waveDifficulty()==='easy'?Math.max(1.8,2.6-(run.wave-1)*.08):Math.max(.75,1.75-(run.wave-1)*.06);
 }
 
 function hurt(mob) {
@@ -1017,7 +1040,7 @@ function hurt(mob) {
 function defenseProfile(mob,difficulty){
   const role=mob.role.label;
   const guard=role==='BOSS'?.56:role==='STRONG'?.46:role==='SWORDSMAN'?.39:role==='FAST'?.35:.32;
-  const counter=role==='BOSS'?.81:role==='FAST'?.76:role==='SWORDSMAN'?.68:role==='STRONG'?.60:.48;
+  const counter=Math.min(.94,(role==='BOSS'?.81:role==='FAST'?.76:role==='SWORDSMAN'?.68:role==='STRONG'?.60:.48)+.14);
   return difficulty==='easy'?{guard:guard*.48,counter:counter*.55,windupScale:.85}:{guard,counter,windupScale:.68};
 }
 function beginMobAttack(mob,counter=false){
@@ -1029,7 +1052,7 @@ function beginMobAttack(mob,counter=false){
   mob.counterWindow=0;
 }
 function mobCanAttack(mob,others){
-  return !others.some(other=>other!==mob&&other.hp>0&&(other.windup>0||other.recovery>0));
+  return !others.some(other=>other!==mob&&other.hp>0&&(other.windup>0||(waveDifficulty()==='easy'&&other.recovery>0)));
 }
 function blockIncomingStrike(mob,player,random=Math.random){
   if(mob.guardTime<=0||mob.stun>0||mob.hp<=0)return false;
@@ -1061,7 +1084,7 @@ function considerDefense(mob,p,distance,others,random=Math.random){
   if(a.hit&&distance<=mob.role.reach&&
      (mob.whiffAttack!==a||mob.whiffIndex!==a.index)){
     mob.whiffAttack=a;mob.whiffIndex=a.index;
-    if(mob.cooldown<=.15&&mobCanAttack(mob,others)&&random()<profile.counter*.65){
+    if(mob.cooldown<=.25&&mobCanAttack(mob,others)&&random()<profile.counter*(waveDifficulty()==='easy'?.60:.82)){
       beginMobAttack(mob,true);
       return true;
     }
@@ -1107,8 +1130,7 @@ function moveMob(mob, dt, others) {
     mob.x += direction * step;
     mob.steps += step;
     mob.moving = true;
-  } else if (distance <= range && mob.cooldown <= 0 &&
-             !others.some(other => other !== mob && other.hp > 0 && (other.windup > 0 || other.recovery > 0))) {
+  } else if (distance <= range && mob.cooldown <= 0 && mobCanAttack(mob,others)) {
     beginMobAttack(mob);
   }
 }
@@ -1473,7 +1495,7 @@ Promise.all([... [backdrop,walk,...Object.values(nestorArt),...Object.values(fra
   .then(() => {
     ready = true;
     ui.begin.disabled = false;
-    ui.begin.textContent = 'Read the mandatory prologue';
+    ui.begin.textContent = careerCheckpoint?'Resume career':'Read the mandatory prologue';
   })
   .catch(error => {
     console.error('Terminal 3 load failed',error);
