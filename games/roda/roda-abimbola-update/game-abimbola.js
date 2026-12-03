@@ -1375,7 +1375,7 @@ const mestreNote=document.querySelector('.under p.small');if(mestreNote)mestreNo
 const openRegularArcadeStory=openStory;
 openStory=function(ending=false){
  const finale=arcadeIndex===arcadeOrder.length-1&&(chosen[1]===PRISMA_ID||chosen[1]===IDRIS_BOSS_ID);
- if(!ending&&mode==='solo'&&finale){cinza.chapter();return;}
+ if(!ending&&mode==='solo'&&(finale||(campaignTwo&&cinza.entryChallenge(chosen[0],chosen[1],arcadeIndex)))){cinza.chapter();return;}
  return openRegularArcadeStory(ending);
 };
 

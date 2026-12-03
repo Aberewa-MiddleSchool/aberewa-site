@@ -46,6 +46,10 @@ const cinza = (() => {
     if(player!==PRISMA_ID && playableIds.includes(PRISMA_ID))return PRISMA_ID;
     return player===COXA_ID || !playableIds.includes(COXA_ID) ? (player===14?7:14) : COXA_ID;
   }
+  function entryChallenge(player,opponent,index){
+    return (index===0 && opponent===CINZA_ID && iniciantes.has(player))
+      || (player===CINZA_ID && iniciantes.has(opponent));
+  }
   function route(player,rotate){
     const final = finalOpponent(player);
     const opening = player===COXA_ID ? [HEATHER_ID] : [];
@@ -58,6 +62,11 @@ const cinza = (() => {
       if(player!==CINZA_ID && (i+1)%2===0)result.push(CINZA_ID);
     });
     if(player!==CINZA_ID && regular.length%2===1)result.push(CINZA_ID);
+    if(iniciantes.has(player)){
+      const scheduled = result.indexOf(CINZA_ID);
+      if(scheduled!==-1)result.splice(scheduled,1);
+      result.unshift(CINZA_ID);
+    }
     result.push(final);
     return result;
   }
@@ -88,6 +97,15 @@ const cinza = (() => {
     18:'Abimbola recognizes the cups Doralice brought that morning. She fills them both and brings them inside.'
   };
   function chapter(){
+    if(entryChallenge(chosen[0],chosen[1],arcadeIndex)){
+      const newcomer = iniciantes.has(chosen[0]) ? chosen[0] : chosen[1];
+      const name = profiles[newcomer].name;
+      openShortChapter('A place in the roda',stageNames[activeStage],[
+        [portrait.src,'Dona Cinza stops '+name+' at the edge of the roda. “I haven’t agreed to let you in. Play me first.”'],
+        [portraitImages[newcomer].src,name+' waits for the berimbau to call them in. “Then let’s play.”']
+      ],'A ÚLTIMA VOLTA','NEXT: '+profiles[chosen[1]].name,'Bout '+(arcadeIndex+1)+' of '+arcadeOrder.length+' · '+formatLabel());
+      return;
+    }
     if(chosen[1]===IDRIS_BOSS_ID){
       openShortChapter('The last roda',idrisBoss.title,[
         [idrisBoss.asset('before.webp'),'Idris ties his sash as the roda gathers at the sanctuary.'],
@@ -119,5 +137,5 @@ const cinza = (() => {
     [society,'At Lídia’s memorial the players step back into ginga. Win or lose, the books carry every result. Maré opens the shutters.'],
     [portrait.src,'A child asks about the score behind the photograph. “She beat me by forty,” Maré says. “Forty-two,” says Doralice. He turns it over and smiles. “Forty-two.”']
   ];
-  return {asset,portrait,society,install,inReach,onCleanHit,route,finalOpponent,chapter,ending};
+  return {asset,portrait,society,install,inReach,onCleanHit,route,finalOpponent,entryChallenge,chapter,ending};
 })();
