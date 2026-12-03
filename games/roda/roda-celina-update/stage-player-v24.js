@@ -3,7 +3,7 @@ let localMusic=null,currentCue=-2,musicSource='stage';
 const suppliedBeatPool=['berimbau-bells','pulo-1','pulo-2','roda-1','roda-2'].map(n=>'audio/'+n+'-v27.mp3');let beatBag=[],previousBeat=-1;const sessionStageThemes={};
 function nextStageBeat(){if(!beatBag.length){beatBag=[0,1,2,3,4];for(let i=4;i>0;i--){const j=Math.floor(Math.random()*(i+1));[beatBag[i],beatBag[j]]=[beatBag[j],beatBag[i]];}if(beatBag[4]===previousBeat)[beatBag[0],beatBag[4]]=[beatBag[4],beatBag[0]];}previousBeat=beatBag.pop();return suppliedBeatPool[previousBeat];}
 function musicStage(n){const value=Number(n);return Number.isFinite(value)?clamp(Math.trunc(value),-1,stageNames.length-1):DEFAULT_STAGE;}
-function stageTheme(n){n=musicStage(n);if(arenas[n]?.theme)return arenas[n].theme.src;if(n===homeStageFor(CELINA_ID))return CELINA_ASSET_ROOT+'music.mp3';return ({'-1':'audio/roda-opening-v27.mp3',3:'audio/meilin-hall.mp3',4:'audio/meilin-garden.mp3',5:'audio/skull-studio-v26.wav',13:'audio/skull-studio-v26.wav',14:'audio/studio-v24.wav'})[n]||(sessionStageThemes[n]??=nextStageBeat());}
+function stageTheme(n){n=musicStage(n);if(arenas[n]?.theme)return arenas[n].theme.src;if(n===homeStageFor(CELINA_ID))return CELINA_ASSET_ROOT+'music.mp3';return ({'-1':'audio/sleigh-bells-of-the-underworld.mp3',3:'audio/meilin-hall.mp3',4:'audio/meilin-garden.mp3',5:'audio/skull-studio-v26.wav',13:'audio/skull-studio-v26.wav',14:'audio/studio-v24.wav'})[n]||(sessionStageThemes[n]??=nextStageBeat());}
 function setStageMusic(n){
  if(!musicEnabled)return;
  n=musicStage(n);
@@ -14,7 +14,7 @@ function setStageMusic(n){
   localMusic.addEventListener('playing',()=>{
    if(!musicEnabled||!sound)return;
    const stage=arenas[currentCue];
-   $('#musicstatus').textContent='NOW PLAYING · '+(stage?.theme?.title ?? stage?.name ?? 'RODA OPENING');
+   $('#musicstatus').textContent='NOW PLAYING · '+(stage?.theme?.title ?? stage?.name ?? 'SLEIGH BELLS OF THE UNDERWORLD');
   });
   localMusic.addEventListener('error',()=>{if(musicEnabled)$('#musicstatus').textContent='Music could not play. Click Enable Audio to retry.';});
  }
@@ -49,7 +49,7 @@ function toggleGameMusic(){
  musicEnabled=!musicEnabled;
  try{localStorage.setItem(musicPreference,String(musicEnabled));}catch{}
  if(musicEnabled){
-  initAudio();setStageMusic(['title','menu','foundation','openingfilm'].includes(scene)?-1:activeStage);
+  initAudio();if(scene!=='bendita-film')setStageMusic(['title','menu','foundation','openingfilm'].includes(scene)?-1:activeStage);
  }else{
   localMusic?.pause();musicCommand('pauseVideo');window.RODAStageRhythms?.stop();
   $('#musicstatus').textContent='Music off';

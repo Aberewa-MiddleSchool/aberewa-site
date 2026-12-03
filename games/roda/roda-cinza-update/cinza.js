@@ -48,7 +48,7 @@ const cinza = (() => {
   }
   function entryChallenge(player,opponent,index){
     return (index===0 && opponent===CINZA_ID && iniciantes.has(player))
-      || (player===CINZA_ID && iniciantes.has(opponent));
+      || iniciantes.has(opponent);
   }
   function route(player,rotate){
     const final = finalOpponent(player);
@@ -98,12 +98,25 @@ const cinza = (() => {
   };
   function chapter(){
     if(entryChallenge(chosen[0],chosen[1],arcadeIndex)){
-      const newcomer = iniciantes.has(chosen[0]) ? chosen[0] : chosen[1];
+      const newcomer = iniciantes.has(chosen[1]) ? chosen[1] : chosen[0];
       const name = profiles[newcomer].name;
-      openShortChapter('A place in the roda',stageNames[activeStage],[
-        [portrait.src,'Dona Cinza stops '+name+' at the edge of the roda. “I haven’t agreed to let you in. Play me first.”'],
-        [portraitImages[newcomer].src,name+' waits for the berimbau to call them in. “Then let’s play.”']
-      ],'A ÚLTIMA VOLTA','NEXT: '+profiles[chosen[1]].name,'Bout '+(arcadeIndex+1)+' of '+arcadeOrder.length+' · '+formatLabel());
+      const replies = {
+        30:'I came to play. Let the berimbau call us in.',
+        31:'I’m staying. If you want a game, I’m ready.',
+        32:'I know the rhythm. There’s room for my game too.',
+        33:'I’ll wait for the call. Then you can see my game.'
+      };
+      openCoxaPage({
+        title:'A place in the roda',
+        source:asset('comics/entry-'+newcomer+'.webp'),
+        alt:'Three panels show Dona Cinza stopping '+name+' at the edge of the roda and finally making room for her to enter.'
+      },'A ÚLTIMA VOLTA','NEXT: '+profiles[chosen[1]].name,
+        'Bout '+(arcadeIndex+1)+' of '+arcadeOrder.length+' · '+formatLabel());
+      $('#storyplace').textContent='Lídia’s Social Club · Salvador, Bahia';
+      const dialogue = document.createElement('p');
+      dialogue.className='roda-entry-dialogue';
+      dialogue.textContent='Dona Cinza: “I don’t think you belong in this roda.”  '+name+': “'+replies[newcomer]+'”';
+      $('#story .family-comic').append(dialogue);
       return;
     }
     if(chosen[1]===IDRIS_BOSS_ID){

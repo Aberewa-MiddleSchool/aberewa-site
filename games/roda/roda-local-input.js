@@ -11,7 +11,7 @@ window.RODALocalInput=(()=>{
   Enter:0,Escape:18,KeyM:10,ArrowUp:12,ArrowDown:13,ArrowLeft:14,ArrowRight:15,KeyG:17
  }));
  const menuScenes=new Set(['title','menu','select','pause','setup']);
- const backScenes=new Set(['select','openingfilm','house-comic','rivalryfilm','constanca-film']);
+ const backScenes=new Set(['select','openingfilm','house-comic','rivalryfilm','constanca-film','bendita-film']);
  const heldKeys=new Map(),touches=new Map(),pressed=new Set();
  let touchPreference;
  let previousScene;
