@@ -93,9 +93,16 @@ const cinzaComics = (() => {
     const local=mode===cinzaRewards.versus;
     const bout=local?cinzaRewards.bout:arcadeIndex;
     const total=local?pages.length:arcadeOrder.length;
-    const number = replay ? pages.length : total===shortCut.length
-      ? shortCut[bout] : bout+1;
-    const page = pages[number-1];
+    // Additional fighters extend the route. Keep all comic pages in order
+    // and send intervening bouts straight to results instead of replaying art.
+    const spreadPage = index => Math.min(pages.length, 1 + Math.floor(index * (pages.length - 1) / (total - 1)));
+    if (!replay && total > pages.length && bout > 0 && spreadPage(bout) === spreadPage(bout - 1)) {
+      showResults();
+      return;
+    }
+    const number = replay ? pages.length : total === shortCut.length
+      ? shortCut[bout] : total > pages.length ? spreadPage(bout) : Math.min(bout + 1, pages.length);
+    const page = pages[number - 1];
     const source = cinza.asset('comics/page-'+String(number).padStart(2,'0')+'.webp');
     const destination = replay ? 'cinza-score' : 'cinza-result';
     const label = replay ? 'CAMPAIGN ENDING' : 'BOUT '+(bout+1)+' OF '+total+' COMPLETE';

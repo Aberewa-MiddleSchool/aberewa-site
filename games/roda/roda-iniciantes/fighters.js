@@ -15,7 +15,13 @@
   const techniques = {b:'bencao', f:'frente', r:'rasteira'};
   const lowTechniques = {b:'lowpush', f:'lowback', r:'rasteira'};
   const attackPose = {bencao:3, frente:4, rasteira:5, lowpush:3, lowback:4};
-  const rollDuration = 26;
+  // Hold the entry and the planted recovery. Travel happens through the
+  // shoulder roll, rather than carrying through to the ready stance.
+  const rollTimeline = [
+    {tick:0, x:0}, {tick:5, x:0}, {tick:10, x:25},
+    {tick:16, x:74}, {tick:22, x:96}, {tick:28, x:96}
+  ];
+  const rollDuration = rollTimeline.at(-1).tick;
   // Bendita and Femur use 331 px of standing art for a 172 cm fighter.
   const atlasStandingHeight = 268;
   const worldStandingHeight = 331;
@@ -31,8 +37,8 @@
     asset.src = new URL(file, assetRoot).href;
     return asset;
   }
-  const atlas = image('fighters.webp');
-  const rolls = image('rolls.webp');
+  const atlas = image('fighters.webp?v=2');
+  const movement = image('movement.webp');
   const jumps = image('jumps.webp');
   const outfitId = 33;
   const palettes = [
@@ -48,7 +54,7 @@
     if (Number.isInteger(saved?.unlocked)) unlocked = Math.max(0, Math.min(palettes.length - 1, saved.unlocked));
     if (Number.isInteger(saved?.selected)) selected = Math.max(0, Math.min(unlocked, saved.selected));
   } catch {}
-  const masks = [image('tais-outfit-mask.png'), image('tais-roll-mask.png'), image('tais-jump-mask.png')];
+  const masks = [image('tais-outfit-mask.png'), image('tais-movement-mask.png'), image('tais-jump-mask.png')];
   const tinted = new Map();
 
   function saveOutfits() {
@@ -99,7 +105,7 @@
     return portrait;
   });
 
-  const ready = Promise.all([atlas, rolls, jumps, livingRoom, ...masks, ...cards].map(image => image.decode()));
+  const ready = Promise.all([atlas, movement, jumps, livingRoom, ...masks, ...cards].map(image => image.decode()));
   ready.catch(() => {}); // The roster preflight handles unavailable assets.
 
   function install({roster, profiles, fighterTraits, fighterPlans, characterMoves, moves, techniqueBook}) {
@@ -198,6 +204,31 @@
     return input;
   }
 
+  function rollDistance(elapsed) {
+    for (let index = 1; index < rollTimeline.length; index++) {
+      const next = rollTimeline[index];
+      if (elapsed <= next.tick) {
+        const previous = rollTimeline[index - 1];
+        const fraction = (elapsed - previous.tick) / (next.tick - previous.tick);
+        return previous.x + (next.x - previous.x) * fraction;
+      }
+    }
+    return rollTimeline.at(-1).x;
+  }
+
+  function rollCell(player) {
+    const elapsed = rollDuration - player.rollTime;
+    const backward = player.rollDirection !== player.rollFacing;
+    const phase = elapsed < 8 ? 0 : elapsed < 17 ? 1 : 2;
+    return (backward ? 3 : 0) + phase;
+  }
+
+  function stepCell(player) {
+    const cycle = Math.floor((player.travelDistance || 0) / 16) % 4;
+    const sequence = player.travelDirection === player.dir ? [6,7,8,7] : [8,7,6,7];
+    return sequence[cycle];
+  }
+
   function roll(player, input, dt, airborne) {
     if (player.stun > 0 || player.down > 0 || player.hp <= 0) {
       player.rollTime = 0;
@@ -211,14 +242,17 @@
       player.rollTime = rollDuration;
       player.rollFacing = player.dir;
       player.rollDirection = player.dir * (forward ? 1 : -1);
+      player.pushV = 0;
+      player.travelDistance = 0;
+      player.travelDirection = 0;
       player.buffer = null;
       player.jumpBuffer = 0;
     }
-    const before = (rollDuration - player.rollTime) / rollDuration;
+    const before = rollDuration - player.rollTime;
     player.rollTime = Math.max(0, player.rollTime - dt);
-    const after = (rollDuration - player.rollTime) / rollDuration;
-    const distance = progress => 107 * progress * progress * (3 - 2 * progress);
-    player.x = Math.min(1180, Math.max(100, player.x + player.rollDirection * (distance(after) - distance(before))));
+    const after = rollDuration - player.rollTime;
+    const travel = rollDistance(after) - rollDistance(before);
+    player.x = Math.min(1180, Math.max(100, player.x + player.rollDirection * travel));
     player.vx = 0;
     player.crouch = player.rollTime > 0;
     player.block = false;
@@ -284,7 +318,7 @@
       return move.crouching ? 2 : 1;
     }
     if (player.crouch || player.rollTime > 0) return 2;
-    return Math.sin(tick * .094 + player.id) > .08 ? 1 : 0;
+    return 0;
   }
 
   function draw(context, player, tick, moveFor, attackPhase) {
@@ -296,23 +330,20 @@
     const column = ids.indexOf(player.id);
     const scale = spriteScale(player.id);
     const airborne = Math.max(0, player.y);
-    const sway = cell < 2 ? Math.sin(tick * .094 + player.id) * 3 : 0;
+    const stepping = player.hp > 0 && !player.down && player.stun <= 0 && !player.crouch &&
+      player.attack === null && !airbornePose && !preparingJump && !!player.travelDirection;
     context.save();
     context.fillStyle = '#10190f66';
     context.beginPath();
     context.ellipse(player.x, 592, Math.max(24, 72 - airborne * .14), 11, 0, 0, Math.PI * 2);
     context.fill();
     context.translate(player.x, 590 - airborne);
-    const rollProgress = player.rollTime > 0 ? (rollDuration - player.rollTime) / rollDuration : 0;
     const facing = player.rollTime > 0 ? player.rollFacing : player.dir;
     context.scale(facing * scale, scale);
-    if (rollProgress >= .16 && rollProgress <= .84 && rolls.naturalWidth) {
-      const progress = (rollProgress - .16) / .68;
-      const angle = progress * 2 * Math.PI * player.rollDirection * facing;
-      context.translate(0, -83 - 9 * Math.abs(Math.sin(angle * 2)));
-      context.rotate(angle);
-      context.drawImage(outfit ? outfitAtlas(1, rolls, 256, 256) : rolls,
-        outfit ? 0 : column * 256, 0, 256, 256, -128, -128, 256, 256);
+    if (player.rollTime > 0 || stepping) {
+      const frame = player.rollTime > 0 ? rollCell(player) : stepCell(player);
+      context.drawImage(outfit ? outfitAtlas(1, movement, 384, movement.naturalHeight) : movement,
+        outfit ? 0 : column * 384, frame * 320, 384, 320, -192, -304, 384, 320);
     } else if (airbornePose) {
       context.drawImage(outfit ? outfitAtlas(2, jumps, 384, 640) : jumps,
         outfit ? 0 : column * 384, player.vy > 0 ? 0 : 320, 384, 320, -192, -304, 384, 320);
@@ -321,7 +352,7 @@
         context.rotate(cell === 3 ? .26 : .49);
       }
       context.drawImage(outfit ? outfitAtlas(0, atlas, 384, 2880) : atlas,
-        outfit ? 0 : column * 384, cell * 320, 384, 320, -192 + sway, -304, 384, 320);
+        outfit ? 0 : column * 384, cell * 320, 384, 320, -192, -304, 384, 320);
     }
     context.restore();
   }

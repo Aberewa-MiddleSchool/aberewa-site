@@ -5,7 +5,7 @@ const downloadStatus = document.querySelector('#roda-download-status');
 const pieces = [
   ['00', 78643200],
   ['01', 78643200],
-  ['02', 72416626],
+  ['02', 76530869],
 ];
 
 downloadButton.addEventListener('click', async () => {
@@ -14,7 +14,7 @@ downloadButton.addEventListener('click', async () => {
   try {
     for (const [suffix, bytes] of pieces) {
       downloadStatus.textContent = 'Downloading ' + (parts.length + 1) + ' of ' + pieces.length + '…';
-      const response = await fetch('./downloads/roda-adult-browser-v' + (suffix === '02' ? 2 : 1) + '.part-' + suffix);
+      const response = await fetch('./downloads/roda-adult-browser-v' + (suffix === '02' ? 3 : 1) + '.part-' + suffix);
       if (!response.ok) throw new Error('Download returned ' + response.status);
       const part = await response.blob();
       if (part.size !== bytes) throw new Error('Incomplete download');

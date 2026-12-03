@@ -599,7 +599,7 @@ function installZingaStoryRouting(){
  const prior=autoContinue;
  autoContinue=function(...args){if(!campaignTwo&&openZingaPostBout())return;return prior.apply(this,args);};
 }
-function setStoryHint(){const hint=$('#storyhint');if(hint)hint.textContent=arcadeAutoplay?'WATCH ARCADE · CONTINUES AUTOMATICALLY · START PAUSES':'TAKE YOUR TIME · A TO CONTINUE · START TO PAUSE'}
+function setStoryHint(){const hint=$('#storyhint');if(hint)hint.textContent=arcadeAutoplay?'WATCH THE STORY MODE · CONTINUES AUTOMATICALLY · START PAUSES':'TAKE YOUR TIME · A TO CONTINUE · START TO PAUSE'}
 function openOpeningComic(destination='menu'){
  storyReturn=destination;storyEnding=false;storyPrologue=true;scene='story';show('story');storyTime=arcadeAutoplay?1440:Infinity;
  $('#storychapter').textContent='THE BEGINNING · MAY & VOVO';paintFamilyPanels('THE FAMILY THEY CHOSE','Meilin remembers the man who raised her',[{speaker:'',speech:beginningCaptions[0],source:'comic/beginning-1.webp',description:beginningCaptions[0]},...openingPanels]);
@@ -666,7 +666,7 @@ function advanceStory(){
  if(storyReturn==='beginning-insert'&&!storyEnding){storyReturn='fight';openBoutStory();return}
  if((storyReturn==='heather-result'||storyReturn==='zinga-result')&&!storyEnding&&!storyPrologue){storyReturn='fight';autoContinue();return}
  if(storyEnding){advanceComicEnding();return}if(storyPrologue){prologueSeen=true;storyPrologue=false;if(storyReturn==='menu'){scene='menu';show('menu');setStageMusic(-1);return}}
- scene='fight';show(null);roundIntro=true;introDuration=round===1?270:120;announceTime=introDuration;announcement=round===1?'ENTER THE RODA':roundLabel();$('#sessionlabel').textContent=(mode==='coxa'?'COXA MODE · STAGE '+coxaRun.stage+'/20':(arcadeAutoplay?'WATCH ARCADE ':'ARCADE ')+(arcadeIndex+1)+'/'+arcadeOrder.length)+' · '+stageNames[activeStage];setStageMusic(activeStage);
+ scene='fight';show(null);roundIntro=true;introDuration=round===1?270:120;announceTime=introDuration;announcement=round===1?'ENTER THE RODA':roundLabel();$('#sessionlabel').textContent=(mode==='coxa'?'COXA MODE · STAGE '+coxaRun.stage+'/20':(arcadeAutoplay?'WATCH THE STORY MODE ':'STORY MODE ')+(arcadeIndex+1)+'/'+arcadeOrder.length)+' · '+stageNames[activeStage];setStageMusic(activeStage);
 }
 function openComicEnding(){if(campaignTwo){cinzaComics.open(true);return;}storyEnding=true;storyPrologue=false;comicPage=0;scene='story';show('ending');setStageMusic(DEFAULT_STAGE);paintComicEnding()}
 function paintComicEnding(){
