@@ -38,7 +38,7 @@ async function patchRodaRosterZip(zip, fixPage) {
   const crc32 = a => {let crc=-1;for(const b of a){crc^=b;for(let k=0;k<8;k++)crc=(crc>>>1)^((crc&1)?0xedb88320:0);}return (crc^-1)>>>0;};
   if(plain.length!==t.plain||crc32(plain)!==d.getUint32(t.p+16,true)) throw Error('Offline launcher checksum failed');
   const original=utf8.decode(plain), revised=fixPage(original);
-  if(typeof revised!=='string'||!revised.includes('roda-roster-extended-layout')||!revised.includes('previousUpdatePick')) throw Error('Roster patch validation failed');
+  if(typeof revised!=='string'||!revised.includes('roda-roster-extended-layout')||!revised.includes('previousUpdatePick')||!revised.includes('roda-campaign-two-only')) throw Error('Campaign Two and roster patch validation failed');
   if(revised===original) return zip;
   const data=new TextEncoder().encode(revised), crc=crc32(data), newFlags=flags&~8;
   const local=new Uint8Array(30+t.nameBytes.length), lv=view(local);
@@ -50,6 +50,25 @@ async function patchRodaRosterZip(zip, fixPage) {
   for(const entry of entries) if(entry.offset>t.offset)d.setUint32(entry.p+42,entry.offset+delta,true);
   const eocd=tail.slice(e), ev=view(eocd);ev.setUint32(16,start+delta,true);
   return new Blob([zip.slice(0,t.offset),local,data,zip.slice(next,start),dir,eocd],{type:'application/zip'});
+}
+
+const campaignTwoScript = "<script id=\"roda-campaign-two-only\">\n(() => {\n  'use strict';\n  const removed = typeof CELINA_ID === 'number' ? CELINA_ID : 2;\n  const allowed = id => id !== removed;\n  // Keep stable numeric IDs and existing artwork dependencies.\n  if (!Object.isFrozen(playableIds)) {\n    const index = playableIds.indexOf(removed);\n    if (index >= 0) playableIds.splice(index, 1);\n    delete roster[removed];\n  }\n  const priorSelection = selectionRoster;\n  selectionRoster = function(...args) {\n    return priorSelection.apply(this, args).filter(allowed);\n  };\n  const priorRoute = cinza.route;\n  cinza.route = function(...args) {\n    return priorRoute.apply(this, args).filter(allowed);\n  };\n  const priorPick = updatePick;\n  updatePick = function(...args) {\n    if (pick === removed) pick = selectionRoster()[0];\n    const result = priorPick.apply(this, args);\n    document.querySelectorAll('.fightercard[data-fighter-id=\"'+removed+'\"]').forEach(card => {\n      card.hidden = true; card.style.display = 'none';\n    });\n    return result;\n  };\n  function enterCampaignMenu() {\n    if (scene !== 'title' && scene !== 'openingfilm' &&\n        !(scene === 'story' && storyPrologue)) return;\n    if (typeof openingFilm !== 'undefined') openingFilm.pause();\n    if (typeof openingScreen !== 'undefined') openingScreen.hidden = true;\n    storyPrologue = false; storyEnding = false; storyReturn = 'fight';\n    prologueSeen = true;\n    initAudio(); returnToMenu();\n    const label = document.querySelector('#sessionlabel');\n    if (label) label.textContent = 'A ÚLTIMA VOLTA · DONA CINZA';\n  }\n  startOpeningFilm = enterCampaignMenu;\n  finishOpeningFilm = enterCampaignMenu;\n  document.querySelector('#entermenu').onclick = enterCampaignMenu;\n  const replay = document.querySelector('#replayintro');\n  if (replay) {\n    replay.hidden = true; replay.disabled = true;\n    replay.style.display = 'none'; replay.onclick = null;\n  }\n  openOpeningComic = function(destination = 'menu') {\n    if (destination === 'fight') {\n      storyPrologue = false; storyEnding = false; storyReturn = 'fight';\n      advanceStory(); return;\n    }\n    scene = 'title'; enterCampaignMenu();\n  };\n  const priorFinish = window.finishArcadeComic;\n  if (typeof priorFinish === 'function') {\n    window.finishArcadeComic = () => priorFinish(true);\n  }\n  const priorStory = openStory;\n  openStory = function(ending = false) {\n    if (campaignTwo) return priorStory(ending);\n    if (ending) return returnToMenu();\n  };\n  const priorEnding = openComicEnding;\n  openComicEnding = function() {\n    if (campaignTwo) return priorEnding();\n    return returnToMenu();\n  };\n})();\n</script>";
+function fixCampaignPage(html, campaignScript) {
+  html=html.replace(/(<p\b[^>]*class=["']story-premise["'][^>]*>)[\s\S]*?(<\/p>)/i,'$1Coxa enters the roda at the old social club, where Dona Cinza challenges her place in the circle. Play A Última Volta, the story of their rivalry.$2')
+  .replace(/THE FAMILY RODA/g,'A ÚLTIMA VOLTA')
+  .replace(/One family\. A new reason to enter the roda\./g,'One story. One final roda.')
+  .replace(/(<span\b[^>]*id=["']sessionlabel["'][^>]*>)[\s\S]*?(<\/span>)/i,'$1A ÚLTIMA VOLTA · DONA CINZA$2')
+  .replace(/aria-label=["']Meilin and Mestre epilogue["']/i,'aria-label="Campaign ending"')
+  .replace(/A FAMILY, ALWAYS/g,'A ÚLTIMA VOLTA')
+  .replace(/THE RODA FAMILY/g,'RODA FIGHTERS')
+  .replace(/ORIGINAL ARCADE PROJECT/g,'CAMPAIGN TWO EDITION')
+  .replace(/<button\b(?=[^>]*\bid=["']replayintro["'])[^>]*>[\s\S]*?<\/button>/i,'<button id="replayintro" hidden disabled style="display:none!important" aria-hidden="true"></button>')
+  .replace(/<article\b[^>]*class=["']roda-gallery-card["'][^>]*>(?:(?!<\/article>)[\s\S])*?<h3>Celina<\/h3>[\s\S]*?<\/article>/i,'');
+  if(!html.includes('id="roda-campaign-two-only"')) {
+    if(!/<\/body>/i.test(html))throw Error("Offline launcher has no body");
+    html=html.replace(/<\/body>/i,()=>campaignScript+'</body>');
+  }
+  return html;
 }
 
 function fixOfflineRosterPage(html) {
@@ -65,7 +84,7 @@ function fixOfflineRosterPage(html) {
     if(!/<\/body>/i.test(html)) throw Error('Offline launcher has no body');
     html=html.replace(/<\/body>/i,scrollScript+'</body>');
   }
-  return html;
+  return fixCampaignPage(html, campaignTwoScript);
 }
 
 
@@ -89,12 +108,12 @@ downloadButton.addEventListener('click', async () => {
       if (part.size !== bytes) throw new Error('Incomplete download');
       parts.push(part);
     }
-    downloadStatus.textContent = 'Updating the offline fighter selection screen…';
+    downloadStatus.textContent = 'Updating the offline Campaign Two launcher…';
     const patched = await patchRodaRosterZip(new Blob(parts, {type: 'application/zip'}), fixOfflineRosterPage);
     const url = URL.createObjectURL(patched);
     const link = document.createElement('a');
     link.href = url;
-    link.download = 'RODA-Adult-Offline-Browser-Roster-Fixed.zip';
+    link.download = 'RODA-Adult-Offline-Campaign-Two.zip';
     document.body.append(link);
     link.click();
     link.remove();
