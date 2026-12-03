@@ -28,7 +28,7 @@ const cinzaRewards = (() => {
   function win(){
     justEarned=false;
     if(earned || !campaignTwo || mode!=='solo' || arcadeAutoplay || !matchOver ||
-       matchWinner!==0 || chosen[0]!==COXA_ID || chosen[1]!==CINZA_ID || arcadeIndex!==arcadeOrder.length-1)return;
+       matchWinner!==0 || chosen[0]!==COXA_ID || !arcadeOrder.includes(CINZA_ID) || arcadeIndex!==arcadeOrder.length-1)return;
     register();justEarned=true;
     try{localStorage.setItem(key,'1');}catch{}
     paint();

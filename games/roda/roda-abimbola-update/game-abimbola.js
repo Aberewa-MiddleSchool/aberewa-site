@@ -284,7 +284,7 @@ function makeArcade(){
  beginNamedArcade();
  if(chosen[0]===COXA_ID&&namedArcadeRun){namedArcadeRun.currency='EUR';persistArcadeRun();}
  arcadeIndex=0;chosen[1]=arcadeOrder[0];
- arcadeStages.splice(0,arcadeStages.length,...arcadeOrder.map((id,index)=>abimbola.isRivalry(chosen[0],id)?homeStageFor(ABIMBOLA_ID):id!==CINZA_ID&&index===arcadeOrder.length-1?DEFAULT_STAGE:homeStageFor(id)));
+ arcadeStages.splice(0,arcadeStages.length,...arcadeOrder.map((id,index)=>abimbola.isRivalry(chosen[0],id)?homeStageFor(ABIMBOLA_ID):id!==CINZA_ID&&id!==PRISMA_ID&&index===arcadeOrder.length-1?DEFAULT_STAGE:homeStageFor(id)));
 }
 
 const redesignImages=Object.fromEntries(Object.entries(redesignData).map(([id,d])=>{
@@ -417,6 +417,15 @@ function confirmPick(skipReveal=false){
    if(!arcadeOrder.length||matchOver&&arcadeIndex===arcadeOrder.length-1)makeArcade();
    else{
     if(matchOver)arcadeIndex++;
+    if(campaignTwo){
+     const last=arcadeOrder.length-1;
+     const final=cinza.finalOpponent(pick);
+     if(arcadeOrder[last]!==final){
+      arcadeOrder[last]=final;
+      arcadeStages[last]=final===PRISMA_ID?prismaStage:DEFAULT_STAGE;
+      if(namedArcadeRun?.route[last])namedArcadeRun.route[last].opponent=profiles[final].name;
+     }
+    }
     chosen[1]=arcadeOrder[arcadeIndex];
     if(namedArcadeRun?.route[arcadeIndex]){
      namedArcadeRun.route[arcadeIndex].fighter=profiles[pick].name;

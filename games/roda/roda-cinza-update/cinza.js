@@ -41,17 +41,23 @@ const cinza = (() => {
       p.hp=Math.min(p.maxHp,p.hp+p.maxHp*.04);
     }
   }
+  function finalOpponent(player){
+    if(player!==PRISMA_ID && playableIds.includes(PRISMA_ID))return PRISMA_ID;
+    return player===COXA_ID || !playableIds.includes(COXA_ID) ? (player===14?7:14) : COXA_ID;
+  }
   function route(player,rotate){
-    const final = player===COXA_ID || !playableIds.includes(COXA_ID) ? (player===14?7:14) : COXA_ID;
+    const final = finalOpponent(player);
     const opening = player===COXA_ID ? [HEATHER_ID] : [];
     const pool = playableIds.filter(id=>id!==player && id!==final && id!==CINZA_ID && !isProtagonist(id) && !opening.includes(id));
     const start = rotate ? Math.floor(Math.random()*pool.length) : 0;
-    const regular = [...opening,...pool.slice(start),...pool.slice(0,start),final];
+    const regular = [...opening,...pool.slice(start),...pool.slice(0,start)];
     const result = [];
     regular.forEach((id,i)=>{
       result.push(id);
       if(player!==CINZA_ID && (i+1)%2===0)result.push(CINZA_ID);
     });
+    if(player!==CINZA_ID && regular.length%2===1)result.push(CINZA_ID);
+    result.push(final);
     return result;
   }
   const chapters = [
@@ -82,6 +88,13 @@ const cinza = (() => {
     18:'Abimbola recognizes the cups Doralice brought that morning. She fills them both and brings them inside.'
   };
   function chapter(){
+    if(chosen[1]===PRISMA_ID){
+      openShortChapter('The last roda','Rio de Janeiro, Brasil',[
+        [prisma.arena.file,'At sunset, the roda gathers on the Pride Terrace.'],
+        [prisma.portrait.src,'Prisma touches down beside the berimbau. She takes the final game.']
+      ],'A ÚLTIMA VOLTA','NEXT: PRISMA','Bout '+(arcadeIndex+1)+' of '+arcadeOrder.length+' · '+formatLabel());
+      return;
+    }
     const playerIsCinza = chosen[0]===CINZA_ID;
     const encounter = chosen[1]===CINZA_ID;
     const milestone = playerIsCinza ? Math.floor(arcadeIndex/2) : arcadeOrder.slice(0,arcadeIndex+1).filter(id=>id===CINZA_ID).length;
@@ -99,5 +112,5 @@ const cinza = (() => {
     [society,'At Lídia’s memorial the players step back into ginga. Win or lose, the books carry every result. Maré opens the shutters.'],
     [portrait.src,'A child asks about the score behind the photograph. “She beat me by forty,” Maré says. “Forty-two,” says Doralice. He turns it over and smiles. “Forty-two.”']
   ];
-  return {asset,portrait,society,install,inReach,onCleanHit,route,chapter,ending};
+  return {asset,portrait,society,install,inReach,onCleanHit,route,finalOpponent,chapter,ending};
 })();
