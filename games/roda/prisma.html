@@ -47,14 +47,18 @@ canvas{display:block;width:100%;height:auto}.controls{justify-content:flex-start
     </section>
   </div>
 </main>
-<script src="roda-prisma/fighter.js?v=calibrated-motion-1"></script>
+<script src="roda-prisma/fighter.js?v=rainbow-retreat-1"></script>
 <script>
 'use strict';
 const prisma = window.RODAPrisma;
+const retreatDistance = prisma.backwardRoll.frames*prisma.backwardRoll.stride;
+const retreatSpeed = 4;
+const retreatTicks = retreatDistance/retreatSpeed;
 const options = [
   {title:'Ginga · cape',atlas:'idle_ginga',frames:130},
   {title:'Forward flight',atlas:'fly_forward',frames:75},
   {title:'Backward flight',atlas:'fly_backward',frames:75},
+  {title:'Backward rainbow roll',atlas:'backward_roll',frames:retreatTicks+24},
   {title:'Jump',atlas:'super_jump',frames:76},
   ...[false,true].flatMap(low=>Array.from({length:low?4:6},(_,slot)=>{
     const move=prisma.move(slot,low);
@@ -83,10 +87,11 @@ function updateSelection(){
   tick=0;
   sheet.alt='Prisma sprite sheet for '+current.title;
   sheet.width=current.atlas==='idle_ginga'?640:current.atlas==='fly_backward'?1280:2560;
-  sheet.height=['idle_ginga','fly_backward','hit_light','hit_heavy','knockdown','recovery'].includes(current.atlas)?512:1024;
+  sheet.height=current.atlas==='backward_roll'?1536:
+    ['idle_ginga','fly_backward','hit_light','hit_heavy','knockdown','recovery'].includes(current.atlas)?512:1024;
   sheet.src=source.href='roda-prisma/'+current.atlas+'.webp';
   note.textContent=current.atlas==='idle_ginga'?'The game uses a fixed ginga pose with an animated cape.':
-    current.atlas==='fly_backward'?'The preview uses the two distinct retreat poses.':'';
+    current.atlas==='backward_roll'?'In a match, hold the D-pad direction away from the opponent.':'';
   document.querySelector('#extra-links').hidden=!current.move;
   if(loaded)render();
 }
@@ -99,6 +104,10 @@ function render(){
   }else if(current.atlas==='fly_forward'||current.atlas==='fly_backward'){
     const drive=current.atlas==='fly_forward'?direction:-direction;
     Object.assign(actor,{x:300+drive*(time-36)*3.5,travelDirection:drive,travelDistance:time*4.5});
+  }else if(current.atlas==='backward_roll'){
+    const travelDistance=Math.min(time*retreatSpeed,retreatDistance);
+    actor.x=300+direction*(retreatDistance/2-travelDistance);
+    if(time<retreatTicks)Object.assign(actor,{travelDirection:-direction,prismaRetreatDistance:travelDistance});
   }else if(current.atlas==='super_jump'&&time<57){
     const age=Math.max(0,time-3);
     Object.assign(actor,{y:Math.max(0,age*(16-age*.32)),takeoff:time<3?3-time:0,vy:16-age*.64,landing:time>=53?57-time:0});

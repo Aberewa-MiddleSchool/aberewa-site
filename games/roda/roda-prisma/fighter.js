@@ -19,7 +19,7 @@
     ['low', 'mid', 'mid'], ['mid', 'mid', 'mid'], ['mid', 'high', 'mid'],
     ['low', 'high', 'mid'], ['mid', 'high', 'mid'], ['low', 'mid', 'mid']
   ];
-  const spriteKeys = ['idle_ginga', 'fly_forward', 'fly_backward', 'super_jump',
+  const spriteKeys = ['idle_ginga', 'fly_forward', 'fly_backward', 'backward_roll', 'super_jump',
     'hit_light', 'hit_heavy', 'knockdown', 'recovery', ...buttons, ...buttons.slice(0, 4).map(button => 'DOWN_' + button)];
   const sprites = Object.fromEntries(spriteKeys.map(key => [key, image(key + '.webp')]));
   const attackTransitions = image('attack-transitions.webp');
@@ -217,6 +217,7 @@
   // Its later tiles duplicate the forward flight, so keep the guard throughout retreat.
   const forwardCycle = [0,1,2,3,2,1];
   const retreatCycle = [0,1];
+  const backwardRoll = {frames:12, stride:14};
 
   function drawFlight(context,p) {
     const forward = p.travelDirection === p.dir;
@@ -273,7 +274,12 @@
       atlas = 'DOWN_A';
       frame = 1;
     } else if (p.travelDirection) {
-      drawFlight(context,p);
+      if (p.prismaRetreatDistance != null) {
+        const frame = Math.floor(p.prismaRetreatDistance/backwardRoll.stride) % backwardRoll.frames;
+        drawCell(context,'backward_roll',frame,290,470);
+      } else {
+        drawFlight(context,p);
+      }
       context.restore();
       return;
     } else {
@@ -285,5 +291,5 @@
     context.restore();
   }
 
-  window.RODAPrisma = {id,arena,ready,portrait,install,move,face,drawArena,draw};
+  window.RODAPrisma = {id,arena,ready,portrait,backwardRoll,install,move,face,drawArena,draw};
 })();
