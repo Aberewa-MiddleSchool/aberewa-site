@@ -181,35 +181,29 @@
     const last = attack.phases.at(-1).pose;
     const recovery = last+1;
     const age = p.at-attack.start;
-    let from, to, progress, lean, drive;
+    let from, to, progress;
     if (age < 0) {
       const t = p.at/attack.start;
       const powered = p.attack >= 4;
       from = powered && t >= .4 ? 1 : 0;
       to = powered && t < .4 ? 1 : first;
       progress = powered ? t < .4 ? t/.4 : (t-.4)/.6 : ease((t-.15)/.85);
-      lean = -.04*Math.sin(t*Math.PI);
-      drive = -5*Math.sin(t*Math.PI);
     } else if (age < attack.active) {
       const length = attack.phases[0].frames;
       const step = Math.min(attack.phases.length-1,Math.floor(age/length));
       const frameTime = age-step*length;
-      const t = frameTime/length;
       from = attack.phases[step].pose;
       to = attack.phases[step+1]?.pose ?? recovery;
-      progress = Math.max(0,(frameTime-4.8)/(length-4.8));
-      lean = .023*Math.sin(t*Math.PI*2);
-      drive = 7*Math.sin(t*Math.PI);
+      // Keep the impact pose through the first half of each strike. Give
+      // both in-betweens time to play, including in the eight-tick combos.
+      const hold = Math.floor(length/2);
+      progress = Math.max(0,(frameTime-hold)/(length-hold));
     } else {
       const t = (age-attack.active)/attack.end;
       from = recovery;
       to = attack.atlas === 'X' ? 5 : recovery;
       progress = ease((t-.12)/.65);
-      lean = .02*Math.sin((1-t)*Math.PI);
-      drive = 3*(1-t);
     }
-    context.translate(drive,0);
-    context.rotate(lean);
     drawAttackFrame(context,attack.atlas,from,to,progress);
   }
 
