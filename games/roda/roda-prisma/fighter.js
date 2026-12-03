@@ -21,7 +21,9 @@
   ];
   const spriteKeys = ['idle_ginga', 'fly_forward', 'fly_backward', 'backward_roll', 'super_jump',
     'hit_light', 'hit_heavy', 'knockdown', 'recovery', ...buttons, ...buttons.slice(0, 4).map(button => 'DOWN_' + button)];
-  const sprites = Object.fromEntries(spriteKeys.map(key => [key, image(key + '.webp')]));
+  const refreshedReactions = new Set(['hit_light', 'hit_heavy', 'knockdown', 'recovery']);
+  const spriteFile = key => key + (refreshedReactions.has(key) ? '-prismatic' : '') + '.webp';
+  const sprites = Object.fromEntries(spriteKeys.map(key => [key, image(spriteFile(key))]));
   const attackTransitions = image('attack-transitions.webp');
   const portrait = image('card.jpg');
   const stage = image('stage.webp');
@@ -177,6 +179,10 @@
 
   function drawAttack(context,p) {
     const attack = move(p.attack,p.attackCrouched);
+    if (p.prismaImpact && p.at-p.prismaImpact.at < 2) {
+      drawCell(context,attack.atlas,p.prismaImpact.pose,360,470);
+      return;
+    }
     const first = attack.phases[0].pose;
     const last = attack.phases.at(-1).pose;
     const recovery = last+1;
@@ -211,7 +217,8 @@
   // Its later tiles duplicate the forward flight, so keep the guard throughout retreat.
   const forwardCycle = [0,1,2,3,2,1];
   const retreatCycle = [0,1];
-  const backwardRoll = {frames:12, stride:14};
+  const retreatFrameEnds = [9,18,27,36,48,62,76,90,104,118,132,146];
+  const backwardRoll = {distance:retreatFrameEnds.at(-1)};
 
   function drawFlight(context,p) {
     const forward = p.travelDirection === p.dir;
@@ -246,15 +253,11 @@
     if (p.hp <= 0 || p.down > 0) {
       const recovering = p.hp > 0 && p.down < 14;
       atlas = recovering ? 'recovery' : 'knockdown';
-      frame = recovering ? Math.min(3, Math.floor((14-p.down)/3.5)) : Math.min(3,Math.floor(hitAge/6));
-      frame = Math.max(0,frame);
-      pivot = recovering ? [271,224,251,264][frame] : [292,258,246,235][frame];
-      baseline = recovering ? [475,475,470,471][frame] : [440,446,452,475][frame];
+      frame = recovering ? Number(p.down < 7) : Number(hitAge >= 7);
     } else if (p.stun > 0 && !p.guardStun) {
       atlas = p.prismaHeavyHit ? 'hit_heavy' : 'hit_light';
-      frame = Math.min(p.prismaHeavyHit ? 2 : 3,Math.floor(hitAge/6));
-      pivot = 316;
-      baseline = (p.prismaHeavyHit ? [458,455,468] : [461,453,457,458])[frame];
+      const frames = p.prismaHeavyHit ? [5,13,23] : [4,9,16];
+      frame = frames.filter(end => hitAge >= end).length;
     } else if (p.attack !== null) {
       drawAttack(context,p);
       context.restore();
@@ -269,7 +272,8 @@
       frame = 1;
     } else if (p.travelDirection) {
       if (p.prismaRetreatDistance != null) {
-        const frame = Math.floor(p.prismaRetreatDistance/backwardRoll.stride) % backwardRoll.frames;
+        const distance = p.prismaRetreatDistance % backwardRoll.distance;
+        const frame = retreatFrameEnds.findIndex(end => distance < end);
         drawCell(context,'backward_roll',frame,290,470);
       } else {
         drawFlight(context,p);
@@ -285,5 +289,5 @@
     context.restore();
   }
 
-  window.RODAPrisma = {id,arena,ready,portrait,backwardRoll,install,move,face,drawArena,draw};
+  window.RODAPrisma = {id,arena,ready,portrait,backwardRoll,spriteFile,install,move,face,drawArena,draw};
 })();

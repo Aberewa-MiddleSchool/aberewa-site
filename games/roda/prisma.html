@@ -19,7 +19,7 @@ canvas{display:block;width:100%;height:auto}.controls{justify-content:flex-start
 </style>
 </head>
 <body>
-<header class="top"><nav class="wrap" aria-label="RODA"><a href="../">RODA</a><a href="Play%20RODA.html?v=prisma-motion-1">Play the game</a></nav></header>
+<header class="top"><nav class="wrap" aria-label="RODA"><a href="../">RODA</a><a href="Play%20RODA.html?v=prisma-prismatic-2">Play the game</a></nav></header>
 <main class="wrap">
   <div class="hero">
     <div>
@@ -47,11 +47,11 @@ canvas{display:block;width:100%;height:auto}.controls{justify-content:flex-start
     </section>
   </div>
 </main>
-<script src="roda-prisma/fighter.js?v=stable-capoeira-1"></script>
+<script src="roda-prisma/fighter.js?v=prisma-prismatic-2"></script>
 <script>
 'use strict';
 const prisma = window.RODAPrisma;
-const retreatDistance = prisma.backwardRoll.frames*prisma.backwardRoll.stride;
+const retreatDistance = prisma.backwardRoll.distance;
 const retreatSpeed = 4;
 const retreatTicks = retreatDistance/retreatSpeed;
 const options = [
@@ -86,10 +86,11 @@ function updateSelection(){
   current=options[Number(select.value)];
   tick=0;
   sheet.alt='Prisma sprite sheet for '+current.title;
-  sheet.width=current.atlas==='idle_ginga'?640:current.atlas==='fly_backward'?1280:2560;
+  sheet.width=current.atlas==='idle_ginga'?640:
+    ['fly_backward','knockdown','recovery'].includes(current.atlas)?1280:2560;
   sheet.height=current.atlas==='backward_roll'?1536:
     ['idle_ginga','fly_backward','hit_light','hit_heavy','knockdown','recovery'].includes(current.atlas)?512:1024;
-  sheet.src=source.href='roda-prisma/'+current.atlas+'.webp';
+  sheet.src=source.href='roda-prisma/'+prisma.spriteFile(current.atlas);
   note.textContent=current.atlas==='idle_ginga'?'The game uses a fixed ginga pose with an animated cape.':
     current.atlas==='backward_roll'?'In a match, hold the D-pad direction away from the opponent.':'';
   document.querySelector('#extra-links').hidden=!current.move;
@@ -111,8 +112,9 @@ function render(){
   }else if(current.atlas==='super_jump'&&time<57){
     const age=Math.max(0,time-3);
     Object.assign(actor,{y:Math.max(0,age*(16-age*.32)),takeoff:time<3?3-time:0,vy:16-age*.64,landing:time>=53?57-time:0});
-  }else if(current.atlas.startsWith('hit_')&&time<24){
-    Object.assign(actor,{stun:25-time,hitAt:tick-time,prismaHeavyHit:current.atlas==='hit_heavy'});
+  }else if(current.atlas.startsWith('hit_')){
+    const heavy=current.atlas==='hit_heavy', duration=heavy?33:24;
+    if(time<duration)Object.assign(actor,{stun:duration-time,hitAt:tick-time,prismaHeavyHit:heavy});
   }else if(current.atlas==='knockdown'){
     Object.assign(actor,{hp:0,down:999,hitAt:tick-time});
   }else if(current.atlas==='recovery'&&time<36){
