@@ -258,12 +258,14 @@ function renderReview(review) {
   byId('review-next').textContent='Continue to wave '+(review.wave+1)+' · A / Enter';
   setScreen('review');
   TerminalEarnings.lesson(run,review,()=>renderCheckpoint(review));
+  TerminalEarnings.quadraticLesson(review,()=>{persistCareer(review);renderCheckpoint(review);});
+  persistCareer(review);
   renderCheckpoint(review);
 }
 function renderCheckpoint(review){
   const q=review.question, panel=byId('math-checkpoint'), pending=q&&q.response===undefined;
   panel.hidden=!q;
-  byId('review-next').disabled=!!pending||TerminalEarnings.isBusy();
+  byId('review-next').disabled=!!pending||TerminalEarnings.isBusy()||!!(review.quadratic&&review.quadratic.response===undefined);
   byId('read-epilogue').disabled=byId('review-next').disabled;
   if(q){
     byId('checkpoint-question').textContent=q.statement;
@@ -295,7 +297,7 @@ function exportAssessment(){
   catch(e){byId('export-status').textContent='Could not save report: '+e.message;}
 }
 function continueCareer() {
-  if (state !== 'review' || TerminalEarnings.isBusy() || (run.review?.question && run.review.question.response===undefined)) return;
+  if (state !== 'review' || (run.review?.quadratic&&run.review.quadratic.response===undefined) || TerminalEarnings.isBusy() || (run.review?.question && run.review.question.response===undefined)) return;
   setScreen('play');
   nextWave();
 }
@@ -788,6 +790,7 @@ function press(action) {
     if(action==='b')return answerCheckpoint(false);
     return;
   }
+  if(state==='review'&&run.review?.quadratic&&run.review.quadratic.response===undefined){const i=['a','b','x'].indexOf(action);if(i>=0)document.querySelectorAll('#quadratic-lesson div button')[i]?.click();return;}
   if(state==='review'&&action==='b')return openEpilogue();
   if((state==='title'||state==='paused')&&(action==='up'||action==='down'))return chooseStyle(action==='up'?'classic':'pink');
   if((state==='title'||state==='paused')&&(action==='left'||action==='right'))return chooseDifficulty(action==='left'?'easy':'normal');
