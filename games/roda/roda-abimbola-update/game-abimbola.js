@@ -64,7 +64,7 @@ if (typeof ResizeObserver === 'function') {
  window.addEventListener('resize', fitCanvas);
  fitCanvas();
 }
-const roster=[['Dandara','The rhythm keeper'],['Jurema','Braided thunder'],['Celina','Forty years of Capoeira Angola'],['Zinga','The fearless flame'],['Lua','Moonlit malícia'],['Iara','The flowing tide'],['Nala','Quiet lightning'],['Meilin','The gilded low guard'],,['Sol','The golden hour'],['Ayana','The white braid'],['Bento','The steady mountain'],,['Nestor','The old fox'],['Mestre Maré','Two-hit combinations • 15% per full combo • no power moves'],,['Heather','Oakland to Bahia'],['Coxa','Capoeira Angola novice'],['Abimbola','Meilin’s rival · Lagos, Nigeria'],,['Dona Cinza','A última volta']];
+const roster=[['Dandara','The rhythm keeper'],['Jurema','Braided thunder'],['Celina','Forty years of Capoeira Angola'],,['Lua','Moonlit malícia'],['Iara','The flowing tide'],['Nala','Quiet lightning'],['Meilin','The gilded low guard'],,['Sol','The golden hour'],['Ayana','The white braid'],,,,['Mestre Maré','Two-hit combinations • 15% per full combo • no power moves'],,['Heather','Oakland to Bahia'],['Coxa','Capoeira Angola novice'],['Abimbola','Meilin’s rival · Lagos, Nigeria'],,['Dona Cinza','A última volta']];
 // Sprite sheets and saved ranks use stable fighter IDs.
 const iniciantes=window.RODAIniciantes;
 const prisma=window.RODAPrisma, PRISMA_ID=prisma.id;
@@ -373,8 +373,8 @@ function updatePick(){
  }
  $('#backmenu').textContent=pauseSelection?'BACK TO PAUSE':'RETURN TO MAIN MENU';
  document.getElementById('roda-player-name-wrap').style.display=mode==='solo'&&!arcadeAutoplay&&!pauseSelection?'flex':'none';
- $('#arenachoice').textContent=mode==='solo'?(campaignTwo?'A ÚLTIMA VOLTA · ':'ARCADE · ')+(campaignTwo?cinza.route(pick,false):buildCelinaArcadeOrder(pick,false)).length+' BOUTS · OPPONENT HOME ARENAS':'STAGE '+(stageChoice+1)+'/'+stageNames.length+' · '+stageNames[stageChoice]+' · LT / RT TO CHANGE';
- $('#nextarena').hidden=mode==='solo';
+ $('#arenachoice').textContent=trainingArenaLocked()?stageNames[fanRoomStage]:mode==='solo'?(campaignTwo?'A ÚLTIMA VOLTA · ':'ARCADE · ')+(campaignTwo?cinza.route(pick,false):buildCelinaArcadeOrder(pick,false)).length+' BOUTS · OPPONENT HOME ARENAS':'STAGE '+(stageChoice+1)+'/'+stageNames.length+' · '+stageNames[stageChoice]+' · LT / RT TO CHANGE';
+ $('#nextarena').hidden=mode==='solo'||trainingArenaLocked();
  $('#picklabel').textContent=mode===cinzaRewards.versus?'PLAYER '+(pickStage+1)+' · CHOOSE YOUR FIGHTER':arcadeAutoplay?'WATCH THE STORY MODE · SELECT A FIGHTER':'SELECT YOUR FIGHTER';
  $('#fightername').textContent=roster[pick][0].toUpperCase();$('#fighterstyle').textContent=pick===PRISMA_ID?'MUTANTE DO BRASIL · '+(endless?.banked?'STRENGTH +'+endless.banked*10+'%':'THREE-HIT COMBOS'):iniciantes.has(pick)?'CAPOEIRA ANGOLA · THREE-HIT COMBOS':pick===BENDITA_ID?'CAPOEIRA ANGOLA · FOUR-HIT COMBOS':characterRank(pick);
  const allowed=selectionRoster();
@@ -462,8 +462,8 @@ function startRound(newBout=round===1){
  setRounds();firstHitClaimed=false;roundRewarded=false;roundIntro=true;stopResultSound();musicCommand('setVolume',[35]);
  if(typeof localMusic!=='undefined'&&localMusic)localMusic.volume=.32;
  $('#restart').textContent=survival?'RESTART PRISMA SURVIVAL':mode==='coxa'?'RESTART COXA MODE':mode==='solo'?'RESTART STORY MODE':'RESTART MATCH';$('#resume').classList.remove('hidden');
- activeStage=survival?endless.stageIndex:mode==='coxa'?(coxaRun?.arena??DEFAULT_STAGE):mode==='solo'?(arcadeStages[arcadeIndex]??DEFAULT_STAGE):stageChoice;
- if(!survival&&(arcadeStages[arcadeIndex]===undefined||mode!=='solo')&&stageChoice===DEFAULT_STAGE){
+ activeStage=survival?endless.stageIndex:trainingArenaLocked()?fanRoomStage:mode==='coxa'?(coxaRun?.arena??DEFAULT_STAGE):mode==='solo'?(arcadeStages[arcadeIndex]??DEFAULT_STAGE):stageChoice;
+ if(!survival&&!trainingArenaLocked()&&(arcadeStages[arcadeIndex]===undefined||mode!=='solo')&&stageChoice===DEFAULT_STAGE){
   if(chosen[0]===PRISMA_ID)activeStage=prismaStage;
   else if(iniciantes.has(chosen[0])||iniciantes.has(chosen[1]))activeStage=iniciantesStage;
   else if(chosen[1]===PRISMA_ID)activeStage=prismaStage;
@@ -548,7 +548,7 @@ function padState(p){let b=normalizedButtons(p),old=prevPads[p.index]||[],edge=b
 
 let customPads={};try{customPads=JSON.parse(localStorage.getItem('roda-controller-map')||'{}')}catch(e){}
 let setupPad=null,setupStep=-1,setupWait=true,setupNeutral=[],setupBindings={},setupPrev=[];
-const setupSteps=[[0,'A · MID KICK 1 / CONFIRM'],[1,'B · MID KICK 2 / BACK'],[2,'X · HARD KICK 1'],[3,'Y · HARD KICK 2'],[4,'LB · SPECIAL MOVE 1'],[5,'RB · SPECIAL MOVE 2'],[9,'START · PAUSE / RESUME'],[8,'VIEW / BACK · TRAINING DUMMY'],[6,'LT · ATTACK / TRAINING RESET'],[7,'RT · ATTACK / NEXT ARENA'],[12,'D-PAD UP'],[13,'D-PAD DOWN'],[14,'D-PAD LEFT'],[15,'D-PAD RIGHT']];
+const setupSteps=[[0,'A · MID KICK 1 / CONFIRM'],[1,'B · MID KICK 2 / BACK'],[2,'X · HARD KICK 1'],[3,'Y · HARD KICK 2'],[4,'LB · SPECIAL MOVE 1'],[5,'RB · SPECIAL MOVE 2'],[9,'START · PAUSE / RESUME'],[8,'VIEW / BACK · TRAINING DUMMY'],[6,'LT · ATTACK / TRAINING RESET'],[7,'RT · ATTACK'],[12,'D-PAD UP'],[13,'D-PAD DOWN'],[14,'D-PAD LEFT'],[15,'D-PAD RIGHT']];
 function bindingPressed(p,a){if(a.type==='button')return !!p.buttons[a.index]?.pressed;let v=p.axes[a.index]||0;if(Math.abs(v-a.neutral)<.2)return false;if(a.hat){let d=Math.abs(v-a.value);return Math.min(d,Math.abs(d-2.285714))<.31}return a.value<0?v<-.5:v>.5}
 function normalizedButtons(p){
  const native=p.buttons.map(button=>button.pressed), config=customPads[p.id];
@@ -572,15 +572,15 @@ const arenas = [
  {name:'PAULISTA AVENUE APARTMENT',file:'paulista-apartment.png',owner:6},
  {name:'MEILIN’S ALTAR',file:'meilin-altar.png'},
  {name:'MEILIN’S COURTYARD',file:'comic/courtyard.jpg',owner:7},
- {name:'SKULL STUDIO',file:'skull-studio-v26.webp',owner:11},
+ {name:'SKULL STUDIO',file:'skull-studio-v26.webp'},
  {name:'WEATHERED CAPOEIRA STUDIO',file:'arenas/weathered-studio.webp'},
  {name:'CACHOEIRA HERITAGE SQUARE',file:'brazil-arenas-2.webp',tile:2},
- {name:'SOLAR STUDIO',file:'arenas/solar-studio.webp',owner:3},
+ {name:'SOLAR STUDIO',file:'arenas/solar-studio.webp'},
  {name:'BELÉM WATERFRONT',file:'brazil-arenas.webp',tile:3,owner:4},
  {name:'FORTALEZA BEACHFRONT',file:'brazil-arenas-2.webp',tile:1},
  {name:'MOSAIC STUDIO',file:'arenas/mosaic-studio.webp',owner:9},
  {name:'WINGED SUN DOJO',file:'arenas/winged-sun-dojo.webp',owner:10},
- {name:'SKULL EMBLEM STUDIO',file:'arenas/skull-gallery.webp',owner:13},
+ {name:'SKULL EMBLEM STUDIO',file:'arenas/skull-gallery.webp'},
  {name:'MESTRE’S SUNLIT STUDIO',file:'arenas/sunlit-studio.webp',owner:14},
  {name:'OAKLAND–BAHIA EXCHANGE',file:'arenas/oakland-bahia.webp',owner:HEATHER_ID},
  {name:'CELINA’S HOME · SALVADOR, BAHIA',file:CELINA_ASSET_ROOT+'stage.webp',owner:CELINA_ID},
@@ -595,6 +595,7 @@ const prismaStage=arenas.length;
 arenas.push(prisma.arena);
 const fanRoom=typeof rangerRoom==='undefined'?null:rangerRoom;
 const fanRoomStage=fanRoom?arenas.length:-1;
+function trainingArenaLocked(){return mode==='training'&&fanRoomStage>=0;}
 if(fanRoom)arenas.push({...fanRoom.arena,drawOverlay:fanRoom.drawPortraits});
 const stageNames=arenas.map(arena=>arena.name);
 const DEFAULT_STAGE=4;
@@ -663,7 +664,7 @@ function pollPads(){
   else if(s.edge[8])openSetup();else if(s.edge[0]||s.edge[9])choose();
  }else if(scene==='select'){
   if(s.edge[4]||s.edge[5]){setRounds(s.edge[4]?1:5);updatePick();}
-  if((mode==='training'||versus)&&(s.edge[6]||s.edge[7])){stageChoice=(stageChoice+(s.edge[7]?1:stageNames.length-1))%stageNames.length;activeStage=stageChoice;updatePick();}
+  if((mode==='training'||versus)&&!trainingArenaLocked()&&(s.edge[6]||s.edge[7])){stageChoice=(stageChoice+(s.edge[7]?1:stageNames.length-1))%stageNames.length;activeStage=stageChoice;updatePick();}
   if(Math.abs(s.x)>.5||Math.abs(s.y)>.5){pick=nextFighter(pick,Math.abs(s.x)>.5?Math.sign(s.x):6*Math.sign(s.y));updatePick();navAt=uiTick+13;}
   if(s.edge[3])toggleFighterOutfit();
   if(s.edge[1]&&cancelPauseSelection())return states;
@@ -960,7 +961,7 @@ function update(dt,states){
   if(states[0]?.edge[8]){trainingDummy=(trainingDummy+1)%3;record(['DUMMY: STAND','DUMMY: GUARD','DUMMY: LOW GUARD'][trainingDummy]);}
   const trainingShortcuts=![14,CELINA_ID].includes(players[0].id)||states[0]?.b?.[8];
   if(!iniciantes.has(players[0].id)&&trainingShortcuts&&states[0]?.edge[6]){wins=[0,0];round=1;startRound();record('TRAINING RESET');return;}
-  if(!iniciantes.has(players[0].id)&&trainingShortcuts&&states[0]?.edge[7]){stageChoice=(activeStage+1)%stageNames.length;activeStage=stageChoice;setStageMusic(activeStage);record(stageNames[activeStage]);}
+  if(!iniciantes.has(players[0].id)&&trainingShortcuts&&!trainingArenaLocked()&&states[0]?.edge[7]){stageChoice=(activeStage+1)%stageNames.length;activeStage=stageChoice;setStageMusic(activeStage);record(stageNames[activeStage]);}
  }
  if(mode!==cinzaRewards.versus)states=arcadeAutoplay?[ai(players[0],players[1],dt),ai(players[1],players[0],dt)]:[states[0],ai(players[1],players[0],dt)];
  states=states.map((input,i)=>iniciantes.has(players[i].id)&&
@@ -1155,7 +1156,7 @@ function drawAttack(p,t){
  ctx.stroke();ctx.restore();
 }
 
-function hud(){if(mode==='solo'||mode==='coxa'){text('SCORE '+arcadeScore.total.toLocaleString(),640,26,20,'#ffdb6e','center');if(scoreToast&&tick<scoreToast.until)text(scoreToast.text,640,174,20,'#ffdb6e','center');}players.forEach((p,i)=>{let x=i?770:65;let right=i===1;text(roster[p.id][0].toUpperCase(),right?1215:65,46,30,'#fff0cc',right?'right':'left');text(mode===cinzaRewards.versus?'PLAYER '+(i+1):i===0?(arcadeAutoplay?'CPU · WATCH THE STORY MODE':'YOU'):mode==='training'?'TRAINING DUMMY':`CPU · ${difficulty.toUpperCase()}`,right?1215:65,65,12,'#d3d6b5',right?'right':'left');rect(x,78,445,27,'#141f18');rect(x+3,81,439,21,'#6c392c');let w=439*p.hp/p.maxHp;rect(right?x+442-w:x+3,81,w,21,p.hp>30?'#e7c45d':'#e15d3b');for(let j=0;j<winsNeeded();j++){ctx.fillStyle=j<wins[i]?'#f6d76e':'#72715a';ctx.beginPath();ctx.arc(right?1204-j*21:76+j*21,121,5,0,7);ctx.fill()}if(!iniciantes.has(p.id)&&p.id!==PRISMA_ID&&p.id!==14&&p.id!==CINZA_ID&&p.id!==ABIMBOLA_ID&&!isProtagonist(p.id)){rect(x,601,445,12,'#15231c');rect(right?x+445-p.meter*4.45:x,601,p.meter*4.45,12,i?'#72bbc0':'#f1c457');text('AXÉ '+Math.floor(p.meter)+' / 100',right?1215:65,637,13,'#e5d8b0',right?'right':'left');}text(p.moveText,right?1215:65,581,16,'#fff1ca',right?'right':'left')});text(mode===endless?.mode?'∞':String(Math.ceil(timer)),640,100,70,'#fff0c7','center');text(mode===endless?.mode?'WAVE '+endless.wave+' · '+endless.tokens+' PROTESTERS DEFEATED':mode==='coxa'?'STAGE '+coxaRun.stage+'/20 · ROUND '+round:roundLimit===1?formatLabel():`ROUND ${round} · BEST OF 5`,640,124,mode===endless?.mode?16:12,'#e4dcb5','center');if(mode===endless?.mode)text('RUN STRENGTH +'+endless.tokens*10+'% · BANKED +'+endless.banked*10+'%',640,146,14,'#fff0c7','center');text(stageNames[activeStage]+(activeStage===homeStageFor(ABIMBOLA_ID)?'':' · BRASIL'),640,650,13,'#fff5dd','center');if(mode==='training'){rect(28,156,260,iniciantes.has(players[0].id)?269:217,'#15251ce8');text('MOVEMENT LAB',43,181,20,'#f3cf68');characterMoves[players[0].id].forEach((m,i)=>{const y=208+i*(players[0].id===14||iniciantes.has(players[0].id)?20:25);if(iniciantes.has(players[0].id)){ctx.save();ctx.font='800 14px Barlow Condensed';ctx.textAlign='left';ctx.fillStyle='#efe9d1';ctx.fillText(m.button+'  '+m.name,43,y,230);ctx.restore();}else{text(m.button+'  '+(m.signature||m.name),43,y,15,'#efe9d1');}});text(iniciantes.has(players[0].id)?'DOWN + ANY ATTACK: THREE LOW HITS':players[0].id===CINZA_ID?'A / LB / RB: THREE CLEAN HITS RESTORE 4%':players[0].id===COXA_ID?'DOWN + B ONLY: TWO-LEG LOW KICK':'DOWN + A/B/X/Y: LOW KICKS',43,380,12,'#ffe08a');text('VIEW: DUMMY '+['STAND','GUARD','LOW GUARD'][trainingDummy],43,395,14,'#ffe08a');text(iniciantes.has(players[0].id)?'D-PAD ← →: ROLL · LT / RT: ATTACK':players[0].id===14?'HOLD VIEW + LT: RESET · RT: ARENA':'LT: RESET · RT: NEXT ARENA',43,415,14,'#ffe08a');text(fighterPlans[players[0].id].toUpperCase(),640,160,16,'#ffe08a','center');if(players[0].attack!==null)text(moveFor(players[0],players[0].attack).name,640,188,17,'#fff1cc','center');inputs.forEach((h,i)=>text(h.text,1240,180+i*25,15,i===0?'#ffdc76':'#f1ead3','right'))}}
+function hud(){if(mode==='solo'||mode==='coxa'){text('SCORE '+arcadeScore.total.toLocaleString(),640,26,20,'#ffdb6e','center');if(scoreToast&&tick<scoreToast.until)text(scoreToast.text,640,174,20,'#ffdb6e','center');}players.forEach((p,i)=>{let x=i?770:65;let right=i===1;text(roster[p.id][0].toUpperCase(),right?1215:65,46,30,'#fff0cc',right?'right':'left');text(mode===cinzaRewards.versus?'PLAYER '+(i+1):i===0?(arcadeAutoplay?'CPU · WATCH THE STORY MODE':'YOU'):mode==='training'?'TRAINING DUMMY':`CPU · ${difficulty.toUpperCase()}`,right?1215:65,65,12,'#d3d6b5',right?'right':'left');rect(x,78,445,27,'#141f18');rect(x+3,81,439,21,'#6c392c');let w=439*p.hp/p.maxHp;rect(right?x+442-w:x+3,81,w,21,p.hp>30?'#e7c45d':'#e15d3b');for(let j=0;j<winsNeeded();j++){ctx.fillStyle=j<wins[i]?'#f6d76e':'#72715a';ctx.beginPath();ctx.arc(right?1204-j*21:76+j*21,121,5,0,7);ctx.fill()}if(!iniciantes.has(p.id)&&p.id!==PRISMA_ID&&p.id!==14&&p.id!==CINZA_ID&&p.id!==ABIMBOLA_ID&&!isProtagonist(p.id)){rect(x,601,445,12,'#15231c');rect(right?x+445-p.meter*4.45:x,601,p.meter*4.45,12,i?'#72bbc0':'#f1c457');text('AXÉ '+Math.floor(p.meter)+' / 100',right?1215:65,637,13,'#e5d8b0',right?'right':'left');}text(p.moveText,right?1215:65,581,16,'#fff1ca',right?'right':'left')});text(mode===endless?.mode?'∞':String(Math.ceil(timer)),640,100,70,'#fff0c7','center');text(mode===endless?.mode?'WAVE '+endless.wave+' · '+endless.tokens+' PROTESTERS DEFEATED':mode==='coxa'?'STAGE '+coxaRun.stage+'/20 · ROUND '+round:roundLimit===1?formatLabel():`ROUND ${round} · BEST OF 5`,640,124,mode===endless?.mode?16:12,'#e4dcb5','center');if(mode===endless?.mode)text('RUN STRENGTH +'+endless.tokens*10+'% · BANKED +'+endless.banked*10+'%',640,146,14,'#fff0c7','center');text(stageNames[activeStage]+(activeStage===homeStageFor(ABIMBOLA_ID)?'':' · BRASIL'),640,650,13,'#fff5dd','center');if(mode==='training'){rect(28,156,260,iniciantes.has(players[0].id)?269:217,'#15251ce8');text('MOVEMENT LAB',43,181,20,'#f3cf68');characterMoves[players[0].id].forEach((m,i)=>{const y=208+i*(players[0].id===14||iniciantes.has(players[0].id)?20:25);if(iniciantes.has(players[0].id)){ctx.save();ctx.font='800 14px Barlow Condensed';ctx.textAlign='left';ctx.fillStyle='#efe9d1';ctx.fillText(m.button+'  '+m.name,43,y,230);ctx.restore();}else{text(m.button+'  '+(m.signature||m.name),43,y,15,'#efe9d1');}});text(iniciantes.has(players[0].id)?'DOWN + ANY ATTACK: THREE LOW HITS':players[0].id===CINZA_ID?'A / LB / RB: THREE CLEAN HITS RESTORE 4%':players[0].id===COXA_ID?'DOWN + B ONLY: TWO-LEG LOW KICK':'DOWN + A/B/X/Y: LOW KICKS',43,380,12,'#ffe08a');text('VIEW: DUMMY '+['STAND','GUARD','LOW GUARD'][trainingDummy],43,395,14,'#ffe08a');text(iniciantes.has(players[0].id)?'D-PAD ← →: ROLL · LT / RT: ATTACK':players[0].id===14?'HOLD VIEW + LT: RESET · RT: ARENA':(trainingArenaLocked()?'LT: RESET':'LT: RESET · RT: NEXT ARENA'),43,415,14,'#ffe08a');text(fighterPlans[players[0].id].toUpperCase(),640,160,16,'#ffe08a','center');if(players[0].attack!==null)text(moveFor(players[0],players[0].attack).name,640,188,17,'#fff1cc','center');inputs.forEach((h,i)=>text(h.text,1240,180+i*25,15,i===0?'#ffdc76':'#f1ead3','right'))}}
 function render(dt){endless?.syncCrowd(mode===endless.mode&&scene==='fight'&&!document.hidden&&sound);if(scene==='foundation'){drawFoundation();return;}watchExit.hidden=!['fight','pause','result','story'].includes(scene)||!arcadeAutoplay;ctx.save();if(shake>0&&scene==='fight'){ctx.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);shake=Math.max(0,shake-dt)}drawArena();if(activeStage===iniciantesStage)iniciantes.shadeArena(ctx,W,H);drawRoda();if(players.length&&['fight','pause'].includes(scene)){players.forEach(drawFighter);particles=particles.filter(p=>p.life>0);for(let p of particles){if(scene==='fight'){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=(p.gravity??0)*dt;p.life-=dt}ctx.globalAlpha=clamp(p.life/25,0,1);rect(p.x,p.y,p.size??5,p.size??5,p.color);ctx.globalAlpha=1}hud();if(announceTime>0){drawAnnouncement()}if(mode===endless?.mode)endless.drawToken(ctx,...players,endWait)}ctx.restore()}
 let uiTick=0;let accumulator=0;function frame(now){if(typeof animationReview==='function'){animationReview(now);requestAnimationFrame(frame);return}let elapsed=Math.min(100,Math.max(0,now-last||16.6667));last=now;accumulator+=elapsed;while(accumulator>=16.6667){uiTick++;let states=pollPads();if(scene!=='pause'&&freeze<=0)tick++;update(1,states);accumulator-=16.6667}render(1);requestAnimationFrame(frame)}
 window.addEventListener('blur',()=>{if((scene==='fight'||scene==='result'||scene==='story'))togglePause('Game paused while the window is inactive.')});document.addEventListener('visibilitychange',()=>{if(document.hidden&&(scene==='fight'||scene==='result'||scene==='story'))togglePause('Game paused while the page is hidden.')});
@@ -1277,10 +1278,10 @@ $('#enableaudio').onclick=enableGameAudio;
 $('#musicstart').onclick=()=>{musicEnabled=true;initAudio();startMusic()};
 $('#musicmute').onclick=()=>{musicEnabled=!musicEnabled;musicCommand(musicEnabled?'playVideo':'pauseVideo');$('#musicmute').textContent=musicEnabled?'PAUSE MUSIC':'RESUME MUSIC'};
 $('#titlesetup').onclick=openSetup;
-$('#nextarena').onclick=()=>{stageChoice=(stageChoice+1)%stageNames.length;activeStage=stageChoice;updatePick()};
+$('#nextarena').onclick=()=>{if(trainingArenaLocked())return;stageChoice=(stageChoice+1)%stageNames.length;activeStage=stageChoice;updatePick()};
 window.addEventListener('pointerdown',()=>{if(sound)initAudio()},{once:true});
 show('title');
-const portraitImages=["dandara", "jurema", "celina", "zinga", "lua", "iara", "nala", "meilin-v24", "jaci", "sol-v24", "ayana", "bento",  , "nestor", "mestre-mare", , "heather"].map(slug=>{if(slug==='celina')return celinaCard;let im=new Image();if(slug==='zinga'){im.src=COXA_ASSETS+'zinga-approved-card.webp';return im;}const base=slug.replace('-v24','');im.src=["jaci", "jurema", "lua", "nala", "mestre-mare", "sol", "meilin", "nestor", "zinga"].includes(base)?'portraits/'+base+'-card-v25.jpg':'portraits/'+slug+'.webp';return im});
+const portraitImages=["dandara", "jurema", "celina", , "lua", "iara", "nala", "meilin-v24", "jaci", "sol-v24", "ayana", , , , "mestre-mare", , "heather"].map(slug=>{if(slug==='celina')return celinaCard;let im=new Image();const base=slug.replace('-v24','');im.src=["jaci", "jurema", "lua", "nala", "mestre-mare", "sol", "meilin", "nestor", "zinga"].includes(base)?'portraits/'+base+'-card-v25.jpg':'portraits/'+slug+'.webp';return im});
 portraitImages[CONSTANCA_ID]=constanca.portrait;
 portraitImages[PRISMA_ID]=prisma.portrait;
 portraitImages[CINZA_ID]=new Image();
@@ -1455,7 +1456,7 @@ foundationSkip.hidden=true;foundationSound.hidden=true;
 const reviewLink=document.querySelector('.review-entry a');if(reviewLink)reviewLink.textContent='WATCH THE ACTUAL GAME ANIMATIONS';
 const arenaHeading=document.querySelector('.soundtrack h3');if(arenaHeading)arenaHeading.textContent=stageNames.length+' ARENAS. A WORLD OF RHYTHM.';
 const menuTag=document.querySelector('.menupanel .tag');if(menuTag)menuTag.textContent='PLAY OR WATCH';
-const mestreNote=document.querySelector('.under p.small');if(mestreNote)mestreNote.textContent='MESTRE MARÉ: Eight grounded two-hit combinations; each clean hit takes 7.5% of maximum health. No power moves. Bento and Nestor retain six grounded three-kick combinations.';
+const mestreNote=document.querySelector('.under p.small');if(mestreNote)mestreNote.textContent='MESTRE MARÉ: Eight grounded two-hit combinations; each clean hit takes 7.5% of maximum health. No power moves.';
 
 
 const openRegularArcadeStory=openStory;

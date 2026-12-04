@@ -83,7 +83,7 @@
   function sync() {
     addStages();
     const id = selected(current());
-    const locked = story();
+    const locked = story() || (typeof trainingArenaLocked==='function' && trainingArenaLocked());
     stages.hidden=locked;
     if(locked)stages.open=false;
     const label = (id + 1) + ' / ' + count() + ' — ' + stageList[id];
@@ -104,7 +104,7 @@
     preview();
   }
   function chooseStage(i) {
-    if (story()) {sync();return;}
+    if (story() || (typeof trainingArenaLocked==='function' && trainingArenaLocked())) {sync();return;}
     stageChoice = selected(i);
     activeStage = stageChoice;
     if (typeof window.updatePick === 'function' && scene === 'select') window.updatePick();

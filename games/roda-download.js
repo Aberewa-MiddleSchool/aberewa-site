@@ -3,7 +3,7 @@
 const downloadButton = document.querySelector('#download-roda');
 const downloadStatus = document.querySelector('#roda-download-status');
 const downloadRoot = new URL('./downloads/', document.currentScript.src);
-const pieces = [75497472, 75497472, 75497472, 60839230];
+const pieces = [75497472, 75497472, 75497472, 67003605];
 
 downloadButton.addEventListener('click', async () => {
   downloadButton.disabled = true;
@@ -12,7 +12,7 @@ downloadButton.addEventListener('click', async () => {
     for (const [index, bytes] of pieces.entries()) {
       const suffix = String(index).padStart(2, '0');
       downloadStatus.textContent = 'Downloading ' + (parts.length + 1) + ' of ' + pieces.length + '…';
-      const response = await fetch(new URL('roda-mature-v1.part-' + suffix, downloadRoot));
+      const response = await fetch(new URL('roda-mature-v2.part-' + suffix, downloadRoot));
       if (!response.ok) throw new Error('Download returned ' + response.status);
       const part = await response.blob();
       if (part.size !== bytes) throw new Error('Incomplete download');

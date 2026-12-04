@@ -96,17 +96,9 @@
     if(p.attack!==null)return kickPose(moves[p.attack],p.at,attackPhase);
     if(p.block)return ['defense',p.guardStun?5:4];
     if(p.crouch)return ['defense',2];
-    return p.travelDirection?['ginga',Math.floor(p.travelDistance/18)%6]:['stationary',0];
-  }
-
-  function drawStationaryGinga(context,tick) {
-    // Animate her guard above the sash with both feet held in the same cel.
-    const sway=Math.sin(tick*.07)*8;
-    for(let y=0;y<320;y+=16){
-      const weight=Math.max(0,1-(y/320)**2);
-      context.drawImage(art.ginga,0,y,640,16,-320+sway*weight,y-532,640,16);
-    }
-    context.drawImage(art.ginga,0,320,640,240,-320,-212,640,240);
+    const step=p.travelDirection?Math.floor(p.travelDistance/18):Math.floor(tick/11);
+    const cycle=[0,1,2,1,3,4,5,4];
+    return ['ginga',cycle[step%cycle.length]];
   }
 
   function draw(context,p,tick,attackPhase){
@@ -121,8 +113,7 @@
     context.fill();
     context.translate(p.x,590-p.y);
     context.scale(facing*scale,scale);
-    if(sheet==='stationary')drawStationaryGinga(context,tick);
-    else context.drawImage(art[sheet],frame%columns*640,Math.floor(frame/columns)*560,
+    context.drawImage(art[sheet],frame%columns*640,Math.floor(frame/columns)*560,
       640,560,-320,-532,640,560);
     context.restore();
   }
