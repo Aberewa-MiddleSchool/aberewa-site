@@ -85,7 +85,43 @@
       line-height: 1.5;
     }
 
-    .controls a { color: #f5d079; }
+    .actions { display: flex; flex-wrap: wrap; gap: .65rem; }
+
+    .download {
+      color: #f3cb7b;
+      background: transparent;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .download:hover { color: #192019; }
+    .download:disabled { opacity: .72; cursor: progress; }
+    #roda-download-status { font-size: .9rem; }
+
+    .updates {
+      grid-column: 1 / -1;
+      padding: clamp(1.5rem, 4vw, 3rem) clamp(2rem, 5vw, 4rem);
+      border-block-start: 1px solid #74613d;
+    }
+
+    .updates h2 {
+      margin: 0 0 1rem;
+      font: 700 clamp(1.6rem, 4vw, 2.4rem)/1.1 Georgia, serif;
+      color: #f8f0de;
+    }
+
+    .updates ul {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+      gap: .85rem 2rem;
+      margin: 0;
+      padding-inline-start: 1.15rem;
+      color: #e1d8c4;
+      line-height: 1.48;
+    }
+
+    .updates li::marker { color: #f3cb7b; }
+    .updates strong { color: #f8f0de; }
 
     .arena {
       position: relative;
@@ -110,18 +146,34 @@
   </style>
 </head>
 <body>
+  <!-- RODA Mature release entry point. Keep the latest browser build, offline ZIP, and player-facing updates together here. -->
   <main>
     <div class="intro">
       <p class="edition">Mature edition</p>
       <h1>RODA</h1>
       <p class="description">A Capoeira Angola fighting game.</p>
-      <a class="play" href="/capoeira-angola-game.html">Play RODA</a>
+      <div class="actions">
+        <a class="play" href="/capoeira-angola-game.html">Play RODA</a>
+        <button class="play download" id="download-roda" type="button">Download offline ZIP</button>
+      </div>
       <p class="controls">Play with a keyboard, controller, or on-screen controls.</p>
-      <p class="controls"><a href="/games/#roda-offline">Download for offline play</a></p>
+      <p class="controls" id="roda-download-status" role="status">280 MiB. Extract the ZIP and open Play RODA.html in your browser.</p>
     </div>
     <figure class="arena">
-      <img src="/games/roda/roda-prisma/stage.webp" width="1672" height="941" alt="Prisma’s Pride Terrace arena in RODA">
+      <img src="/games/roda/roda-cinza-update/social-club-jurema.webp?v=jurema-wall-1" width="1450" height="816" alt="Dona Cinza’s Social Club arena in Salvador">
     </figure>
+    <section class="updates" aria-labelledby="updates-title">
+      <h2 id="updates-title">In the current build</h2>
+      <ul>
+        <li><strong>Prisma Survival.</strong> Three challengers per wave, an animated chanting crowd, and on-screen wave and defeat counts. Each strength token adds 10% kick damage, and saved bonuses carry into regular play.</li>
+        <li><strong>Prisma’s moves.</strong> Tap backward to retreat as a rainbow energy ball. Her kicks glow purple.</li>
+        <li><strong>Iara and Lua.</strong> Iara has redrawn combat sprites, one pink-and-black Ranger suit, and pink kick flashes. Lua is larger in both outfits.</li>
+        <li><strong>Bendita do Rosário.</strong> Play as Bendita with her slower movement and stationary ginga, or face her after a skippable introduction.</li>
+        <li><strong>Story and Training.</strong> Dona Cinza’s challenge plays out in four pre-fight comics. Training takes place in the Ranger Fan Room.</li>
+        <li><strong>Wardrobe and sound.</strong> Taís unlocks solid leather outfits. Landed kicks use the supplied impact sound, and “Sleigh Bells of the Underworld” plays on the title screen and menu.</li>
+      </ul>
+    </section>
   </main>
+  <script src="/games/roda-download.js?v=mature-3"></script>
 </body>
 </html>
