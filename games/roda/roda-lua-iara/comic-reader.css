@@ -1,0 +1,68 @@
+.lua-iara-reader-actions {
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:.65rem 1rem;
+  margin-block:1rem;
+}
+.lua-iara-reader-actions a { color:#f3cb7b; font-weight:700; }
+.lua-iara-reader-actions .lua-iara-donate {
+  display:inline-flex;
+  align-items:center;
+  min-height:2.75rem;
+  padding:.35rem .85rem;
+  border:1px solid #d1af71;
+  background:#223a2c;
+  color:#fff1c9;
+  text-decoration:none;
+}
+.lua-iara-reader-actions a:focus-visible,
+.lua-iara-game-reader summary:focus-visible {
+  outline:3px solid #fff4d8;
+  outline-offset:4px;
+}
+.lua-iara-game-reader {
+  max-width:1180px;
+  margin:1.5rem auto;
+}
+.lua-iara-game-reader details {
+  padding:.9rem 1rem;
+  border:1px solid #917447;
+  background:#182b21;
+}
+.lua-iara-game-reader summary {
+  color:#f7db9a;
+  cursor:pointer;
+  font-weight:800;
+}
+.lua-iara-reader section + section { margin-block-start:2rem; }
+.lua-iara-reader h3 {
+  margin:.8rem 0;
+  color:#f3cb7b;
+  font:700 clamp(1.1rem,3vw,1.55rem)/1.2 Georgia,serif;
+}
+.lua-iara-reader-panels {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:.8rem;
+}
+.lua-iara-reader-panels figure {
+  margin:0;
+  border:1px solid #74613d;
+  background:#17231a;
+  color:#f2e9d1;
+}
+.lua-iara-reader-panels img {
+  display:block;
+  width:100%;
+  height:auto;
+  aspect-ratio:1;
+}
+.lua-iara-reader-panels figcaption {
+  padding:.65rem .8rem;
+  font-size:clamp(.9rem,2vw,1rem);
+  line-height:1.45;
+}
+@media(max-width:41rem) {
+  .lua-iara-reader-panels {grid-template-columns:1fr}
+}

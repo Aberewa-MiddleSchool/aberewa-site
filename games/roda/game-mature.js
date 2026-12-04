@@ -73,6 +73,7 @@ const IDRIS_BOSS_ID=idrisBoss?IDRIS_ID:-1;
 const bendita=window.RODABendita, BENDITA_ID=bendita?.id??-1;
 const femur=window.RODAFemur, FEMUR_ID=femur?.id??-1;
 const iara=window.RODAIara, IARA_ID=iara.id;
+const luaIaraStory=window.RODALuaIaraStory;
 const localInput=window.RODALocalInput;
 const playableIds=roster.flatMap((fighter,id)=>fighter?[id]:[]); // Freeze after the optional Coxa artwork preflight.
 function nextFighter(id,offset){
@@ -1507,6 +1508,9 @@ const mestreNote=document.querySelector('.under p.small');if(mestreNote)mestreNo
 const openRegularArcadeStory=openStory;
 openStory=function(ending=false){
  if(scene==='bendita-film')return;
+ if(!ending&&mode==='solo'&&luaIaraStory.isPair(...chosen)){
+  luaIaraStory.open('lua-iara-before');return;
+ }
  const finale=arcadeIndex===arcadeOrder.length-1&&(chosen[1]===PRISMA_ID||chosen[1]===IDRIS_BOSS_ID);
  if(!ending&&mode==='solo'&&(finale||(campaignTwo&&cinza.entryChallenge(chosen[0],chosen[1],arcadeIndex)))){cinza.chapter();return;}
  return openRegularArcadeStory(ending);
@@ -1514,6 +1518,9 @@ openStory=function(ending=false){
 
 const advanceRegularArcadeStory=advanceStory;
 advanceStory=function(){
+ if(storyReturn==='lua-iara-after'){luaIaraStory.open('lua-iara-home');return;}
+ if(storyReturn==='lua-iara-home'){storyReturn='fight';showResults();return;}
+ if(storyReturn==='lua-iara-before')storyReturn='fight';
  if(storyReturn==='cinza-score'&&!storyEnding){storyReturn='fight';if(arcadeAutoplay)returnToMenu();else openArcadeScore();return;}
  if(storyReturn==='cinza-result'&&!storyEnding){storyReturn='fight';showResults();return;}
  return advanceRegularArcadeStory();
@@ -1554,6 +1561,9 @@ function finishBoutPresentation(){
   show(scene);
   $('#prisma-survival-retry').focus({preventScroll:true});
   return;
+ }
+ if(mode==='solo'&&luaIaraStory.isPair(players[0].id,players[1].id)){
+  luaIaraStory.open('lua-iara-after');return;
  }
  if(campaignTwo){cinzaComics.open();return;}
  showResults();

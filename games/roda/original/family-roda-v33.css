@@ -39,3 +39,22 @@
 #game{object-fit:contain}
 
 .round-options{flex-direction:row;align-items:center}.round-options button.selected{color:#191e17;background:#eed28c}
+
+#story .family-comic.roda-two-panel:has(.roda-lua-iara-panel){
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  align-items:start;
+  width:100%;
+}
+#story .roda-lua-iara-panel{min-width:0}
+#story .roda-lua-iara-panel img{
+  display:block;
+  width:100%;
+  height:auto;
+  aspect-ratio:1;
+  object-fit:contain;
+}
+#story .roda-lua-iara-panel p{font-size:clamp(12px,1.2vw,16px);line-height:1.35}
+@media(max-width:700px){
+  #story .family-comic.roda-two-panel:has(.roda-lua-iara-panel){grid-template-columns:repeat(2,minmax(0,1fr))}
+}

@@ -52,7 +52,8 @@ const cinza = (() => {
   }
   function route(player,rotate){
     const final = finalOpponent(player);
-    const opening = player===COXA_ID ? [HEATHER_ID] : [];
+    const first=player===COXA_ID?HEATHER_ID:luaIaraStory.partner(player);
+    const opening=playableIds.includes(first)?[first]:[];
     const pool = playableIds.filter(id=>id!==player && id!==final && id!==CINZA_ID && !isProtagonist(id) && !opening.includes(id));
     const start = rotate ? Math.floor(Math.random()*pool.length) : 0;
     const regular = [...opening,...pool.slice(start),...pool.slice(0,start)];
