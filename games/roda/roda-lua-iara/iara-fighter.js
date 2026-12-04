@@ -12,7 +12,7 @@
   const body = window.RODAAngolaSprites;
   const art = window.RODAAngolaFrames.iara;
   const buttons = ['A', 'B', 'X', 'Y', 'LB', 'RB'];
-  const moves = [
+  const kicks = [
     {name:'Rasteira de mão', key:'rasteira', level:'low', rank:1, damage:7, start:5, contact:8, recovery:8, cells:[16,17,18,19]},
     {name:'Bênção', key:'bencao', level:'mid', rank:1, damage:8, start:5, contact:8, recovery:9, cells:[20,21,22,23]},
     {name:'Meia-lua de costas', key:'costas', level:'high', rank:2, damage:11, start:6, contact:9, recovery:11, cells:[24,25,26,27]},
@@ -24,7 +24,7 @@
     const strikingCell = cells.at(-2);
     const range = Math.round(art.feet[strikingCell][0] - body.anchorX + 40);
     const phase = {
-      key, level, rank, damage, range, contact, frames:contact + 12,
+      key, level, rank, damage, range, contact, cells, frames:contact + 12,
       push:rank===3?5:3, travel:0, knockdown:rank===3||key==='rasteira',
       visual:key==='rasteira'?'sweep':'kick'
     };
@@ -32,14 +32,28 @@
       active:phase.frames, end:recovery, phases:[phase], label:rank===3?'POWER KICK':'ANGOLA KICK'};
   });
 
+  function twoKickCombo(button, opening, followup, damage) {
+    const first={...opening.phases[0],damage:damage[0],push:0,knockdown:false};
+    const second={...followup.phases[0],damage:damage[1]};
+    return {...opening, ...first, button, label:'TWO-HIT COMBO',
+      name:opening.name+' → '+followup.name, phases:[first,second],
+      active:first.frames+second.frames, end:followup.end};
+  }
+
+  const moves = [
+    twoKickCombo('A',kicks[1],kicks[0],[5,7]),
+    twoKickCombo('B',kicks[2],kicks[3],[6,8]),
+    ...kicks.slice(2)
+  ];
+
   function install(traits, plans, characterMoves) {
     Object.assign(traits[id], {height:174, build:1, speed:5.05, accent:'#f16c9f'});
     characterMoves[id] = moves;
-    plans[id] = 'ANGOLA COUNTERS · TWO AXÉ POWER KICKS';
+    plans[id] = 'A / B: TWO-HIT COMBOS · LB / RB: AXÉ POWER KICKS';
   }
 
   function move(player, slot) {
-    if (player.attackCrouched && slot < 4) return slot % 2 ? lowChapa : moves[0];
+    if (player.attackCrouched && slot < 4) return slot % 2 ? lowChapa : kicks[0];
     return moves[slot];
   }
 
@@ -52,12 +66,16 @@
     return phase.phaseFrame >= phase.contact && phase.phaseFrame < phase.contact + 6 &&
       Math.abs(other.x-player.x) <= phase.range;
   }
-  function attackFrame(player) {
+  function attackFrame(player, attackPhase) {
     const attack = move(player, player.attack);
-    const age = player.at - attack.start;
-    const {cells, contact} = attack;
+    const elapsed = player.at - attack.start;
+    const phase = attackPhase(attack,player.at);
+    const {cells, contact, phaseFrame:age} = phase;
     const [commit,extend,retract]=art.transitions[cells.at(-2)];
-    if (age < 0) return {cell:cells[0], glow:0};
+    if (elapsed < 0) return {cell:cells[0], glow:0};
+    if (elapsed >= attack.active) {
+      return {cell:elapsed<attack.active+Math.floor(attack.end/2)?cells.at(-1):0, glow:0};
+    }
     if (age < contact) {
       if (age>=contact*.75) return {cell:extend,glow:0};
       if (cells.length===5&&age>=contact*.57) return {cell:cells[2],glow:0};
@@ -66,9 +84,7 @@
       return {cell:cells[0],glow:0};
     }
     if (age < contact+6) return {cell:cells.at(-2), glow:1-(age-contact)/8};
-    if (age < contact+9) return {cell:retract,glow:0};
-    if (age < attack.active+Math.floor(attack.end/2)) return {cell:cells.at(-1), glow:0};
-    return {cell:0, glow:0};
+    return {cell:age<contact+9?retract:cells.at(-1),glow:0};
   }
 
   function pose(player, tick) {
@@ -88,9 +104,9 @@
     return 0;
   }
 
-  function draw(context, player, tick) {
+  function draw(context, player, tick, attackPhase) {
     const attacking = player.attack!==null&&player.hp>0&&!player.down&&!player.stun&&!player.rollTime;
-    const {cell, glow} = attacking ? attackFrame(player) : {cell:pose(player,tick),glow:0};
+    const {cell, glow} = attacking ? attackFrame(player,attackPhase) : {cell:pose(player,tick),glow:0};
     body.draw(context, atlas, player, cell, 1, player.groundRollFacing);
     if (glow>0) {
       const [x,y] = art.feet[cell];
