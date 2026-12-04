@@ -10,7 +10,7 @@
     image.src = new URL(filename,root).href;
     return image;
   };
-  const movement = load('movement.webp');
+  const movement = load('movement.webp?v=reactions-10');
   const combat = load('combos.webp');
   const portrait = load('card.jpg');
   const stage = load('toledo-arena.webp');

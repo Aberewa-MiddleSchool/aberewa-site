@@ -66,10 +66,14 @@
 
   function movementCel(player,tick,rollFrames,rollDuration) {
     if(player.hp<=0||player.down>0){
-      if(player.hp>0&&player.down<12)return 15;
-      return tick-player.hitAt<12?13:14;
+      const fallAge=tick-player.hitAt;
+      if(fallAge<8)return 13;
+      if(fallAge<14)return 24;
+      if(player.hp<=0||player.down>17)return 14;
+      if(player.down>12)return 25;
+      return player.down>5?15:26;
     }
-    if(player.stun>0&&!player.guardStun)return 12;
+    if(player.stun>0&&!player.guardStun)return player.stun>6?12:23;
     if(player.rollTime>0){
       const last=rollFrames.length-1;
       const step=Math.min(last,Math.floor((rollDuration-player.rollTime)*rollFrames.length/rollDuration));
