@@ -9,7 +9,7 @@ const rodaAlternateOutfits = (() => {
   }
   const skins = {
     4:{base:'BELÉM', alternate:'PINK RANGER', atlas:image('lua-pink-combat.webp'), portrait:image('lua-pink-portrait.webp')},
-    5:{base:'MANAUS', alternate:'PINK & BLACK', atlas:image('iara-lua-pink-black-combat.webp'), portrait:image('iara-lua-pink-black-portrait.webp')},
+    5:{base:'MANAUS', alternate:'PINK & BLACK', atlas:image('iara-lua-pink-black-combat-hd.webp'), atlasScale:2, portrait:image('iara-lua-pink-black-portrait.webp')},
   };
   const selectedIds = new Set();
   const ready = Promise.allSettled(Object.values(skins).flatMap(skin=>[skin.atlas.decode(),skin.portrait.decode()]));
@@ -46,7 +46,11 @@ const rodaAlternateOutfits = (() => {
       if (coords.length===8&&image.src) {
         if (!filename.has(image)) filename.set(image,new URL(image.src).pathname.split('/').at(-1));
         const rect=rodaAlternateFrames[id][filename.get(image)+':'+coords.slice(0,4).join(',')];
-        if (rect) return nativeDraw.call(this,skins[id].atlas,...rect,...coords.slice(4));
+        if (rect) {
+          const {atlas, atlasScale=1}=skins[id];
+          const [x,y,w,h]=rect;
+          return nativeDraw.call(this,atlas,x*atlasScale,y*atlasScale,w*atlasScale,h*atlasScale,...coords.slice(4));
+        }
       }
       return nativeDraw.call(this,image,...coords);
     };
