@@ -362,7 +362,7 @@ function toggleFighterOutfit(){
 }
 outfitButton.onclick=toggleFighterOutfit;
 function updatePick(){
- const alternate=rodaAlternateOutfits.available(pick);
+ const alternate=rodaAlternateOutfits.available(pick)&&!rodaAlternateOutfits.fixed(pick);
  outfitButton.hidden=!alternate&&!iniciantes.hasOutfits(pick)&&pick!==HEATHER_ID&&pick!==COXA_ID&&pick!==CINZA_ID;
  outfitButton.textContent=alternate?'Y · OUTFIT: '+rodaAlternateOutfits.label(pick):iniciantes.hasOutfits(pick)?'Y · '+iniciantes.outfitLabel():pick===CINZA_ID?'Y · OUTFIT: '+cinzaArt.outfitName.toUpperCase():pick===COXA_ID?'Y · OUTFIT: '+coxaOutfitName().toUpperCase()+' ('+(coxaUnlocked+1)+'/'+(COXA_COLORS.length+1)+' AVAILABLE)'+(coxaUnlocked<COXA_COLORS.length?' · ONE COLOR PER 20–0 RUN':''):'Y · OUTFIT: '+(heatherWhiteSelected?'ALL WHITE':'OAKLAND');
  if(pick===CINZA_ID||iniciantes.hasOutfits(pick))outfitButton.removeAttribute('aria-pressed');
@@ -1033,7 +1033,7 @@ function drawHighHit(p){if(p.id===14){drawLeanMestre(ctx,'extra',0,p.x,590-p.y,p
 // Use a document-qualified fragment because the school page has an external base URL.
 const fighterInkFilter = 'url("' + location.href.split('#')[0] + '#roda-fighter-ink")';
 function drawFighter(p){
- if(p.alternateOutfit){rodaAlternateOutfits.draw(ctx,p.id,()=>drawFighterPose(p));return;}
+ if(p.alternateOutfit||rodaAlternateOutfits.fixed(p.id)){rodaAlternateOutfits.draw(ctx,p.id,()=>drawFighterPose(p));return;}
  drawFighterPose(p);
 }
 function drawFighterPose(p){
@@ -1058,7 +1058,7 @@ function drawFighterPose(p){
  if(p.id!==COXA_ID&&p.id!==CELINA_ID){
   ctx.imageSmoothingEnabled=true;
   ctx.imageSmoothingQuality='high';
-  ctx.filter=p.id===9?fighterInkFilter.replace('#roda-fighter-ink','#roda-sol-detail'):fighterInkFilter;
+  ctx.filter=rodaAlternateOutfits.fixed(p.id)?'none':p.id===9?fighterInkFilter.replace('#roda-fighter-ink','#roda-sol-detail'):fighterInkFilter;
  }
  const moving=p.travelDirection && p.attack===null && p.hp>0 && p.down<=0 && p.stun<=0 && !p.crouch && !inJump(p) && !p.landing;
  const roll=p.rollTime>0?p:moving?{...p,rollTime:24-(p.travelDistance/5)%24,rollDirection:p.travelDirection}:null;

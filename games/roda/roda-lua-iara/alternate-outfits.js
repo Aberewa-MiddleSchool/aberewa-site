@@ -9,15 +9,16 @@ const rodaAlternateOutfits = (() => {
   }
   const skins = {
     4:{base:'BELÉM', alternate:'PINK RANGER', atlas:image('lua-pink-combat.webp'), portrait:image('lua-pink-portrait.webp')},
-    5:{base:'MANAUS', alternate:'PINK & BLACK', atlas:image('iara-lua-pink-black-combat-hd.webp'), atlasScale:2, portrait:image('iara-lua-pink-black-portrait.webp')},
+    5:{base:'PINK & BLACK RANGER', fixed:true, atlas:image('iara-ranger-combat.webp'), atlasScale:2, portrait:image('iara-lua-pink-black-portrait.webp')},
   };
   const selectedIds = new Set();
   const ready = Promise.allSettled(Object.values(skins).flatMap(skin=>[skin.atlas.decode(),skin.portrait.decode()]));
   const loaded = image => !!image?.naturalWidth;
   const available = id => loaded(skins[id]?.atlas)&&loaded(skins[id]?.portrait);
+  const fixed = id => skins[id]?.fixed===true;
   const selected = id => selectedIds.has(id)&&available(id);
   function toggle(id) {
-    if (!available(id)) return false;
+    if (fixed(id)||!available(id)) return false;
     if (selectedIds.has(id)) selectedIds.delete(id);
     else selectedIds.add(id);
     return true;
@@ -26,7 +27,7 @@ const rodaAlternateOutfits = (() => {
     return selected(id)?skins[id].alternate:skins[id].base;
   }
   function portrait(id,alternate) {
-    return alternate&&available(id)?skins[id].portrait:undefined;
+    return (fixed(id)||alternate)&&available(id)?skins[id].portrait:undefined;
   }
   function face(canvas,id) {
     const img=portrait(id,selected(id));
@@ -56,5 +57,5 @@ const rodaAlternateOutfits = (() => {
     };
     try {render();} finally {context.drawImage=nativeDraw;}
   }
-  return {ready,available,selected,toggle,label,portrait,face,draw};
+  return {ready,available,fixed,selected,toggle,label,portrait,face,draw};
 })();
