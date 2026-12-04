@@ -1241,40 +1241,6 @@ function shadow(x, width, color = '#03060890') {
 const playerFrameCache=new Map(),renderWarnings=new Set();
 let lastPlayerFrame=null;
 function renderWarning(key,error){if(!renderWarnings.has(key)){renderWarnings.add(key);console.warn('Terminal 3 render fallback: '+key,error);}}
-// Terminal 3-only reversible colorway; original Amina sprite atlases remain unchanged.
-function recolorAminaFrame(pixels,width,height){
-  // Amina-only sprite colorway: recolor *drawn* fabric while preserving transparent
-  // background, exposed skin, face and hair. Applied to every cached animation crop.
-  const data=pixels.data;
-  for(let y=0;y<height;y++)for(let x=0;x<width;x++){
-    const i=(y*width+x)*4,alpha=data[i+3];
-    if(alpha<12)continue;
-    const r=data[i],g=data[i+1],b=data[i+2],hi=Math.max(r,g,b),lo=Math.min(r,g,b);
-    const brightness=(r*0.299+g*0.587+b*0.114),saturation=hi-lo;
-    const fy=y/height;
-    // Skin is a warm reddish/brown hue. Also protect skin highlights and dark hair.
-    const warmSkin=r>g*1.10&&g>=b*1.06&&r-g>=8&&g-b>=3&&
-      r>=33&&g>=20&&(r-g)<115;
-    const nearBlack=brightness<26;
-    const isFabric=!warmSkin&&!nearBlack;
-    if(!isFabric)continue;
-    // Include light, grey and vividly colored fabric, not just the old red material.
-    if(fy>=0.52){
-      // Opaque charcoal-black trouser fabric; small luminance changes retain folds.
-      const shade=Math.round(Math.max(7,Math.min(37,brightness*0.24+5)));
-      data[i]=shade;data[i+1]=shade+2;data[i+2]=shade+3;
-      data[i+3]=alpha>=128?255:alpha;
-    }else if(fy>=0.16 && (saturation>=16 || brightness>=54)){
-      // High-contrast emerald top, retaining shading and anatomy.
-      const shade=Math.max(0.35,Math.min(1.37,brightness/116));
-      data[i]=Math.round(9*shade);
-      data[i+1]=Math.min(255,Math.round(184*shade));
-      data[i+2]=Math.min(255,Math.round(78*shade));
-      data[i+3]=alpha>=128?255:alpha;
-    }
-  }
-  return pixels;
-}
 function cachePlayerCrop(key,source,rect){
   if(playerFrameCache.has(key))return playerFrameCache.get(key);
   const [sx,sy,w,h,px,py]=rect||[];
@@ -1283,7 +1249,7 @@ function cachePlayerCrop(key,source,rect){
   try{
     const c=document.createElement('canvas');c.width=w;c.height=h;
     const g=c.getContext('2d',{willReadFrequently:true});
-    if(g){g.drawImage(source,sx,sy,w,h,0,0,w,h);g.putImageData(recolorAminaFrame(g.getImageData(0,0,w,h),w,h),0,0);
+    if(g){g.drawImage(source,sx,sy,w,h,0,0,w,h);
       try{const pixels=g.getImageData(0,0,w,h).data;let visible=false;for(let i=3;i<pixels.length;i+=4){if(pixels[i]>24){visible=true;break;}}if(!visible){renderWarning(key,'transparent frame');return null;}}catch(error){renderWarning('alpha readback',error);}
       frame.image=c;
     }
@@ -1322,10 +1288,10 @@ function drawKickFlame(player, attack, duration) {
   ctx.globalCompositeOperation = 'screen';
   ctx.globalAlpha = Math.sin((.16 + .68 * sweep) * Math.PI);
   const gradient = ctx.createRadialGradient(12, -7, 2, 12, -7, 86);
-  gradient.addColorStop(0, '#e0ffe3');
-  gradient.addColorStop(.18, '#7fff9e');
-  gradient.addColorStop(.52, '#12d85d');
-  gradient.addColorStop(1, '#00bc3900');
+  gradient.addColorStop(0, '#fff3ae');
+  gradient.addColorStop(.18, '#ffba34');
+  gradient.addColorStop(.52, '#f44b14');
+  gradient.addColorStop(1, '#ed210000');
   ctx.fillStyle = gradient;
   ctx.fillRect(-76, -98, 178, 178);
 
@@ -1333,7 +1299,7 @@ function drawKickFlame(player, attack, duration) {
     const tail = 42 + i * 9;
     const drift = Math.sin(sweep * 8 + i * 2) * 8;
     const height = 12 + i * 11;
-    ctx.fillStyle = ['#d9ffe0','#9cffa8','#49ee7f','#16c961','#08783d'][i];
+    ctx.fillStyle = ['#fff4c2','#ffd466','#ffa018','#f85a0a','#cc2809'][i];
     ctx.beginPath();
     ctx.moveTo(-tail, height * .8);
     ctx.bezierCurveTo(-15, height, 6, 17 - i * 4, 38 + drift, -10 - height);
@@ -1345,7 +1311,7 @@ function drawKickFlame(player, attack, duration) {
   for (let i = 0; i < 9; i++) {
     const progress = (sweep + i * .18) % 1;
     ctx.globalAlpha = .82 * (1 - progress);
-    ctx.fillStyle = i % 2 ? '#a1ffb4' : '#32e879';
+    ctx.fillStyle = i % 2 ? '#ffd175' : '#ff731c';
     ctx.beginPath();
     ctx.arc(-28 + progress * 120, 16 - progress * (55 + i * 4), 2.6 * (1 - progress) + .8, 0, Math.PI * 2);
     ctx.fill();
