@@ -13,20 +13,25 @@ const comics=TerminalPrologue.pages;
 let readingEpilogue=false;
 let prologueComplete=false;
 
-const normal = ['straight', 'low', 'high', 'vertical'];
-const crouch = ['down-a', 'hook', 'turning', 'down-y'];
-const standingPairs = [['straight','high'],['low','straight'],['high','vertical'],['vertical','low']];
-const crouchingPairs = [['down-a','hook'],['hook','turning'],['turning','down-y'],['down-y','down-a']];
-const combos = [['lb-straight', 'lb-high'], ['rb-straight', 'rb-high']];
+const standingChains = [
+  ['straight','high','compasso'], ['low','straight','hop-kick'],
+  ['high','vertical','au-batido'], ['vertical','low','compasso'],
+  ['lb-straight','au-batido','lb-high'], ['rb-straight','hop-kick','rb-high']
+];
+const crouchingChains = [
+  ['down-a','hook','compasso'], ['hook','turning','low'],
+  ['turning','down-y','au-batido'], ['down-y','down-a','hop-kick'],
+  ['hook','compasso','down-a'], ['turning','au-batido','down-y']
+];
 const flameChain = ['low', 'high'];
 const flameRecharge = 6;
 const flameFeet = [[143, -194], [166, -239]];
 const durations = { straight:.29, low:.31, high:.39, vertical:.42, 'down-a':.31, hook:.36, turning:.41, 'down-y':.37 };
-const names = ['a', 'b', 'x', 'y'];
-const attackActions = ['flame', 'lb', 'rb', ...names];
+const comboButtons = ['a','b','x','y','lb','rb'];
+const attackActions = ['flame','lb','rb','a','b','x','y'];
 const pickupReach = 90;
 const keys = new Map(Object.entries({
-  ArrowLeft:'left', ArrowRight:'right', ArrowUp:'up', ArrowDown:'down', KeyZ:'a', KeyX:'b', KeyC:'x', KeyV:'y',
+  ArrowLeft:'left', ArrowRight:'right', ArrowDown:'down', KeyZ:'a', KeyX:'b', KeyC:'x', KeyV:'y',
   KeyQ:'lb', KeyE:'rb', KeyF:'flame', Enter:'confirm', Escape:'pause'
 }));
 const heldKeys = new Set();
@@ -50,9 +55,6 @@ let ready = false;
 let run;
 let best = 0;
 const CAREER_KEY = 'amina-terminal3-career-v1';
-const selectedStyle=()=> 'classic';
-function syncStyleControls(){}
-function chooseStyle(){}
 function attackFrame(name){return frames[name];}
 function attackDuration(name,player){
   return (attackFrame(name).duration||durations[name]||.33)*(player.rush>0?.78:1);
@@ -344,27 +346,26 @@ const TerminalMobVariants = (() => {
   return Object.freeze({roles,pick});
 })();
 
-// Original Nestor assets, shared read-only with RODA.
-const nestorArt={bento:image('../roda-duo-update/bento.webp'),combat:image('../roda-duo-update/nestor.webp'),roll:image('../roda-duo-update/rolls.webp'),reaction:image('../roda-duo-update/reactions.webp')};
+const nestorArt={bento:image('boss-art/bento.webp'),combat:image('boss-art/nestor.webp'),roll:image('boss-art/rolls.webp'),reaction:image('boss-art/reactions.webp')};
 const nestorReactions=[[70,379,200,325],[413,418,212,282],[738,461,296,236],[1171,581,432,119],[1758,492,310,208]];
 const bentoReactions=[[70,24,200,318],[414,63,211,275],[738,106,297,229],[1174,225,430,114],[1758,143,309,196]];
 function nestorPose(mob,time){
   const id=mob.bossName==='Bento'?11:13, reactions=id===11?bentoReactions:nestorReactions;
-  let source=id===11?nestorArt.bento:nestorArt.combat,box=duoFrames[id][0],size=300/duoFrames[id][1][3];
+  let source=id===11?nestorArt.bento:nestorArt.combat,box=terminalBossFrames[id][0],size=300/terminalBossFrames[id][1][3];
   if(mob.hp<=0){source=nestorArt.reaction;box=reactions[Math.min(3,1+Math.floor((MOB_KO-mob.fade)*5))];size=300/reactions[0][3];}
   else if(mob.stun>0){source=nestorArt.reaction;box=reactions[1];size=300/reactions[0][3];}
-  else if(mob.windup>0){box=duoFrames[id][mob.windup/mob.windupTotal>.43?3:(mob.attackPose==='high'?6:4)];}
-  else if(mob.recovery>0){box=duoFrames[id][mob.recovery/mob.role.recovery>.55?(mob.attackPose==='high'?6:4):3];}
-  else if(mob.guardTime>0){box=duoFrames[id][3];}
-  else if(mob.moving){source=nestorArt.roll;box=duoRolls[id][1+Math.floor(mob.steps/22)%4];size=300/duoRolls[id][0][3];}
-  else{box=duoFrames[id][0];}
+  else if(mob.windup>0){box=terminalBossFrames[id][mob.windup/mob.windupTotal>.43?3:(mob.attackPose==='high'?6:4)];}
+  else if(mob.recovery>0){box=terminalBossFrames[id][mob.recovery/mob.role.recovery>.55?(mob.attackPose==='high'?6:4):3];}
+  else if(mob.guardTime>0){box=terminalBossFrames[id][3];}
+  else if(mob.moving){source=nestorArt.roll;box=terminalBossRolls[id][1+Math.floor(mob.steps/22)%4];size=300/terminalBossRolls[id][0][3];}
+  else{box=terminalBossFrames[id][0];}
   const [x,y,w,h]=box;
   return {source,rect:[x,y,w,h,w/2,h],size};
 }
-const walk = image('walk-grounded.webp');
-const frames = Object.fromEntries([...normal, ...crouch, ...combos.flat(), 'idle', 'hit', 'fall', 'crouch'].map(name => [
-  name, { ...aminaFrames[name], image: image('../roda-amina/' + aminaFrames[name].file) }
-]));
+const aminaArt=Object.fromEntries([...new Set(Object.values(terminalAminaFrames).map(frame=>frame.file))]
+  .map(file=>[file,image('amina-art/'+file)]));
+const frames=Object.fromEntries(Object.entries(terminalAminaFrames).map(([name,frame])=>
+  [name,{...frame,image:aminaArt[frame.file]}]));
 // Prologue illustrations are independent of all combat assets.
 const audioFile = name => name + '.mp3';
 const music = new Audio(audioFile('stage-music'));
@@ -533,7 +534,6 @@ function setScreen(next) {
   syncTouchControls();
   ui.notice.hidden = true;
   syncDifficultyControls();
-  syncStyleControls();
   syncBossHud();
   clearHeldInput();
   if(next==='play'&&!touchEnabled())field.focus({preventScroll:true});
@@ -594,7 +594,7 @@ function start() {
   const totals={...zeroCareer(),...(careerCheckpoint?.totals||{})};
   run = {
     wave:totals.wave, cleared:totals.cleared, egp:totals.egp, totals, history:Array.isArray(careerCheckpoint?.history)?careerCheckpoint.history.slice():careerCheckpoint?.review?[careerCheckpoint.review]:[], enemies:[], drops:[], effects:[], queued:0, spawnClock:0,
-    breakClock:0, noticeClock:0, side:1, remaining:0, time:0, style:selectedStyle(),
+    breakClock:0, noticeClock:0, side:1, remaining:0, time:0,
     player:{x:W/2, face:1, hp:100, steps:0, attack:null, stagger:0, finish:0, guard:0, rush:0, flame:0, walking:false, crouched:false}
   };
   wakeSound();
@@ -702,8 +702,6 @@ function drawBombs(){
 
 function nextWave() {
   run.wave++;
-  run.style=selectedStyle();
-  syncStyleControls();
   selectWaveBeat();
   run.bombHazard=makeBombWave(run.wave);
   run.enemies=[];run.drops=[];run.effects=[];run.breakClock=0;
@@ -768,10 +766,7 @@ byId('export-review').onclick=exportAssessment;
 byId('export-paused').onclick=exportAssessment;
 byId('menu').onclick = goBack;
 for(const btn of document.querySelectorAll('[data-difficulty]'))btn.onclick=()=>chooseDifficulty(btn.dataset.difficulty);
-for(const btn of document.querySelectorAll('[data-fighting-style]'))btn.onclick=()=>chooseStyle(btn.dataset.fightingStyle);
 syncDifficultyControls();
-syncStyleControls();
-syncStyleControls();
 field.tabIndex = -1;
 byId('touch-toggle').onclick=()=>{touchPreference=touchEnabled()?'off':'on';try{localStorage.setItem('amina-terminal3-touch-v1',touchPreference);}catch{}syncTouchControls();};
 if(touchMedia.addEventListener)touchMedia.addEventListener('change',syncTouchControls);else touchMedia.addListener?.(syncTouchControls);
@@ -792,7 +787,6 @@ function press(action) {
   }
   if(state==='review'&&run.review?.quadratic&&run.review.quadratic.response===undefined){const i=['a','b','x'].indexOf(action);if(i>=0)document.querySelectorAll('#quadratic-lesson div button')[i]?.click();return;}
   if(state==='review'&&action==='b')return openEpilogue();
-  if((state==='title'||state==='paused')&&(action==='up'||action==='down'))return chooseStyle(action==='up'?'classic':'pink');
   if((state==='title'||state==='paused')&&(action==='left'||action==='right'))return chooseDifficulty(action==='left'?'easy':'normal');
   if (action === 'pause') return state === 'story' ? goBack() : pause();
   if (action === 'confirm' || action === 'a') {
@@ -842,7 +836,6 @@ function readPad() {
     ['a','b','x','y','lb','rb'].forEach((action, i) => { if (controller.buttons?.[i]?.pressed) current.add(action); });
     if (controller.buttons?.[7]?.pressed || controller.buttons?.[7]?.value > .55) current.add('flame');
     if (controller.buttons?.[9]?.pressed) current.add('pause');
-    if (controller.buttons?.[12]?.pressed) current.add('up');
     if (controller.buttons?.[13]?.pressed || controller.axes?.[1] > .55) current.add('down');
     if (controller.buttons?.[14]?.pressed || controller.axes?.[0] < -.45) current.add('left');
     if (controller.buttons?.[15]?.pressed || controller.axes?.[0] > .45) current.add('right');
@@ -858,23 +851,15 @@ function isHeld(action) {
 
 function beginAttack(action, direction, player) {
   const flaming = action === 'flame';
-  const pink=null;
-  let chain, basicPair=false;
-  if (flaming) {
-    if (player.flame > 0) return;
-    player.flame = flameRecharge;
-    chain = pink?.flame||flameChain;
+  const shoulder=action==='lb'||action==='rb';
+  const chain=flaming?flameChain:(player.crouched?crouchingChains:standingChains)[comboButtons.indexOf(action)];
+  if(!chain||(flaming&&player.flame>0))return;
+  if(flaming){
+    player.flame=flameRecharge;
     syncFlame();
-  } else if (action === 'lb' || action === 'rb') {
-    chain = (pink?.shoulders||combos)[action === 'lb' ? 0 : 1];
-  } else {
-    const index = names.indexOf(action);
-    basicPair=true;
-    chain = (player.crouched ? (pink?.crouching||crouchingPairs) : (pink?.standing||standingPairs))[index];
-    if (!chain) return;
   }
-  if (direction) player.face = direction;
-  player.attack = {chain, index:0, age:0, hit:false, flaming, basicPair};
+  if(direction)player.face=direction;
+  player.attack={chain,index:0,age:0,hit:false,flaming,damage:flaming?18:shoulder?8:6};
   player.crouched = false;
   player.walking = false;
   combatSound(false);
@@ -913,7 +898,7 @@ function stepAttack(dt) {
       if(blockIncomingStrike(mob,p))continue;
       run.waveStats.hits++;
       mob.guardTime=0;mob.counterWindow=0;mob.countering=false;
-      mob.hp -= a.flaming ? 18 : a.basicPair ? 9 : a.chain.length > 1 ? 12 : 18;
+      mob.hp -= a.damage;
       // Tougher roles recover faster, while Easy mode preserves a wider opening.
       const recoveryScale=DIFFICULTIES[waveDifficulty()].attackTime;
       mob.stunTotal=mob.role.hitStun==null?MOB_STUN:Math.min(MOB_STUN,mob.role.hitStun*recoveryScale);
@@ -921,7 +906,7 @@ function stepAttack(dt) {
       mob.windup = 0;
       mob.recovery = 0;
       mob.cooldown = mob.role.hitCooldown==null?.42:Math.min(.42,mob.role.hitCooldown*recoveryScale);
-      const push = (a.flaming ? [10, 30][a.index] : a.basicPair && a.index===0 ? 0 : 17)*(mob.role.pushFactor??1);
+      const push = (a.flaming ? [10, 30][a.index] : a.index===a.chain.length-1 ? 17 : 0)*(mob.role.pushFactor??1);
       mob.x = clamp(mob.x + p.face * push, 55, W - 55);
       spark(mob.x, FLOOR - 165, a.flaming ? '#ff780f' : '#ffcc7e');
       connected = true;
@@ -1236,31 +1221,18 @@ function cachePlayerCrop(key,source,rect){
     const g=c.getContext('2d',{willReadFrequently:true});
     if(g){g.drawImage(source,sx,sy,w,h,0,0,w,h);
       try{const pixels=g.getImageData(0,0,w,h).data;let visible=false;for(let i=3;i<pixels.length;i+=4){if(pixels[i]>24){visible=true;break;}}if(!visible){renderWarning(key,'transparent frame');return null;}}catch(error){renderWarning('alpha readback',error);}
-      if(key.startsWith('idle:')){
-        // Repair translucent interior pixels while preserving the exterior silhouette.
-        const im=g.getImageData(0,0,w,h),d=im.data,src=new Uint8ClampedArray(d);
-        for(let y=Math.floor(h*.43);y<h-2;y++)for(let x=2;x<w-2;x++){
-          const i=(y*w+x)*4;if(src[i+3]<24||src[i+3]>=250)continue;
-          if([i-8,i+8,i-w*8,i+w*8].every(j=>src[j+3]>24))d[i+3]=255;
-        }
-        g.putImageData(im,0,0);
-      }
       frame.image=c;
     }
   }catch(error){renderWarning(key,error);}
   playerFrameCache.set(key,frame);return frame;
 }
-function croppedPlayerFrame(name,index,style='classic'){
+function croppedPlayerFrame(name,index){
   const entry=frames[name];if(!entry?.rects?.length)return null;
   const i=clamp(Number.isFinite(index)?Math.floor(index):0,0,entry.rects.length-1);
-  return cachePlayerCrop((style==='pink'?'pink:':'')+name+':'+i,entry.image,entry.rects[i]);
+  return cachePlayerCrop(name+':'+i,entry.image,entry.rects[i]);
 }
-function croppedWalk(index){
-  const i=((Math.floor(index)%8)+8)%8;
-  return cachePlayerCrop('walk:'+i,walk,[i%4*360,Math.floor(i/4)*360,360,360,180,350]);
-}
-function drawCachedPlayer(frame,x,face,size,style='classic',lift=0){
-  const idle=croppedPlayerFrame('idle',0,style);
+function drawCachedPlayer(frame,x,face,size,lift=0){
+  const idle=croppedPlayerFrame('idle',0);
   for(const f of new Set([frame,lastPlayerFrame,idle])){
     if(!f)continue;
     ctx.save();
@@ -1273,9 +1245,8 @@ function drawCachedPlayer(frame,x,face,size,style='classic',lift=0){
   return false;
 }
 function drawFrame(name,index,x,face,size=SCALE,lift=0){
-  const style=state==='title'||state==='story'?selectedStyle():run?.style;
-  let f=null;try{f=croppedPlayerFrame(name,index,style);}catch(error){renderWarning(name,error);}
-  return drawCachedPlayer(f,x,face,size,style,lift);
+  let f=null;try{f=croppedPlayerFrame(name,index);}catch(error){renderWarning(name,error);}
+  return drawCachedPlayer(f,x,face,size,lift);
 }
 
 function drawKickFlame(player, attack, duration) {
@@ -1339,14 +1310,9 @@ function drawPlayer(p) {
     const last=frame.rects.length-1;
     const step=clamp(Math.floor(a.age/duration*(last+1)),0,last);
     if(a.flaming&&step===frame.contact)drawKickFlame(p,a,duration);
-    if(frame.lift&&step===last)drawFrame('land',0,p.x,p.face);
-    else drawFrame(name,step,p.x,p.face,SCALE,frame.lift?.[step]||0);
-  } else if(p.walking&&run.style==='pink'){
-    drawFrame('walk',Math.floor(p.steps/16)%4,p.x,p.face);
-  } else if (p.walking && walk.naturalWidth) {
-    const index = Math.floor(p.steps / 16) % 8;
-    let f=null;try{f=croppedWalk(index);}catch{}
-    drawCachedPlayer(f,p.x,p.face,SCALE);
+    drawFrame(name,step,p.x,p.face,SCALE,frame.lift?.[step]||0);
+  } else if(p.walking){
+    drawFrame('walk',Math.floor(p.steps/16)%8,p.x,p.face);
   } else {
     drawFrame(p.crouched ? 'crouch' : 'idle', 0, p.x, p.face);
   }
@@ -1469,7 +1435,7 @@ function frame(now) {
 }
 requestAnimationFrame(frame);
 
-Promise.all([... [backdrop,walk,...Object.values(nestorArt),...Object.values(frames).map(frame=>frame.image)].map(asset=>asset.decode()),TerminalWardrobe.ready.then(ok=>{if(!ok)throw Error('Replacement enemy art unavailable');}),swordAssetsReady,TerminalCapoeiristas.ready])
+Promise.all([... [backdrop,...Object.values(nestorArt),...Object.values(aminaArt)].map(asset=>asset.decode()),TerminalWardrobe.ready.then(ok=>{if(!ok)throw Error('Replacement enemy art unavailable');}),swordAssetsReady,TerminalCapoeiristas.ready])
   .then(() => {
     ready = true;
     ui.begin.disabled = false;
