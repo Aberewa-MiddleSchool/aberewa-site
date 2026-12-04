@@ -579,8 +579,7 @@ const prismaStage=arenas.length;
 arenas.push(prisma.arena);
 const fanRoom=typeof rangerRoom==='undefined'?null:rangerRoom;
 const fanRoomStage=fanRoom?arenas.length:-1;
-const fanRoomImage=new Image();
-if(fanRoom){arenas.push(fanRoom.arena);fanRoomImage.src=fanRoom.arena.file;}
+if(fanRoom)arenas.push({...fanRoom.arena,drawOverlay:fanRoom.drawPortraits});
 const stageNames=arenas.map(arena=>arena.name);
 const DEFAULT_STAGE=4;
 const homeStages=new Map(arenas.flatMap((arena,index)=>
@@ -1187,9 +1186,6 @@ Promise.all([...mareAtlasImages,celinaImage,celinaMovement,celinaCard,heatherArt
 buildStage();requestAnimationFrame(frame);
 
 function drawArena(){
- if(activeStage===fanRoomStage&&fanRoomImage.naturalWidth){
-  ctx.drawImage(fanRoomImage,0,0,W,H);fanRoom.drawPortraits(ctx);return;
- }
  if(roster[BENDITA_ID]&&activeStage===homeStageFor(BENDITA_ID)){ctx.drawImage(bendita.stage,0,0,W,H);return;}
  if(roster[IDRIS_BOSS_ID]&&activeStage===homeStageFor(IDRIS_BOSS_ID)){ctx.drawImage(idrisBoss.stage,0,0,W,H);return;}
  if(activeStage===prismaStage&&roster[PRISMA_ID]){prisma.drawArena(ctx,W,H);return;}

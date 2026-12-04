@@ -17,6 +17,7 @@ window.drawArena=function(){
  }
  if (arena.tile===undefined) {
   ctx.drawImage(image,0,0,W,H);
+  arena.drawOverlay?.(ctx);
   return;
  }
  // These paintings are packed two across and three down on the original stage sheets.
