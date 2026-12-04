@@ -11,7 +11,7 @@
   const portrait = new Image();
   portrait.src = new URL('portrait.png',root).href;
   const stage = new Image();
-  stage.src = new URL('akkadian-royal-court.webp',root).href;
+  stage.src = new URL('akkadian-royal-court.webp?v=bronze',root).href;
   const arena = {name:'AKKADIAN ROYAL COURT',file:stage.src,owner:id};
   const ready = Promise.all([...Object.values(art),portrait,stage].map(image=>image.decode())).then(()=>true,()=>false);
   const scale = 303/282;
