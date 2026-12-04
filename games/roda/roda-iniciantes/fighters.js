@@ -70,7 +70,7 @@
     if (Number.isInteger(saved?.unlocked)) unlocked = Math.max(0, Math.min(palettes.length - 1, saved.unlocked));
     if (Number.isInteger(saved?.selected)) selected = Math.max(0, Math.min(unlocked, saved.selected));
   } catch {}
-  const masks = [image('tais-outfit-mask.png'), image('tais-movement-mask.png?v=3'), image('tais-jump-mask.png')];
+  const masks = ['base','move','jump'].map(kind=>image('tais-leather-'+kind+'-mask.png'));
   const tinted = new Map();
 
   function saveOutfits() {
@@ -99,16 +99,32 @@
     const result = document.createElement('canvas');
     result.width = width;
     result.height = height;
-    const ctx = result.getContext('2d');
+    const ctx = result.getContext('2d', {willReadFrequently:true});
     ctx.drawImage(source, 3 * width, 0, width, height, 0, 0, width, height);
-    ctx.globalCompositeOperation = 'color';
-    ctx.fillStyle = palettes[selected].color;
-    ctx.fillRect(0, 0, width, height);
-    ctx.globalCompositeOperation = 'destination-in';
+    const original = ctx.getImageData(0, 0, width, height);
+    ctx.clearRect(0, 0, width, height);
     ctx.drawImage(masks[kind], 0, 0);
+    const mask = ctx.getImageData(0, 0, width, height).data;
+    ctx.clearRect(0, 0, width, height);
+    // Soften the printed spots into broad lighting before painting the leather.
+    ctx.filter = 'grayscale(1) blur(6px)';
     ctx.drawImage(source, 3 * width, 0, width, height, 0, 0, width, height);
-    ctx.globalCompositeOperation = 'destination-over';
-    ctx.drawImage(source, 3 * width, 0, width, height, 0, 0, width, height);
+    ctx.filter = 'none';
+    const shade = ctx.getImageData(0, 0, width, height).data;
+    const color = Number.parseInt(palettes[selected].color.slice(1), 16);
+    const tone = [color >> 16, (color >> 8) & 255, color & 255];
+    for (let i = 0; i < original.data.length; i += 4) {
+      const weight = mask[i + 3] / 255;
+      if (!weight || !original.data[i + 3]) continue;
+      const light = shade[i] / 255;
+      const fold = .33 + light * 1.37;
+      const gloss = 92 * Math.max(0, (light - .3) / .7) ** 2;
+      for (let channel = 0; channel < 3; channel++) {
+        const leather = Math.min(255, tone[channel] * fold + gloss);
+        original.data[i + channel] += (leather - original.data[i + channel]) * weight;
+      }
+    }
+    ctx.putImageData(original, 0, 0);
     tinted.set(key, result);
     return result;
   }

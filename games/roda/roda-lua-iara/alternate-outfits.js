@@ -9,7 +9,7 @@ const rodaAlternateOutfits = (() => {
   }
   const skins = {
     4:{base:'BELÉM', alternate:'PINK RANGER', atlas:image('lua-pink-combat.webp'), portrait:image('lua-pink-portrait.webp')},
-    5:{base:'MANAUS', alternate:'RANGER SLAYER', atlas:image('iara-slayer-combat.webp'), portrait:image('iara-slayer-portrait.webp')},
+    5:{base:'MANAUS', alternate:'PINK & BLACK', atlas:image('iara-lua-pink-black-combat.webp'), portrait:image('iara-lua-pink-black-portrait.webp')},
   };
   const selectedIds = new Set();
   const ready = Promise.allSettled(Object.values(skins).flatMap(skin=>[skin.atlas.decode(),skin.portrait.decode()]));

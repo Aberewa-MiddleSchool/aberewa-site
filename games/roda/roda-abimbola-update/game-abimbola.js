@@ -263,7 +263,7 @@ function setRounds(value=roundLimit){
  });
 }
 function roundLabel(){return roundLimit===1?'ONE ROUND':`ROUND ${round} · FIRST TO ${winsNeeded()}`;}
-function visualHeight(id){return fighterTraits[id].height/174*(id===4?1.14:1);}
+function visualHeight(id){return id===4?1.12:fighterTraits[id].height/174;}
 
 let arcadeOrder=[],arcadeIndex=0,matchWinner=-1,resultTime=0,resumeScene='fight';
 function arcadeOpponents(playerId){
@@ -453,6 +453,7 @@ function startRound(newBout=round===1){
   if(chosen[0]===PRISMA_ID)activeStage=prismaStage;
   else if(iniciantes.has(chosen[0])||iniciantes.has(chosen[1]))activeStage=iniciantesStage;
   else if(chosen[1]===PRISMA_ID)activeStage=prismaStage;
+  else if(fanRoom&&chosen.some(id=>fanRoom.arena.owners.includes(id)))activeStage=fanRoomStage;
  }
  if(activeStage<0||activeStage>=stageNames.length)activeStage=DEFAULT_STAGE;
  setStageMusic(activeStage);players=[fighter(chosen[0],390,1),fighter(chosen[1],890,-1)];
@@ -576,6 +577,10 @@ const iniciantesStage=arenas.length;
 arenas.push(iniciantes.arena);
 const prismaStage=arenas.length;
 arenas.push(prisma.arena);
+const fanRoom=typeof rangerRoom==='undefined'?null:rangerRoom;
+const fanRoomStage=fanRoom?arenas.length:-1;
+const fanRoomImage=new Image();
+if(fanRoom){arenas.push(fanRoom.arena);fanRoomImage.src=fanRoom.arena.file;}
 const stageNames=arenas.map(arena=>arena.name);
 const DEFAULT_STAGE=4;
 const homeStages=new Map(arenas.flatMap((arena,index)=>
@@ -762,7 +767,7 @@ function drawHandspring(p){
 const groundRollArt=new Image();
 groundRollArt.src='ground-rolls.webp';
 // The height calibration is measured once against each fighter’s standing sprite.
-const groundRollTucks={"0": [0, 0.9189], "1": [1, 1.0041], "3": [2, 0.9486], "4": [3, 0.8164], "5": [4, 0.8736], "6": [5, 0.8616], "8": [6, 0.8265], "9": [7, 0.8679], "10": [8, 0.8921], "11": [9, 0.8719], "13": [10, 0.8044], "14": [11, 0.9692]};
+const groundRollTucks={"0": [0, 0.9189], "1": [1, 1.0041], "3": [2, 0.9486], "4": [3, 0.93], "5": [4, 0.8736], "6": [5, 0.8616], "8": [6, 0.8265], "9": [7, 0.8679], "10": [8, 0.8921], "11": [9, 0.8719], "13": [10, 0.8044], "14": [11, 0.9692]};
 function drawGroundRoll(p){
  if(p.id===14){drawMare(p);return;}
  const age=24-p.rollTime;
@@ -1182,6 +1187,9 @@ Promise.all([...mareAtlasImages,celinaImage,celinaMovement,celinaCard,heatherArt
 buildStage();requestAnimationFrame(frame);
 
 function drawArena(){
+ if(activeStage===fanRoomStage&&fanRoomImage.naturalWidth){
+  ctx.drawImage(fanRoomImage,0,0,W,H);fanRoom.drawPortraits(ctx);return;
+ }
  if(roster[BENDITA_ID]&&activeStage===homeStageFor(BENDITA_ID)){ctx.drawImage(bendita.stage,0,0,W,H);return;}
  if(roster[IDRIS_BOSS_ID]&&activeStage===homeStageFor(IDRIS_BOSS_ID)){ctx.drawImage(idrisBoss.stage,0,0,W,H);return;}
  if(activeStage===prismaStage&&roster[PRISMA_ID]){prisma.drawArena(ctx,W,H);return;}
