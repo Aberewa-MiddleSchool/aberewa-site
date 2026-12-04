@@ -299,6 +299,7 @@ function exportAssessment(){
   catch(e){byId('export-status').textContent='Could not save report: '+e.message;}
 }
 function continueCareer() {
+  if (state === 'review' && !window.Terminal3Slides?.isFinal()) return;
   if (state !== 'review' || (run.review?.quadratic&&run.review.quadratic.response===undefined) || TerminalEarnings.isBusy() || (run.review?.question && run.review.question.response===undefined)) return;
   setScreen('play');
   nextWave();
@@ -792,6 +793,8 @@ window.addEventListener('pagehide',clearHeldInput);
 document.addEventListener('visibilitychange', () => { if(document.hidden){clearHeldInput();if(state==='play')pause();} });
 
 function press(action) {
+  if(state==='review' && window.Terminal3Slides?.handleAction(action)) return;
+  if(state==='review' && !window.Terminal3Slides?.isFinal()) return;
   if(state==='review'&&run.review?.question&&run.review.question.response===undefined){
     if(action==='a')return answerCheckpoint(true);
     if(action==='b')return answerCheckpoint(false);
