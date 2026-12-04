@@ -261,6 +261,7 @@ function renderReview(review) {
   setScreen('review');
   TerminalEarnings.lesson(run,review,()=>renderCheckpoint(review));
   TerminalEarnings.quadraticLesson(review,()=>{persistCareer(review);renderCheckpoint(review);});
+  TerminalEarnings.geometryLesson(review,()=>{persistCareer(review);renderCheckpoint(review);});
   persistCareer(review);
   renderCheckpoint(review);
 }
