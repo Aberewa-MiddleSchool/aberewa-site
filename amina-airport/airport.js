@@ -374,7 +374,7 @@ let songIndex=-1,usingUpload=false,trackFailed=false;
 const trackUrl=name=>'music/'+encodeURIComponent(name);
 let currentBeat=0, beatStarted=false;
 function selectWaveBeat(){
-  if(!beatStarted){beatStarted=true;return;}
+  if(!beatStarted)beatStarted=true;
   try{
     songIndex=(songIndex+1)%uploadedSongs.length;
     music.pause();music.src=trackUrl(uploadedSongs[songIndex]);usingUpload=true;trackFailed=false;
