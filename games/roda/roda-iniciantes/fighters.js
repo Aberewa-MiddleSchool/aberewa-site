@@ -56,79 +56,6 @@
   const atlas = image('fighters.webp?v=2');
   const movement = image('movement.webp?v=3');
   const jumps = image('jumps.webp');
-  const outfitId = 33;
-  const palettes = [
-    {name:'Original'}, {name:'Amethyst',color:'#864eaf'}, {name:'Jade',color:'#338768'},
-    {name:'Sapphire',color:'#3e6cae'}, {name:'Crimson',color:'#ab4364'},
-    {name:'Silver',color:'#7c828f'}, {name:'Teal',color:'#328e96'}
-  ];
-  const outfitKey = 'roda-tais-outfits-v1';
-  let unlocked = 0;
-  let selected = 0;
-  try {
-    const saved = JSON.parse(localStorage.getItem(outfitKey));
-    if (Number.isInteger(saved?.unlocked)) unlocked = Math.max(0, Math.min(palettes.length - 1, saved.unlocked));
-    if (Number.isInteger(saved?.selected)) selected = Math.max(0, Math.min(unlocked, saved.selected));
-  } catch {}
-  const masks = ['base','move','jump'].map(kind=>image('tais-leather-'+kind+'-mask.png'));
-  const tinted = new Map();
-
-  function saveOutfits() {
-    try {localStorage.setItem(outfitKey, JSON.stringify({unlocked,selected}));} catch {}
-  }
-  function cycleOutfit() {
-    selected = (selected + 1) % (unlocked + 1);
-    saveOutfits();
-  }
-  function rewardOutfit(player) {
-    if (player.id !== outfitId) return null;
-    if (unlocked === palettes.length - 1) {
-      cycleOutfit();
-      return palettes[selected].name + ' outfit';
-    }
-    selected = ++unlocked;
-    saveOutfits();
-    return palettes[selected].name + ' unlocked';
-  }
-  function outfitLabel() {
-    return palettes[selected].name.toUpperCase() + ' · ' + (unlocked + 1) + '/' + palettes.length;
-  }
-  function outfitAtlas(kind, source, width, height) {
-    const key = kind + ':' + selected;
-    if (tinted.has(key)) return tinted.get(key);
-    const result = document.createElement('canvas');
-    result.width = width;
-    result.height = height;
-    const ctx = result.getContext('2d', {willReadFrequently:true});
-    ctx.drawImage(source, 3 * width, 0, width, height, 0, 0, width, height);
-    const original = ctx.getImageData(0, 0, width, height);
-    ctx.clearRect(0, 0, width, height);
-    ctx.drawImage(masks[kind], 0, 0);
-    const mask = ctx.getImageData(0, 0, width, height).data;
-    ctx.clearRect(0, 0, width, height);
-    // Soften the printed spots into broad lighting before painting the leather.
-    ctx.filter = 'grayscale(1) blur(6px)';
-    ctx.drawImage(source, 3 * width, 0, width, height, 0, 0, width, height);
-    ctx.filter = 'none';
-    const shade = ctx.getImageData(0, 0, width, height).data;
-    const color = Number.parseInt(palettes[selected].color.slice(1), 16);
-    const tone = [color >> 16, (color >> 8) & 255, color & 255];
-    for (let i = 0; i < original.data.length; i += 4) {
-      const weight = mask[i + 3] / 255;
-      if (!weight || !original.data[i + 3]) continue;
-      const light = shade[i] / 255;
-      const fold = .33 + light * 1.37;
-      const gloss = 92 * Math.max(0, (light - .3) / .7) ** 2;
-      for (let channel = 0; channel < 3; channel++) {
-        const leather = Math.min(255, tone[channel] * fold + gloss);
-        original.data[i + channel] += (leather - original.data[i + channel]) * weight;
-      }
-    }
-    ctx.putImageData(original, 0, 0);
-    tinted.set(key, result);
-    return result;
-  }
-
   const livingRoom = image('living-room.webp');
   const arena = {name:'SHARED LIVING ROOM', file:livingRoom.src, owners:ids};
   const cards = definitions.map(({id}) => {
@@ -138,8 +65,7 @@
   });
 
   const ready = Promise.all([atlas, movement, jumps, livingRoom].map(image => image.decode()));
-  // A missing optional card or outfit mask must not remove four playable fighters.
-  for (const optional of [...masks, ...cards]) optional.decode().catch(() => {});
+  for (const card of cards) card.decode().catch(() => {});
   ready.catch(() => {}); // The roster preflight handles unavailable assets.
 
   function install({roster, profiles, fighterTraits, fighterPlans, characterMoves, moves, techniqueBook}) {
@@ -402,7 +328,6 @@
     const airbornePose = player.hp > 0 && !player.down && player.stun <= 0 && player.y > 0;
     const preparingJump = player.hp > 0 && !player.down && player.stun <= 0 && (player.takeoff > 0 || player.landing > 0);
     const cell = preparingJump ? 2 : pose(player, tick, moveFor, attackPhase);
-    const outfit = player.id === outfitId && selected > 0 && masks.every(mask => mask.naturalWidth > 0);
     const column = ids.indexOf(player.id);
     const scale = spriteScale(player.id);
     const airborne = Math.max(0, player.y);
@@ -418,20 +343,20 @@
     context.scale(facing * scale, scale);
     if (player.rollTime > 0 || stepping || cell === movingAttackPrep || cell >= 12 || (cell >= 9 && player.id !== 32)) {
       const frame = player.rollTime > 0 ? rollCell(player) : stepping ? stepCell(player) : cell === movingAttackPrep ? 8 : cell;
-      context.drawImage(outfit ? outfitAtlas(1, movement, 384, movement.naturalHeight) : movement,
-        outfit ? 0 : column * 384, frame * 320, 384, 320, -192, -304, 384, 320);
+      context.drawImage(movement,
+        column * 384, frame * 320, 384, 320, -192, -304, 384, 320);
     } else if (airbornePose) {
-      context.drawImage(outfit ? outfitAtlas(2, jumps, 384, 640) : jumps,
-        outfit ? 0 : column * 384, player.vy > 0 ? 0 : 320, 384, 320, -192, -304, 384, 320);
+      context.drawImage(jumps,
+        column * 384, player.vy > 0 ? 0 : 320, 384, 320, -192, -304, 384, 320);
     } else {
       const baseCell = cell >= 9 ? cell-6 : cell;
       if (cell === 9 || cell === 10) context.rotate(cell === 9 ? .26 : .49);
-      context.drawImage(outfit ? outfitAtlas(0, atlas, 384, 2880) : atlas,
-        outfit ? 0 : column * 384, baseCell * 320, 384, 320, -192, -304, 384, 320);
+      context.drawImage(atlas,
+        column * 384, baseCell * 320, 384, 320, -192, -304, 384, 320);
     }
     context.restore();
   }
 
-  window.RODAIniciantes = {ids, arena, ready, has:id => byId.has(id), install, move, portrait, face, hasOutfits:id => id === outfitId, cycleOutfit, outfitLabel, rewardOutfit,
+  window.RODAIniciantes = {ids, arena, ready, has:id => byId.has(id), install, move, portrait, face,
     cpu, captureRollInput, roll, contact, impact, defeatOnTime, updateReaction, draw, drawArena, shadeArena};
 })();

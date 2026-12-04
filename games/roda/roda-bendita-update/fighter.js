@@ -2,6 +2,9 @@
   'use strict';
   const id = 24;
   const name = 'Bendita do Rosário';
+  const spriteScale = 303/474;
+  const spritePivot = 320;
+  const defenderRadius = 40;
   const root = new URL('.', document.currentScript.src);
   const load = file => {
     const image = new Image();
@@ -21,17 +24,17 @@
     .then(()=>true)
     .catch(error=>{console.error('Bendita artwork unavailable:',error);return false;});
 
-  // Choreography and poses from Bendita’s browser edition.
+  // Choreography and poses from Bendita’s browser edition. Measure reach from the boot tip in the impact cel.
   const techniques = {
-    front: ['Chapa de frente','mid',175,8,20,['action',0],['angles',0],['motion',0],['recovery',3]],
-    turn: ['Armada','high',168,11,23,['action',1],['curves',2],['motion',1],['recovery',4]],
-    sweep: ['Rasteira','low',151,10,23,['action',2],['curves',4],['motion',2],['recovery',5]],
-    crescent: ['Meia-lua de frente','mid',170,10,22,['curves',1],['curves',0],['motion',3],['recovery',3]],
-    rear: ['Meia-lua de costas','mid',172,11,24,['curves',3],['curves',2],['motion',4],['recovery',4]],
-    outside: ['Queixada','mid',181,10,22,['curves',5],['curves',4],['recovery',0],['recovery',3]],
-    side: ['Chapa lateral','mid',188,8,21,['angles',1],['angles',0],['motion',5],['recovery',3]],
-    hammer: ['Martelo','mid',166,9,21,['angles',3],['angles',2],['recovery',1],['recovery',4]],
-    heel: ['Rabo de arraia','mid',159,11,24,['angles',5],['angles',4],['recovery',2],['recovery',5]]
+    front: ['Chapa de frente','mid',625,8,20,['action',0],['angles',0],['motion',0],['recovery',3]],
+    turn: ['Armada','high',610,11,23,['action',1],['curves',2],['motion',1],['recovery',4]],
+    sweep: ['Rasteira','low',630,10,23,['action',2],['curves',4],['motion',2],['recovery',5]],
+    crescent: ['Meia-lua de frente','mid',570,10,22,['curves',1],['curves',0],['motion',3],['recovery',3]],
+    rear: ['Meia-lua de costas','mid',560,11,24,['curves',3],['curves',2],['motion',4],['recovery',4]],
+    outside: ['Queixada','mid',570,10,22,['curves',5],['curves',4],['recovery',0],['recovery',3]],
+    side: ['Chapa lateral','mid',628,8,21,['angles',1],['angles',0],['motion',5],['recovery',3]],
+    hammer: ['Martelo','mid',560,9,21,['angles',3],['angles',2],['recovery',1],['recovery',4]],
+    heel: ['Rabo de arraia','mid',633,11,24,['angles',5],['angles',4],['recovery',2],['recovery',5]]
   };
   const combos = [
     ['front','crescent','side','sweep'], ['outside','rear','turn','heel'],
@@ -41,7 +44,8 @@
   const moves = combos.map((sequence,slot)=>{
     const rank = slot >= 4 ? 3 : 1;
     const phases = sequence.map((key,index)=>{
-      const [name,level,range,contact,frames,impact,windup,transition,recover]=techniques[key];
+      const [name,level,bootTip,contact,frames,impact,windup,transition,recover]=techniques[key];
+      const range=Math.round((bootTip-spritePivot)*spriteScale)+defenderRadius;
       const last=index===sequence.length-1;
       return {name,key,level,range,contact,frames,impact,windup,transition,recover,rank,
         damage:rank===3?4:3,travel:0,push:last?3:0,knockdown:last&&(key==='sweep'||key==='heel')};
@@ -105,16 +109,16 @@
     const [sheet,frame]=pose(p,tick,attackPhase);
     const columns=sheet==='roll'||sheet==='jump'?4:3;
     const facing=p.rollTime>0&&p.abimbolaRollFacing||p.dir;
-    const scale=303/474;
+
     context.save();
     context.fillStyle='#231b16a0';
     context.beginPath();
     context.ellipse(p.x,592,Math.max(26,64-p.y*.12),10,0,0,Math.PI*2);
     context.fill();
     context.translate(p.x,590-p.y);
-    context.scale(facing*scale,scale);
+    context.scale(facing*spriteScale,spriteScale);
     context.drawImage(art[sheet],frame%columns*640,Math.floor(frame/columns)*560,
-      640,560,-320,-532,640,560);
+      640,560,-spritePivot,-532,640,560);
     context.restore();
   }
 

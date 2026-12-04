@@ -71,6 +71,7 @@ const prisma=window.RODAPrisma, PRISMA_ID=prisma.id;
 const idrisBoss=typeof idris==='undefined'?null:idris;
 const IDRIS_BOSS_ID=idrisBoss?IDRIS_ID:-1;
 const bendita=window.RODABendita, BENDITA_ID=bendita?.id??-1;
+const femur=window.RODAFemur, FEMUR_ID=femur?.id??-1;
 const localInput=window.RODALocalInput;
 const playableIds=roster.flatMap((fighter,id)=>fighter?[id]:[]); // Freeze after the optional Coxa artwork preflight.
 function nextFighter(id,offset){
@@ -248,7 +249,7 @@ roster[CONSTANCA_ID]=[profiles[CONSTANCA_ID].name,'The daywalking bride'];
 playableIds.push(CONSTANCA_ID);
 iniciantes.install({roster, profiles, fighterTraits, fighterPlans, characterMoves, moves, techniqueBook});
 prisma.install({roster, profiles, fighterTraits, fighterPlans, characterMoves});
-const moveFor=(p,n)=>p.id===endless?.id?characterMoves[p.id][n]:p.id===IDRIS_BOSS_ID?idrisBoss.move(n,p.attackCrouched):p.id===PRISMA_ID?prisma.move(n,p.attackCrouched):p.id===CONSTANCA_ID?constanca.move(n,p.attackCrouched):iniciantes.has(p.id)?iniciantes.move(p,n):p.id===1?characterMoves[1][n]:p.id===CINZA_ID?characterMoves[CINZA_ID][n]:p.id===ABIMBOLA_ID&&p.attackCrouched?abimbola.lowMove(n):p.id===COXA_ID?(p.attackCrouched&&n===1?coxaLowMove:characterMoves[COXA_ID][n]):p.id===CELINA_ID?(p.attackCrouched&&n<6?celinaLowMoves[n]:characterMoves[p.id][n]):p.attackCrouched&&p.id!==HEATHER_ID&&p.id!==7&&p.id!==14&&!isProtagonist(p.id)?crouchingMove(characterMoves[p.id][n],n):characterMoves[p.id][n];
+const moveFor=(p,n)=>p.id===FEMUR_ID?femur.move(n,p.attackCrouched):p.id===BENDITA_ID?characterMoves[p.id][n]:p.id===endless?.id?characterMoves[p.id][n]:p.id===IDRIS_BOSS_ID?idrisBoss.move(n,p.attackCrouched):p.id===PRISMA_ID?prisma.move(n,p.attackCrouched):p.id===CONSTANCA_ID?constanca.move(n,p.attackCrouched):iniciantes.has(p.id)?iniciantes.move(p,n):p.id===1?characterMoves[1][n]:p.id===CINZA_ID?characterMoves[CINZA_ID][n]:p.id===ABIMBOLA_ID&&p.attackCrouched?abimbola.lowMove(n):p.id===COXA_ID?(p.attackCrouched&&n===1?coxaLowMove:characterMoves[COXA_ID][n]):p.id===CELINA_ID?(p.attackCrouched&&n<6?celinaLowMoves[n]:characterMoves[p.id][n]):p.attackCrouched&&p.id!==HEATHER_ID&&p.id!==7&&p.id!==14&&!isProtagonist(p.id)?crouchingMove(characterMoves[p.id][n],n):characterMoves[p.id][n];
 function crouchingMove(base,n){const key=n===1||n===4?'rasteira':n===3||n===5?'costas':'chapa';const tech=techniqueBook[key];const phases=[{...base.phases[0],...tech,visual:n===3||n===5?'lowback':'lowpush',level:'low',travel:0,frames:base.active,range:base.range*.9,damage:base.damage,knockdown:n>=2,push:3}];return {...base,...phases[0],phases,name:['Chapa baixa','Rasteira curta','Chapa baixa forte','Meia-lua baixa','Varredura','Contra-ataque baixo'][n],signature:n>=4?'BAIXA · '+base.signature:null,active:phases[0].frames,start:Math.max(4,base.start-1),crouching:true};}
 const ROUND_SECONDS=99;
 let campaignTwo=false;
@@ -277,11 +278,11 @@ function buildCelinaArcadeOrder(player,rotate=true){
  // every other player encounters Coxa once, at the end in Meilin's courtyard.
  const final=cinza.finalOpponent(player);
  const opening=player===COXA_ID&&playableIds.includes(HEATHER_ID)?[HEATHER_ID]:[];
- const closing=[11,13].filter(id=>id!==player&&id!==final);
+ const closing=[11,13].filter(id=>playableIds.includes(id)&&id!==player&&id!==final);
  const early=arcadeOpponents(player).filter(id=>id!==final&&!closing.includes(id)&&!opening.includes(id));
  const start=rotate?Math.floor(Math.random()*early.length):0;
  const regular=opening.concat(early.slice(start),early.slice(0,start),closing);
- const route=[];regular.forEach((id,i)=>{route.push(id);if(player!==CELINA_ID&&(i+1)%2===0)route.push(CELINA_ID);});
+ const route=[];regular.forEach((id,i)=>{route.push(id);if(playableIds.includes(CELINA_ID)&&player!==CELINA_ID&&(i+1)%2===0)route.push(CELINA_ID);});
  route.push(final);return route;
 }
 function makeArcade(){
@@ -353,7 +354,6 @@ outfitButton.id='heather-outfit';outfitButton.type='button';outfitButton.hidden=
 $('#confirm').parentElement?.insertBefore(outfitButton,$('#confirm'));
 function toggleFighterOutfit(){
  if(rodaAlternateOutfits.toggle(pick)){updatePick();return;}
- if(iniciantes.hasOutfits(pick)){iniciantes.cycleOutfit();updatePick();return;}
  if(pick===CINZA_ID){cinzaArt.cycleCostume();updatePick();return;}
  if(pick===COXA_ID){coxaCycleOutfit();updatePick();return;}
  if(pick!==HEATHER_ID)return;
@@ -363,9 +363,9 @@ function toggleFighterOutfit(){
 outfitButton.onclick=toggleFighterOutfit;
 function updatePick(){
  const alternate=rodaAlternateOutfits.available(pick)&&!rodaAlternateOutfits.fixed(pick);
- outfitButton.hidden=!alternate&&!iniciantes.hasOutfits(pick)&&pick!==HEATHER_ID&&pick!==COXA_ID&&pick!==CINZA_ID;
- outfitButton.textContent=alternate?'Y · OUTFIT: '+rodaAlternateOutfits.label(pick):iniciantes.hasOutfits(pick)?'Y · '+iniciantes.outfitLabel():pick===CINZA_ID?'Y · OUTFIT: '+cinzaArt.outfitName.toUpperCase():pick===COXA_ID?'Y · OUTFIT: '+coxaOutfitName().toUpperCase()+' ('+(coxaUnlocked+1)+'/'+(COXA_COLORS.length+1)+' AVAILABLE)'+(coxaUnlocked<COXA_COLORS.length?' · ONE COLOR PER 20–0 RUN':''):'Y · OUTFIT: '+(heatherWhiteSelected?'ALL WHITE':'OAKLAND');
- if(pick===CINZA_ID||iniciantes.hasOutfits(pick))outfitButton.removeAttribute('aria-pressed');
+ outfitButton.hidden=!alternate&&pick!==HEATHER_ID&&pick!==COXA_ID&&pick!==CINZA_ID;
+ outfitButton.textContent=alternate?'Y · OUTFIT: '+rodaAlternateOutfits.label(pick):pick===CINZA_ID?'Y · OUTFIT: '+cinzaArt.outfitName.toUpperCase():pick===COXA_ID?'Y · OUTFIT: '+coxaOutfitName().toUpperCase()+' ('+(coxaUnlocked+1)+'/'+(COXA_COLORS.length+1)+' AVAILABLE)'+(coxaUnlocked<COXA_COLORS.length?' · ONE COLOR PER 20–0 RUN':''):'Y · OUTFIT: '+(heatherWhiteSelected?'ALL WHITE':'OAKLAND');
+ if(pick===CINZA_ID)outfitButton.removeAttribute('aria-pressed');
  else outfitButton.setAttribute('aria-pressed',String(alternate?rodaAlternateOutfits.selected(pick):pick===COXA_ID?coxaSelected!==0:heatherWhiteSelected));
  if(alternate||pick===HEATHER_ID||pick===CINZA_ID||pick===COXA_ID){
   const preview=$(`#roster .fightercard[data-fighter-id="${pick}"] canvas`);
@@ -834,6 +834,7 @@ function drawGroundRoll(p){
 }
 function strikeInReach(p,opp,m){
  if(p.id===BENDITA_ID)return bendita.connects(p,opp,m);
+ if(p.id===FEMUR_ID)return femur.connects(p,opp,m);
  if(p.id===IDRIS_BOSS_ID)return idrisBoss.strike(p,opp,m);
  if(iniciantes.has(p.id))return iniciantes.contact(m)&&Math.abs(opp.x-p.x)<m.range;
  if(p.id===CONSTANCA_ID)return m.phaseFrame<7&&Math.abs(p.x-opp.x)<=m.range;
@@ -870,7 +871,7 @@ function updateFighter(p,opp,s,dt){
 if(p.attack!==null){let base=moveFor(p,p.attack);p.at+=dt;let m=attackPhase(base,p.at);if(p.phase!==m.phase){p.phase=m.phase;p.hit=false;p.swingPlayed=false}let active=p.at>=m.start&&p.at<m.start+m.active;if(active&&!p.swingPlayed){p.swingPlayed=true;sfx('swing',m.rank)}
 if(p.y>0&&s){p.vx+=(s.x*fighterTraits[p.id].speed-p.vx)*.16;p.x+=p.vx*dt};if(p.y===0){if(p.at<m.start)p.x+=p.dir*(base.retreat||0)*dt;else if(active)p.x+=p.dir*m.travel*dt;}
 if(active&&!p.hit&&strikeInReach(p,opp,m)&&Math.abs(opp.y-p.y)<110&&opp.down<=0&&opp.invuln<=0){p.hit=true;let avoids=opp.crouch&&m.level==='high';if(avoids){tone(220,.06,.03)}else{p.confirmed=true;if(p.id===PRISMA_ID)p.prismaImpact={pose:m.pose,at:p.at};let blocked=blocksKick(opp,m);if(blocked){opp.stun=7;opp.guardStun=true;opp.meter=Math.min(100,opp.meter+5);p.meter=Math.min(100,p.meter+3);opp.moveText='BLOCK';burst((p.x+opp.x)/2,opp.crouch?505:405,'#c9f9ff',9);sfx('block',m.rank);rumble(players.indexOf(opp),.14,60)}else{let dmg=p.id===IDRIS_BOSS_ID?opp.maxHp*m.fraction:p.id===PRISMA_ID?prismaKickDamage(p,opp,m):p.id===BENDITA_ID?opp.maxHp*m.damage/100:m.batDrain?opp.maxHp*m.batDrain:p.id===CINZA_ID?opp.maxHp*m.damage/100:p.id===14?opp.maxHp*.075:p.id===COXA_ID?coxaDamagePercent(opp.maxHp,m):p.id===CELINA_ID&&m.powerKick?opp.maxHp*.25:m.damage*Math.max(.55,1-p.combo*.1);let actualDamage=Math.min(opp.hp,dmg);opp.hp=Math.max(0,opp.hp-dmg);if(p.id===5)p.iaraKickAt=tick;if(m.batDrain)p.hp=Math.min(p.maxHp,p.hp+actualDamage);if(p.id===CINZA_ID)cinza.onCleanHit(p,m);scoreContact(p,opp,actualDamage);opp.stun=m.rank===3?33:24;opp.guardStun=false;opp.flash=8;opp.attack=null;opp.buffer=null;p.combo++;p.comboTimer=80;p.meter=Math.min(100,p.meter+8);opp.meter=Math.min(100,opp.meter+6);opp.pushV=p.dir*m.push;opp.hitAt=tick;opp.reaction=m.level==='high'?4:1;opp.impactKind=m.level;if(opp.id===PRISMA_ID)opp.prismaHeavyHit=m.rank===3;if(m.knockdown||opp.hp<=0){opp.down=opp.hp<=0?999: m.rank===3?52:40;opp.comboTimer=0;opp.fallSoundAt=tick+8}if(iniciantes.has(opp.id))iniciantes.impact(opp,tick,particles);rumble(players.indexOf(opp),m.rank===3?.55:.3,90);shake=p.id===PRISMA_ID||opp.id===PRISMA_ID?0:m.rank===3?10:5;freeze=m.rank===3?4:2;burst((p.x+opp.x)/2,m.level==='low'?530:m.level==='high'?590-270*fighterTraits[opp.id].height/174:410,m.rank===3?fighterTraits[p.id].accent:'#ffe999',m.rank===3?36:18);sfx('hit',m.rank);if(opp.hp<=0)vocal(opp.id,'defeat')}}}
-let cancel=!iniciantes.has(p.id)&&p.id!==BENDITA_ID&&p.id!==PRISMA_ID&&p.id!==CONSTANCA_ID&&p.id!==CINZA_ID&&p.id!==14&&p.id!==COXA_ID&&p.id!==CELINA_ID&&p.id!==HEATHER_ID&&(p.confirmed||p.at>=m.start+m.active+2)&&p.at>=m.start+Math.max(2,m.active*.3)&&p.buffer&&(moveFor(p,p.buffer.n).rank>m.rank||(p.combo<3&&p.buffer.n!==p.attack&&moveFor(p,p.buffer.n).rank===m.rank));
+let cancel=!iniciantes.has(p.id)&&p.id!==BENDITA_ID&&p.id!==FEMUR_ID&&p.id!==PRISMA_ID&&p.id!==CONSTANCA_ID&&p.id!==CINZA_ID&&p.id!==14&&p.id!==COXA_ID&&p.id!==CELINA_ID&&p.id!==HEATHER_ID&&(p.confirmed||p.at>=m.start+m.active+2)&&p.at>=m.start+Math.max(2,m.active*.3)&&p.buffer&&(moveFor(p,p.buffer.n).rank>m.rank||(p.combo<3&&p.buffer.n!==p.attack&&moveFor(p,p.buffer.n).rank===m.rank));
 if(cancel||p.at>=m.start+m.active+m.end){p.attack=null;if(p.buffer){let queued=p.buffer;p.buffer=null;beginAttack(p,queued.n,queued.crouched)}}
 }else{p.crouch=p.y<=0&&s?.y>.5;p.block=holdingGuard(p,s);if(p.crouch)p.vx=0;if(!p.crouch&&s){const steer=p.id===PRISMA_ID&&p.y===0&&s.digitalX===-p.dir?0:s.x;let target=steer*(p.block&&opp.attack!==null?2.7:fighterTraits[p.id].speed);if((p.id===COXA_ID||p.id===14||p.id===CELINA_ID||p.id===ABIMBOLA_ID||p.id===CINZA_ID)&&p.y===0){target=0;p.vx=0;}p.vx+=(target-p.vx)*(p.y>0?.16:.62);if((!steer&&!inJump(p))||Math.abs(p.vx)<.03)p.vx=0;p.x+=p.vx*dt}if(p.jumpBuffer>0&&p.y<=0&&p.takeoff<=0){p.buffer=null;p.takeoff=3;p.jumpBuffer=0;p.crouch=false;p.block=false}p.moveText=p.crouch?(p.block?'LOW GUARD':'ESQUIVA'):p.block?'GUARD':'GINGA';if(p.buffer){let queued=p.buffer;p.buffer=null;beginAttack(p,queued.n,queued.crouched)}}
 advanceAir(p,dt);p.x=clamp(p.x,100,1180);
@@ -916,15 +917,10 @@ function finishRound(){
   wins[win]++;scoreRound(win);
  }
  matchOver=win>=0&&wins[win]>=winsNeeded();matchWinner=win;roundIntro=false;
- let outfitReward=null;
  if(matchOver){
   recordNamedBout();cinzaRewards.win();
-  if(!arcadeAutoplay&&mode!=='training'&&(win===0||mode===cinzaRewards.versus)){
-   outfitReward=iniciantes.rewardOutfit(players[win]);
-  }
  }
  announcement=win<0?'DRAW · REPLAY ROUND':matchOver?(mode==='solo'&&win===0&&arcadeIndex===arcadeOrder.length-1?'RODA CHAMPION!':roster[players[win].id][0].toUpperCase()+' WINS!'):(players.some(p=>p.hp<=0)?'K.O.':'TIME UP');
- if(outfitReward)announcement+=' · '+outfitReward;
  announceTime=180;endWait=180;
 }
 function update(dt,states){
@@ -1044,6 +1040,7 @@ function drawFighter(p){
 function drawFighterPose(p){
  if(p.id===endless?.id){endless.draw(ctx,p,tick);return;}
  if(p.id===BENDITA_ID){bendita.draw(ctx,p,tick,attackPhase);return;}
+ if(p.id===FEMUR_ID){femur.draw(ctx,p,tick,attackPhase);return;}
  if(p.id===IDRIS_BOSS_ID){idrisBoss.draw(p);return;}
  if(iniciantes.has(p.id)||p.id===PRISMA_ID){
   if(p.id===PRISMA_ID)prisma.draw(ctx,p,tick,attackPhase);
@@ -1219,6 +1216,13 @@ Promise.all([...mareAtlasImages,celinaImage,celinaMovement,celinaCard,heatherArt
   homeStages.set(BENDITA_ID,index);
   portraitImages[BENDITA_ID]=bendita.portrait;
  }
+ if(await femur?.ready){
+  femur.install({roster,profiles,fighterTraits,fighterPlans,characterMoves});
+  playableIds.push(FEMUR_ID);
+  homeStages.set(FEMUR_ID,arenas.length);
+  arenas.push(femur.arena);
+  stageNames.push(femur.arena.name);
+ }
  if(await endless?.ready&&roster[PRISMA_ID]){
   endless.install({roster,profiles,fighterTraits,characterMoves,arenas,stageNames});
   playModes.splice(playModes.indexOf('training'),0,endless.mode);
@@ -1352,6 +1356,7 @@ heatherWhiteCard.src='portraits/heather-white.webp';
 const selectFaceBounds={"2":[76,37,39],"0": [75, 40, 41], "1": [76, 38, 41], "3": [76, 35, 44], "4": [76, 40, 40], "5": [76, 38, 42], "6": [73, 39, 40], "7": [81, 73, 46], "8": [73, 36, 42], "9": [83, 49, 43], "10": [76, 32, 41], "11": [76, 31, 41], "13": [73, 32, 42], "14": [75, 32, 42], "15": [75, 68, 128], "16": [79, 50, 45]};
 function facePortrait(c,id){
  if(id===BENDITA_ID){bendita.face(c);return;}
+ if(id===FEMUR_ID){femur.face(c);return;}
  if(id===IDRIS_BOSS_ID){idrisBoss.face(c);return;}
  if(rodaAlternateOutfits.face(c,id))return;
  if(id===PRISMA_ID){prisma.face(c);return;}
