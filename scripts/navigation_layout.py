@@ -6,7 +6,14 @@ ORIGIN='https://aberewamiddleschool.org/'
 def link(path,label):return f'<a href="{ORIGIN}{path}">{label}</a>'
 def group(label,items):return '<details class="school-nav-group"><summary>'+label+'</summary><div class="school-nav-dropdown">'+''.join(link(*x) for x in items)+'</div></details>'
 NAV='<nav class="school-navigation" aria-label="Primary navigation">'+link('','Home')+group('Our school',[('vision.html','About Aberewa'),('leadership-governance.html','Leadership'),('roadmap.html','School roadmap'),('employment-policies.html','Employment')])+group('Learning',[('curriculum.html','Curriculum'),('student-support.html','Student support'),('iep.html','IEP integration'),('media.html','Media'),('interactive-tools.html','Interactive tools'),('concept-schedules.html','Schedules')])+group('Capoeira',[('capoeira-angola.html','Capoeira Angola program'),('capoeira-angola-game.html','Play RODA')])+group('Support',[('support.html','Support the school'),('grants-partnerships.html','Grants & partnerships')])+link('contact.html','Contact')+'</nav>'
-HOME_NAV=NAV.replace(link('capoeira-angola-game.html','Play RODA'),link('RODA_mature/','Play RODA Mature'))
+def current_roda_release():
+    redirect=ROOT/'RODA_mature'/'index.html'
+    if redirect.is_file():
+        target=re.search(r'url=/(RODA_mature[0-9]{2,}/)',redirect.read_text())
+        if target:
+            return target.group(1)
+    return 'RODA_mature/'
+HOME_NAV=NAV.replace(link('capoeira-angola-game.html','Play RODA'),link(current_roda_release(),'Play RODA Mature'))
 DASH='<div class="school-dashboard-entry"><a class="dashboard-site-link" href="'+ORIGIN+'math-teacher.html#inquiries">Dashboard sign in <span aria-hidden="true">↗</span></a></div>'
 def normalize_navigation(text, *, homepage=False):
  nav=HOME_NAV if homepage else NAV
