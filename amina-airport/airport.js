@@ -1241,6 +1241,32 @@ function shadow(x, width, color = '#03060890') {
 const playerFrameCache=new Map(),renderWarnings=new Set();
 let lastPlayerFrame=null;
 function renderWarning(key,error){if(!renderWarnings.has(key)){renderWarnings.add(key);console.warn('Terminal 3 render fallback: '+key,error);}}
+// Terminal 3-only reversible colorway; original Amina sprite atlases remain unchanged.
+function recolorAminaFrame(pixels,width,height){
+  const d=pixels.data;
+  for(let y=0;y<height;y++)for(let x=0;x<width;x++){
+    const i=(y*width+x)*4,alpha=d[i+3];
+    if(alpha<18)continue; // Preserve the silhouette and the open space between limbs.
+    const r=d[i],g=d[i+1],b=d[i+2],max=Math.max(r,g,b),min=Math.min(r,g,b);
+    const lum=(r*.21+g*.72+b*.07),sat=max-min,fy=y/height;
+    const skin=r>52&&r>g*1.12&&g>b*1.10&&g>29&&b>16&&r-g<110;
+    const redFabric=r>g*1.34&&r>b*1.20&&sat>42;
+    const violetFabric=(r+b)*.5>g*1.22&&sat>29;
+    const darkFabric=lum<110&&sat<65;
+    // Fully opaque matte-black trousers, only over already drawn trouser pixels.
+    if(fy>.51&&!skin&&(darkFabric||violetFabric||redFabric||lum<66)){
+      const shade=Math.max(10,Math.min(36,Math.round(lum*.27)));
+      d[i]=shade;d[i+1]=shade+2;d[i+2]=shade+3;d[i+3]=255;
+    }else if(fy>.16&&fy<.70&&!skin&&(redFabric||violetFabric)){
+      // Keep the source highlights and shadows in the new emerald-green top.
+      const light=Math.max(.48,Math.min(1.30,lum/115));
+      d[i]=Math.round(12*light);d[i+1]=Math.round(165*light);
+      d[i+2]=Math.round(80*light);
+      d[i+3]=Math.max(alpha,235);
+    }
+  }
+  return pixels;
+}
 function cachePlayerCrop(key,source,rect){
   if(playerFrameCache.has(key))return playerFrameCache.get(key);
   const [sx,sy,w,h,px,py]=rect||[];
@@ -1249,7 +1275,7 @@ function cachePlayerCrop(key,source,rect){
   try{
     const c=document.createElement('canvas');c.width=w;c.height=h;
     const g=c.getContext('2d',{willReadFrequently:true});
-    if(g){g.drawImage(source,sx,sy,w,h,0,0,w,h);
+    if(g){g.drawImage(source,sx,sy,w,h,0,0,w,h);g.putImageData(recolorAminaFrame(g.getImageData(0,0,w,h),w,h),0,0);
       try{const pixels=g.getImageData(0,0,w,h).data;let visible=false;for(let i=3;i<pixels.length;i+=4){if(pixels[i]>24){visible=true;break;}}if(!visible){renderWarning(key,'transparent frame');return null;}}catch(error){renderWarning('alpha readback',error);}
       frame.image=c;
     }
@@ -1288,10 +1314,10 @@ function drawKickFlame(player, attack, duration) {
   ctx.globalCompositeOperation = 'screen';
   ctx.globalAlpha = Math.sin((.16 + .68 * sweep) * Math.PI);
   const gradient = ctx.createRadialGradient(12, -7, 2, 12, -7, 86);
-  gradient.addColorStop(0, '#fff3ae');
-  gradient.addColorStop(.18, '#ffba34');
-  gradient.addColorStop(.52, '#f44b14');
-  gradient.addColorStop(1, '#ed210000');
+  gradient.addColorStop(0, '#e0ffe3');
+  gradient.addColorStop(.18, '#7fff9e');
+  gradient.addColorStop(.52, '#12d85d');
+  gradient.addColorStop(1, '#00bc3900');
   ctx.fillStyle = gradient;
   ctx.fillRect(-76, -98, 178, 178);
 
@@ -1299,7 +1325,7 @@ function drawKickFlame(player, attack, duration) {
     const tail = 42 + i * 9;
     const drift = Math.sin(sweep * 8 + i * 2) * 8;
     const height = 12 + i * 11;
-    ctx.fillStyle = ['#fff4c2','#ffd466','#ffa018','#f85a0a','#cc2809'][i];
+    ctx.fillStyle = ['#d9ffe0','#9cffa8','#49ee7f','#16c961','#08783d'][i];
     ctx.beginPath();
     ctx.moveTo(-tail, height * .8);
     ctx.bezierCurveTo(-15, height, 6, 17 - i * 4, 38 + drift, -10 - height);
@@ -1311,7 +1337,7 @@ function drawKickFlame(player, attack, duration) {
   for (let i = 0; i < 9; i++) {
     const progress = (sweep + i * .18) % 1;
     ctx.globalAlpha = .82 * (1 - progress);
-    ctx.fillStyle = i % 2 ? '#ffd175' : '#ff731c';
+    ctx.fillStyle = i % 2 ? '#a1ffb4' : '#32e879';
     ctx.beginPath();
     ctx.arc(-28 + progress * 120, 16 - progress * (55 + i * 4), 2.6 * (1 - progress) + .8, 0, Math.PI * 2);
     ctx.fill();
