@@ -40,7 +40,29 @@ const rodaAlternateOutfits = (() => {
     return true;
   }
   const filename=new WeakMap();
-  function draw(context,id,render) {
+  const iaraKickFeet = {
+    19:[.92,.40],22:[.91,.88],28:[.9,.12],35:[.9,.14],
+    43:[.92,.34],51:[.85,.10],52:[.15,.12]
+  };
+  function glowKick(context,rect,source,energy) {
+    const [rx,ry]=rect;
+    const [fx,fy]=iaraKickFeet[rx/256+ry/256*8]??[.87,.62];
+    const [x,y,w,h]=source;
+    const cx=x+fx*w,cy=y+fy*h;
+    const radius=Math.min(53,Math.max(34,h*.14));
+    const light=context.createRadialGradient(cx,cy,1,cx,cy,radius);
+    light.addColorStop(0,'#fff2fa');
+    light.addColorStop(.22,'#ffa9dbda');
+    light.addColorStop(.63,'#ff298c91');
+    light.addColorStop(1,'#ff117b00');
+    context.save();
+    context.globalAlpha=energy;
+    context.globalCompositeOperation='screen';
+    context.fillStyle=light;
+    context.fillRect(cx-radius,cy-radius,2*radius,2*radius);
+    context.restore();
+  }
+  function draw(context,id,render,kickGlow=0) {
     if (!available(id)) return render();
     const nativeDraw=context.drawImage;
     context.drawImage=function (image,...coords) {
@@ -50,7 +72,10 @@ const rodaAlternateOutfits = (() => {
         if (rect) {
           const {atlas, atlasScale=1}=skins[id];
           const [x,y,w,h]=rect;
-          return nativeDraw.call(this,atlas,x*atlasScale,y*atlasScale,w*atlasScale,h*atlasScale,...coords.slice(4));
+          const place=coords.slice(4);
+          nativeDraw.call(this,atlas,x*atlasScale,y*atlasScale,w*atlasScale,h*atlasScale,...place);
+          if(id===5&&kickGlow>0)glowKick(this,rect,place,kickGlow);
+          return;
         }
       }
       return nativeDraw.call(this,image,...coords);
