@@ -125,5 +125,50 @@ const TerminalEarnings=(()=>{
     let token=0;function animate(){const id=++token;let start=null;function tick(t){if(id!==token||!section.isConnected)return;if(start===null)start=t;const p=Math.min(1,(t-start)/2200);draw(p);if(p<1)requestAnimationFrame(tick);}if(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches)draw(1);else requestAnimationFrame(tick);}
     replayButton.onclick=animate;refresh();animate();
   }
-  return {live,lesson,stop,series,isBusy,explanation,reportData,quadraticLesson};
+
+  // One Geometry question accompanies every sixth-wave Algebra I quadratic question.
+  // Values are fictional measurements derived from a recorded gameplay count, not measured shapes.
+  function geometryLesson(review,callback){
+    const prior=$('geometry-lesson');if(prior)prior.remove();
+    const hits=Math.max(0,Number(review.samples?.at(-1)?.hits||0)-Number(review.samples?.[0]?.hits||0));
+    const n=Math.min(12,3+(hits%8));
+    const six=review.wave%6===0;
+    const type=six?(Math.floor(review.wave/6)-1)%3:review.wave%2;
+    let title,steps,answer,options;
+    if(six&&type===0){title='Triangle angle sum';const a=35+n,b=65;answer=180-a-b;steps=['A triangle has three interior angles totaling 180°.','Angle A = '+a+'° and angle B = '+b+'°.','Write A + B + C = 180°.','Substitute: '+a+' + '+b+' + C = 180°.','Combine: '+(a+b)+' + C = 180°.','Subtract '+(a+b)+' from both sides. C = '+answer+'°.'];options=[answer,answer+10,answer-10];}
+    else if(six&&type===1){title='Rectangle area';const w=n+2,h=n;answer=w*h;steps=['Area counts the square units inside a rectangle.','Length = '+w+' units and width = '+h+' units.','Use A = length × width.','Substitute A = '+w+' × '+h+'.','Multiply: A = '+answer+' square units.'];options=[answer,2*(w+h),answer+w];}
+    else if(six&&type===2){title='Complementary angles';const a=30+n;answer=90-a;steps=['Complementary angles add to 90°.','One angle measures '+a+'°.','Write '+a+'° + x = 90°.','Subtract '+a+'° from both sides.','The missing angle is '+answer+'°.'];options=[answer,180-a,a];}
+    else if(type===0){title='Geometry: rectangle perimeter';const w=n+2,h=n;answer=2*(w+h);steps=['Perimeter measures the distance around a shape.','Look at a rectangle with sides '+w+' and '+h+' units.','Write P = 2 × length + 2 × width.','Substitute: P = 2 × '+w+' + 2 × '+h+'.','Add the four sides: P = '+answer+' units.'];}
+    else{title='Geometry: square area';answer=n*n;steps=['Area measures the space inside a shape in square units.','A square has four equal sides. Each side is '+n+' units.','Write A = side × side.','Substitute: A = '+n+' × '+n+'.','Multiply: A = '+answer+' square units.'];}
+    const section=document.createElement('section');section.id='geometry-lesson';section.className='speed-review';
+    const heading=document.createElement('h3');heading.textContent='Grade 9 Geometry · '+title;
+    const note=document.createElement('p');note.textContent='Practice figure: side lengths and angles are fictional classroom examples based on the recorded hit count ('+hits+'), not measurements of the fighters.';
+    const diagram=document.createElement('canvas');diagram.width=480;diagram.height=220;diagram.setAttribute('aria-label','Geometry diagram: '+title);
+    const instruction=document.createElement('p');instruction.id='geometry-instruction';instruction.setAttribute('role','status');
+    const progress=document.createElement('p');progress.id='geometry-progress';
+    const actions=document.createElement('div');actions.className='t3-geometry-controls';
+    const previous=document.createElement('button'),next=document.createElement('button'),replayButton=document.createElement('button');
+    previous.textContent='Previous working step';next.textContent='Next working step';replayButton.textContent='Replay geometry';
+    actions.append(previous,next,replayButton);section.append(heading,note,diagram,progress,instruction,actions);
+    if(six){const question=document.createElement('p');question.textContent='Choose the correct answer:';section.append(question);const choices=document.createElement('div');choices.id='geometry-choices';section.append(choices);const feedback=document.createElement('p');feedback.id='geometry-feedback';feedback.setAttribute('role','status');section.append(feedback);
+      if(!review.geometry||review.geometry.type!==type){const rotated=options.slice();const offset=review.wave%3;review.geometry={type,options:rotated.slice(offset).concat(rotated.slice(0,offset)),correct:0};review.geometry.correct=review.geometry.options.indexOf(answer);}
+      const q=review.geometry;
+      q.options.forEach((v,i)=>{const b=document.createElement('button');b.type='button';b.textContent='ABC'[i]+'. '+v;b.onclick=()=>{if(q.response!==undefined)return;q.response=i;update();callback?.();};choices.append(b);});
+      function update(){[...choices.children].forEach(b=>b.disabled=q.response!==undefined);feedback.textContent=q.response===undefined?'Select A, B, or C after reviewing the steps.':(q.response===q.correct?'Correct. ':'Try again next time. ')+steps.at(-1);}
+      update();
+    }
+    $('earnings-lesson').after(section);
+    const ctx=diagram.getContext('2d');
+    function draw(step){if(!ctx)return;ctx.clearRect(0,0,480,220);ctx.strokeStyle='#f6ce75';ctx.lineWidth=5;ctx.font='bold 20px sans-serif';ctx.fillStyle='#fff2da';
+      if(title.includes('angle')||title.includes('Triangle')){ctx.beginPath();if(title.includes('Triangle')){ctx.moveTo(85,170);ctx.lineTo(240,30);ctx.lineTo(385,170);ctx.closePath();}else{ctx.moveTo(80,175);ctx.lineTo(395,175);ctx.moveTo(235,175);ctx.lineTo(335,50);}ctx.stroke();if(step>=1){ctx.fillText(title.includes('Triangle')?(35+n)+'°':'90°',100,155);ctx.fillText(title.includes('Triangle')?'65°':(30+n)+'°',325,155);}if(step>=steps.length-1)ctx.fillText(answer+'°',214,120);}
+      else{ctx.strokeRect(120,28,230,155);if(step>=1){ctx.fillText(String(n),90,108);ctx.fillText(String(title.includes('Rectangle area')?n+2:title.includes('perimeter')?n+2:n),230,208);}if(step>=steps.length-1)ctx.fillText(String(answer)+(title.includes('perimeter')?' units':' square units'),168,112);}
+    }
+    let at=0,timer=0;
+    function show(i){at=Math.min(steps.length-1,Math.max(0,i));progress.textContent='Working step '+(at+1)+' of '+steps.length;instruction.textContent=steps[at];previous.disabled=at===0;next.disabled=at===steps.length-1;draw(at);}
+    function cancel(){clearTimeout(timer);}
+    function play(){cancel();show(0);if(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches)return;timer=setTimeout(function tick(){if(!section.isConnected)return;if(at<steps.length-1){show(at+1);timer=setTimeout(tick,2200);}},2200);}
+    previous.onclick=()=>{cancel();show(at-1);};next.onclick=()=>{cancel();show(at+1);};replayButton.onclick=play;play();
+    return section;
+  }
+  return {live,lesson,stop,series,isBusy,explanation,reportData,quadraticLesson,geometryLesson};
 })();
