@@ -64,7 +64,14 @@
     return frame<contact+11?recover:base+3;
   }
 
-  function movementCel(player,tick,rollFrames,rollDuration) {
+  function rollCel(player,duration,count) {
+    const elapsed=Math.max(0,duration-player.rollTime);
+    const step=Math.min(count-1,Math.floor(elapsed*count/duration));
+    const facing=player.groundRollFacing??player.dir;
+    return player.rollDirection===facing?step:count+step;
+  }
+
+  function movementCel(player,tick) {
     if(player.hp<=0||player.down>0){
       const fallAge=tick-player.hitAt;
       if(fallAge<8)return 13;
@@ -74,12 +81,6 @@
       return player.down>5?15:26;
     }
     if(player.stun>0&&!player.guardStun)return player.stun>6?12:23;
-    if(player.rollTime>0){
-      const last=rollFrames.length-1;
-      const step=Math.min(last,Math.floor((rollDuration-player.rollTime)*rollFrames.length/rollDuration));
-      const facing=player.groundRollFacing??player.dir;
-      return rollFrames[player.rollDirection===facing?step:last-step];
-    }
     if(player.takeoff>0)return 4;
     if(player.y>0)return player.vy>4?5:player.vy>=-4?18:6;
     if(player.landing>0)return 7;
@@ -89,17 +90,17 @@
     return 0;
   }
 
-  function spitBlood(player,particles,impactDirection,mouth) {
-    const facing=-impactDirection;
+  function spitBlood(player,particles,mouth) {
+    const facing=player.dir;
     const x=player.x+mouth[0]*facing;
     const y=590-Math.max(0,player.y)+mouth[1];
     for(let i=0;i<8;i++){
       particles.push({
-        x,y,vx:facing*(3+Math.random()*6),vy:-1-Math.random()*4,gravity:.38,
-        life:13+Math.random()*11,size:2+Math.random()*3,color:i%3?'#a71930':'#db3449'
+        x,y,vx:facing*(4+Math.random()*7),vy:-1-Math.random()*3,gravity:.43,
+        life:16+Math.random()*9,size:3.5+Math.random()*3,color:i%3?'#a71930':'#db3449'
       });
     }
   }
 
-  window.RODAAngolaSprites = Object.freeze({draw,heelGlow,anchorX,anchorY,connects,attackCel,movementCel,spitBlood});
+  window.RODAAngolaSprites = Object.freeze({draw,heelGlow,anchorX,anchorY,connects,attackCel,movementCel,rollCel,spitBlood});
 })();

@@ -12,16 +12,17 @@
   };
   const movement = load('movement.webp?v=reactions-10');
   const combat = load('combos.webp');
+  const rolls = load('rolls.webp');
   const portrait = load('card.jpg?v=nathan-10');
   const stage = load('toledo-arena.webp');
-  const ready = Promise.all([movement,combat,portrait,stage].map(image=>image.decode()))
+  const ready = Promise.all([movement,combat,rolls,portrait,stage].map(image=>image.decode()))
     .then(()=>true,error=>{console.error('Nathan’s artwork failed to load',error);return false;});
   const arena = {name:'TOLEDO ROCKETS ARENA · OHIO', file:stage.src, owner:id};
   const sprites = window.RODAAngolaSprites;
   const art = window.RODANathanFrames;
   const scale = 1.04;
   const rollDuration = 36;
-  const rollFrames = [0,20,8,16,9,17,10,21,11,22,0];
+  const rollCelsPerDirection = 10;
 
   const kicks = [
     ['Bênção','bencao','mid',8],
@@ -85,15 +86,19 @@
   }
 
   function draw(context,player,tick,attackPhase) {
+    if(player.rollTime>0&&player.hp>0&&!player.stun&&!player.down){
+      sprites.draw(context,rolls,player,sprites.rollCel(player,rollDuration,rollCelsPerDirection),scale,player.groundRollFacing);
+      return;
+    }
     const attacking=player.attack!==null&&player.hp>0&&!player.down&&!player.stun&&!player.rollTime;
     const cel=attacking?sprites.attackCel(move(player,player.attack),player.at,attackPhase,art.transitions):null;
     const atlas=cel===null?movement:combat;
-    const frame=cel??sprites.movementCel(player,tick,rollFrames,rollDuration);
+    const frame=cel??sprites.movementCel(player,tick);
     sprites.draw(context,atlas,player,frame,scale,player.groundRollFacing);
   }
 
-  function spitBlood(player,particles,impactDirection) {
-    sprites.spitBlood(player,particles,impactDirection,player.down?[-95,-182]:[-60,-272]);
+  function spitBlood(player,particles) {
+    sprites.spitBlood(player,particles,player.down?[-95,-182]:[-60,-272]);
   }
 
   function face(canvas) {

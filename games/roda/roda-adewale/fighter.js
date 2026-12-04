@@ -9,22 +9,23 @@
   const art = window.RODAAdewaleFrames;
   const scale = 1.02;
   const rollDuration = 34;
-  const rollFrames = [0,20,8,16,9,17,10,21,11,22,0];
+  const rollCelsPerDirection = 10;
 
   const load = filename => {
     const image = new Image();
     image.src = new URL(filename,root).href;
     return image;
   };
-  const movement = load('movement.webp?v=reactions-10');
-  const combat = load('combos.webp');
+  const movement = load('movement.webp?v=head-11');
+  const combat = load('combos.webp?v=head-11');
+  const rolls = load('rolls.webp');
   const portrait = load('card.jpg');
   const studio = load('lagos-studio.webp');
   const arena = {
     name:'ADEWALE’S STUDIO · SALVADOR',file:studio.src,owner:id,
     theme:{title:'Drum',src:new URL('drum.mp3',root).href}
   };
-  const ready = Promise.all([movement,combat,portrait,studio].map(image=>image.decode()))
+  const ready = Promise.all([movement,combat,rolls,portrait,studio].map(image=>image.decode()))
     .then(()=>true,error=>{console.error('Adewale’s artwork failed to load',error);return false;});
 
   const kicks = [
@@ -77,9 +78,13 @@
   }
 
   function draw(context,player,tick,attackPhase) {
+    if(player.rollTime>0&&player.hp>0&&!player.stun&&!player.down){
+      sprites.draw(context,rolls,player,sprites.rollCel(player,rollDuration,rollCelsPerDirection),scale,player.groundRollFacing);
+      return;
+    }
     const attacking=player.attack!==null&&player.hp>0&&!player.down&&!player.stun&&!player.rollTime;
     const action=attacking?sprites.attackCel(move(player,player.attack),player.at,attackPhase,art.transitions):null;
-    const frame=action??sprites.movementCel(player,tick,rollFrames,rollDuration);
+    const frame=action??sprites.movementCel(player,tick);
     sprites.draw(context,action===null?movement:combat,player,frame,scale,player.groundRollFacing);
   }
 
@@ -91,8 +96,8 @@
       0,0,canvas.width,canvas.height);
   }
 
-  function spitBlood(player,particles,direction) {
-    sprites.spitBlood(player,particles,direction,player.down?art.fallingMouth:art.recoilMouth);
+  function spitBlood(player,particles) {
+    sprites.spitBlood(player,particles,player.down?art.fallingMouth:art.recoilMouth);
   }
 
   function chapter(opponent,rivals,bout) {
