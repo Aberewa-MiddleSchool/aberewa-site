@@ -267,7 +267,7 @@ function renderReview(review) {
 function renderCheckpoint(review){
   const q=review.question, panel=byId('math-checkpoint'), pending=q&&q.response===undefined;
   panel.hidden=!q;
-  byId('review-next').disabled=!!pending||TerminalEarnings.isBusy()||!!(review.quadratic&&review.quadratic.response===undefined);
+  byId('review-next').disabled=!!pending||TerminalEarnings.isBusy()||!!(review.quadratic&&review.quadratic.response===undefined)||!!(review.geometry&&review.geometry.response===undefined);
   byId('read-epilogue').disabled=byId('review-next').disabled;
   if(q){
     byId('checkpoint-question').textContent=q.statement;
@@ -300,7 +300,7 @@ function exportAssessment(){
 }
 function continueCareer() {
   if (state === 'review' && !window.Terminal3Slides?.isFinal()) return;
-  if (state !== 'review' || (run.review?.quadratic&&run.review.quadratic.response===undefined) || TerminalEarnings.isBusy() || (run.review?.question && run.review.question.response===undefined)) return;
+  if (state !== 'review' || (run.review?.quadratic&&run.review.quadratic.response===undefined) || (run.review?.geometry&&run.review.geometry.response===undefined) || TerminalEarnings.isBusy() || (run.review?.question && run.review.question.response===undefined)) return;
   setScreen('play');
   nextWave();
 }
