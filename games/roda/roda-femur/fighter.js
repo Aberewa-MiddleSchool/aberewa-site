@@ -6,11 +6,11 @@
   const animated=['a','b','x','y','lb','rb','rasteira','rasteira-back','guard','roll'];
   const art = Object.fromEntries(['idle','jump-hit',...animated,...animated.map(key=>key+'-motion')].map(key => {
     const image = new Image();
-    image.src = new URL(key + '.webp',root).href;
+    image.src = new URL(key + '.webp?v=6',root).href;
     return [key,image];
   }));
   const portrait = new Image();
-  portrait.src = new URL('portrait.png',root).href;
+  portrait.src = new URL('portrait.png?v=6',root).href;
   const card = new Image();
   card.src = new URL('card.jpg',root).href;
   const stage = new Image();
@@ -103,9 +103,10 @@
     if(p.hp<=0||p.down>0)return ['jump-hit',hitAge<7?6:hitAge<15?7:8];
     if(p.stun>0&&!p.guardStun)return ['jump-hit',p.reaction===4?6:5];
     if(p.rollTime>0){
-      const time=(24-p.rollTime)*9/24;
-      const frame=Math.min(8,Math.floor(time));
-      return [frame<8&&time-frame>=.58?'roll-motion':'roll',frame];
+      const elapsed=(24-p.rollTime)*17/24;
+      const forward=p.rollDirection===(p.groundRollFacing??p.dir);
+      const cell=forward?Math.floor(elapsed):16-Math.floor(elapsed);
+      return cell%2===0?['roll',cell/2]:['roll-motion',(cell-1)/2];
     }
     if(p.takeoff>0)return ['jump-hit',0];
     if(p.y>0)return ['jump-hit',p.vy>4?1:p.vy>-4?2:3];
@@ -113,9 +114,13 @@
     if(p.attack!==null)return attackPose(p,attackPhase);
     if(p.block)return ['guard',p.crouch?5:p.guardStun?7:6];
     if(p.crouch)return ['guard',4];
-    const time=p.travelDirection?p.travelDistance/22:tick/10;
-    const step=Math.floor(time);
-    return time-step>=.57?['guard-motion',step%4]:['guard',[0,1,2,1][step%4]];
+    // Shift weight and change guard poses at the same floor anchor.
+    const durations=[12,18,12,18];
+    const age=tick%60;
+    const step=age<12?0:age<30?1:age<42?2:3;
+    const progress=(age-[0,12,30,42][step])/durations[step];
+    const transition=Math.min(3,Math.floor(progress*4));
+    return transition===0?['guard',[0,1,2,1][step]]:['guard-motion',step*3+transition-1];
 
   }
 
@@ -129,7 +134,7 @@
     ctx.ellipse(p.x,592,Math.max(29,66-p.y*.12),Math.max(5,11-p.y*.03),0,0,Math.PI*2);
     ctx.fill();
     ctx.translate(p.x,590-p.y);
-    ctx.scale((sheet.startsWith('roll')?p.rollDirection:p.dir)*scale,scale);
+    ctx.scale((sheet.startsWith('roll')?(p.groundRollFacing??p.dir):p.dir)*scale,scale);
     ctx.drawImage(image,(frame%columns)*512,Math.floor(frame/columns)*448,512,448,-256,-390,512,448);
     ctx.restore();
   }

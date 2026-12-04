@@ -31,7 +31,7 @@ const cinzaArt = (() => {
     if(p.down>0 || p.hp<=0)return 14;
     if(p.stun>0)return p.guardStun?3:11;
     if(p.rollTime>0){
-      const forward = p.rollDirection===(p.abimbolaRollFacing??p.dir);
+      const forward = p.rollDirection===(p.groundRollFacing??p.dir);
       return (forward?0:4)+Math.min(3,Math.floor((24-p.rollTime)/6));
     }
     if(inJump(p))return 10;
@@ -56,7 +56,7 @@ const cinzaArt = (() => {
     ctx.fillStyle='#16101555';ctx.beginPath();
     ctx.ellipse(p.x,592,Math.max(18,59*(1-p.y/420)),10,0,0,Math.PI*2);ctx.fill();
     ctx.translate(p.x,590-p.y);
-    ctx.scale(p.rollTime>0?(p.abimbolaRollFacing??p.dir):p.dir,1);
+    ctx.scale(p.rollTime>0?(p.groundRollFacing??p.dir):p.dir,1);
     ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
     const kit=costumes[p.cinzaCostume||0] || costumes[0];
     const part=p.rollTime>0 && p.down<=0 && p.hp>0 && p.stun<=0?'rolls':'combat';

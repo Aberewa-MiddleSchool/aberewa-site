@@ -1,6 +1,6 @@
-/* Original cabinet and character art; Meilin's garden is the default. */
-#title{background:linear-gradient(90deg,rgba(7,20,16,.92),rgba(7,20,16,.38) 64%,rgba(7,20,16,.08)),url('comic/courtyard.jpg') center/cover}
-#menu{background:linear-gradient(90deg,rgba(8,20,15,.93),rgba(8,20,15,.80)),url('comic/courtyard.jpg') center/cover}
+/* Cabinet overlays use Bendita’s sawmill as their backdrop. */
+#title{background:linear-gradient(90deg,rgba(7,20,16,.92),rgba(7,20,16,.38) 64%,rgba(7,20,16,.08)),url('../roda-bendita-update/sawmill.webp') center/cover}
+#menu{background:linear-gradient(90deg,rgba(8,20,15,.62),rgba(8,20,15,.26)),url('../roda-bendita-update/sawmill.webp') center/cover}
 .title-content{width:57%;max-width:650px}.title-content .story-premise{font-size:clamp(13px,1.15vw,16px);line-height:1.5}.title-content h2{font-size:clamp(64px,9vw,125px)}
 #entermenu{margin:12px 0 6px}.titlehelp,.audiohint{font-size:12px}.titlecounts{font-size:11px;line-height:1.5}
 .round-options{display:flex;flex-direction:column;gap:5px;padding:10px 0}.round-options strong{font-size:15px;color:#f4d174}.round-options small{font-size:12px}

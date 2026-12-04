@@ -44,7 +44,7 @@ const cinza = (() => {
   function finalOpponent(player){
     if(player===PRISMA_ID && roster[IDRIS_BOSS_ID])return IDRIS_BOSS_ID;
     if(player!==PRISMA_ID && playableIds.includes(PRISMA_ID))return PRISMA_ID;
-    return player===COXA_ID || !playableIds.includes(COXA_ID) ? (player===14?7:14) : COXA_ID;
+    return player===COXA_ID || !playableIds.includes(COXA_ID) ? (player===14?0:14) : COXA_ID;
   }
   function entryChallenge(player,opponent,index){
     return (index===0 && opponent===CINZA_ID && iniciantes.has(player))
@@ -71,12 +71,12 @@ const cinza = (() => {
     return result;
   }
   const chapters = [
-    ['Two coffees','Doralice waits outside the newly opened studio. Maré recognizes her before Meilin can turn her key. “Abimbola, pass me those cups. I want your hands free.”'],
+    ['Two coffees','Doralice waits outside the newly opened studio. Maré recognizes her and opens the door. “Come in. I’ve put coffee on.”'],
     ['The photograph','Doralice stops beneath Lídia’s photograph. “You used the one I took.” Maré sets down the coffee. “It was the best one we had.”'],
     ['The invitation','Lídia’s friends are gathering at the old social club. Doralice asks to close the memorial roda with Maré. “Tell them first,” he says. “Tell them why she never came home.”'],
-    ['The missing beat','When the instruments fall quiet, Meilin glances at the door. This time Doralice is already inside.'],
-    ['Who gets to stand','“Lídia yielded,” Maré says. Doralice smooths the wrap round her ankle. From the doorway, Abimbola asks, “Did you see her yield?” Doralice answers, “Yes.”'],
-    ['The score on the back','Meilin lifts the old photograph from its hook. Behind it she finds a domino score in Lídia’s handwriting. She takes it with her to the club.'],
+    ['The missing beat','When the instruments fall quiet, Jurema glances at the door. This time Doralice is already inside.'],
+    ['Who gets to stand','“Lídia yielded,” Maré says. Doralice smooths the wrap round her ankle. From the doorway, Jurema asks, “Did you see her yield?” Doralice answers, “Yes.”'],
+    ['The score on the back','Jurema lifts the old photograph from its hook. Behind it she finds a domino score in Lídia’s handwriting. She takes it with her to the club.'],
     ['The last chair','There is one folding chair left by the shutters. Nobody claims it. Maré sets Lídia’s domino tin on the seat.'],
     ['The closing game','Doralice stands where the afternoon light crosses the boards. For the first time since she came back, she waits for someone else to invite her in.']
   ];
@@ -88,13 +88,11 @@ const cinza = (() => {
     4:'Lua finds a little pencilled L on the bottom of a domino. She slips it into Maré’s hand.',
     5:'Iara comes in carrying fresh coffee. The cups go on the windowsill, away from the game.',
     6:'Nala sits beside the photograph for a moment before she joins the circle.',
-    7:'Meilin sets her new studio key next to the domino tin. “Nobody has to wait outside today.”',
     9:'Sol opens the high shutter. A stripe of sunlight reaches all the way across the floor.',
     10:'Ayana brushes the dust from an old bench. Someone has carved the score of a very close game into the underside.',
     14:'Maré turns the photograph toward the light. “She always hated that frame. Loved the picture, though.”',
     16:'Heather rolls up her sleeves and takes the place beside the door. She can hear the music from the street.',
     17:'Coxa watches the players exchange places. When her turn comes, she puts her shoes squarely against the boards.',
-    18:'Abimbola recognizes the cups Doralice brought that morning. She fills them both and brings them inside.'
   };
   function chapter(){
     if(entryChallenge(chosen[0],chosen[1],arcadeIndex)){

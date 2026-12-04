@@ -83,7 +83,7 @@ const cinzaComics = (() => {
   },
   {
     "title": "Holding my own",
-    "alt": "THE LAST GAME. Cinza turns. Coxa ducks under her kick and comes up facing her. They play until the berimbau calls them back. HEATHER. You came up looking her right in the eye. Maré saw it. Meilin saw it. We were right there, Coxa. COXA. All day I wondered what you saw when you looked at me. You saw me out there holding my own. That means something to me."
+    "alt": "THE LAST GAME. Cinza turns. Coxa ducks under her kick and comes up facing her. They play until the berimbau calls them back. HEATHER. You came up looking her right in the eye. Maré saw it. We were right there, Coxa. COXA. All day I wondered what you saw when you looked at me. You saw me out there holding my own. That means something to me."
   }
 ];
   // The Cinza route has no mirror matches. Its shorter cut keeps every
@@ -103,10 +103,17 @@ const cinzaComics = (() => {
     const number = replay ? pages.length : total === shortCut.length
       ? shortCut[bout] : total > pages.length ? spreadPage(bout) : Math.min(bout + 1, pages.length);
     const page = pages[number - 1];
-    const source = cinza.asset('comics/page-'+String(number).padStart(2,'0')+'.webp');
     const destination = replay ? 'cinza-score' : 'cinza-result';
     const label = replay ? 'CAMPAIGN ENDING' : 'BOUT '+(bout+1)+' OF '+total+' COMPLETE';
-    openCoxaPage({...page,source},'COXA & DONA CINZA',label,'A Última Volta',destination);
+    if (number === pages.length) {
+      openShortChapter(page.title,'Lídia’s Social Club · Salvador, Bahia',[
+        [cinza.portrait.src,'Cinza turns. Coxa ducks under her kick and comes up facing her.'],
+        [portraitImages[COXA_ID]?.src??cinza.society,'They play until the berimbau calls them back. Coxa is ready for the next game.']
+      ],'COXA & DONA CINZA',label,'A Última Volta',destination);
+    } else {
+      const source = cinza.asset('comics/page-'+String(number).padStart(2,'0')+'.webp');
+      openCoxaPage({...page,source},'COXA & DONA CINZA',label,'A Última Volta',destination);
+    }
     $('#storyadvance').textContent=replay?'A · RETURN TO SCORE':'A · MATCH RESULTS';
   }
   return {open};
