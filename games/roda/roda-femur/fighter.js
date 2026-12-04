@@ -4,7 +4,7 @@
   const name = 'Femur';
   const root = new URL('.', document.currentScript.src);
   const animated=['a','b','x','y','lb','rb','rasteira','rasteira-back','guard','roll'];
-  const art = Object.fromEntries(['idle','jump-hit',...animated,...animated.map(key=>key+'-motion')].map(key => {
+  const art = Object.fromEntries(['idle','jump-hit',...animated,...animated.filter(key=>key!=='guard').map(key=>key+'-motion')].map(key => {
     const image = new Image();
     image.src = new URL(key + '.webp?v=6',root).href;
     return [key,image];
@@ -114,14 +114,7 @@
     if(p.attack!==null)return attackPose(p,attackPhase);
     if(p.block)return ['guard',p.crouch?5:p.guardStun?7:6];
     if(p.crouch)return ['guard',4];
-    // Shift weight and change guard poses at the same floor anchor.
-    const durations=[12,18,12,18];
-    const age=tick%60;
-    const step=age<12?0:age<30?1:age<42?2:3;
-    const progress=(age-[0,12,30,42][step])/durations[step];
-    const transition=Math.min(3,Math.floor(progress*4));
-    return transition===0?['guard',[0,1,2,1][step]]:['guard-motion',step*3+transition-1];
-
+    return ['idle',0];
   }
 
   function draw(ctx,p,tick,attackPhase){

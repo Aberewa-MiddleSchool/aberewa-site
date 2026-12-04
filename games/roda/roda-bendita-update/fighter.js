@@ -91,7 +91,7 @@
     if(p.stun>0&&!p.guardStun)return hitAge<8?['action',4]:['defense',3];
     if(p.rollTime>0){
       const frame=Math.min(7,Math.floor((24-p.rollTime)/3));
-      return ['roll',p.rollDirection===(p.abimbolaRollFacing||p.dir)?frame:7-frame];
+      return ['roll',p.rollDirection===(p.groundRollFacing||p.dir)?frame:7-frame];
     }
     if(p.takeoff>0||p.y>0||p.landing>0){
       if(p.landing>0)return ['jump',p.landing>3?6:7];
@@ -101,7 +101,8 @@
     if(p.attack!==null)return kickPose(moves[p.attack],p.at,attackPhase);
     if(p.block)return ['defense',p.guardStun?5:4];
     if(p.crouch)return ['defense',2];
-    const step=p.travelDirection?Math.floor(p.travelDistance/18):Math.floor(tick/11);
+    if(!p.travelDirection)return ['ginga',1];
+    const step=Math.floor(p.travelDistance/18);
     const cycle=[0,1,2,1,3,4,5,4];
     return ['ginga',cycle[step%cycle.length]];
   }
@@ -109,7 +110,7 @@
   function draw(context,p,tick,attackPhase){
     const [sheet,frame]=pose(p,tick,attackPhase);
     const columns=sheet==='roll'||sheet==='jump'?4:3;
-    const facing=p.rollTime>0&&p.abimbolaRollFacing||p.dir;
+    const facing=p.rollTime>0&&p.groundRollFacing||p.dir;
 
     context.save();
     context.fillStyle='#231b16a0';
