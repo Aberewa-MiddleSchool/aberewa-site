@@ -1243,26 +1243,34 @@ let lastPlayerFrame=null;
 function renderWarning(key,error){if(!renderWarnings.has(key)){renderWarnings.add(key);console.warn('Terminal 3 render fallback: '+key,error);}}
 // Terminal 3-only reversible colorway; original Amina sprite atlases remain unchanged.
 function recolorAminaFrame(pixels,width,height){
-  const d=pixels.data;
+  // Amina-only sprite colorway: recolor *drawn* fabric while preserving transparent
+  // background, exposed skin, face and hair. Applied to every cached animation crop.
+  const data=pixels.data;
   for(let y=0;y<height;y++)for(let x=0;x<width;x++){
-    const i=(y*width+x)*4,alpha=d[i+3];
-    if(alpha<18)continue; // Preserve the silhouette and the open space between limbs.
-    const r=d[i],g=d[i+1],b=d[i+2],max=Math.max(r,g,b),min=Math.min(r,g,b);
-    const lum=(r*.21+g*.72+b*.07),sat=max-min,fy=y/height;
-    const skin=r>52&&r>g*1.12&&g>b*1.10&&g>29&&b>16&&r-g<110;
-    const redFabric=r>g*1.34&&r>b*1.20&&sat>42;
-    const violetFabric=(r+b)*.5>g*1.22&&sat>29;
-    const darkFabric=lum<110&&sat<65;
-    // Fully opaque matte-black trousers, only over already drawn trouser pixels.
-    if(fy>.51&&!skin&&(darkFabric||violetFabric||redFabric||lum<66)){
-      const shade=Math.max(10,Math.min(36,Math.round(lum*.27)));
-      d[i]=shade;d[i+1]=shade+2;d[i+2]=shade+3;d[i+3]=255;
-    }else if(fy>.16&&fy<.70&&!skin&&(redFabric||violetFabric)){
-      // Keep the source highlights and shadows in the new emerald-green top.
-      const light=Math.max(.48,Math.min(1.30,lum/115));
-      d[i]=Math.round(12*light);d[i+1]=Math.round(165*light);
-      d[i+2]=Math.round(80*light);
-      d[i+3]=Math.max(alpha,235);
+    const i=(y*width+x)*4,alpha=data[i+3];
+    if(alpha<12)continue;
+    const r=data[i],g=data[i+1],b=data[i+2],hi=Math.max(r,g,b),lo=Math.min(r,g,b);
+    const brightness=(r*0.299+g*0.587+b*0.114),saturation=hi-lo;
+    const fy=y/height;
+    // Skin is a warm reddish/brown hue. Also protect skin highlights and dark hair.
+    const warmSkin=r>g*1.10&&g>=b*1.06&&r-g>=8&&g-b>=3&&
+      r>=33&&g>=20&&(r-g)<115;
+    const nearBlack=brightness<26;
+    const isFabric=!warmSkin&&!nearBlack;
+    if(!isFabric)continue;
+    // Include light, grey and vividly colored fabric, not just the old red material.
+    if(fy>=0.52){
+      // Opaque charcoal-black trouser fabric; small luminance changes retain folds.
+      const shade=Math.round(Math.max(7,Math.min(37,brightness*0.24+5)));
+      data[i]=shade;data[i+1]=shade+2;data[i+2]=shade+3;
+      data[i+3]=alpha>=128?255:alpha;
+    }else if(fy>=0.16 && (saturation>=16 || brightness>=54)){
+      // High-contrast emerald top, retaining shading and anatomy.
+      const shade=Math.max(0.35,Math.min(1.37,brightness/116));
+      data[i]=Math.round(9*shade);
+      data[i+1]=Math.min(255,Math.round(184*shade));
+      data[i+2]=Math.min(255,Math.round(78*shade));
+      data[i+3]=alpha>=128?255:alpha;
     }
   }
   return pixels;
