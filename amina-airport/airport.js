@@ -14,8 +14,8 @@ let readingEpilogue=false;
 let prologueComplete=false;
 
 const standingChains = [
-  ['straight','high','compasso'], ['low','straight','hop-kick'],
-  ['high','vertical','au-batido'], ['vertical','low','compasso'],
+  ['straight','high','compasso'], ['high','straight','hop-kick'],
+  ['high','vertical','au-batido'], ['vertical','high','compasso'],
   ['lb-straight','au-batido','lb-high'], ['rb-straight','hop-kick','rb-high']
 ];
 const crouchingChains = [
@@ -23,7 +23,7 @@ const crouchingChains = [
   ['turning','down-y','au-batido'], ['down-y','down-a','hop-kick'],
   ['hook','compasso','down-a'], ['turning','au-batido','down-y']
 ];
-const flameChain = ['low', 'high'];
+const flameChain = ['straight', 'high'];
 const flameRecharge = 6;
 const flameFeet = [[143, -194], [166, -239]];
 const durations = { straight:.29, low:.31, high:.39, vertical:.42, 'down-a':.31, hook:.36, turning:.41, 'down-y':.37 };
@@ -1351,7 +1351,8 @@ function drawPlayer(p) {
     if(a.flaming&&step===frame.contact)drawKickFlame(p,a,duration);
     drawFrame(name,step,p.x,p.face,SCALE,p.jumpHeight>0?p.jumpHeight:(frame.lift?.[step]||0));
   } else if(p.jumpHeight>0){
-    drawFrame('hop-kick',p.jumpVelocity>0?0:3,p.x,p.face,SCALE,p.jumpHeight);
+    const jumpSequence=p.jumpVelocity>210?1:p.jumpVelocity>0?2:p.jumpVelocity< -320?3:2;
+    drawFrame('jump',jumpSequence,p.x,p.face,SCALE,p.jumpHeight);
   } else if(p.walking){
     drawFrame('walk',Math.floor(p.steps/16)%8,p.x,p.face);
   } else {
@@ -1476,8 +1477,10 @@ function frame(now) {
 }
 requestAnimationFrame(frame);
 
-Promise.all([... [backdrop,...Object.values(nestorArt),...Object.values(aminaArt)].map(asset=>asset.decode()),TerminalWardrobe.ready.then(ok=>{if(!ok)throw Error('Replacement enemy art unavailable');}),swordAssetsReady,TerminalCapoeiristas.ready])
-  .then(() => {
+Promise.all([... [backdrop,...Object.values(nestorArt),...Object.values(aminaArt)].map(asset=>asset.decode()),TerminalWardrobe.ready.then(ok=>{if(!ok)throw Error('Replacement enemy art unavailable');}),swordAssetsReady,TerminalCapoeiristas.ready,window.TerminalAminaV2?.ready??Promise.resolve(null)])
+  .then(values => {
+    const newFrames=values.at(-1);
+    if(newFrames){Object.assign(frames,newFrames);playerFrameCache.clear();lastPlayerFrame=null;console.info('Terminal 3: Amina v2 movement and three aerial kicks enabled');}
     ready = true;
     ui.begin.disabled = false;
     ui.begin.textContent = 'Read the mandatory prologue';
