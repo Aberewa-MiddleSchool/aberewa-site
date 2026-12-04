@@ -14,6 +14,7 @@
   const intro = new URL('intro.mp4',root).href;
   const portrait = load('history-portrait.webp');
   const stage = load('sawmill.webp');
+  const theme = {title:'São Bento Grande',src:new URL('sao-bento-grande.mp3',root).href};
   const art = Object.fromEntries(Object.entries({
     ginga:'bendita-ginga.png', action:'bendita-action.png', fall:'bendita-roll.png',
     roll:'bendita-ground-roll.webp', defense:'bendita-defense.webp', jump:'bendita-regular-jump.webp',
@@ -129,5 +130,5 @@
     context.drawImage(portrait,0,0,cropWidth,cropHeight,0,0,canvas.width,canvas.height);
   }
 
-  window.RODABendita={id,portrait,stage,intro,ready,install,connects,draw,face};
+  window.RODABendita={id,portrait,stage,theme,intro,ready,install,connects,draw,face};
 })();

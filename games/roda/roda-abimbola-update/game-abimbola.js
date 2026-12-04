@@ -1241,7 +1241,7 @@ Promise.all([...mareAtlasImages,celinaImage,celinaMovement,celinaCard,heatherArt
   playableIds.push(BENDITA_ID);
   const index=arenas.length;
   const title='BENDITA’S SAWMILL · SALVADOR';
-  arenas.push({name:title,file:bendita.stage.src,owner:BENDITA_ID});
+  arenas.push({name:title,file:bendita.stage.src,owner:BENDITA_ID,theme:bendita.theme});
   stageNames.push(title);
   homeStages.set(BENDITA_ID,index);
   portraitImages[BENDITA_ID]=bendita.portrait;
