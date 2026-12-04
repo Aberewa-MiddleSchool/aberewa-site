@@ -55,7 +55,7 @@
     roster[id]=[name,'Capoeira Angola · Salvador'];
     profiles[id]={name,home:'Salvador, Bahia',personality:'Bendita brings the ginga of the Rosário courtyard to the roda.',
       win:'The roda goes on.',lose:'Another game.',pitch:168};
-    fighterTraits[id]={height:174,build:1,speed:4,tempo:1,reach:1,power:1,accent:'#c29454'};
+    fighterTraits[id]={height:174,build:1,speed:3.35,tempo:1,reach:1,power:1,accent:'#c29454'};
     fighterPlans[id]='SIX FOUR-HIT CAPOEIRA CHAINS · GROUNDED ROLLS';
     characterMoves[id]=moves;
   }
@@ -96,7 +96,17 @@
     if(p.attack!==null)return kickPose(moves[p.attack],p.at,attackPhase);
     if(p.block)return ['defense',p.guardStun?5:4];
     if(p.crouch)return ['defense',2];
-    return ['ginga',Math.floor(tick*.15)%6];
+    return p.travelDirection?['ginga',Math.floor(p.travelDistance/18)%6]:['stationary',0];
+  }
+
+  function drawStationaryGinga(context,tick) {
+    // Animate her guard above the sash with both feet held in the same cel.
+    const sway=Math.sin(tick*.07)*8;
+    for(let y=0;y<320;y+=16){
+      const weight=Math.max(0,1-(y/320)**2);
+      context.drawImage(art.ginga,0,y,640,16,-320+sway*weight,y-532,640,16);
+    }
+    context.drawImage(art.ginga,0,320,640,240,-320,-212,640,240);
   }
 
   function draw(context,p,tick,attackPhase){
@@ -111,7 +121,8 @@
     context.fill();
     context.translate(p.x,590-p.y);
     context.scale(facing*scale,scale);
-    context.drawImage(art[sheet],frame%columns*640,Math.floor(frame/columns)*560,
+    if(sheet==='stationary')drawStationaryGinga(context,tick);
+    else context.drawImage(art[sheet],frame%columns*640,Math.floor(frame/columns)*560,
       640,560,-320,-532,640,560);
     context.restore();
   }

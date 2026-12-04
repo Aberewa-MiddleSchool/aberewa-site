@@ -9,8 +9,20 @@ const prismaEndless = (() => {
   sprite.src = new URL('challenger-combat.webp',root).href;
   const stage = new Image();
   stage.src = new URL('prism-square.webp',root).href;
+  const crowd = new Image();
+  crowd.src = new URL('prism-square-crowd.webp',root).href;
+  const chant = new Audio(new URL('prism-crowd.mp3',root).href);
+  chant.loop=true;
+  chant.volume=.44;
+  let crowdPlaying=false;
+  const strengthKey='roda-prisma-strength-tokens-v1';
+  let banked=0;
+  try{
+    const saved=Number(localStorage.getItem(strengthKey));
+    if(Number.isSafeInteger(saved)&&saved>0)banked=saved;
+  }catch{}
   const ready = Promise.all([sprite.decode(),stage.decode()]).then(()=>true,()=>false);
-  const arena = {name:'PRISM SQUARE · RIO DE JANEIRO',file:stage.src,
+  const arena = {name:'PRISM SQUARE · RIO DE JANEIRO',file:stage.src,drawOverlay:drawCrowd,
     theme:{title:'Triumph in the Beat',src:new URL('triumph-in-the-beat.mp3',root).href}};
   const moves = [
     {name:'Bênção',button:'A',level:'mid',start:14,active:6,end:15,range:161,damage:8,push:4,rank:1,windup:4,impact:5,recovery:6},
@@ -18,6 +30,7 @@ const prismaEndless = (() => {
     {name:'Rasteira',button:'X',level:'low',start:18,active:6,end:20,range:149,damage:8,push:4,rank:2,windup:2,impact:10,recovery:11,knockdown:true}
   ].map(move=>({...move,cost:0,travel:0,phases:[{frames:move.active}]}));
   let stageIndex=-1;
+  const waveSize=3;
   let wave=1;
   let health=100;
   let meter=100;
@@ -46,27 +59,34 @@ const prismaEndless = (() => {
     won=false;
     prisma.hp=health;
     prisma.meter=meter;
-    opponent.hp=opponent.maxHp=42+7*(wave-1);
+    opponent.hp=opponent.maxHp=42+7*(wave-1)+3*(tokens%waveSize);
     opponent.aiWait=42;
+    opponent.crowdVariant=tokens%3;
   }
 
   function resolve(prisma,opponent) {
     won=opponent.hp<=0&&prisma.hp>0;
     if(won){
       tokens++;
+      try{
+        const saved=Number(localStorage.getItem(strengthKey));
+        if(Number.isSafeInteger(saved)&&saved>banked)banked=saved;
+      }catch{}
+      banked++;
+      try{localStorage.setItem(strengthKey,String(banked));}catch{}
       health=Math.min(prisma.maxHp,prisma.hp+8);
       meter=prisma.meter;
     }
     return won;
   }
 
-  function nextWave() { wave++; }
+  function nextChallenger() { if(tokens%waveSize===0)wave++; }
 
   function cpu(p,opponent,dt,normal,requestAttack) {
     const distance=Math.abs(p.x-opponent.x);
     p.aiWait-=dt;
     if(distance<163&&p.aiWait<=0&&p.attack===null&&p.stun<=0&&p.down<=0){
-      const slot=(wave-1+Math.floor(Math.random()*moves.length))%moves.length;
+      const slot=(tokens+Math.floor(Math.random()*moves.length))%moves.length;
       requestAttack(p,slot,false);
       p.aiWait=Math.max(30,(normal?78:100)-Math.min(wave-1,16)*3)+Math.random()*12;
     }
@@ -94,9 +114,24 @@ const prismaEndless = (() => {
     ctx.beginPath();ctx.ellipse(p.x,591,56,10,0,0,Math.PI*2);ctx.fill();
     ctx.translate(p.x,590-p.y);
     ctx.scale(p.dir,1);
-    const tile=((wave-1)%3)*16+frame;
+    const tile=p.crowdVariant*16+frame;
     ctx.drawImage(sprite,tile%8*size,Math.floor(tile/8)*size,size,size,-size/2,-size+10,size,size);
     ctx.restore();
+  }
+
+  function syncCrowd(enabled){
+    if(crowdPlaying===enabled)return;
+    crowdPlaying=enabled;
+    if(enabled)chant.play().catch(()=>{});
+    else chant.pause();
+  }
+
+  function drawCrowd(ctx){
+    if(!crowd.naturalWidth)return;
+    const time=chant.paused?performance.now()/1000:chant.currentTime;
+    const frame=Math.floor(time*6)%24;
+    const width=808,height=134;
+    ctx.drawImage(crowd,frame%4*width,Math.floor(frame/4)*height,width,height,372,235,width,height);
   }
 
   function drawToken(ctx,prisma,opponent,remaining){
@@ -119,7 +154,11 @@ const prismaEndless = (() => {
     ctx.restore();
   }
 
-  return {mode,id,ready,install,begin,setup,resolve,nextWave,cpu,draw,drawToken,
+  return {mode,id,ready,install,begin,setup,resolve,nextChallenger,cpu,draw,drawToken,syncCrowd,
+    get banked(){return banked;},
+    get baseStrength(){return 1+banked*.1;},
+    waveSize,
+    get challenger(){return tokens%waveSize+1;},
     get tokens(){return tokens;},
     get strength(){return 1+tokens*.1;},
     get stageIndex(){return stageIndex;},

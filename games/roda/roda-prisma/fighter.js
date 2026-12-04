@@ -73,7 +73,7 @@
     roster[id] = ['Prisma','Mutante do Brasil'];
     profiles[id] = {name:'Prisma',home:'Rio de Janeiro, Brasil',pitch:215,
       win:'A roda é de todas.',lose:'Ainda há luz.'};
-    fighterTraits[id] = {height:174,build:1,speed:5.1,tempo:1,reach:1,power:1,accent:'#f684cf'};
+    fighterTraits[id] = {height:174,build:1,speed:5.1,tempo:1,reach:1,power:1,accent:'#b86bff'};
     fighterPlans[id] = 'FLIGHT · THREE-HIT CAPOEIRA · RAINBOW POWER KICKS';
     characterMoves[id] = standing;
   }
@@ -177,10 +177,40 @@
     drawCell(context,atlas,progress >= .89 ? to : from,360,470);
   }
 
+  const contactFeet = {
+    A:[[113,87],[93,83],[108,10]], B:[[109,11],[60,12],[70,87]],
+    X:[[69,65],[105,27],[111,15]], Y:[[119,96],[101,11],[116,51]],
+    LB:[[105,40],[98,91],[106,45]], RB:[[67,75],[105,43],[116,39]],
+    DOWN_A:[[61,90],[90,15],[118,86]], DOWN_B:[[112,87],[109,10],[104,82]],
+    DOWN_X:[[115,100],[109,44],[15,89]], DOWN_Y:[[53,92],[104,95],[106,16]]
+  };
+
+  function drawKickGlow(context,attack,index,energy) {
+    const frame=attack.phases[index].pose;
+    const [size,shift]=poseCalibration[attack.atlas][frame];
+    const [footX,footY]=contactFeet[attack.atlas][index];
+    const x=size*(footX*width/130-360-shift);
+    const y=size*(footY*height/104-470);
+    const radius=attack.phases[index].rank===3?74:57;
+    const glow=context.createRadialGradient(x,y,2,x,y,radius);
+    glow.addColorStop(0,'#e5b7ff');
+    glow.addColorStop(.25,'#cb79ffbb');
+    glow.addColorStop(.62,'#942cff88');
+    glow.addColorStop(1,'#751fff00');
+    context.save();
+    context.globalAlpha=Math.min(1,energy);
+    context.globalCompositeOperation='screen';
+    context.fillStyle=glow;
+    context.fillRect(x-radius,y-radius,radius*2,radius*2);
+    context.restore();
+  }
+
   function drawAttack(context,p) {
     const attack = move(p.attack,p.attackCrouched);
     if (p.prismaImpact && p.at-p.prismaImpact.at < 2) {
       drawCell(context,attack.atlas,p.prismaImpact.pose,360,470);
+      const index=attack.phases.findIndex(phase=>phase.pose===p.prismaImpact.pose);
+      if(index>=0)drawKickGlow(context,attack,index,1);
       return;
     }
     const first = attack.phases[0].pose;
@@ -211,6 +241,10 @@
       progress = ease((t-.12)/.65);
     }
     drawAttackFrame(context,attack.atlas,from,to,progress);
+    if(age>=0&&age<attack.active){
+      const length=attack.phases[0].frames;
+      drawKickGlow(context,attack,Math.floor(age/length),Math.max(.15,.85-progress));
+    }
   }
 
   // The supplied retreat sheet's first two poses have Prisma's hand up.
