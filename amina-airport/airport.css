@@ -153,3 +153,15 @@ figure .prologue-illustration{display:block;width:100%;height:clamp(124px,29vw,3
 #wave-review #quadratic-lesson button{min-height:34px}#wave-review .review-scroll{display:none}
 @media(max-width:650px){#wave-review:not([hidden]){font-size:12px;gap:2px}#t3-slide-heading{font-size:18px}#t3-slide-header p{font-size:10px}#t3-slide-nav button{min-height:34px;min-width:85px;padding:4px 6px}#wave-review .math-explanation,#wave-review .speed-review{padding:4px 6px}#wave-review #lesson-graph,#wave-review #quadratic-lesson canvas{max-height:19vh}}
 @media(prefers-reduced-motion:reduce){#wave-review *{animation:none!important;transition:none!important}}
+
+/* Grade 9 Algebra and Geometry: show one animated working step at a time. */
+#t3-math-animation{display:flex;flex:0 1 auto;min-height:0;flex-direction:column;gap:5px;align-items:center;justify-content:center;text-align:center;padding:8px;border:1px solid #9ab9b8;border-radius:8px;background:#102327}
+#t3-math-animation[hidden]{display:none!important}
+#t3-animation-progress{font-weight:800;color:#ffc676;font-size:clamp(11px,1.4vw,17px)}
+#t3-animation-text{margin:0;line-height:1.35;font-size:clamp(13px,1.5vw,20px);font-weight:650}
+.t3-animation-controls,#geometry-lesson .t3-geometry-controls,#geometry-choices{display:flex;justify-content:center;flex-wrap:wrap;gap:6px}
+.t3-animation-controls button,#geometry-lesson button{min-height:32px;padding:4px 8px}
+#wave-review #geometry-lesson canvas{display:block;width:100%;max-width:440px;max-height:25vh;height:auto;object-fit:contain}
+#wave-review #geometry-lesson>p{margin:3px 0}
+#wave-review #geometry-instruction{font-size:clamp(13px,1.5vw,20px);font-weight:700}
+@media(max-height:550px){#t3-math-animation{padding:3px;gap:2px}#t3-animation-text,#wave-review #geometry-instruction{font-size:12px}#wave-review #geometry-lesson canvas{max-height:16vh}}
