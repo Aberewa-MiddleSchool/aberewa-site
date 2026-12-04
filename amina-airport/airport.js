@@ -357,7 +357,7 @@ function nestorPose(mob,time){
   else if(mob.windup>0){box=terminalBossFrames[id][mob.windup/mob.windupTotal>.43?3:(mob.attackPose==='high'?6:4)];}
   else if(mob.recovery>0){box=terminalBossFrames[id][mob.recovery/mob.role.recovery>.55?(mob.attackPose==='high'?6:4):3];}
   else if(mob.guardTime>0){box=terminalBossFrames[id][3];}
-  else if(mob.moving){source=nestorArt.roll;box=terminalBossRolls[id][1+Math.floor(mob.steps/22)%4];size=300/terminalBossRolls[id][0][3];}
+  else if(mob.moving){box=terminalBossFrames[id][0];} // Approach on foot instead of roll animation.
   else{box=terminalBossFrames[id][0];}
   const [x,y,w,h]=box;
   return {source,rect:[x,y,w,h,w/2,h],size};
@@ -369,25 +369,36 @@ const frames=Object.fromEntries(Object.entries(terminalAminaFrames).map(([name,f
 // Prologue illustrations are independent of all combat assets.
 const audioFile = name => name + '.mp3';
 const music = new Audio(audioFile('stage-music'));
+const uploadedSongs=['01 Alphabet of Angles.mp3','02 Arc.mp3','03 Bisector.mp3','04 Circle.mp3','05 Distance.mp3','06 Equilateral.mp3','07 Formula.mp3','08 Gradient.mp3','10 Isosceles.mp3','11 Junction.mp3','12 Kite.mp3','13 Length.mp3','14 Midpoint.mp3','15 Normal.mp3','16 Origin.mp3','17 Perimeter.mp3','19 Radius.mp3','20 Sector.mp3'];
+let songIndex=-1,usingUpload=false,trackFailed=false;
+const trackUrl=name=>'music/'+encodeURIComponent(name);
 let currentBeat=0, beatStarted=false;
 function selectWaveBeat(){
   if(!beatStarted){beatStarted=true;return;}
-  const next=CairoBeats.choose(currentBeat);
   try{
-    const source=CairoBeats.source(next);
-    music.pause();music.src=source;currentBeat=next;
-    music.loop=true;music.volume=.72;musicBlocked=false;
+    songIndex=(songIndex+1)%uploadedSongs.length;
+    music.pause();music.src=trackUrl(uploadedSongs[songIndex]);usingUpload=true;trackFailed=false;
+    music.loop=false;music.volume=.28;musicBlocked=false;
     syncMusic();
-  }catch(error){console.warn('Beat switch unavailable',error);syncMusic();}
+  }catch(error){console.warn('Track switch unavailable',error);fallbackBeat();}
 }
 music.loop = true;
-music.volume = .72;
+music.volume = .28;
+function fallbackBeat(){
+  const next=CairoBeats.choose(currentBeat);
+  currentBeat=next;usingUpload=false;trackFailed=true;
+  music.pause();music.src=CairoBeats.source(next);music.loop=true;music.volume=.29;
+  syncMusic();
+}
+music.addEventListener('error',()=>{if(usingUpload&&!trackFailed)fallbackBeat();});
+music.addEventListener('ended',()=>{if(usingUpload&&state==='play')selectWaveBeat();});
 music.preload = 'auto';
 let audioEnabled = true;
 let musicBlocked = false;
 let audioContext;
 let effectsMix;
 let noiseBuffer;
+let combatDuckTimer;
 const combatSamples = {};
 
 function paintAudio() {
@@ -454,6 +465,7 @@ function playCombatSample(name, gain, delay = 0) {
 }
 
 function combatSound(impact) {
+  if(impact&&usingUpload&&!music.paused){music.volume=.14;clearTimeout(combatDuckTimer);combatDuckTimer=setTimeout(()=>{music.volume=.28;},500);}
   if (impact && playCombatSample('strike', .82)) return;
   if (!audioEnabled || audioContext?.state !== 'running') return;
   const at = audioContext.currentTime;
@@ -859,7 +871,8 @@ function beginAttack(action, direction, player) {
     syncFlame();
   }
   if(direction)player.face=direction;
-  player.attack={chain,index:0,age:0,hit:false,flaming,damage:flaming?18:shoulder?8:6};
+  const dualSide=flaming&&isHeld('down'); // Down + RT: one spinning kick hits both sides.
+  player.attack={chain:dualSide?['compasso']:chain,index:0,age:0,hit:false,flaming:flaming&&!dualSide,dualSide,damage:dualSide?12:flaming?18:shoulder?8:6};
   player.crouched = false;
   player.walking = false;
   combatSound(false);
@@ -894,7 +907,8 @@ function stepAttack(dt) {
     let connected = false;
     for (const mob of run.enemies) {
       const distance = (mob.x - p.x) * p.face;
-      if (mob.hp <= 0 || distance < -16 || distance > (frame.reach + 11) * SCALE) continue;
+      const inRange=a.dualSide?Math.abs(mob.x-p.x)<=(frame.reach+11)*SCALE:(distance>=-16&&distance<=(frame.reach+11)*SCALE);
+      if (mob.hp <= 0 || !inRange) continue;
       if(blockIncomingStrike(mob,p))continue;
       run.waveStats.hits++;
       mob.guardTime=0;mob.counterWindow=0;mob.countering=false;
@@ -907,7 +921,7 @@ function stepAttack(dt) {
       mob.recovery = 0;
       mob.cooldown = mob.role.hitCooldown==null?.42:Math.min(.42,mob.role.hitCooldown*recoveryScale);
       const push = (a.flaming ? [10, 30][a.index] : a.index===a.chain.length-1 ? 17 : 0)*(mob.role.pushFactor??1);
-      mob.x = clamp(mob.x + p.face * push, 55, W - 55);
+      mob.x = clamp(mob.x + (a.dualSide?(Math.sign(mob.x-p.x)||p.face):p.face) * push, 55, W - 55);
       spark(mob.x, FLOOR - 165, a.flaming ? '#ff780f' : '#ffcc7e');
       connected = true;
       if (mob.hp <= 0) ko(mob);
@@ -1018,6 +1032,7 @@ function mobCanAttack(mob,others){
 }
 function blockIncomingStrike(mob,player,random=Math.random){
   if(mob.guardTime<=0||mob.stun>0||mob.hp<=0)return false;
+  if(player.attack?.dualSide)return false;
   if((player.x-mob.x)*mob.face < -12)return false;
   const profile=defenseProfile(mob,waveDifficulty());
   // Blocked attacks do not count as landed hits. Guard has a finite duration.
