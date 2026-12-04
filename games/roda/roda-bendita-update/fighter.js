@@ -58,7 +58,7 @@
 
   function install({roster,profiles,fighterTraits,fighterPlans,characterMoves}){
     roster[id]=[name,'Capoeira Angola · Salvador'];
-    profiles[id]={name,home:'Salvador, Bahia',personality:'Bendita brings the ginga of the Rosário courtyard to the roda.',
+    profiles[id]={name,home:'Salvador, Bahia',personality:'Bendita grew up in nineteenth-century Bahia. She found herself in Brasil in 2026 without knowing how she got there.',
       win:'The roda goes on.',lose:'Another game.',pitch:168};
     fighterTraits[id]={height:174,build:1,speed:3.35,tempo:1,reach:1,power:1,accent:'#c29454'};
     fighterPlans[id]='SIX FOUR-HIT CAPOEIRA CHAINS · GROUNDED ROLLS';
@@ -131,5 +131,14 @@
     context.drawImage(portrait,0,0,cropWidth,cropHeight,0,0,canvas.width,canvas.height);
   }
 
-  window.RODABendita={id,portrait,stage,theme,intro,ready,install,connects,draw,face};
+  function chapter(opponent,bout){
+    const panels=[
+      [portrait.src,'Bendita remembers leaving the Rosário courtyard in the 1800s. In 2026 she wakes up in Bahia and cannot explain how she got there.'],
+      [stage.src,'The sawmill still smells of cut wood. When the berimbau calls, the rhythm is one thing she recognizes.']
+    ];
+    openShortChapter('The year she woke up','Bendita’s Sawmill · Salvador, Bahia',panels,
+      'BENDITA DO ROSÁRIO','NEXT: '+profiles[opponent].name.toUpperCase(),bout);
+  }
+
+  window.RODABendita={id,portrait,stage,theme,intro,ready,install,connects,draw,face,chapter};
 })();

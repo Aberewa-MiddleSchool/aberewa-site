@@ -42,7 +42,7 @@ const cinza = (() => {
     }
   }
   function finalOpponent(player){
-    if(player===PRISMA_ID && roster[IDRIS_BOSS_ID])return IDRIS_BOSS_ID;
+    if(player===PRISMA_ID && playableIds.includes(NATHAN_ID))return NATHAN_ID;
     if(player!==PRISMA_ID && playableIds.includes(PRISMA_ID))return PRISMA_ID;
     return player===COXA_ID || !playableIds.includes(COXA_ID) ? (player===14?0:14) : COXA_ID;
   }
@@ -52,7 +52,8 @@ const cinza = (() => {
   }
   function route(player,rotate){
     const final = finalOpponent(player);
-    const first=player===COXA_ID?HEATHER_ID:luaIaraStory.partner(player);
+    const first=player===NATHAN_ID?ADEWALE_ID:player===ADEWALE_ID?NATHAN_ID:
+      player===COXA_ID?HEATHER_ID:luaIaraStory.partner(player);
     const opening=playableIds.includes(first)?[first]:[];
     const pool = playableIds.filter(id=>id!==player && id!==final && id!==CINZA_ID && !isProtagonist(id) && !opening.includes(id));
     const start = rotate ? Math.floor(Math.random()*pool.length) : 0;
@@ -116,13 +117,6 @@ const cinza = (() => {
       dialogue.className='roda-entry-dialogue';
       dialogue.textContent='Dona Cinza: “I don’t think you belong in this roda.”  '+name+': “'+replies[newcomer]+'”';
       $('#story .family-comic').append(dialogue);
-      return;
-    }
-    if(chosen[1]===IDRIS_BOSS_ID){
-      openShortChapter('The last roda',idrisBoss.title,[
-        [idrisBoss.asset('before.webp'),'Idris ties his sash as the roda gathers at the sanctuary.'],
-        [idrisBoss.portrait.src,'Prisma takes the floor for the final game.']
-      ],'A ÚLTIMA VOLTA','NEXT: IDRIS','Bout '+(arcadeIndex+1)+' of '+arcadeOrder.length+' · '+formatLabel());
       return;
     }
     if(chosen[1]===PRISMA_ID){
