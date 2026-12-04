@@ -9,12 +9,12 @@ const rodaAlternateOutfits = (() => {
   }
   const skins = {
     4:{base:'BELÉM', alternate:'PINK RANGER', atlas:image('lua-pink-combat.webp'), portrait:image('lua-pink-portrait.webp')},
-    5:{base:'PINK & BLACK RANGER', fixed:true, atlas:image('iara-ranger-combat.webp'), atlasScale:2, portrait:image('iara-lua-pink-black-portrait.webp')},
+    5:{base:'PINK & BLACK RANGER', fixed:true, portrait:image('iara-lua-pink-black-portrait.webp')},
   };
   const selectedIds = new Set();
-  const ready = Promise.allSettled(Object.values(skins).flatMap(skin=>[skin.atlas.decode(),skin.portrait.decode()]));
+  const ready = Promise.allSettled(Object.values(skins).flatMap(skin=>[skin.atlas,skin.portrait].filter(Boolean).map(image=>image.decode())));
   const loaded = image => !!image?.naturalWidth;
-  const available = id => loaded(skins[id]?.atlas)&&loaded(skins[id]?.portrait);
+  const available = id => !!skins[id]&&(!skins[id].atlas||loaded(skins[id].atlas))&&loaded(skins[id].portrait);
   const fixed = id => skins[id]?.fixed===true;
   const selected = id => selectedIds.has(id)&&available(id);
   function toggle(id) {
@@ -40,41 +40,18 @@ const rodaAlternateOutfits = (() => {
     return true;
   }
   const filename=new WeakMap();
-  const iaraKickFeet = {
-    19:[.92,.40],22:[.91,.88],28:[.9,.12],35:[.9,.14],
-    43:[.92,.34],51:[.85,.10],52:[.15,.12]
-  };
-  function glowKick(context,rect,source,energy) {
-    const [rx,ry]=rect;
-    const [fx,fy]=iaraKickFeet[rx/256+ry/256*8]??[.87,.62];
-    const [x,y,w,h]=source;
-    const cx=x+fx*w,cy=y+fy*h;
-    const radius=Math.min(53,Math.max(34,h*.14));
-    const light=context.createRadialGradient(cx,cy,1,cx,cy,radius);
-    light.addColorStop(0,'#fff2fa');
-    light.addColorStop(.22,'#ffa9dbda');
-    light.addColorStop(.63,'#ff298c91');
-    light.addColorStop(1,'#ff117b00');
-    context.save();
-    context.globalAlpha=energy;
-    context.globalCompositeOperation='screen';
-    context.fillStyle=light;
-    context.fillRect(cx-radius,cy-radius,2*radius,2*radius);
-    context.restore();
-  }
-  function draw(context,id,render,kickGlow=0) {
-    if (!available(id)) return render();
+  function draw(context,id,render) {
+    if (!available(id)||!skins[id].atlas) return render();
     const nativeDraw=context.drawImage;
     context.drawImage=function (image,...coords) {
       if (coords.length===8&&image.src) {
         if (!filename.has(image)) filename.set(image,new URL(image.src).pathname.split('/').at(-1));
-        const rect=rodaAlternateFrames[id][filename.get(image)+':'+coords.slice(0,4).join(',')];
+        const rect=rodaAlternateFrames[id]?.[filename.get(image)+':'+coords.slice(0,4).join(',')];
         if (rect) {
           const {atlas, atlasScale=1}=skins[id];
           const [x,y,w,h]=rect;
           const place=coords.slice(4);
           nativeDraw.call(this,atlas,x*atlasScale,y*atlasScale,w*atlasScale,h*atlasScale,...place);
-          if(id===5&&kickGlow>0)glowKick(this,rect,place,kickGlow);
           return;
         }
       }

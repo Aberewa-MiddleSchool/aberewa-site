@@ -138,32 +138,6 @@
       width,height,-size*(pivot+attackPivot),-size*baseline,size*width,size*height);
   }
 
-  // Cut along the free fabric beside the torso. The shoulders and the
-  // entire fighter are painted from the same cel every frame.
-  const idlePivot = 360;
-  const idleBaseline = 470;
-  const capeBands = Array.from({length:32},(_,index)=>{
-    const y = 208 + index*6;
-    const edge = Math.round(y < 278 ? 237+(y-208)*.21 : 252-(y-278)*.32);
-    const weight = Math.sin(index*Math.PI/31) * (.48+index/31*.52);
-    return {y,edge,weight};
-  });
-
-  function drawIdleCape(context,tick) {
-    const image = sprites.idle_ginga;
-    context.save();
-    context.beginPath();
-    context.rect(-idlePivot,-idleBaseline,width,height);
-    for (const {y,edge} of capeBands) context.rect(-idlePivot,y-idleBaseline,edge,6);
-    context.clip('evenodd');
-    drawCell(context,'idle_ginga',0,idlePivot,idleBaseline);
-    context.restore();
-    for (const {y,edge,weight} of capeBands) {
-      const swell = 14*weight*Math.sin(tick*.07-y*.032);
-      context.drawImage(image,0,y,edge,6,-idlePivot-swell,y-idleBaseline,edge+swell,6);
-    }
-  }
-
   function drawAttackFrame(context,atlas,from,to,progress) {
     const slot = transitionCells[atlas][from+':'+to];
     if (slot !== undefined && progress >= .25 && progress < .89) {
@@ -320,10 +294,6 @@
       frame = 1;
     } else if (p.travelDirection) {
       drawFlight(context,p);
-      context.restore();
-      return;
-    } else {
-      drawIdleCape(context,tick);
       context.restore();
       return;
     }

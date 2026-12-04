@@ -12,23 +12,19 @@
     {id:33, name:'Taís', accent:'#d29d61', height:175, speed:3.8, windup:14, recovery:25, beat:[15,12], contactStart:3,
       chains:['br','fr','rb','pf','fb','rf','cp','fc'], lowChains:['sr','cr','rp','pc','cp','rc','ps','sc'], pause:57, breath:224}
   ];
-  const techniques = {b:'bencao', f:'frente', r:'rasteira', p:'lowpush', c:'lowback', s:'lowsweep'};
   const triggerButtons = ['LT','RT'];
-  const finishers = {
-    30:{name:'Bênção de recuo', cell:12, level:'mid', frames:19, contactStart:6, range:197, windupMotion:-.65, travel:0, push:6, lowOrder:['s','p','r','c']},
-    31:{name:'Meia-lua alta', cell:13, level:'high', frames:16, contactStart:4, range:220, windupMotion:0, travel:.9, push:4.5, lowOrder:['p','r','c','s']},
-    32:{name:'Rasteira de duas mãos', cell:5, level:'low', frames:22, contactStart:7, range:241, windupMotion:0, travel:0, push:1.5, lowOrder:[]},
-    33:{name:'Meia-lua cruzada', cell:12, level:'mid', frames:13, contactStart:3, range:218, windupMotion:0, travel:.65, push:2.5, lowOrder:['c','s','p','r']}
+  const kits = {
+    30:{lead:['Bênção','bencao','mid',12], sweep:['Rasteira de mão','rasteira','low',13],
+      arc:['Meia-lua de frente','frente','mid',14], finisher:'Bênção de recuo', final:'b', push:5},
+    31:{lead:['Chapa lateral','chapa','mid',12], sweep:['Rasteira por fora','rasteira','low',13],
+      arc:['Martelo','martelo','high',14], finisher:'Martelo em esquiva', final:'f', push:5.5},
+    32:{lead:['Chapa de costas','lowback','low',12], sweep:['Rasteira de duas mãos','rasteira','low',13],
+      arc:['Meia-lua de frente','frente','mid',14], finisher:'Rasteira de duas mãos', final:'r', push:2},
+    33:{lead:['Meia-lua de costas','costas','high',12], sweep:['Rasteira comprida','rasteira','low',13],
+      arc:['Rabo de arraia','rabo','high',14], finisher:'Rabo de arraia', final:'f', push:3.5}
   };
-  // Atlas-measured forward kick extents, in source pixels, relative to the shared foot anchor.
-  // Add the opposing hurtbox margin in world pixels, rather than testing only centre distance.
-  const kickExtent = {30:{b:152,f:159,r:180},31:{b:150,f:157,r:188},32:{b:173,f:152,r:184},33:{b:165,f:146,r:186}};
-  function phaseRange(id, letter, crouching) {
-    const extents = kickExtent[id];
-    const reach = extents[letter] ?? (letter === 's' ? extents.r-16 : letter === 'p' ? extents.b-12 : extents.f-12);
-    return Math.round(reach * spriteScale(id) + 38 - (crouching && letter !== 'r' ? 7 : 0));
-  }
-  const attackPose = {bencao:3, frente:4, rasteira:5, lowsweep:11, lowpush:9, lowback:10};
+  const lowChapa=['Chapa baixa','lowpush','low',25];
+  const reverseSweep=['Rasteira de costas','lowsweep','low',26];
   // Hold the entry and the planted recovery. Travel happens through the
   // shoulder roll, rather than carrying through to the ready stance.
   const rollTimeline = [
@@ -37,15 +33,13 @@
   ];
   const rollDuration = rollTimeline.at(-1).tick;
   const rollBuffer = 12;
-  const movingAttackPrep = -1;
-  // Bendita and Femur use 331 px of standing art for a 172 cm fighter.
-  const atlasStandingHeight = 268;
-  const worldStandingHeight = 331;
+  const sprites = window.RODAAngolaSprites;
+  const art = window.RODAAngolaFrames;
   const crouchingMoves = new Map();
   const ids = definitions.map(({id}) => id);
   const byId = new Map(definitions.map(fighter => [fighter.id, fighter]));
   function spriteScale(id) {
-    return worldStandingHeight / atlasStandingHeight * byId.get(id).height / 172;
+    return byId.get(id).height / 172;
   }
 
   function image(file) {
@@ -53,9 +47,7 @@
     asset.src = new URL(file, assetRoot).href;
     return asset;
   }
-  const atlas = image('fighters.webp?v=2');
-  const movement = image('movement.webp?v=3');
-  const jumps = image('jumps.webp');
+  const atlases = new Map(ids.map(id => [id,image('angola-'+id+'.webp')]));
   const livingRoom = image('living-room.webp');
   const arena = {name:'SHARED LIVING ROOM', file:livingRoom.src, owners:ids};
   const cards = definitions.map(({id}) => {
@@ -64,11 +56,11 @@
     return portrait;
   });
 
-  const ready = Promise.all([atlas, movement, jumps, livingRoom].map(image => image.decode()));
+  const ready = Promise.all([...atlases.values(), livingRoom].map(image => image.decode()));
   for (const card of cards) card.decode().catch(() => {});
   ready.catch(() => {}); // The roster preflight handles unavailable assets.
 
-  function install({roster, profiles, fighterTraits, fighterPlans, characterMoves, moves, techniqueBook}) {
+  function install({roster, profiles, fighterTraits, fighterPlans, characterMoves, moves}) {
     for (const fighter of definitions) {
       const {id, name, accent, height, speed, windup, recovery, beat, contactStart, chains, lowChains, breath} = fighter;
       if (roster[id] || profiles[id] || fighterTraits[id]) {
@@ -80,40 +72,33 @@
         win:'I found my rhythm.', lose:'I’ll try the roda again.'
       };
       fighterTraits[id] = {height, build:1, speed, tempo:1, reach:1, power:1, accent};
-      fighterPlans[id] = 'Capoeira Angola · '+finishers[id].name+' finisher';
-      const buildMove = (chain, slot, crouching) => {
-        const phases = [...chain].map((letter, phase) => {
-          const key = techniques[letter];
-          const name = key === 'lowback' ? 'Meia-lua baixa' : key === 'lowsweep' ? 'Rasteira curta' : techniqueBook[key].name;
+      const kit = kits[id];
+      fighterPlans[id] = 'Capoeira Angola · '+kit.finisher+' finisher';
+      function buildMove(chain, slot, crouching) {
+        const kicks = {b:kit.lead, f:kit.arc, r:kit.sweep, p:lowChapa, c:reverseSweep, s:reverseSweep};
+        const lowFinish = ['r','p','c'].find(letter=>!chain.includes(letter));
+        const finalLetter = crouching ? lowFinish : kit.final;
+        const phases = [...chain,finalLetter].map((letter, index) => {
+          const [name,key,level,spriteCell] = kicks[letter];
+          const hitAt = Math.max(7,contactStart) + (index===2 ? 1 : 0);
+          const end = index===2 ? 19 : beat[index];
+          const sweep=key==='rasteira'||key==='lowsweep';
+          const range=Math.round(art[id].reach[spriteCell]*spriteScale(id)+39);
           return {
-            ...techniqueBook[key], name, key, frames:beat[phase], contactStart,
-            range:phaseRange(id, letter, crouching),
-            damage:phase === 0 ? 3 : 4, travel:0, push:0, knockdown:false,
-            spriteCell:id === 32 && (letter === 'r' || letter === 's') ? 12 : attackPose[key]
+            key, name:index===2&&!crouching?kit.finisher:name, level, spriteCell,
+            visual:sweep?'sweep':'kick', contactStart:hitAt, frames:Math.max(end,hitAt+12),
+            range, damage:[3,4,5][index], travel:0, push:index===2?kit.push:0,
+            knockdown:index===2&&sweep
           };
         });
-        const finish = finishers[id];
-        const lowLetter = crouching ? finish.lowOrder.find(letter => !chain.includes(letter)) : undefined;
-        const lowKey = techniques[lowLetter];
-        const level = crouching ? 'low' : finish.level;
-        const name = lowKey === 'lowpush' ? 'Chapa baixa' : lowKey === 'lowback' ? 'Meia-lua baixa'
-          : lowKey === 'lowsweep' ? 'Rasteira curta' : lowKey === 'rasteira' ? 'Rasteira' : finish.name;
-        phases.push({
-          key:`finisher-${id}`, name, level, frames:finish.frames, contactStart:finish.contactStart,
-          spriteCell:lowKey ? attackPose[lowKey] : finish.cell,
-          visual:lowKey ? techniqueBook[lowKey].visual : id === 32 ? 'sweep' : 'kick',
-          range:lowLetter ? phaseRange(id, lowLetter, true) : finish.range,
-          damage:5, travel:finish.travel, push:finish.push,
-          knockdown:id === 32 || lowKey === 'rasteira' || chain[1] === 'r'
-        });
         return {
-          ...moves[slot], ...phases[0], phases, crouching, retreat:finish.windupMotion,
-          button:moves[slot]?.button ?? triggerButtons[slot-6],
-          name:phases.map(phase => phase.name).join(' → '), signature:null,
-          label:'THREE-HIT COMBO', rank:1, cost:0, start:windup + slot % 3,
-          active:phases.reduce((length, phase) => length + phase.frames, 0), end:recovery
+          ...moves[slot], ...phases[0], phases, crouching, retreat:0,
+          button:moves[slot]?.button??triggerButtons[slot-6],
+          name:phases.map(phase=>phase.name).join(' → '), signature:null,
+          label:'THREE-HIT COMBO', rank:1, cost:0, start:Math.max(6,Math.round(windup*.55))+(slot%2),
+          active:phases.reduce((length, phase)=>length+phase.frames,0), end:Math.round(recovery*.55)
         };
-      };
+      }
       characterMoves[id] = chains.map((chain, slot) => buildMove(chain, slot, false));
       crouchingMoves.set(id, lowChains.map((chain, slot) => buildMove(chain, slot, true)));
       fighter.moves = characterMoves[id];
@@ -195,15 +180,14 @@
 
   function rollCell(player) {
     const elapsed = rollDuration - player.rollTime;
-    const backward = player.rollDirection !== player.rollFacing;
-    const phase = elapsed < 8 ? 0 : elapsed < 17 ? 1 : 2;
-    return (backward ? 3 : 0) + phase;
+    const sequence=[0,8,22,9,23,10,28,0];
+    const step=Math.min(sequence.length-1,Math.floor(elapsed*sequence.length/rollDuration));
+    return sequence[player.rollDirection===player.rollFacing?step:sequence.length-1-step];
   }
 
   function stepCell(player) {
-    const cycle = Math.floor((player.travelDistance || 0) / 16) % 4;
-    const sequence = player.travelDirection === player.dir ? [6,7,8,7] : [8,7,6,7];
-    return sequence[cycle];
+    const sequence = player.travelDirection === player.dir ? [1,0,28,0] : [28,0,1,0];
+    return sequence[Math.floor(player.travelDistance/13)%sequence.length];
   }
 
   function captureRollInput(player, input, dt) {
@@ -303,58 +287,42 @@
     player.spitOnLanding = 0;
   }
 
-  function pose(player, tick, moveFor, attackPhase) {
-    const hurtAge = tick - player.hitAt;
-    if (player.down > 0 || player.hp <= 0) {
-      if (player.hp > 0 && player.down < 9) return 2;
-      return hurtAge < 4 ? 6 : hurtAge < 13 ? 7 : 8;
+  function attackCell(player, attackPhase, moveFor) {
+    const attack=moveFor(player,player.attack);
+    if (player.at<attack.start) return attack.crouching?2:1;
+    if (player.at>=attack.start+attack.active) {
+      return player.at<attack.start+attack.active+attack.end/2 ? 28 : attack.crouching?2:0;
     }
-    if (player.stun > 0 && !player.guardStun) return 6;
-    if (player.attack !== null) {
-      const move = moveFor(player, player.attack);
-      if (player.at >= move.start && player.at < move.start + move.active) {
-        const phase = attackPhase(move, player.at);
-        if (contact(phase)) return phase.spriteCell;
-        if (phase.phase === 2 && phase.travel && phase.phaseFrame < phase.contactStart) return movingAttackPrep;
-      }
-      return move.crouching ? 2 : 1;
+    const phase=attackPhase(attack,player.at);
+    const [extend,retract]=art[player.id].transitions[phase.spriteCell];
+    if (phase.phaseFrame<phase.contactStart) {
+      if(phase.phaseFrame>=phase.contactStart*.48)return extend;
+      return phase.level==='low'?2:phase.phase===0?1:15;
     }
-    if (player.crouch || player.rollTime > 0) return 2;
+    if (contact(phase))return phase.spriteCell;
+    return phase.phaseFrame<phase.contactStart+9?retract:phase.level==='low'?28:15;
+  }
+
+  function pose(player,tick,moveFor,attackPhase) {
+    if(player.down>0||player.hp<=0){
+      if(player.hp>0&&player.down<10)return 28;
+      return tick-player.hitAt<9?11:27;
+    }
+    if(player.stun>0&&!player.guardStun)return 11;
+    if(player.rollTime>0)return rollCell(player);
+    if(player.takeoff>0)return 4;
+    if(player.y>0)return player.vy>4?5:player.vy>-4?24:6;
+    if(player.landing>0)return 7;
+    if(player.attack!==null)return attackCell(player,attackPhase,moveFor);
+    if(player.block)return player.crouch?2:3;
+    if(player.crouch)return 2;
+    if(player.travelDirection)return stepCell(player);
     return 0;
   }
 
-  function draw(context, player, tick, moveFor, attackPhase) {
-    if (!atlas.naturalWidth) return;
-    const airbornePose = player.hp > 0 && !player.down && player.stun <= 0 && player.y > 0;
-    const preparingJump = player.hp > 0 && !player.down && player.stun <= 0 && (player.takeoff > 0 || player.landing > 0);
-    const cell = preparingJump ? 2 : pose(player, tick, moveFor, attackPhase);
-    const column = ids.indexOf(player.id);
-    const scale = spriteScale(player.id);
-    const airborne = Math.max(0, player.y);
-    const stepping = player.hp > 0 && !player.down && player.stun <= 0 && !player.crouch &&
-      player.attack === null && !airbornePose && !preparingJump && !!player.travelDirection;
-    context.save();
-    context.fillStyle = '#10190f66';
-    context.beginPath();
-    context.ellipse(player.x, 592, Math.max(24, 72 - airborne * .14), 11, 0, 0, Math.PI * 2);
-    context.fill();
-    context.translate(player.x, 590 - airborne);
-    const facing = player.rollTime > 0 ? player.rollFacing : player.dir;
-    context.scale(facing * scale, scale);
-    if (player.rollTime > 0 || stepping || cell === movingAttackPrep || cell >= 12 || (cell >= 9 && player.id !== 32)) {
-      const frame = player.rollTime > 0 ? rollCell(player) : stepping ? stepCell(player) : cell === movingAttackPrep ? 8 : cell;
-      context.drawImage(movement,
-        column * 384, frame * 320, 384, 320, -192, -304, 384, 320);
-    } else if (airbornePose) {
-      context.drawImage(jumps,
-        column * 384, player.vy > 0 ? 0 : 320, 384, 320, -192, -304, 384, 320);
-    } else {
-      const baseCell = cell >= 9 ? cell-6 : cell;
-      if (cell === 9 || cell === 10) context.rotate(cell === 9 ? .26 : .49);
-      context.drawImage(atlas,
-        column * 384, baseCell * 320, 384, 320, -192, -304, 384, 320);
-    }
-    context.restore();
+  function draw(context,player,tick,moveFor,attackPhase) {
+    sprites.draw(context,atlases.get(player.id),player,
+      pose(player,tick,moveFor,attackPhase),spriteScale(player.id),player.rollFacing);
   }
 
   window.RODAIniciantes = {ids, arena, ready, has:id => byId.has(id), install, move, portrait, face,
