@@ -111,7 +111,7 @@ const TerminalEarnings=(()=>{
   }
   function quadraticLesson(review,callback){
     const old=$('quadratic-lesson');if(old)old.remove();
-    if(review.wave%5!==0)return;
+    if(review.wave%6!==0)return;
     const d=quadratic(review),section=document.createElement('section');section.id='quadratic-lesson';section.className='speed-review';
     section.innerHTML='<h3>Quadratic functions · combat-data model</h3><p></p><canvas width="600" height="300" style="width:100%;max-width:600px" aria-label="Downward-opening parabola"></canvas><p></p><div></div><p role="status"></p><button type="button">Replay parabola</button>';
     $('earnings-lesson').after(section);
