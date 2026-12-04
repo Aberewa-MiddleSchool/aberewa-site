@@ -12,7 +12,7 @@
   };
   const movement = load('movement.webp?v=reactions-10');
   const combat = load('combos.webp');
-  const portrait = load('card.jpg');
+  const portrait = load('card.jpg?v=nathan-10');
   const stage = load('toledo-arena.webp');
   const ready = Promise.all([movement,combat,portrait,stage].map(image=>image.decode()))
     .then(()=>true,error=>{console.error('Nathan’s artwork failed to load',error);return false;});
