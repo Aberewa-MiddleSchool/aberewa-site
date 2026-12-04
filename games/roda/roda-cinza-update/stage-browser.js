@@ -53,7 +53,7 @@
   const stages=document.createElement('details');
   stages.className='training-stage-list';
   const summary=document.createElement('summary');
-  summary.textContent='Browse training arenas';
+  summary.textContent='Browse arenas';
   stages.append(summary,choose);
   q('#select .arena-selector').append(stages);
   stages.addEventListener('toggle',()=>{if(stages.open)preview();});
@@ -128,7 +128,10 @@
       detail.textContent=roster[owner][0]+' · Home arena';
       b.append(detail);
     }
-    b.addEventListener('click',()=>chooseStage(id));
+    b.addEventListener('click',()=>{
+      if(mode==='cpu-versus')stages.open=false;
+      chooseStage(id);
+    });
     grid.append(b);
   }}
   q('#select .arena-selector').querySelector('#nextarena')?.addEventListener('click',()=>requestAnimationFrame(sync));

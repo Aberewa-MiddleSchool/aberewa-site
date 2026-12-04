@@ -80,7 +80,7 @@ function nextFighter(id,offset){
 }
 function selectionRoster(){
  const allowed=campaignTwo?playableIds.filter(id=>!isProtagonist(id) && !(mode===cinzaRewards.versus && pickStage===1 && chosen[0]===CINZA_ID && id===CINZA_ID)):
-  playableIds.filter(id=>mode==='training'||id!==CINZA_ID);
+  playableIds.filter(id=>mode==='training'||mode===CPU_VERSUS||id!==CINZA_ID);
  // The visible card grid is created in roster ID order.
  return allowed.sort((a,b)=>a-b);
 }
@@ -254,7 +254,9 @@ function crouchingMove(base,n){const key=n===1||n===4?'rasteira':n===3||n===5?'c
 const ROUND_SECONDS=99;
 let campaignTwo=false;
 const endless=typeof prismaEndless==='undefined'?null:prismaEndless;
+const CPU_VERSUS='cpu-versus';
 const playModes=['cinza','watcharcade','training'];
+if(document.querySelector('[data-mode="cpu-versus"]'))playModes.splice(2,0,CPU_VERSUS);
 let roundLimit=5,suddenDeath=false,introDuration=0;
 function winsNeeded(){return mode===endless?.mode?0:roundLimit===1?1:3}
 function formatLabel(){return roundLimit===1?'ONE ROUND':'BEST OF FIVE'}
@@ -332,7 +334,7 @@ const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 function setMode(m){
  if(!playModes.includes(m))return;
  arcadeAutoplay=m==='watcharcade';campaignTwo=m==='cinza'||arcadeAutoplay;mode=campaignTwo?'solo':m;menuMode=playModes.indexOf(m);setRounds();cinzaRewards.paint();
- $('#choose').textContent=m===endless?.mode?'START PRISMA SURVIVAL':m==='coxa'?'START COXA MODE':'CHOOSE YOUR FIGHTER';
+ $('#choose').textContent=m===endless?.mode?'START PRISMA SURVIVAL':m==='coxa'?'START COXA MODE':m===CPU_VERSUS?'SET UP MATCH':'CHOOSE YOUR FIGHTER';
  $('.round-options').hidden=m===endless?.mode;
  $$('[data-mode]').forEach(b=>b.classList.toggle('selected',b.dataset.mode===m));
 }
@@ -340,13 +342,13 @@ function setDifficulty(d){difficulty=d;$$('[data-diff]').forEach(b=>b.classList.
 $('#quit').textContent='RETURN TO MAIN MENU';$('#backmenu').textContent='RETURN TO MAIN MENU';
 $$('[data-rounds]').forEach(b=>b.onclick=()=>setRounds(b.dataset.rounds));
 $$('[data-mode]').forEach(b=>b.onclick=()=>setMode(b.dataset.mode));$$('[data-diff]').forEach(b=>b.onclick=()=>setDifficulty(b.dataset.diff));
-function show(id){if(id)rodaAnnouncer.stop();['title','menu','select','pause','setup','result','story','ending','score','coxa-complete','prisma-survival-result'].forEach(n=>$('#'+n)?.classList.toggle('hidden',n!==id))}
+function show(id){if(id)rodaAnnouncer.stop();['title','menu','select','pause','setup','result','story','ending','score','coxa-complete','prisma-survival-result','cpu-match-result'].forEach(n=>$('#'+n)?.classList.toggle('hidden',n!==id))}
 function connected(){
  try{return Array.from(navigator.getGamepads?.()||[]).filter(p=>p?.connected);}
  catch{return [];}
 }
 function choose(){stopResultSound();if(!loaded){$('#padhelp').textContent='Loading fighter artwork…';return}if(mode===endless?.mode){beginPrismaSurvival();return}if(mode==='coxa'){beginCoxaRun();return}if(mode==='watcharcade'){mode='solo';arcadeAutoplay=true;}scene='select';pickStage=0;pick=selectionRoster().includes(chosen[0])?chosen[0]:selectionRoster()[0];show('select');updatePick()}
-$('#choose').onclick=choose;$('#backmenu').onclick=()=>{if(cancelPauseSelection())return;if(mode===cinzaRewards.versus)setMode('cinza');scene='menu';show('menu')};$('#confirm').onclick=confirmPick;
+$('#choose').onclick=choose;$('#backmenu').onclick=()=>{if(backToCpuPlayer()||cancelPauseSelection())return;if(mode===cinzaRewards.versus)setMode('cinza');scene='menu';show('menu')};$('#confirm').onclick=confirmPick;
 let pauseSelection=null;
 let heatherWhiteSelected=false;
 const outfitButton=document.createElement('button');
@@ -371,11 +373,11 @@ function updatePick(){
   const preview=$(`#roster .fightercard[data-fighter-id="${pick}"] canvas`);
   if(preview)facePortrait(preview,pick);
  }
- $('#backmenu').textContent=pauseSelection?'BACK TO PAUSE':'RETURN TO MAIN MENU';
+ $('#backmenu').textContent=mode===CPU_VERSUS&&pickStage===1?'BACK TO YOUR FIGHTER':pauseSelection?'BACK TO PAUSE':'RETURN TO MAIN MENU';
  document.getElementById('roda-player-name-wrap').style.display=mode==='solo'&&!arcadeAutoplay&&!pauseSelection?'flex':'none';
  $('#arenachoice').textContent=trainingArenaLocked()?stageNames[fanRoomStage]:mode==='solo'?(campaignTwo?'A ÚLTIMA VOLTA · ':'ARCADE · ')+(campaignTwo?cinza.route(pick,false):buildCelinaArcadeOrder(pick,false)).length+' BOUTS · OPPONENT HOME ARENAS':'STAGE '+(stageChoice+1)+'/'+stageNames.length+' · '+stageNames[stageChoice]+' · LT / RT TO CHANGE';
  $('#nextarena').hidden=mode==='solo'||trainingArenaLocked();
- $('#picklabel').textContent=mode===cinzaRewards.versus?'PLAYER '+(pickStage+1)+' · CHOOSE YOUR FIGHTER':arcadeAutoplay?'WATCH THE STORY MODE · SELECT A FIGHTER':'SELECT YOUR FIGHTER';
+ $('#picklabel').textContent=mode===CPU_VERSUS?(pickStage?'CHOOSE THE CPU FIGHTER':'CHOOSE YOUR FIGHTER'):mode===cinzaRewards.versus?'PLAYER '+(pickStage+1)+' · CHOOSE YOUR FIGHTER':arcadeAutoplay?'WATCH THE STORY MODE · SELECT A FIGHTER':'SELECT YOUR FIGHTER';
  $('#fightername').textContent=roster[pick][0].toUpperCase();$('#fighterstyle').textContent=pick===PRISMA_ID?'MUTANTE DO BRASIL · '+(endless?.banked?'STRENGTH +'+endless.banked*10+'%':'THREE-HIT COMBOS'):iniciantes.has(pick)?'CAPOEIRA ANGOLA · THREE-HIT COMBOS':pick===BENDITA_ID?'CAPOEIRA ANGOLA · FOUR-HIT COMBOS':characterRank(pick);
  const allowed=selectionRoster();
  $$('.fightercard').forEach((button,index)=>{
@@ -386,7 +388,7 @@ function updatePick(){
   button.style.display=button.hidden?'none':'';
   button.classList.toggle('active',id===pick);
  });
- $('#confirm').textContent='A · ENTER THE RODA';
+ $('#confirm').textContent=mode===CPU_VERSUS&&!pickStage?'A · CHOOSE OPPONENT':'A · ENTER THE RODA';
  const formatHint=$('#pick-format');
  if(formatHint)formatHint.textContent=iniciantes.has(pick)&&!connected().length
   ?'A S D Z Q E R F · attacks / ← → · rolls / ↓ + attack · low chains'
@@ -394,10 +396,11 @@ function updatePick(){
   :'LB · One round   /   RB · Best of five   ·   '+formatLabel();
 }
 function confirmPick(skipReveal=false){
- if(!['solo','training',cinzaRewards.versus].includes(mode)||!Number.isInteger(pick)||!selectionRoster().includes(pick))return;
+ if(!['solo','training',CPU_VERSUS,cinzaRewards.versus].includes(mode)||!Number.isInteger(pick)||!selectionRoster().includes(pick))return;
 
  if(mode!==cinzaRewards.versus&&!localInput&&!connected().length&&!arcadeAutoplay){$('#picklabel').textContent='CONNECT A CONTROLLER · PRESS A BUTTON TO ACTIVATE';return;}
  if(!pauseSelection&&mode==='solo'&&!arcadeAutoplay&&!arcadeNameInput().value.trim()){$('#picklabel').textContent='ENTER YOUR NAME TO START STORY MODE';arcadeNameInput().focus();return;}
+ if(mode===CPU_VERSUS){confirmCpuPick();return;}
  if(skipReveal!==true&&!arcadeAutoplay&&(pick===CINZA_ID||pick===CONSTANCA_ID)&&window.RODACharacterReveal){
   const chosenFighter=pick;
   localMusic?.pause();
@@ -457,13 +460,34 @@ function beginPrismaSurvival(){
 $('#prisma-survival-retry')?.addEventListener('click',beginPrismaSurvival);
 $('#prisma-survival-menu')?.addEventListener('click',returnToMenu);
 
+function backToCpuPlayer(){
+ if(mode!==CPU_VERSUS||pickStage!==1)return false;
+ pickStage=0;pick=chosen[0];updatePick();
+ return true;
+}
+function confirmCpuPick(){
+ chosen[pickStage]=pick;
+ if(pickStage===0){
+  pickStage=1;
+  pick=selectionRoster().includes(chosen[1])?chosen[1]:selectionRoster()[0];
+  updatePick();
+  return;
+ }
+ startCpuMatch();
+}
+function startCpuMatch(){
+ resetArcadeScore();
+ wins=[0,0];round=1;setRounds();
+ startRound();
+}
+
 function startRound(newBout=round===1){
  const survival=mode===endless?.mode;
  setRounds();firstHitClaimed=false;roundRewarded=false;roundIntro=true;stopResultSound();musicCommand('setVolume',[35]);
  if(typeof localMusic!=='undefined'&&localMusic)localMusic.volume=.32;
  $('#restart').textContent=survival?'RESTART PRISMA SURVIVAL':mode==='coxa'?'RESTART COXA MODE':mode==='solo'?'RESTART STORY MODE':'RESTART MATCH';$('#resume').classList.remove('hidden');
  activeStage=survival?endless.stageIndex:trainingArenaLocked()?fanRoomStage:mode==='coxa'?(coxaRun?.arena??DEFAULT_STAGE):mode==='solo'?(arcadeStages[arcadeIndex]??DEFAULT_STAGE):stageChoice;
- if(!survival&&!trainingArenaLocked()&&(arcadeStages[arcadeIndex]===undefined||mode!=='solo')&&stageChoice===DEFAULT_STAGE){
+ if(!survival&&mode!==CPU_VERSUS&&!trainingArenaLocked()&&(arcadeStages[arcadeIndex]===undefined||mode!=='solo')&&stageChoice===DEFAULT_STAGE){
   if(chosen[0]===PRISMA_ID)activeStage=prismaStage;
   else if(iniciantes.has(chosen[0])||iniciantes.has(chosen[1]))activeStage=iniciantesStage;
   else if(chosen[1]===PRISMA_ID)activeStage=prismaStage;
@@ -472,7 +496,7 @@ function startRound(newBout=round===1){
  if(activeStage<0||activeStage>=stageNames.length)activeStage=DEFAULT_STAGE;
  setStageMusic(activeStage);players=[fighter(chosen[0],390,1),fighter(chosen[1],890,-1)];
  if(survival)endless.setup(...players);
- $('#change-fighter').hidden=survival;
+ $('#change-fighter').hidden=survival||mode===CPU_VERSUS;
  if(chosen[0]===CINZA_ID)players[0].cinzaCostume=cinzaArt.selected;
  players.forEach(p=>{if(p.id===COXA_ID)p.coxaColor=coxaSelected;});
  players[0].whiteUniform=chosen[0]===HEATHER_ID&&heatherWhiteSelected;
@@ -483,7 +507,7 @@ function startRound(newBout=round===1){
  scene='fight';show(null);announcement=mode==='training'?'TRAINING ROOM':round===1?'ENTER THE RODA':roundLabel();
  if(newBout&&!survival&&mode!=='training')rodaAnnouncer.mark(profiles[chosen[0]].name,profiles[chosen[1]].name);
  introDuration=survival?68:mode==='training'?60:round===1?270:120;announceTime=introDuration;
- $('#sessionlabel').textContent=(survival?'PRISMA SURVIVAL · WAVE '+endless.wave:mode===cinzaRewards.versus?'STORY MODE · LOCAL VERSUS · BOUT '+(cinzaRewards.bout+1):mode==='coxa'?'COXA MODE · STAGE '+coxaRun.stage+'/20 · '+difficulty.toUpperCase():mode==='training'?'TRAINING':(arcadeAutoplay?'WATCH THE STORY MODE ':'STORY MODE ')+(arcadeIndex+1)+'/'+arcadeOrder.length+' · '+difficulty.toUpperCase())+' · '+stageNames[activeStage];
+ $('#sessionlabel').textContent=(survival?'PRISMA SURVIVAL · WAVE '+endless.wave:mode===CPU_VERSUS?'PLAYER VS CPU':mode===cinzaRewards.versus?'STORY MODE · LOCAL VERSUS · BOUT '+(cinzaRewards.bout+1):mode==='coxa'?'COXA MODE · STAGE '+coxaRun.stage+'/20 · '+difficulty.toUpperCase():mode==='training'?'TRAINING':(arcadeAutoplay?'WATCH THE STORY MODE ':'STORY MODE ')+(arcadeIndex+1)+'/'+arcadeOrder.length+' · '+difficulty.toUpperCase())+' · '+stageNames[activeStage];
  if(newBout&&(chosen[1]===BENDITA_ID||(mode===cinzaRewards.versus&&chosen[0]===BENDITA_ID)))playBenditaIntro();
 }
 function playBenditaIntro(){
@@ -539,7 +563,7 @@ function cancelPauseSelection(){
  pauseSelection=null;scene='pause';show('pause');paintPause();
  return true;
 }
-$('#resume').onclick=()=>togglePause();$('#restart').onclick=()=>{if(mode===endless?.mode){beginPrismaSurvival();return}if(mode==='coxa'){beginCoxaRun();return}if(mode==='solo')makeArcade();wins=[0,0];round=1;suddenDeath=false;startRound();if(mode==='solo')openStory()};$('#quit').onclick=()=>{stopResultSound();scene='menu';players=[];freeze=0;endWait=0;storyEnding=false;show('menu');setStageMusic(-1);};
+$('#resume').onclick=()=>togglePause();$('#restart').onclick=()=>{if(mode===CPU_VERSUS){startCpuMatch();return}if(mode===endless?.mode){beginPrismaSurvival();return}if(mode==='coxa'){beginCoxaRun();return}if(mode==='solo')makeArcade();wins=[0,0];round=1;suddenDeath=false;startRound();if(mode==='solo')openStory()};$('#quit').onclick=()=>{stopResultSound();scene='menu';players=[];freeze=0;endWait=0;storyEnding=false;show('menu');setStageMusic(-1);};
 $('#fullscreen').onclick=()=>{if(document.fullscreenElement)document.exitFullscreen?.();else $('#cabinet').requestFullscreen?.()};
 $('#sound').onclick=()=>{sound=!sound;$('#sound').textContent=sound?'SOUND ON':'SOUND OFF';if(sound){initAudio();if(scene!=='bendita-film')setStageMusic(['title','menu'].includes(scene)?-1:activeStage)}else{rodaAnnouncer.stop();if(typeof localMusic!=='undefined')localMusic?.pause()}};
 function initAudio(){try{audioCtx ||=new(window.AudioContext||window.webkitAudioContext)();audioCtx.resume();loadSamples()}catch(e){sound=true}}
@@ -640,6 +664,12 @@ function pollPads(){
    syncAnnouncerControls();
   }
  }
+ if(scene==='cpu-match-result'){
+  if(s.edge[0])startCpuMatch();
+  else if(s.edge[2])choose();
+  else if(s.edge[1]||s.edge[9])returnToMenu();
+  return states;
+ }
  if(scene==='prisma-survival-result'){
   if(s.edge[1])returnToMenu();
   else if(s.edge[0]||s.edge[9])beginPrismaSurvival();
@@ -664,10 +694,10 @@ function pollPads(){
   else if(s.edge[8])openSetup();else if(s.edge[0]||s.edge[9])choose();
  }else if(scene==='select'){
   if(s.edge[4]||s.edge[5]){setRounds(s.edge[4]?1:5);updatePick();}
-  if((mode==='training'||versus)&&!trainingArenaLocked()&&(s.edge[6]||s.edge[7])){stageChoice=(stageChoice+(s.edge[7]?1:stageNames.length-1))%stageNames.length;activeStage=stageChoice;updatePick();}
+  if((mode==='training'||mode===CPU_VERSUS||versus)&&!trainingArenaLocked()&&(s.edge[6]||s.edge[7])){stageChoice=(stageChoice+(s.edge[7]?1:stageNames.length-1))%stageNames.length;activeStage=stageChoice;updatePick();}
   if(Math.abs(s.x)>.5||Math.abs(s.y)>.5){pick=nextFighter(pick,Math.abs(s.x)>.5?Math.sign(s.x):6*Math.sign(s.y));updatePick();navAt=uiTick+13;}
   if(s.edge[3])toggleFighterOutfit();
-  if(s.edge[1]&&cancelPauseSelection())return states;
+  if(s.edge[1]&&(backToCpuPlayer()||cancelPauseSelection()))return states;
   if(s.edge[0])confirmPick();if(s.edge[1]){if(versus&&pickStage===1){pickStage=0;pick=chosen[0];updatePick();}else{if(versus)setMode('cinza');scene='menu';show('menu');}}
  }else if(scene==='score'){
   if(s.edge[9]){returnToMenu();return states}if(s.edge[0])saveArcadeName();if(s.edge[1])openComicEnding();
@@ -1157,7 +1187,7 @@ function drawAttack(p,t){
  ctx.stroke();ctx.restore();
 }
 
-function hud(){if(mode==='solo'||mode==='coxa'){text('SCORE '+arcadeScore.total.toLocaleString(),640,26,20,'#ffdb6e','center');if(scoreToast&&tick<scoreToast.until)text(scoreToast.text,640,174,20,'#ffdb6e','center');}players.forEach((p,i)=>{let x=i?770:65;let right=i===1;text(roster[p.id][0].toUpperCase(),right?1215:65,46,30,'#fff0cc',right?'right':'left');text(mode===cinzaRewards.versus?'PLAYER '+(i+1):i===0?(arcadeAutoplay?'CPU · WATCH THE STORY MODE':'YOU'):mode==='training'?'TRAINING DUMMY':`CPU · ${difficulty.toUpperCase()}`,right?1215:65,65,12,'#d3d6b5',right?'right':'left');rect(x,78,445,27,'#141f18');rect(x+3,81,439,21,'#6c392c');let w=439*p.hp/p.maxHp;rect(right?x+442-w:x+3,81,w,21,p.hp>30?'#e7c45d':'#e15d3b');for(let j=0;j<winsNeeded();j++){ctx.fillStyle=j<wins[i]?'#f6d76e':'#72715a';ctx.beginPath();ctx.arc(right?1204-j*21:76+j*21,121,5,0,7);ctx.fill()}if(!iniciantes.has(p.id)&&p.id!==PRISMA_ID&&p.id!==14&&p.id!==CINZA_ID&&p.id!==ABIMBOLA_ID&&!isProtagonist(p.id)){rect(x,601,445,12,'#15231c');rect(right?x+445-p.meter*4.45:x,601,p.meter*4.45,12,i?'#72bbc0':'#f1c457');text('AXÉ '+Math.floor(p.meter)+' / 100',right?1215:65,637,13,'#e5d8b0',right?'right':'left');}text(p.moveText,right?1215:65,581,16,'#fff1ca',right?'right':'left')});text(mode===endless?.mode?'∞':String(Math.ceil(timer)),640,100,70,'#fff0c7','center');text(mode===endless?.mode?'WAVE '+endless.wave+' · '+endless.tokens+' PROTESTERS DEFEATED':mode==='coxa'?'STAGE '+coxaRun.stage+'/20 · ROUND '+round:roundLimit===1?formatLabel():`ROUND ${round} · BEST OF 5`,640,124,mode===endless?.mode?16:12,'#e4dcb5','center');if(mode===endless?.mode)text('RUN STRENGTH +'+endless.tokens*10+'% · BANKED +'+endless.banked*10+'%',640,146,14,'#fff0c7','center');text(stageNames[activeStage]+(activeStage===homeStageFor(ABIMBOLA_ID)?'':' · BRASIL'),640,650,13,'#fff5dd','center');if(mode==='training'){rect(28,156,260,iniciantes.has(players[0].id)?269:217,'#15251ce8');text('MOVEMENT LAB',43,181,20,'#f3cf68');characterMoves[players[0].id].forEach((m,i)=>{const y=208+i*(players[0].id===14||iniciantes.has(players[0].id)?20:25);if(iniciantes.has(players[0].id)){ctx.save();ctx.font='800 14px Barlow Condensed';ctx.textAlign='left';ctx.fillStyle='#efe9d1';ctx.fillText(m.button+'  '+m.name,43,y,230);ctx.restore();}else{text(m.button+'  '+(m.signature||m.name),43,y,15,'#efe9d1');}});text(iniciantes.has(players[0].id)?'DOWN + ANY ATTACK: THREE LOW HITS':players[0].id===CINZA_ID?'A / LB / RB: THREE CLEAN HITS RESTORE 4%':players[0].id===COXA_ID?'DOWN + B ONLY: TWO-LEG LOW KICK':'DOWN + A/B/X/Y: LOW KICKS',43,380,12,'#ffe08a');text('VIEW: DUMMY '+['STAND','GUARD','LOW GUARD'][trainingDummy],43,395,14,'#ffe08a');text(iniciantes.has(players[0].id)?'D-PAD ← →: ROLL · LT / RT: ATTACK':players[0].id===14?'HOLD VIEW + LT: RESET · RT: ARENA':(trainingArenaLocked()?'LT: RESET':'LT: RESET · RT: NEXT ARENA'),43,415,14,'#ffe08a');text(fighterPlans[players[0].id].toUpperCase(),640,160,16,'#ffe08a','center');if(players[0].attack!==null)text(moveFor(players[0],players[0].attack).name,640,188,17,'#fff1cc','center');inputs.forEach((h,i)=>text(h.text,1240,180+i*25,15,i===0?'#ffdc76':'#f1ead3','right'))}}
+function hud(){if(mode==='solo'||mode==='coxa'||mode===CPU_VERSUS){text('SCORE '+arcadeScore.total.toLocaleString(),640,26,20,'#ffdb6e','center');if(scoreToast&&tick<scoreToast.until)text(scoreToast.text,640,174,20,'#ffdb6e','center');}players.forEach((p,i)=>{let x=i?770:65;let right=i===1;text(roster[p.id][0].toUpperCase(),right?1215:65,46,30,'#fff0cc',right?'right':'left');text(mode===cinzaRewards.versus?'PLAYER '+(i+1):i===0?(arcadeAutoplay?'CPU · WATCH THE STORY MODE':'YOU'):mode==='training'?'TRAINING DUMMY':`CPU · ${difficulty.toUpperCase()}`,right?1215:65,65,12,'#d3d6b5',right?'right':'left');rect(x,78,445,27,'#141f18');rect(x+3,81,439,21,'#6c392c');let w=439*p.hp/p.maxHp;rect(right?x+442-w:x+3,81,w,21,p.hp>30?'#e7c45d':'#e15d3b');for(let j=0;j<winsNeeded();j++){ctx.fillStyle=j<wins[i]?'#f6d76e':'#72715a';ctx.beginPath();ctx.arc(right?1204-j*21:76+j*21,121,5,0,7);ctx.fill()}if(!iniciantes.has(p.id)&&p.id!==PRISMA_ID&&p.id!==14&&p.id!==CINZA_ID&&p.id!==ABIMBOLA_ID&&!isProtagonist(p.id)){rect(x,601,445,12,'#15231c');rect(right?x+445-p.meter*4.45:x,601,p.meter*4.45,12,i?'#72bbc0':'#f1c457');text('AXÉ '+Math.floor(p.meter)+' / 100',right?1215:65,637,13,'#e5d8b0',right?'right':'left');}text(p.moveText,right?1215:65,581,16,'#fff1ca',right?'right':'left')});text(mode===endless?.mode?'∞':String(Math.ceil(timer)),640,100,70,'#fff0c7','center');text(mode===endless?.mode?'WAVE '+endless.wave+' · '+endless.tokens+' PROTESTERS DEFEATED':mode==='coxa'?'STAGE '+coxaRun.stage+'/20 · ROUND '+round:roundLimit===1?formatLabel():`ROUND ${round} · BEST OF 5`,640,124,mode===endless?.mode?16:12,'#e4dcb5','center');if(mode===endless?.mode)text('RUN STRENGTH +'+endless.tokens*10+'% · BANKED +'+endless.banked*10+'%',640,146,14,'#fff0c7','center');text(stageNames[activeStage]+(activeStage===homeStageFor(ABIMBOLA_ID)?'':' · BRASIL'),640,650,13,'#fff5dd','center');if(mode==='training'){rect(28,156,260,iniciantes.has(players[0].id)?269:217,'#15251ce8');text('MOVEMENT LAB',43,181,20,'#f3cf68');characterMoves[players[0].id].forEach((m,i)=>{const y=208+i*(players[0].id===14||iniciantes.has(players[0].id)?20:25);if(iniciantes.has(players[0].id)){ctx.save();ctx.font='800 14px Barlow Condensed';ctx.textAlign='left';ctx.fillStyle='#efe9d1';ctx.fillText(m.button+'  '+m.name,43,y,230);ctx.restore();}else{text(m.button+'  '+(m.signature||m.name),43,y,15,'#efe9d1');}});text(iniciantes.has(players[0].id)?'DOWN + ANY ATTACK: THREE LOW HITS':players[0].id===CINZA_ID?'A / LB / RB: THREE CLEAN HITS RESTORE 4%':players[0].id===COXA_ID?'DOWN + B ONLY: TWO-LEG LOW KICK':'DOWN + A/B/X/Y: LOW KICKS',43,380,12,'#ffe08a');text('VIEW: DUMMY '+['STAND','GUARD','LOW GUARD'][trainingDummy],43,395,14,'#ffe08a');text(iniciantes.has(players[0].id)?'D-PAD ← →: ROLL · LT / RT: ATTACK':players[0].id===14?'HOLD VIEW + LT: RESET · RT: ARENA':(trainingArenaLocked()?'LT: RESET':'LT: RESET · RT: NEXT ARENA'),43,415,14,'#ffe08a');text(fighterPlans[players[0].id].toUpperCase(),640,160,16,'#ffe08a','center');if(players[0].attack!==null)text(moveFor(players[0],players[0].attack).name,640,188,17,'#fff1cc','center');inputs.forEach((h,i)=>text(h.text,1240,180+i*25,15,i===0?'#ffdc76':'#f1ead3','right'))}}
 function render(dt){endless?.syncCrowd(mode===endless.mode&&scene==='fight'&&!document.hidden&&sound);if(scene==='foundation'){drawFoundation();return;}watchExit.hidden=!['fight','pause','result','story'].includes(scene)||!arcadeAutoplay;ctx.save();if(shake>0&&scene==='fight'){ctx.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);shake=Math.max(0,shake-dt)}drawArena();if(activeStage===iniciantesStage)iniciantes.shadeArena(ctx,W,H);drawRoda();if(players.length&&['fight','pause'].includes(scene)){players.forEach(drawFighter);particles=particles.filter(p=>p.life>0);for(let p of particles){if(scene==='fight'){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=(p.gravity??0)*dt;p.life-=dt}ctx.globalAlpha=clamp(p.life/25,0,1);rect(p.x,p.y,p.size??5,p.size??5,p.color);ctx.globalAlpha=1}hud();if(announceTime>0){drawAnnouncement()}if(mode===endless?.mode)endless.drawToken(ctx,...players,endWait)}ctx.restore()}
 let uiTick=0;let accumulator=0;function frame(now){if(typeof animationReview==='function'){animationReview(now);requestAnimationFrame(frame);return}let elapsed=Math.min(100,Math.max(0,now-last||16.6667));last=now;accumulator+=elapsed;while(accumulator>=16.6667){uiTick++;let states=pollPads();if(scene!=='pause'&&freeze<=0)tick++;update(1,states);accumulator-=16.6667}render(1);requestAnimationFrame(frame)}
 window.addEventListener('blur',()=>{if((scene==='fight'||scene==='result'||scene==='story'))togglePause('Game paused while the window is inactive.')});document.addEventListener('visibilitychange',()=>{if(document.hidden&&(scene==='fight'||scene==='result'||scene==='story'))togglePause('Game paused while the page is hidden.')});
@@ -1210,7 +1240,7 @@ Promise.all([...mareAtlasImages,celinaImage,celinaMovement,celinaCard,heatherArt
   bendita.install({roster,profiles,fighterTraits,fighterPlans,characterMoves});
   playableIds.push(BENDITA_ID);
   const index=arenas.length;
-  const title='ROSÁRIO COURTYARD · SALVADOR';
+  const title='BENDITA’S SAWMILL · SALVADOR';
   arenas.push({name:title,file:bendita.stage.src,owner:BENDITA_ID});
   stageNames.push(title);
   homeStages.set(BENDITA_ID,index);
@@ -1219,6 +1249,7 @@ Promise.all([...mareAtlasImages,celinaImage,celinaMovement,celinaCard,heatherArt
  if(await femur?.ready){
   femur.install({roster,profiles,fighterTraits,fighterPlans,characterMoves});
   playableIds.push(FEMUR_ID);
+  portraitImages[FEMUR_ID]=femur.card;
   homeStages.set(FEMUR_ID,arenas.length);
   arenas.push(femur.arena);
   stageNames.push(femur.arena.name);
@@ -1401,8 +1432,8 @@ resetArcadeScore();
 function rankName(xp){return xp>=100000?'RODA LEGEND':xp>=50000?'GOLD':xp>=20000?'SILVER':xp>=5000?'BRONZE':'NEWCOMER';}
 function characterRank(id){return 'STORY MODE RANK · '+rankName(Number(rankStore.characters[id]?.xp)||0);}
 function award(bucket,points){arcadeScore[bucket]+=points;arcadeScore.total+=points;}
-function scoreContact(p,opp,damage){if((mode!=='solo'&&mode!=='coxa')||damage<=0||arcadeScore.completed)return;const first=!firstHitClaimed;firstHitClaimed=true;if(p!==players[0]){players[0].combo=0;players[0].comboTimer=0;return}award('hits',100);if(first){award('firsts',500);record('FIRST HIT +500');scoreToast={text:'FIRST HIT +500',until:tick+90};}const chain=p.combo+1;arcadeScore.maxCombo=Math.max(arcadeScore.maxCombo,chain);if(chain>=2){const bonus=100*(chain-1);award('combo',bonus);record(chain+' HIT COMBO +'+bonus);scoreToast={text:chain+' HIT COMBO +'+bonus,until:tick+70};}}
-function scoreRound(win){if((mode!=='solo'&&mode!=='coxa')||roundRewarded||arcadeScore.completed)return;roundRewarded=true;if(win===0){award('rounds',1000);if(players[0].hp===players[0].maxHp)award('perfect',500);}}
+function scoreContact(p,opp,damage){if((mode!=='solo'&&mode!=='coxa'&&mode!==CPU_VERSUS)||damage<=0||arcadeScore.completed)return;const first=!firstHitClaimed;firstHitClaimed=true;if(p!==players[0]){players[0].combo=0;players[0].comboTimer=0;return}award('hits',100);if(first){award('firsts',500);record('FIRST HIT +500');scoreToast={text:'FIRST HIT +500',until:tick+90};}const chain=p.combo+1;arcadeScore.maxCombo=Math.max(arcadeScore.maxCombo,chain);if(chain>=2){const bonus=100*(chain-1);award('combo',bonus);record(chain+' HIT COMBO +'+bonus);scoreToast={text:chain+' HIT COMBO +'+bonus,until:tick+70};}}
+function scoreRound(win){if((mode!=='solo'&&mode!=='coxa'&&mode!==CPU_VERSUS)||roundRewarded||arcadeScore.completed)return;roundRewarded=true;if(win===0){award('rounds',1000);if(players[0].hp===players[0].maxHp)award('perfect',500);}}
 const scorePanel=document.createElement('div');scorePanel.id='score';scorePanel.className='overlay hidden';scorePanel.style.cssText='overflow:auto;background:#131716f5;padding:24px;display:block';scorePanel.innerHTML='<div style="max-width:800px;margin:auto"><p class="eyebrow">STORY MODE COMPLETE</p><h2>YOUR PLACE IN THE RODA</h2><h3 id="scoretotal"></h3><p id="scorerank"></p><p id="scorebreakdown"></p><p>100 per clean hit · 500 first hit per round · combo bonus: 100 × each hit after the first · 1,000 round win · 500 perfect round · 5,000 arcade clear.</p><label for="arcadename">ADD YOUR NAME</label><input id="arcadename" maxlength="20" placeholder="Your name" style="display:block;font-size:24px;margin:12px 0;padding:10px;color:#111;background:#fff"><button id="savescore">A · SAVE NAME + SCORE</button><button id="watchending">B · WATCH ENDING</button><p id="savestatus">Rankings and character progress are saved on this browser.</p><ol id="scoreboard"></ol></div>';
 $('.screen').append(scorePanel);
 function boardKey(){return (campaignTwo?'cinza:':'')+difficulty+':'+roundLimit;}
@@ -1489,7 +1520,33 @@ advanceStory=function(){
 };
 document.querySelector('#storyadvance').onclick=advanceStory;
 
+const cpuBalanceKey='roda-cpu-match-earnings-v1';
+function finishCpuMatch(){
+ if(arcadeScore.completed)return;
+ arcadeScore.completed=true;
+ const name=profiles[players[0].id].name;
+ const currency=window.RODACurrency?.currencyFor(name)??'BRL';
+ const format=points=>window.RODACurrency?.money(points,currency)??window.RODAEarnings.format(points);
+ let total=null;
+ try{
+  const wallet=JSON.parse(localStorage.getItem(cpuBalanceKey)||'{}')||{};
+  const balance=wallet[currency];
+  total=(Number.isSafeInteger(balance)&&balance>=0?balance:0)+arcadeScore.total;
+  localStorage.setItem(cpuBalanceKey,JSON.stringify({...wallet,[currency]:total}));
+ }catch{total=null;}
+ scene='cpu-match-result';
+ $('#cpu-match-title').textContent=profiles[players[matchWinner].id].name+' wins';
+ $('#cpu-match-earned').textContent='Match earnings · '+format(arcadeScore.total);
+ $('#cpu-match-balance').textContent=total===null?'Balance unavailable':'Saved balance · '+format(total);
+ show(scene);
+ $('#cpu-rematch').focus({preventScroll:true});
+}
+$('#cpu-rematch')?.addEventListener('click',startCpuMatch);
+$('#cpu-new-match')?.addEventListener('click',choose);
+$('#cpu-main-menu')?.addEventListener('click',returnToMenu);
+
 function finishBoutPresentation(){
+ if(mode===CPU_VERSUS){finishCpuMatch();return;}
  if(mode===endless?.mode){
   if(endless.won){endless.nextChallenger();startRound(false);return;}
   scene='prisma-survival-result';

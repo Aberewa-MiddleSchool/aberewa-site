@@ -7,7 +7,7 @@
  // This helper is also loaded by the public earnings ledger, without the game.
  if(typeof chosen==='undefined'||typeof mode==='undefined')return;
  const selected=()=>chosen[0]===COXA_ID?'EUR':chosen[0]===HEATHER_ID?'USD':'BRL';
- const active=()=>mode==='solo'||mode==='coxa';
+ const active=()=>mode==='solo'||mode==='coxa'||mode==='cpu-versus';
  const convert=(s,c=selected())=>typeof s==='string'&&c!=='BRL'?s.replace(/R\$\s*([0-9.]+(?:,[0-9]{2})?)/g,(_,v)=>money(Math.round(Number(v.replace(/\./g,'').replace(',','.'))*100),c)):s;
  const originalRecord=window.record;
  window.record=function(value){const result=originalRecord.call(this,value);if(active()&&inputs[0])inputs[0].text=convert(inputs[0].text);return result;};

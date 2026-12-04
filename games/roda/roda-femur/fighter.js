@@ -3,13 +3,16 @@
   const id = 35;
   const name = 'Femur';
   const root = new URL('.', document.currentScript.src);
-  const art = Object.fromEntries(['idle','a','b','x','y','lb','rb','rasteira','rasteira-back','guard','roll','jump-hit'].map(key => {
+  const animated=['a','b','x','y','lb','rb','rasteira','rasteira-back','guard','roll'];
+  const art = Object.fromEntries(['idle','jump-hit',...animated,...animated.map(key=>key+'-motion')].map(key => {
     const image = new Image();
     image.src = new URL(key + '.webp',root).href;
     return [key,image];
   }));
   const portrait = new Image();
   portrait.src = new URL('portrait.png',root).href;
+  const card = new Image();
+  card.src = new URL('card.jpg',root).href;
   const stage = new Image();
   stage.src = new URL('akkadian-royal-court.webp?v=bronze',root).href;
   const arena = {
@@ -50,7 +53,7 @@
     roster[id]=[name,'Capoeira Angola'];
     profiles[id]={name,home:'Brasil',personality:'A grounded capoeirista with a sharp sense of timing.',
       win:'A roda continua.',lose:'Mais uma vez.',pitch:157};
-    fighterTraits[id]={height:174,build:1,speed:3.9,tempo:1,reach:1,power:1,accent:'#b782d9'};
+    fighterTraits[id]={height:174,build:1,speed:4.2,tempo:1,reach:1,power:1,accent:'#b782d9'};
     fighterPlans[id]='THREE-KICK CHAINS · GROUNDED ROLLS · RASTEIRAS';
     characterMoves[id]=moves;
   }
@@ -58,45 +61,75 @@
     return phase.phaseFrame>=phase.contact&&phase.phaseFrame<phase.contact+4
       &&Math.abs(p.x-opponent.x)<=phase.range;
   }
+  function transition(sheet,frame,age,nextAt) {
+    return age>=nextAt-2 ? [sheet+'-motion',frame] : [sheet,frame];
+  }
+
   function attackPose(p,attackPhase){
     const attack=move(p.attack,p.attackCrouched);
+    const sheet=attack.atlas;
     const elapsed=p.at-attack.start;
     if(elapsed<0)return ['idle',0];
-    if(elapsed>=attack.active)return [attack.atlas,attack.phases.length>1?11:5];
+    if(elapsed>=attack.active){
+      const tail=elapsed-attack.active;
+      const last=attack.phases.length>1?11:sheet==='rasteira-back'?6:5;
+      return tail<3?[sheet,last]:tail<6?[sheet+'-motion',last]:[sheet,0];
+    }
     const phase=attackPhase(attack,p.at);
     const age=phase.phaseFrame;
+    const contactEnd=phase.contact+4;
     if(attack.phases.length>1){
-      return [attack.atlas,phase.cell+(age<3?0:age<phase.contact?1:age<phase.contact+4?2:3)];
+      const cell=phase.cell;
+      if(age<3)return transition(sheet,cell,age,3);
+      if(age<phase.contact)return transition(sheet,cell+1,age,phase.contact);
+      if(age<contactEnd)return [sheet,cell+2];
+      return phase.phase<attack.phases.length-1?transition(sheet,cell+3,age,phase.frames):[sheet,cell+3];
     }
-    if(attack.atlas==='rasteira')return [attack.atlas,age<3?0:age<phase.contact?1:age<phase.contact+4?2:age<17?3:5];
-    return [attack.atlas,age<3?0:age<6?1:age<phase.contact?2:age<phase.contact+4?3:age<17?4:5];
+    if(age<3)return transition(sheet,0,age,3);
+    if(sheet==='rasteira'){
+      if(age<phase.contact)return transition(sheet,1,age,phase.contact);
+      if(age<contactEnd)return [sheet,2];
+      return [sheet,age<17?3:5];
+    }
+    if(age<6)return transition(sheet,1,age,6);
+    if(age<phase.contact)return transition(sheet,2,age,phase.contact);
+    if(age<contactEnd)return [sheet,3];
+    if(age<17)return transition(sheet,4,age,17);
+    return sheet==='rasteira-back'&&age>=20?[sheet,6]:
+      sheet==='rasteira-back'?transition(sheet,5,age,20):[sheet,5];
   }
   function pose(p,tick,attackPhase){
     const hitAge=tick-p.hitAt;
     if(p.hp<=0||p.down>0)return ['jump-hit',hitAge<7?6:hitAge<15?7:8];
     if(p.stun>0&&!p.guardStun)return ['jump-hit',p.reaction===4?6:5];
-    if(p.rollTime>0)return ['roll',Math.min(8,Math.floor((24-p.rollTime)*9/24))];
+    if(p.rollTime>0){
+      const time=(24-p.rollTime)*9/24;
+      const frame=Math.min(8,Math.floor(time));
+      return [frame<8&&time-frame>=.58?'roll-motion':'roll',frame];
+    }
     if(p.takeoff>0)return ['jump-hit',0];
     if(p.y>0)return ['jump-hit',p.vy>4?1:p.vy>-4?2:3];
     if(p.landing>0)return ['jump-hit',4];
     if(p.attack!==null)return attackPose(p,attackPhase);
     if(p.block)return ['guard',p.crouch?5:p.guardStun?7:6];
     if(p.crouch)return ['guard',4];
-    const step=Math.floor(p.travelDirection?p.travelDistance/22:tick/11);
-    return ['guard',[0,1,2,1][step%4]];
+    const time=p.travelDirection?p.travelDistance/22:tick/10;
+    const step=Math.floor(time);
+    return time-step>=.57?['guard-motion',step%4]:['guard',[0,1,2,1][step%4]];
+
   }
 
   function draw(ctx,p,tick,attackPhase){
     const [sheet,frame]=pose(p,tick,attackPhase);
     const image=art[sheet];
-    const columns=['guard','roll','jump-hit'].includes(sheet)?3:['a','b','x','y'].includes(sheet)?4:Math.max(1,image.naturalWidth/512);
+    const columns=sheet.endsWith('-motion')?4:['guard','roll','jump-hit'].includes(sheet)?3:['a','b','x','y'].includes(sheet)?4:Math.max(1,image.naturalWidth/512);
     ctx.save();
     ctx.fillStyle='#17182370';
     ctx.beginPath();
     ctx.ellipse(p.x,592,Math.max(29,66-p.y*.12),Math.max(5,11-p.y*.03),0,0,Math.PI*2);
     ctx.fill();
     ctx.translate(p.x,590-p.y);
-    ctx.scale((sheet==='roll'?p.rollDirection:p.dir)*scale,scale);
+    ctx.scale((sheet.startsWith('roll')?p.rollDirection:p.dir)*scale,scale);
     ctx.drawImage(image,(frame%columns)*512,Math.floor(frame/columns)*448,512,448,-256,-390,512,448);
     ctx.restore();
   }
@@ -106,5 +139,5 @@
     ctx.clearRect(0,0,canvas.width,canvas.height);
     ctx.drawImage(portrait,0,0,portrait.naturalWidth,height,0,0,canvas.width,canvas.height);
   }
-  window.RODAFemur={id,arena,ready,install,move,connects,draw,face};
+  window.RODAFemur={id,card,arena,ready,install,move,connects,draw,face};
 })();

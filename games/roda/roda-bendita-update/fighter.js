@@ -13,7 +13,7 @@
   };
   const intro = new URL('intro.mp4',root).href;
   const portrait = load('history-portrait.webp');
-  const stage = load('yard.webp');
+  const stage = load('sawmill.webp');
   const art = Object.fromEntries(Object.entries({
     ginga:'bendita-ginga.png', action:'bendita-action.png', fall:'bendita-roll.png',
     roll:'bendita-ground-roll.webp', defense:'bendita-defense.webp', jump:'bendita-regular-jump.webp',
