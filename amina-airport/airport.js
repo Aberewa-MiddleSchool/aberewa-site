@@ -32,7 +32,7 @@ const attackActions = ['flame','lb','rb','a','b','x','y'];
 const pickupReach = 90;
 const keys = new Map(Object.entries({
   ArrowLeft:'left', ArrowRight:'right', ArrowDown:'down', KeyZ:'a', KeyX:'b', KeyC:'x', KeyV:'y',
-  KeyQ:'lb', KeyE:'rb', KeyF:'flame', Enter:'confirm', Escape:'pause'
+  KeyQ:'lb', KeyE:'rb', KeyF:'flame', Space:'jump', ArrowUp:'jump', Enter:'confirm', Escape:'pause'
 }));
 const heldKeys = new Set();
 const touches = new Map();
@@ -608,7 +608,7 @@ function start() {
   run = {
     wave:totals.wave, cleared:totals.cleared, egp:totals.egp, totals, history:Array.isArray(careerCheckpoint?.history)?careerCheckpoint.history.slice():careerCheckpoint?.review?[careerCheckpoint.review]:[], enemies:[], drops:[], effects:[], queued:0, spawnClock:0,
     breakClock:0, noticeClock:0, side:1, remaining:0, time:0,
-    player:{x:W/2, face:1, hp:100, steps:0, attack:null, stagger:0, finish:0, guard:0, rush:0, flame:0, walking:false, crouched:false}
+    player:{x:W/2, face:1, hp:100, steps:0, attack:null, stagger:0, finish:0, guard:0, rush:0, flame:0, walking:false, crouched:false, jumpHeight:0, jumpVelocity:0}
   };
   wakeSound();
   try { music.currentTime = 0; } catch {}
@@ -718,7 +718,7 @@ function nextWave() {
   selectWaveBeat();
   run.bombHazard=makeBombWave(run.wave);
   run.enemies=[];run.drops=[];run.effects=[];run.breakClock=0;
-  Object.assign(run.player,{x:W/2,hp:100,attack:null,stagger:0,finish:0,guard:0,rush:0,flame:0,walking:false,crouched:false});
+  Object.assign(run.player,{x:W/2,hp:100,attack:null,stagger:0,finish:0,guard:0,rush:0,flame:0,walking:false,crouched:false,jumpHeight:0,jumpVelocity:0});
   clearHeldInput();
   run.waveStats={elapsed:0,nextSample:SAMPLE_SECONDS,hits:0,received:0,kicks:0,blocks:0,
     startCleared:run.cleared,startEgp:run.egp,samples:[],recorded:false,speedAt:null,fastCount:0,speedSamplePending:false,difficulty:preferredDifficulty,bossReached:false,bossDefeated:false};
@@ -811,6 +811,11 @@ function press(action) {
     if (state === 'review') return continueCareer();
   }
   if (state === 'play') {
+    if (action === 'jump') {
+      const p=run?.player;
+      if(p&&p.hp>0&&p.stagger<=0&&p.jumpHeight<=0&&p.jumpVelocity<=0){p.jumpVelocity=660;p.jumpHeight=1;p.crouched=false;}
+      return;
+    }
     if (audioEnabled && (musicBlocked || audioContext?.state !== 'running')) {
       wakeSound();
       if (navigator.userActivation?.hasBeenActive !== false) syncMusic();
@@ -851,6 +856,7 @@ function readPad() {
     ['a','b','x','y','lb','rb'].forEach((action, i) => { if (controller.buttons?.[i]?.pressed) current.add(action); });
     if (controller.buttons?.[7]?.pressed || controller.buttons?.[7]?.value > .55) current.add('flame');
     if (controller.buttons?.[9]?.pressed) current.add('pause');
+    if (controller.buttons?.[12]?.pressed || controller.axes?.[1] < -.55) current.add('jump');
     if (controller.buttons?.[13]?.pressed || controller.axes?.[1] > .55) current.add('down');
     if (controller.buttons?.[14]?.pressed || controller.axes?.[0] < -.45) current.add('left');
     if (controller.buttons?.[15]?.pressed || controller.axes?.[0] > .45) current.add('right');
@@ -866,8 +872,9 @@ function isHeld(action) {
 
 function beginAttack(action, direction, player) {
   const flaming = action === 'flame';
+  const airborne=player.jumpHeight>0;
   const shoulder=action==='lb'||action==='rb';
-  const chain=flaming?flameChain:(player.crouched?crouchingChains:standingChains)[comboButtons.indexOf(action)];
+  const chain=airborne?['hop-kick']:flaming?flameChain:(player.crouched?crouchingChains:standingChains)[comboButtons.indexOf(action)];
   if(!chain||(flaming&&player.flame>0))return;
   if(flaming){
     player.flame=flameRecharge;
@@ -875,7 +882,7 @@ function beginAttack(action, direction, player) {
   }
   if(direction)player.face=direction;
   const dualSide=flaming&&isHeld('down'); // Down + RT: one spinning kick hits both sides.
-  player.attack={chain:dualSide?['compasso']:chain,index:0,age:0,hit:false,flaming:flaming&&!dualSide,dualSide,damage:dualSide?12:flaming?18:shoulder?8:6};
+  player.attack={chain:airborne?['hop-kick']:dualSide?['compasso']:chain,index:0,age:0,hit:false,flaming:flaming&&!dualSide&&!airborne,dualSide:dualSide&&!airborne,damage:airborne?12:dualSide?12:flaming?18:shoulder?8:6};
   player.crouched = false;
   player.walking = false;
   combatSound(false);
@@ -1177,13 +1184,18 @@ function update(dt) {
     syncFlame();
   }
   p.walking = false;
+  if(p.jumpHeight>0||p.jumpVelocity>0){
+    p.jumpHeight=Math.max(0,p.jumpHeight+p.jumpVelocity*dt);
+    p.jumpVelocity-=1680*dt;
+    if(p.jumpHeight===0)p.jumpVelocity=0;
+  }
   const attackPressed = attackActions.some(key => pressed.has(key));
   if (p.stagger > 0) p.stagger -= dt;
   else if (p.attack) stepAttack(dt);
   else {
     const direction = Number(isHeld('right')) - Number(isHeld('left'));
     const action = attackActions.find(key => pressed.has(key) && (key !== 'flame' || p.flame === 0));
-    p.crouched = isHeld('down') && !direction;
+    p.crouched = isHeld('down') && !direction && p.jumpHeight<=0;
     if (action) beginAttack(action, direction, p);
     else if (direction) {
       const nextX = clamp(p.x + direction * waveSpeed(run.waveStats) * dt, 60, W - 60);
@@ -1328,7 +1340,9 @@ function drawPlayer(p) {
     const last=frame.rects.length-1;
     const step=clamp(Math.floor(a.age/duration*(last+1)),0,last);
     if(a.flaming&&step===frame.contact)drawKickFlame(p,a,duration);
-    drawFrame(name,step,p.x,p.face,SCALE,frame.lift?.[step]||0);
+    drawFrame(name,step,p.x,p.face,SCALE,p.jumpHeight>0?p.jumpHeight:(frame.lift?.[step]||0));
+  } else if(p.jumpHeight>0){
+    drawFrame('hop-kick',p.jumpVelocity>0?0:3,p.x,p.face,SCALE,p.jumpHeight);
   } else if(p.walking){
     drawFrame('walk',Math.floor(p.steps/16)%8,p.x,p.face);
   } else {
