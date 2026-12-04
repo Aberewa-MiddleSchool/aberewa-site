@@ -107,16 +107,17 @@ function chooseDifficulty(name){
 
 const SAMPLE_SECONDS = 5;
 const BASE_SPEED=173, SPEED_FACTOR=1.5;
-const waveSpeed=w=>BASE_SPEED*(w?.speedAt!=null?SPEED_FACTOR:1);
+const permanentSpeed=wave=>BASE_SPEED*Math.min(2,Math.pow(1.025,Math.max(0,(wave||1)-1)));
+const waveSpeed=w=>permanentSpeed(w?.wave||run?.wave||1)*(w?.speedAt!=null?SPEED_FACTOR:1);
 const speedElapsed=w=>w?.speedAt!=null?Math.max(0,w.elapsed-w.speedAt):0;
 function awardSpeed(w,marked){
   if(!marked||w.speedAt!=null)return false;
   w.speedAt=w.elapsed;return true;
 }
 function speedSegments(elapsed,boostAt){
-  const t=Math.max(0,elapsed);
+  const t=Math.max(0,elapsed),base=permanentSpeed(run?.wave||1);
   const active=Number.isFinite(boostAt)&&boostAt>=0&&boostAt<=t;
-  return active?[[0,BASE_SPEED],[boostAt,BASE_SPEED],[boostAt,BASE_SPEED*SPEED_FACTOR],[t,BASE_SPEED*SPEED_FACTOR]]:[[0,BASE_SPEED],[t,BASE_SPEED]];
+  return active?[[0,base],[boostAt,base],[boostAt,base*SPEED_FACTOR],[t,base*SPEED_FACTOR]]:[[0,base],[t,base]];
 }
 function paintSpeedGraph(canvas,elapsed,boostAt){
   const g=canvas.getContext('2d');
@@ -125,10 +126,11 @@ function paintSpeedGraph(canvas,elapsed,boostAt){
   const left=43,right=width-12,top=10,bottom=height-22;
   const xmax=Math.max(5,Math.ceil(elapsed/5)*5);
   const x=t=>left+(right-left)*t/xmax;
-  const y=v=>bottom-(bottom-top)*v/300;
+  const maxSpeed=permanentSpeed(run?.wave||1)*SPEED_FACTOR*1.12;
+  const y=v=>bottom-(bottom-top)*v/maxSpeed;
   g.clearRect(0,0,width,height);
   g.font='11px system-ui';g.textAlign='right';g.textBaseline='middle';
-  for(const v of [0,173,259.5]){
+  for(const v of [0,permanentSpeed(run?.wave||1),permanentSpeed(run?.wave||1)*SPEED_FACTOR]){
     g.strokeStyle='#ffffff36';g.lineWidth=1;g.beginPath();g.moveTo(left,y(v));g.lineTo(right,y(v));g.stroke();
     g.fillStyle='#fff2da';g.fillText(String(v),left-4,y(v));
   }
@@ -368,6 +370,10 @@ const aminaArt=Object.fromEntries([...new Set(Object.values(terminalAminaFrames)
   .map(file=>[file,image('amina-art/'+file)]));
 const frames=Object.fromEntries(Object.entries(terminalAminaFrames).map(([name,frame])=>
   [name,{...frame,image:aminaArt[frame.file]}]));
+// Stable original fallback until replacement aerial atlases have been uploaded and decoded.
+frames['forward-air']={...frames['hop-kick'],duration:.40,reach:226,contact:2};
+frames['rising-air']={...frames['au-batido'],duration:.44,reach:210,contact:2};
+frames['spinning-air']={...frames['compasso'],duration:.48,reach:245,contact:2};
 // Prologue illustrations are independent of all combat assets.
 const audioFile = name => name + '.mp3';
 const music = new Audio(audioFile('stage-music'));
@@ -667,7 +673,7 @@ function updateBombs(dt){
     if(!b.exploded&&b.age>=BOMB_FALL){
       b.exploded=true;explosionSound();
       if(Math.abs(p.x-b.x)<=BOMB_RADIUS&&p.hp>0){
-        if(p.guard>0){
+        if(p.guard>0||p.crouched){
           run.waveStats.blocks++;
           spark(p.x,FLOOR-165,'#a7f3ff');
         }else{
@@ -721,7 +727,7 @@ function nextWave() {
   run.enemies=[];run.drops=[];run.effects=[];run.breakClock=0;
   Object.assign(run.player,{x:W/2,hp:100,attack:null,stagger:0,finish:0,guard:0,rush:0,flame:0,walking:false,crouched:false,jumpHeight:0,jumpVelocity:0});
   clearHeldInput();
-  run.waveStats={elapsed:0,nextSample:SAMPLE_SECONDS,hits:0,received:0,kicks:0,blocks:0,
+  run.waveStats={wave:run.wave,elapsed:0,nextSample:SAMPLE_SECONDS,hits:0,received:0,kicks:0,blocks:0,
     startCleared:run.cleared,startEgp:run.egp,samples:[],recorded:false,speedAt:null,fastCount:0,speedSamplePending:false,difficulty:preferredDifficulty,bossReached:false,bossDefeated:false};
   syncDifficultyControls();
   addSample();
@@ -875,7 +881,9 @@ function beginAttack(action, direction, player) {
   const flaming = action === 'flame';
   const airborne=player.jumpHeight>0;
   const shoulder=action==='lb'||action==='rb';
-  const chain=airborne?['hop-kick']:flaming?flameChain:(player.crouched?crouchingChains:standingChains)[comboButtons.indexOf(action)];
+  if(player.crouched && !airborne) return; // Crouch is a guard, not a low kick.
+  const aerial=action==='x'||action==='y'?'rising-air':action==='lb'||action==='rb'?'spinning-air':'forward-air';
+  const chain=airborne?[aerial]:flaming?flameChain:standingChains[comboButtons.indexOf(action)];
   if(!chain||(flaming&&player.flame>0))return;
   if(flaming){
     player.flame=flameRecharge;
@@ -883,7 +891,7 @@ function beginAttack(action, direction, player) {
   }
   if(direction)player.face=direction;
   const dualSide=flaming&&isHeld('down'); // Down + RT: one spinning kick hits both sides.
-  player.attack={chain:airborne?['hop-kick']:dualSide?['compasso']:chain,index:0,age:0,hit:false,flaming:flaming&&!dualSide&&!airborne,dualSide:dualSide&&!airborne,damage:airborne?12:dualSide?12:flaming?18:shoulder?8:6};
+  player.attack={chain:airborne?[aerial]:dualSide?['compasso']:chain,index:0,age:0,hit:false,flaming:flaming&&!dualSide&&!airborne,dualSide:dualSide&&!airborne,damage:airborne?12:dualSide?12:flaming?18:shoulder?8:6};
   player.crouched = false;
   player.walking = false;
   combatSound(false);
@@ -1005,7 +1013,7 @@ function spawn() {
 function hurt(mob) {
   const p = run.player;
   if (p.hp <= 0 || p.stagger > 0) return;
-  if (p.guard > 0) {
+  if (p.guard > 0 || p.crouched) {
     run.waveStats.blocks++;liveStats();
     spark(p.x, FLOOR - 168, '#a7f3ff');
     sound([250], 'sine');
