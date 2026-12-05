@@ -122,7 +122,7 @@
     const stageLabel='PAGE '+(comicPage+1)+' / '+comic.length;
     openCoxaPage({
       title:page.title,alt:page.alt,
-      source:new URL('comic-'+(comicPage+1)+'.webp',root).href
+      source:new URL('comic-'+(comicPage+1)+'.webp?v=coxa-16',root).href
     },'NATHAN MERCER · '+stageLabel,comicIsFinal?'FINAL BOUT':'MARÉ’S RODA',comicBout,'nathan-comic');
     $('#storyplace').textContent='Maré’s studio · Salvador, Bahia';
     const caption=document.createElement('p');

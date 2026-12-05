@@ -57,18 +57,8 @@ const cinza = (() => {
     const opening=playableIds.includes(first)?[first]:[];
     const pool = playableIds.filter(id=>id!==player && id!==final && id!==CINZA_ID && !isProtagonist(id) && !opening.includes(id));
     const start = rotate ? Math.floor(Math.random()*pool.length) : 0;
-    const regular = [...opening,...pool.slice(start),...pool.slice(0,start)];
-    const result = [];
-    regular.forEach((id,i)=>{
-      result.push(id);
-      if(player!==CINZA_ID && (i+1)%2===0)result.push(CINZA_ID);
-    });
-    if(player!==CINZA_ID && regular.length%2===1)result.push(CINZA_ID);
-    if(iniciantes.has(player)){
-      const scheduled = result.indexOf(CINZA_ID);
-      if(scheduled!==-1)result.splice(scheduled,1);
-      result.unshift(CINZA_ID);
-    }
+    const result = [...opening,...pool.slice(start),...pool.slice(0,start)];
+    if(player!==CINZA_ID)result.splice(iniciantes.has(player)?0:2,0,CINZA_ID);
     result.push(final);
     return result;
   }

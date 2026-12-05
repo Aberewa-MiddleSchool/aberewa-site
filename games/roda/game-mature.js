@@ -1718,6 +1718,5 @@ function finishBoutPresentation(){
  if(mode==='solo'&&luaIaraStory.isPair(players[0].id,players[1].id)){
   luaIaraStory.open('lua-iara-after');return;
  }
- if(campaignTwo){cinzaComics.open();return;}
  showResults();
 }
