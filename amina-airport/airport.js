@@ -1272,7 +1272,7 @@ function croppedPlayerFrame(name,index){
 }
 function drawCachedPlayer(frame,x,face,size,lift=0){
   const idle=croppedPlayerFrame('idle',0);
-  for(const f of new Set([frame,lastPlayerFrame,idle])){
+  for(const f of new Set([frame,idle])){
     if(!f)continue;
     ctx.save();
     try{
