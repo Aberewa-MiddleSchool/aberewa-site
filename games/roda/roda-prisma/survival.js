@@ -15,12 +15,6 @@ const prismaEndless = (() => {
   chant.loop=true;
   chant.volume=.44;
   let crowdPlaying=false;
-  const strengthKey='roda-prisma-strength-tokens-v1';
-  let banked=0;
-  try{
-    const saved=Number(localStorage.getItem(strengthKey));
-    if(Number.isSafeInteger(saved)&&saved>0)banked=saved;
-  }catch{}
   const ready = Promise.all([sprite.decode(),stage.decode()]).then(()=>true,()=>false);
   const arena = {name:'PRISM SQUARE · RIO DE JANEIRO',file:stage.src,drawOverlay:drawCrowd,
     theme:{title:'Triumph in the Beat',src:new URL('triumph-in-the-beat.mp3',root).href}};
@@ -68,12 +62,6 @@ const prismaEndless = (() => {
     won=opponent.hp<=0&&prisma.hp>0;
     if(won){
       tokens++;
-      try{
-        const saved=Number(localStorage.getItem(strengthKey));
-        if(Number.isSafeInteger(saved)&&saved>banked)banked=saved;
-      }catch{}
-      banked++;
-      try{localStorage.setItem(strengthKey,String(banked));}catch{}
       health=Math.min(prisma.maxHp,prisma.hp+8);
       meter=prisma.meter;
     }
@@ -155,12 +143,12 @@ const prismaEndless = (() => {
   }
 
   return {mode,id,ready,install,begin,setup,resolve,nextChallenger,cpu,draw,drawToken,syncCrowd,
-    get banked(){return banked;},
-    get baseStrength(){return 1+banked*.1;},
+    get banked(){return 0;},
+    get baseStrength(){return 1;},
     waveSize,
     get challenger(){return tokens%waveSize+1;},
     get tokens(){return tokens;},
-    get strength(){return 1+tokens*.1;},
+    get strength(){return 1;},
     get stageIndex(){return stageIndex;},
     get wave(){return wave;},
     get won(){return won;}
