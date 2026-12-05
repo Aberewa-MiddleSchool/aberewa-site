@@ -19,8 +19,8 @@
     return image;
   };
   const movement = load('movement.webp?v=head-11');
-  const combat = load('combos.webp?v=elite-12');
-  const acrobatics = load('acrobatics.webp');
+  const combat = load('combos.webp?v=full-poses-12');
+  const acrobatics = load('acrobatics.webp?v=full-poses-12');
   const portrait = load('card.jpg');
   const studio = load('lagos-studio.webp');
   const arena = {

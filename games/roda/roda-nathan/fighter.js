@@ -11,8 +11,8 @@
     return image;
   };
   const movement = load('movement.webp?v=reactions-10');
-  const combat = load('combos.webp?v=elite-12');
-  const acrobatics = load('acrobatics.webp');
+  const combat = load('combos.webp?v=full-poses-12');
+  const acrobatics = load('acrobatics.webp?v=full-poses-12');
   const portrait = load('card.jpg?v=nathan-10');
   const stage = load('toledo-arena.webp');
   const ready = Promise.all([movement,combat,acrobatics,portrait,stage].map(image=>image.decode()))
@@ -36,9 +36,9 @@
     ['Queda de rins com chapa','queda','mid',9],
     ['Rabo de arraia','rabo','high',8],
     ['Chapa aérea','air-chapa','high',7],
-    ['Parafuso baixo','parafuso','low',8],
-    ['Armada saltada','armada','mid',7],
-    ['Chapa de mão no chão','hand-chapa','low',8]
+    ['Chapa baixa girada','chapa-girada','low',8],
+    ['Chapa com apoio','chapa-apoio','mid',7],
+    ['Chapa baixa suspensa','chapa-suspensa','low',8]
   ];
   const chains = [[8, 2, 5], [9, 0, 10], [2, 5, 8], [11, 9, 4], [10, 8, 5], [5, 11, 10]];
   const lowChains = [[1, 11, 8], [3, 9, 5], [9, 2, 8], [11, 6, 10], [9, 10, 8], [11, 9, 5]];

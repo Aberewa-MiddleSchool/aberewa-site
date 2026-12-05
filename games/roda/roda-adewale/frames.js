@@ -1,2 +1,2 @@
 // Contact reach and transitions from the planted atlas poses.
-window.RODAAdewaleFrames = Object.freeze({"reach": [198, 194, 170, 194, 194, 187, 203, 174], "transitions": [[32, 33, 34], [35, 36, 37], [38, 39, 40], [41, 42, 43], [16, 17, 19], [20, 21, 23], [24, 25, 27], [28, 29, 31]], "recoilMouth": [-55, -276], "fallingMouth": [-73, -170]});
+window.RODAAdewaleFrames = Object.freeze({"reach": [191, 226, 177, 212, 243, 241, 244, 190], "transitions": [[32, 33, 34], [35, 36, 37], [38, 39, 40], [41, 42, 43], [44, 45, 46], [47, 48, 49], [50, 51, 52], [53, 54, 55]], "recoilMouth": [-55, -276], "fallingMouth": [-73, -170]});
