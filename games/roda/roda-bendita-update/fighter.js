@@ -25,6 +25,22 @@
     .then(()=>true)
     .catch(error=>{console.error('Bendita artwork unavailable:',error);return false;});
 
+  // Correct the source proportions around the floor anchor, including low and inverted poses.
+  const heavyScale=[.88,.91,1.23,.91,.96,.92,1.17,.96,.90,.95,1.32,.98,.94,.95,1.18,.94];
+  const size={
+    ginga:[1,1,1,1,1,1],
+    action:[1.04,1.02,1.06,1,.99,1],
+    fall:[.96,1.02,1,.96,.95,.96],
+    defense:[1,.97,.98,.99,1,1],
+    roll:[.96,.95,.94,.96,.99,.98,.96,.96],
+    jump:[1,1,1.02,1.03,1.02,1.02,1,1],
+    motion:[1,1.01,1.05,1.04,1.02,1.04],
+    recovery:[1.02,1.02,1.05,1,1,.99],
+    curves:[1,1.02,1.03,1.03,1.01,1.02],
+    angles:[1,1.02,1.03,1.03,1,1.05],
+    heavy:[...heavyScale,...heavyScale.flatMap((factor,i)=>i%4===3?[]:[factor])]
+  };
+
   // Choreography and poses from Bendita’s browser edition. Measure reach from the boot tip in the impact cel.
   const techniques = {
     front: ['Chapa de frente','mid',625,8,20,['action',0],['angles',0],['motion',0],['recovery',3]],
@@ -51,7 +67,7 @@
     const phases = sequence.map((key,index)=>{
       const [name,level,bootTip,windupTime,frames,impact,windup,transition,recover]=techniques[key];
       const contact=heavy?Math.max(6,windupTime-2):windupTime;
-      const range=Math.round((bootTip-spritePivot)*spriteScale)+defenderRadius;
+      const range=Math.round((bootTip-spritePivot)*spriteScale*size[impact[0]][impact[1]])+defenderRadius;
       const last=index===sequence.length-1;
       const sweep=key==='sweep'||key==='voltaSweep';
       const bridge=impact[0]==='heavy'?16+((impact[1]-2)/4)*3:null;
@@ -150,8 +166,11 @@
     context.fill();
     context.translate(p.x,590-p.y);
     context.scale(facing*spriteScale,spriteScale);
+    const correction=size[sheet]?.[frame]??1;
+    // The jump sheet already has a little air below the feet; keep that lift as authored.
+    const pivotY=sheet==='jump'&&frame>=2&&frame<=5?512:532;
     context.drawImage(art[sheet],frame%columns*640,Math.floor(frame/columns)*560,
-      640,560,-spritePivot,-532,640,560);
+      640,560,-spritePivot*correction,pivotY*(1-correction)-532,640*correction,560*correction);
     context.restore();
   }
 

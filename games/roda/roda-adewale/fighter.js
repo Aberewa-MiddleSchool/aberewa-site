@@ -82,13 +82,13 @@
 
   function draw(context,player,tick,attackPhase) {
     if(player.rollTime>0&&player.hp>0&&!player.stun&&!player.down){
-      sprites.draw(context,acrobatics,player,sprites.acrobaticCel(player,traversal.duration),scale,player.groundRollFacing);
+      sprites.draw(context,acrobatics,player,sprites.acrobaticCel(player,traversal.duration),scale,player.groundRollFacing,art,'acrobatics');
       return;
     }
     const attacking=player.attack!==null&&player.hp>0&&!player.down&&!player.stun&&!player.rollTime;
     const action=attacking?sprites.attackCel(move(player,player.attack),player.at,attackPhase,art.transitions):null;
     const frame=action??sprites.movementCel(player,tick);
-    sprites.draw(context,action===null?movement:combat,player,frame,scale,player.groundRollFacing);
+    sprites.draw(context,action===null?movement:combat,player,frame,scale,player.groundRollFacing,art,action===null?'movement':'combos');
   }
 
   function face(canvas) {

@@ -66,14 +66,14 @@
 
   function draw(context,player,tick,attackPhase) {
     if(player.rollTime>0&&player.hp>0&&!player.stun&&!player.down){
-      sprites.draw(context,acrobatics,player,sprites.acrobaticCel(player,traversal.duration),scale,player.groundRollFacing);
+      sprites.draw(context,acrobatics,player,sprites.acrobaticCel(player,traversal.duration),scale,player.groundRollFacing,art,'acrobatics');
       return;
     }
     const attacking=player.attack!==null&&player.hp>0&&!player.down&&!player.stun&&!player.rollTime;
     const cel=attacking?sprites.attackCel(move(player,player.attack),player.at,attackPhase,art.transitions):null;
     const atlas=cel===null?movement:combat;
     const frame=cel??sprites.movementCel(player,tick);
-    sprites.draw(context,atlas,player,frame,scale,player.groundRollFacing);
+    sprites.draw(context,atlas,player,frame,scale,player.groundRollFacing,art,cel===null?'movement':'combos');
   }
 
   function spitBlood(player,particles) {

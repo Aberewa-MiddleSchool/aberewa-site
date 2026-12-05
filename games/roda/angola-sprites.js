@@ -4,12 +4,12 @@
   const width = 448, height = 352, columns = 6;
   const anchorX = 184, anchorY = 320;
 
-  function cell(context, atlas, frame) {
-    context.drawImage(atlas, frame%columns*width, Math.floor(frame/columns)*height,
-      width,height,-anchorX,-anchorY,width,height);
+  function cell(context, atlas, frame, correction, floor) {
+    context.drawImage(atlas,frame%columns*width,Math.floor(frame/columns)*height,width,height,
+      -anchorX*correction,floor*(1-correction)-anchorY,width*correction,height*correction);
   }
 
-  function draw(context, atlas, player, frame, scale, rollFacing) {
+  function draw(context, atlas, player, frame, scale, rollFacing, calibration, sheet) {
     const lift = Math.max(0,player.y);
     context.save();
     context.fillStyle = '#10190f66';
@@ -21,7 +21,9 @@
     context.scale(facing*scale,scale);
     context.imageSmoothingEnabled = true;
     context.imageSmoothingQuality = 'high';
-    cell(context,atlas,frame);
+    const correction=calibration?.size[sheet]?.[frame]??1;
+    const floor=calibration?.floor[sheet]?.[frame]??anchorY;
+    cell(context,atlas,frame,correction,floor);
     context.restore();
   }
 
@@ -53,7 +55,7 @@
         return {
           name,key,level,contact,index,frames:contact+(heavy?10:12),contactWindow:heavy?5:7,
           damage:(power?damage.power:damage.normal)[i],
-          range:Math.min(207,Math.round(art.reach[index]*scale)+34),
+          range:Math.min(207,Math.round(art.reach[index]*scale*(art.size?.combos[index*4+2]??1))+34),
           rank:final&&power?3:2,hitStun:final?25:heavy?33:29,
           travel:i===0?(power?1.25:.95):0,push:final?5:0,
           knockdown:final&&(power||sweep),visual:sweep?'sweep':'kick'
