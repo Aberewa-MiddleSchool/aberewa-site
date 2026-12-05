@@ -7,7 +7,8 @@
   const root = new URL('.',document.currentScript.src);
   const sprites = window.RODAAngolaSprites;
   const art = window.RODAAdewaleFrames;
-  const scale = 1.02;
+  // Match Maré's standing height while keeping the original sprite proportions.
+  const scale = 319/288;
   const traversal = Object.freeze({
     duration:35,distance:146,evasion:'high',
     forward:'AÚ BAIXO',backward:'MACACO'
@@ -71,7 +72,7 @@
       lose:'I heard the call too late. Good game.',
       pitch:122
     };
-    fighterTraits[id]={height:178,build:1,speed:4.45,tempo:1,reach:1,power:1,accent:'#e8ba70'};
+    fighterTraits[id]={height:182,build:1,speed:4.45,tempo:1,reach:1,power:1,accent:'#e8ba70'};
     fighterPlans[id]='CAPOEIRA ANGOLA · LOW COUNTER CHAINS';
     characterMoves[id]=moves;
   }

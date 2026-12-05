@@ -2,7 +2,8 @@
   'use strict';
   const id = 24;
   const name = 'Bendita do Rosário';
-  const spriteScale = 303/474;
+  // Match Maré's standing height using the planted ginga cel's silhouette.
+  const spriteScale = 319/470;
   const spritePivot = 320;
   const defenderRadius = 40;
   const root = new URL('.', document.currentScript.src);
@@ -99,7 +100,7 @@
     roster[id]=[name,'Capoeira Angola · Salvador'];
     profiles[id]={name,home:'Salvador, Bahia',personality:'Bendita grew up in nineteenth-century Bahia. She found herself in Brasil in 2026 without knowing how she got there.',
       win:'The roda goes on.',lose:'Another game.',pitch:168};
-    fighterTraits[id]={height:174,build:1,speed:3.35,tempo:1,reach:1,power:1,accent:'#c29454'};
+    fighterTraits[id]={height:182,build:1,speed:3.35,tempo:1,reach:1,power:1,accent:'#c29454'};
     fighterPlans[id]='SIX FOUR-HIT CAPOEIRA CHAINS · GROUNDED ROLLS';
     characterMoves[id]=moves;
   }

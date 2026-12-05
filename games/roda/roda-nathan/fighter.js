@@ -20,7 +20,8 @@
   const arena = {name:'TOLEDO ROCKETS ARENA · OHIO', file:stage.src, owner:id};
   const sprites = window.RODAAngolaSprites;
   const art = window.RODANathanFrames;
-  const scale = 1.04;
+  // The planted stance is 287 pixels tall in the atlas, matching Maré at 319 on screen.
+  const scale = 319/287;
   const traversal = Object.freeze({
     duration:33,distance:168,evasion:'low',
     forward:'AÚ SEM MÃOS',backward:'SALTO PARA TRÁS'
@@ -55,7 +56,7 @@
       lose:'Well played. I’ll bring the schedule by myself.',
       pitch:155
     };
-    fighterTraits[id]={height:181,build:1,speed:4.75,tempo:1,reach:1,power:1,accent:'#f4cc5a'};
+    fighterTraits[id]={height:182,build:1,speed:4.75,tempo:1,reach:1,power:1,accent:'#f4cc5a'};
     fighterPlans[id]='CAPOEIRA INTERNATIONAL · AERIAL CHAINS';
     characterMoves[id]=moves;
   }
@@ -77,7 +78,7 @@
   }
 
   function spitBlood(player,particles) {
-    sprites.spitBlood(player,particles,player.down?[-95,-182]:[-60,-272]);
+    sprites.spitBlood(player,particles,player.down?[-102,-195]:[-64,-291]);
   }
 
   function face(canvas) {
@@ -91,16 +92,28 @@
   const comic=[
     {
       title:'Everyone is invited',
-      alt:'Nathan brings water to Mestre Maré’s students. The class gathers around him and Maré.',
+      alt:'Nathan smiles as he brings water to Mestre Maré’s students. The class gathers around him and Maré.',
       dialogue:'Nathan: “I brought enough for everyone. Maré, why don’t you let me handle the invitations?”'
     },{
       title:'Two start times',
-      alt:'Nathan hands Coxa an invitation. Adewale finds a second version and lays the two side by side.',
+      alt:'Nathan smiles as he hands Coxa an invitation. Adewale finds a second version and lays the two side by side.',
       dialogue:'Adewale: “Same names. The time is different.” Nathan: “A few people needed a little extra time. I thought you’d understand.”'
     },{
       title:'One circle',
       alt:'Adewale puts both schedules beside the berimbau. Maré’s students stand together as Nathan steps into the roda.',
       dialogue:'Maré: “You looked every student in the eye and told them the door was open.” Nathan smiles. “It was. I just decided who would get through it.”'
+    },{
+      title:'The photograph',
+      alt:'Nathan smiles as he tears the class photograph in two. Coxa picks up one half.',
+      dialogue:'Coxa: “You asked me to bring this so you could be in the next one.” Nathan smiles. “I wanted to see your face when I ruined it.”'
+    },{
+      title:'What he came for',
+      alt:'Adewale confronts Nathan at the edge of the roda. Nathan keeps smiling as Maré’s students stand behind them.',
+      dialogue:'Adewale: “You wanted his school?” Nathan: “I wanted every one of you to go home thinking the others left you out. I’d have done it for free.”'
+    },{
+      title:'Still smiling',
+      alt:'Maré lifts the berimbau as the students stand together. Nathan waits at the foot of the berimbau with the same smile.',
+      dialogue:'Maré: “Look around. Everyone came.” Nathan smiles at the whole class. “I know. Now I get to find out who cries for whom.”'
     }
   ];
   let comicPage=0, comicBout, comicIsFinal;
