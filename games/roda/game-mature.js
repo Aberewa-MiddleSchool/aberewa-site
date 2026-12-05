@@ -381,7 +381,7 @@ function updatePick(){
  $('#arenachoice').textContent=trainingArenaLocked()?stageNames[fanRoomStage]:mode==='solo'?(campaignTwo?'A ÚLTIMA VOLTA · ':'ARCADE · ')+(campaignTwo?cinza.route(pick,false):buildCelinaArcadeOrder(pick,false)).length+' BOUTS · OPPONENT HOME ARENAS':'STAGE '+(stageChoice+1)+'/'+stageNames.length+' · '+stageNames[stageChoice]+' · LT / RT TO CHANGE';
  $('#nextarena').hidden=mode==='solo'||trainingArenaLocked();
  $('#picklabel').textContent=mode===CPU_VERSUS?(pickStage?'CHOOSE THE CPU FIGHTER':'CHOOSE YOUR FIGHTER'):mode===cinzaRewards.versus?'PLAYER '+(pickStage+1)+' · CHOOSE YOUR FIGHTER':arcadeAutoplay?'WATCH THE STORY MODE · SELECT A FIGHTER':'SELECT YOUR FIGHTER';
- $('#fightername').textContent=roster[pick][0].toUpperCase();$('#fighterstyle').textContent=pick===PRISMA_ID?'MUTANTE DO BRASIL · '+(endless?.banked?'STRENGTH +'+endless.banked*10+'%':'THREE-HIT COMBOS'):iniciantes.has(pick)?'CAPOEIRA ANGOLA · THREE-HIT COMBOS':pick===BENDITA_ID?'CAPOEIRA ANGOLA · FOUR-HIT COMBOS':pick===IARA_ID?'CAPOEIRA ANGOLA · TWO-HIT COMBOS & AXÉ KICKS':groundedAtlasFighters.has(pick)?fighterPlans[pick]:characterRank(pick);
+ $('#fightername').textContent=roster[pick][0].toUpperCase();$('#fighterstyle').textContent=pick===PRISMA_ID?'MUTANTE DO BRASIL · '+'THREE-HIT COMBOS':iniciantes.has(pick)?'CAPOEIRA ANGOLA · THREE-HIT COMBOS':pick===BENDITA_ID?'CAPOEIRA ANGOLA · FOUR-HIT COMBOS':pick===IARA_ID?'CAPOEIRA ANGOLA · TWO-HIT COMBOS & AXÉ KICKS':groundedAtlasFighters.has(pick)?fighterPlans[pick]:characterRank(pick);
  const allowed=selectionRoster();
  $$('.fightercard').forEach((button,index)=>{
   const id=button.dataset.fighterId===undefined
@@ -938,9 +938,9 @@ function blocksKick(defender,move){
 }
 
 function prismaKickDamage(p,opponent,move){
- if(mode===endless?.mode)return move.damage*endless.strength;
+ if(mode===endless?.mode)return move.damage;
  const human=!arcadeAutoplay&&(p===players[0]||mode===cinzaRewards.versus);
- const strength=human?(endless?.baseStrength??1):1;
+ const strength=1;
  return opponent.maxHp*move.damage*strength/100;
 }
 
@@ -973,7 +973,7 @@ function finishRound(){
  if(mode===endless?.mode){
   const won=endless.resolve(...players);
   matchOver=true;roundIntro=false;
-  announcement=won?'STRENGTH TOKEN · +10%':'SURVIVAL COMPLETE';
+  announcement=won?'SURVIVAL TOKEN EARNED':'SURVIVAL COMPLETE';
   announceTime=endWait=won?72:100;
   players.forEach(p=>{p.attack=null});
   return;
@@ -1595,7 +1595,7 @@ function finishBoutPresentation(){
  if(mode===endless?.mode){
   if(endless.won){endless.nextChallenger();startRound(false);return;}
   scene='prisma-survival-result';
-  $('#prisma-survival-stats').textContent=endless.tokens+' defeated · Strength +'+endless.tokens*10+'%';
+  $('#prisma-survival-stats').textContent=endless.tokens+' opponents defeated';
   show(scene);
   $('#prisma-survival-retry').focus({preventScroll:true});
   return;
