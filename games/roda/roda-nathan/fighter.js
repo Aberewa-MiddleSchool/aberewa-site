@@ -11,61 +11,40 @@
     return image;
   };
   const movement = load('movement.webp?v=reactions-10');
-  const combat = load('combos.webp');
-  const rolls = load('rolls.webp');
+  const combat = load('combos.webp?v=elite-12');
+  const acrobatics = load('acrobatics.webp');
   const portrait = load('card.jpg?v=nathan-10');
   const stage = load('toledo-arena.webp');
-  const ready = Promise.all([movement,combat,rolls,portrait,stage].map(image=>image.decode()))
+  const ready = Promise.all([movement,combat,acrobatics,portrait,stage].map(image=>image.decode()))
     .then(()=>true,error=>{console.error('Nathan’s artwork failed to load',error);return false;});
   const arena = {name:'TOLEDO ROCKETS ARENA · OHIO', file:stage.src, owner:id};
   const sprites = window.RODAAngolaSprites;
   const art = window.RODANathanFrames;
   const scale = 1.04;
-  const rollDuration = 36;
-  const rollCelsPerDirection = 10;
+  const traversal = Object.freeze({
+    duration:33,distance:168,evasion:'low',
+    forward:'AÚ SEM MÃOS',backward:'SALTO PARA TRÁS'
+  });
 
   const kicks = [
-    ['Bênção','bencao','mid',8],
-    ['Rasteira','rasteira','low',8],
-    ['Meia-lua de frente','frente','mid',9],
-    ['Chapa de costas baixa','lowback','low',10],
-    ['Meia-lua de compasso','compasso','high',11],
-    ['Aú batido','au','high',11],
-    ['Queda de rins com chapa','queda','mid',12],
-    ['Rabo de arraia','rabo','high',11]
+    ['Bênção','bencao','mid',7],
+    ['Rasteira','rasteira','low',7],
+    ['Meia-lua de frente','frente','mid',8],
+    ['Chapa de costas baixa','lowback','low',8],
+    ['Meia-lua de compasso','compasso','high',9],
+    ['Aú batido','au','high',8],
+    ['Queda de rins com chapa','queda','mid',9],
+    ['Rabo de arraia','rabo','high',8],
+    ['Chapa aérea','air-chapa','high',7],
+    ['Parafuso baixo','parafuso','low',8],
+    ['Armada saltada','armada','mid',7],
+    ['Chapa de mão no chão','hand-chapa','low',8]
   ];
-  const buttons = ['A','B','X','Y','LB','RB'];
-  const chains = [
-    [0,2,5], [1,3,0], [2,4,7], [3,5,6], [4,6,5], [1,5,7]
-  ];
-  const lowChains = [
-    [1,3,0], [3,1,6], [1,0,3], [3,6,1], [1,3,6], [3,0,1]
-  ];
-
-  function combo(chain,slot,crouching) {
-    const power=slot>=4;
-    const phases=chain.map((index,position)=>{
-      const [name,key,level,windup]=kicks[index];
-      const contact=windup+4;
-      const final=position===chain.length-1;
-      const sweep=key==='rasteira';
-      return {
-        name,key,level,contact,frames:contact+14, index,
-        rank:power&&final?3:2, damage:(power?[4,5,7]:[3,4,5])[position],
-        range:Math.round(art.reach[index]*scale)+40,
-        push:final?4:0, travel:0, knockdown:final&&(power||sweep), visual:sweep?'sweep':'kick'
-      };
-    });
-    return {
-      ...phases[0],name:phases.map(phase=>phase.name).join(' → '),
-      button:buttons[slot],phases,active:phases.reduce((time,phase)=>time+phase.frames,0),
-      start:crouching?5:6,end:power?15:12,cost:power?30:0,
-      label:power?'THREE-HIT POWER':'THREE-HIT COMBO', crouching
-    };
-  }
-
-  const moves=chains.map((chain,slot)=>combo(chain,slot,false));
-  const crouchingMoves=lowChains.map((chain,slot)=>combo(chain,slot,true));
+  const chains = [[8, 2, 5], [9, 0, 10], [2, 5, 8], [11, 9, 4], [10, 8, 5], [5, 11, 10]];
+  const lowChains = [[1, 11, 8], [3, 9, 5], [9, 2, 8], [11, 6, 10], [9, 10, 8], [11, 9, 5]];
+  const damage = {normal:[3.2,3.5,4.5],power:[3.5,3.8,5.4]};
+  const moves = sprites.eliteCombos(chains,kicks,art,scale,damage,false);
+  const lowMoves = sprites.eliteCombos(lowChains,kicks,art,scale,damage,true);
 
   function install({roster,profiles,fighterTraits,fighterPlans,characterMoves}) {
     roster[id]=[name,'Capoeira International'];
@@ -76,18 +55,18 @@
       lose:'Well played. I’ll bring the schedule by myself.',
       pitch:155
     };
-    fighterTraits[id]={height:181,build:1,speed:3.75,tempo:1,reach:1,power:1,accent:'#f4cc5a'};
-    fighterPlans[id]='CAPOEIRA INTERNATIONAL · THREE-HIT COMBOS';
+    fighterTraits[id]={height:181,build:1,speed:4.75,tempo:1,reach:1,power:1,accent:'#f4cc5a'};
+    fighterPlans[id]='CAPOEIRA INTERNATIONAL · AERIAL CHAINS';
     characterMoves[id]=moves;
   }
 
   function move(player,slot) {
-    return (player.attackCrouched?crouchingMoves:moves)[slot];
+    return (player.attackCrouched?lowMoves:moves)[slot];
   }
 
   function draw(context,player,tick,attackPhase) {
     if(player.rollTime>0&&player.hp>0&&!player.stun&&!player.down){
-      sprites.draw(context,rolls,player,sprites.rollCel(player,rollDuration,rollCelsPerDirection),scale,player.groundRollFacing);
+      sprites.draw(context,acrobatics,player,sprites.acrobaticCel(player,traversal.duration),scale,player.groundRollFacing);
       return;
     }
     const attacking=player.attack!==null&&player.hp>0&&!player.down&&!player.stun&&!player.rollTime;
@@ -122,5 +101,5 @@
       playerIsNathan?'NATHAN MERCER':'NEXT: NATHAN MERCER',bout);
   }
 
-  window.RODANathan=Object.freeze({id,name,home,ready,arena,portrait,rollDuration,install,move,connects:sprites.connects,draw,spitBlood,face,chapter});
+  window.RODANathan=Object.freeze({id,name,home,ready,arena,portrait,traversal,install,move,connects:sprites.connects,draw,spitBlood,face,chapter});
 })();

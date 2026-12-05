@@ -8,8 +8,10 @@
   const sprites = window.RODAAngolaSprites;
   const art = window.RODAAdewaleFrames;
   const scale = 1.02;
-  const rollDuration = 34;
-  const rollCelsPerDirection = 10;
+  const traversal = Object.freeze({
+    duration:35,distance:146,evasion:'high',
+    forward:'AÚ BAIXO',backward:'MACACO'
+  });
 
   const load = filename => {
     const image = new Image();
@@ -17,47 +19,32 @@
     return image;
   };
   const movement = load('movement.webp?v=head-11');
-  const combat = load('combos.webp?v=head-11');
-  const rolls = load('rolls.webp');
+  const combat = load('combos.webp?v=elite-12');
+  const acrobatics = load('acrobatics.webp');
   const portrait = load('card.jpg');
   const studio = load('lagos-studio.webp');
   const arena = {
     name:'ADEWALE’S STUDIO · SALVADOR',file:studio.src,owner:id,
     theme:{title:'Drum',src:new URL('drum.mp3',root).href}
   };
-  const ready = Promise.all([movement,combat,rolls,portrait,studio].map(image=>image.decode()))
+  const ready = Promise.all([movement,combat,acrobatics,portrait,studio].map(image=>image.decode()))
     .then(()=>true,error=>{console.error('Adewale’s artwork failed to load',error);return false;});
 
   const kicks = [
-    {name:'Bênção',key:'bencao',level:'mid',contact:13},
-    {name:'Rasteira de chão',key:'rasteira',level:'low',contact:12,visual:'sweep'},
-    {name:'Meia-lua de compasso',key:'compasso',level:'high',contact:16},
-    {name:'Chapa baixa',key:'lowback',level:'low',contact:14}
+    ['Bênção','bencao','mid',10],
+    ['Rasteira de chão','rasteira','low',8],
+    ['Meia-lua de compasso','compasso','high',9],
+    ['Chapa baixa','lowback','low',9],
+    ['Chapa de queda de rins','queda-chapa','low',9],
+    ['Rabo de arraia','rabo','mid',10],
+    ['Tesoura de chão','rasteira','low',8],
+    ['Aú batido','au','high',10]
   ];
-  const buttons = ['A','B','X','Y','LB','RB'];
-  const routes = [[0,1],[1,3],[2,0],[3,1],[1,2],[3,0]];
-  const lowRoutes = [[3,0],[1,3],[1,2],[3,1],[1,0],[3,1]];
-
-  function combo(route,slot,crouching) {
-    const power=slot>=4;
-    const phases=route.map((index,i)=>{
-      const kick=kicks[index];
-      return {
-        ...kick,index,frames:kick.contact+14,
-        range:Math.round(art.reach[index]*scale)+40,
-        damage:i?(power?8:6):5,rank:i&&power?3:2,
-        push:i?3.5:0,travel:0,knockdown:i&&(power||kick.key==='rasteira')
-      };
-    });
-    return {
-      ...phases[0],name:phases.map(phase=>phase.name).join(' → '),
-      button:buttons[slot],phases,active:phases.reduce((sum,phase)=>sum+phase.frames,0),
-      start:crouching?4:5,end:12,cost:power?30:0,
-      label:power?'TWO-HIT POWER':'TWO-HIT COMBO'
-    };
-  }
-  const moves=routes.map((route,slot)=>combo(route,slot,false));
-  const lowMoves=lowRoutes.map((route,slot)=>combo(route,slot,true));
+  const chains = [[1, 4, 6], [4, 2, 7], [3, 1, 5], [6, 0, 4], [5, 4, 7], [1, 6, 5]];
+  const lowChains = [[6, 4, 0], [1, 3, 6], [4, 1, 5], [3, 6, 4], [6, 4, 7], [1, 4, 5]];
+  const damage = {normal:[3.4,3.6,4.2],power:[3.6,4.0,5.2]};
+  const moves = sprites.eliteCombos(chains,kicks,art,scale,damage,false);
+  const lowMoves = sprites.eliteCombos(lowChains,kicks,art,scale,damage,true);
 
   function install({roster,profiles,fighterTraits,fighterPlans,characterMoves}) {
     roster[id]=[name,'Maré’s roda'];
@@ -68,8 +55,8 @@
       lose:'I heard the call too late. Good game.',
       pitch:122
     };
-    fighterTraits[id]={height:178,build:1,speed:3.65,tempo:1,reach:1,power:1,accent:'#e8ba70'};
-    fighterPlans[id]='CAPOEIRA ANGOLA · TWO-HIT COMBOS';
+    fighterTraits[id]={height:178,build:1,speed:4.45,tempo:1,reach:1,power:1,accent:'#e8ba70'};
+    fighterPlans[id]='CAPOEIRA ANGOLA · LOW COUNTER CHAINS';
     characterMoves[id]=moves;
   }
 
@@ -79,7 +66,7 @@
 
   function draw(context,player,tick,attackPhase) {
     if(player.rollTime>0&&player.hp>0&&!player.stun&&!player.down){
-      sprites.draw(context,rolls,player,sprites.rollCel(player,rollDuration,rollCelsPerDirection),scale,player.groundRollFacing);
+      sprites.draw(context,acrobatics,player,sprites.acrobaticCel(player,traversal.duration),scale,player.groundRollFacing);
       return;
     }
     const attacking=player.attack!==null&&player.hp>0&&!player.down&&!player.stun&&!player.rollTime;
@@ -113,6 +100,6 @@
   }
 
   window.RODAAdewale=Object.freeze({
-    id,name,home,ready,portrait,arena,rollDuration,install,move,connects:sprites.connects,draw,spitBlood,face,chapter
+    id,name,home,ready,portrait,arena,traversal,install,move,connects:sprites.connects,draw,spitBlood,face,chapter
   });
 })();

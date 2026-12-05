@@ -41,6 +41,32 @@
     context.restore();
   }
 
+  function eliteCombos(chains,kicks,art,scale,damage,low) {
+    const buttons=['A','B','X','Y','LB','RB'];
+    return chains.map((chain,slot)=>{
+      const power=slot>=4;
+      const phases=chain.map((index,i)=>{
+        const [name,key,level,contact]=kicks[index];
+        const final=i===chain.length-1;
+        const sweep=key==='rasteira';
+        return {
+          name,key,level,contact,index,frames:contact+12,
+          damage:(power?damage.power:damage.normal)[i],
+          range:Math.min(207,Math.round(art.reach[index]*scale)+34),
+          rank:final&&power?3:2,hitStun:final?25:29,
+          travel:i===0?(power?1.25:.95):0,push:final?5:0,
+          knockdown:final&&(power||sweep),visual:sweep?'sweep':'kick'
+        };
+      });
+      return {
+        ...phases[0],name:phases.map(phase=>phase.name).join(' → '),
+        button:buttons[slot],phases,active:phases.reduce((n,phase)=>n+phase.frames,0),
+        start:power?8:6,end:power?15:11,cost:power?25:0,
+        label:power?'THREE-HIT POWER':'THREE-HIT COMBO',crouching:low
+      };
+    });
+  }
+
   function connects(player,other,phase) {
     return phase.phaseFrame>=phase.contact && phase.phaseFrame<phase.contact+7 &&
       Math.abs(other.x-player.x)<=phase.range;
@@ -64,7 +90,8 @@
     return frame<contact+11?recover:base+3;
   }
 
-  function rollCel(player,duration,count) {
+  function acrobaticCel(player,duration) {
+    const count=10;
     const elapsed=Math.max(0,duration-player.rollTime);
     const step=Math.min(count-1,Math.floor(elapsed*count/duration));
     const facing=player.groundRollFacing??player.dir;
@@ -102,5 +129,5 @@
     }
   }
 
-  window.RODAAngolaSprites = Object.freeze({draw,heelGlow,anchorX,anchorY,connects,attackCel,movementCel,rollCel,spitBlood});
+  window.RODAAngolaSprites = Object.freeze({draw,heelGlow,anchorX,anchorY,eliteCombos,connects,attackCel,movementCel,acrobaticCel,spitBlood});
 })();
