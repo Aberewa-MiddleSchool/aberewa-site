@@ -53,7 +53,7 @@ const prismaEndless = (() => {
     won=false;
     prisma.hp=health;
     prisma.meter=meter;
-    opponent.hp=opponent.maxHp=42+7*(wave-1)+3*(tokens%waveSize);
+    opponent.hp=opponent.maxHp=100;
     opponent.aiWait=42;
     opponent.crowdVariant=tokens%3;
   }
