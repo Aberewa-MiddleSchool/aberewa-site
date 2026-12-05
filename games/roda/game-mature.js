@@ -39,9 +39,9 @@ function drawHeather(p){
  ctx.drawImage(p.whiteUniform?heatherWhiteArt:heatherArt,x,y,w,h,-w*scale/2,-h*scale,w*scale,h*scale);ctx.restore();
 }
 
-const gingaV26={"0":{"src":"ginga-0-v26.webp","rects":[[0,0,320,320],[320,0,320,320],[640,0,320,320],[960,0,320,320],[1280,0,320,320],[1600,0,320,320],[1920,0,320,320]],"referenceHeight":202},"1":{"src":"ginga-1-v26.webp","rects":[[0,0,320,320],[320,0,320,320],[640,0,320,320],[960,0,320,320],[1280,0,320,320],[1600,0,320,320],[1920,0,320,320]],"referenceHeight":195},"3":{"src":"ginga-3-v26.webp","rects":[[0,0,320,320],[320,0,320,320],[640,0,320,320],[960,0,320,320],[1280,0,320,320],[1600,0,320,320],[1920,0,320,320]],"referenceHeight":190},"4":{"src":"ginga-4-v26.webp","rects":[[0,0,320,320],[320,0,320,320],[640,0,320,320],[960,0,320,320],[1280,0,320,320],[1600,0,320,320],[1920,0,320,320]],"referenceHeight":185},"5":{"src":"ginga-5-v26.webp","rects":[[0,0,320,320],[320,0,320,320],[640,0,320,320],[960,0,320,320],[1280,0,320,320],[1600,0,320,320]],"referenceHeight":197},"6":{"src":"ginga-6-v26.webp","rects":[[0,0,320,320],[320,0,320,320],[640,0,320,320],[960,0,320,320],[1280,0,320,320],[1600,0,320,320]],"referenceHeight":200},"8":{"src":"ginga-8-v26.webp","rects":[[0,0,320,320],[320,0,320,320],[640,0,320,320],[960,0,320,320],[1280,0,320,320],[1600,0,320,320]],"referenceHeight":197},"9":{"src":"ginga-9-v26.webp","rects":[[0,0,320,320],[320,0,320,320],[640,0,320,320],[960,0,320,320],[1280,0,320,320],[1600,0,320,320]],"referenceHeight":186},"10":{"src":"ginga-10-v26.webp","rects":[[0,0,320,320],[320,0,320,320],[640,0,320,320],[960,0,320,320],[1280,0,320,320],[1600,0,320,320]],"referenceHeight":220},"11":{"src":"ginga-11-v26.webp","rects":[[0,0,320,320],[320,0,320,320],[640,0,320,320],[960,0,320,320],[1280,0,320,320],[1600,0,320,320]],"referenceHeight":208},"12":{"src":"ginga-12-v26.webp","rects":[[0,0,320,320],[320,0,320,320],[640,0,320,320],[960,0,320,320],[1280,0,320,320],[1600,0,320,320]],"referenceHeight":199},"13":{"src":"ginga-13-v26.webp","rects":[[0,0,320,320],[320,0,320,320],[640,0,320,320],[960,0,320,320],[1280,0,320,320],[1600,0,320,320]],"referenceHeight":191},"14":{"src":"ginga-14-v26.webp","rects":[[0,0,320,320],[320,0,320,320],[640,0,320,320],[960,0,320,320],[1280,0,320,320],[1600,0,320,320]],"referenceHeight":163}};
+const gingaV26={"0":{"src":"ginga-0-v26.webp","rects":[[0,0,320,320],[320,0,320,320],[640,0,320,320],[960,0,320,320],[1280,0,320,320],[1600,0,320,320],[1920,0,320,320]],"referenceHeight":202},"1":{"src":"ginga-1-v26.webp","rects":[[0,0,320,320],[320,0,320,320],[640,0,320,320],[960,0,320,320],[1280,0,320,320],[1600,0,320,320],[1920,0,320,320]],"referenceHeight":195},"3":{"src":"ginga-3-v26.webp","rects":[[0,0,320,320],[320,0,320,320],[640,0,320,320],[960,0,320,320],[1280,0,320,320],[1600,0,320,320],[1920,0,320,320]],"referenceHeight":190},"4":{"src":"ginga-4-v26.webp","rects":[[0,0,320,320],[320,0,320,320],[640,0,320,320],[960,0,320,320],[1280,0,320,320],[1600,0,320,320],[1920,0,320,320]],"referenceHeight":185},"5":{"src":"ginga-5-v26.webp","rects":[[0,0,320,320],[320,0,320,320],[640,0,320,320],[960,0,320,320],[1280,0,320,320],[1600,0,320,320]],"referenceHeight":197},"6":{"src":"ginga-6-v26.webp","rects":[[0,0,320,320],[320,0,320,320],[640,0,320,320],[960,0,320,320],[1280,0,320,320],[1600,0,320,320]],"referenceHeight":200},"8":{"src":"ginga-8-v26.webp","rects":[[0,0,320,320],[320,0,320,320],[640,0,320,320],[960,0,320,320],[1280,0,320,320],[1600,0,320,320]],"referenceHeight":197},"10":{"src":"ginga-10-v26.webp","rects":[[0,0,320,320],[320,0,320,320],[640,0,320,320],[960,0,320,320],[1280,0,320,320],[1600,0,320,320]],"referenceHeight":220},"11":{"src":"ginga-11-v26.webp","rects":[[0,0,320,320],[320,0,320,320],[640,0,320,320],[960,0,320,320],[1280,0,320,320],[1600,0,320,320]],"referenceHeight":208},"12":{"src":"ginga-12-v26.webp","rects":[[0,0,320,320],[320,0,320,320],[640,0,320,320],[960,0,320,320],[1280,0,320,320],[1600,0,320,320]],"referenceHeight":199},"13":{"src":"ginga-13-v26.webp","rects":[[0,0,320,320],[320,0,320,320],[640,0,320,320],[960,0,320,320],[1280,0,320,320],[1600,0,320,320]],"referenceHeight":191},"14":{"src":"ginga-14-v26.webp","rects":[[0,0,320,320],[320,0,320,320],[640,0,320,320],[960,0,320,320],[1280,0,320,320],[1600,0,320,320]],"referenceHeight":163}};
 
-const gingaImagesV26=Object.fromEntries(Object.entries(gingaV26).map(([id,d])=>{let i=new Image();i.src=d.src+(Number(id)===9?"?v=3.4.3":"")+([11,13].includes(Number(id))?"?v=3.4.2":"");return [id,i]}));
+const gingaImagesV26=Object.fromEntries(Object.entries(gingaV26).map(([id,d])=>{let i=new Image();i.src=d.src+([11,13].includes(Number(id))?"?v=3.4.2":"");return [id,i]}));
 'use strict';
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const canvas=$('#game'),ctx=canvas.getContext('2d'),W=1280,H=660;
@@ -64,7 +64,7 @@ if (typeof ResizeObserver === 'function') {
  window.addEventListener('resize', fitCanvas);
  fitCanvas();
 }
-const roster=[['Dandara','The rhythm keeper'],['Jurema','Braided thunder'],['Celina','Forty years of Capoeira Angola'],,['Lua','Moonlit malícia'],['Iara','The flowing tide'],['Nala','Quiet lightning'],,,['Sol','The golden hour'],['Ayana','The white braid'],,,,['Mestre Maré','Two-hit combinations • 15% per full combo • no power moves'],,['Heather','Oakland to Bahia'],['Coxa','Capoeira Angola novice'],,,['Dona Cinza','A última volta']];
+const roster=[['Dandara','The rhythm keeper'],['Jurema','Braided thunder'],['Celina','Forty years of Capoeira Angola'],,['Lua','Moonlit malícia'],['Iara','The flowing tide'],['Nala','Quiet lightning'],,,,['Ayana','The white braid'],,,,['Mestre Maré','Two-hit combinations • 15% per full combo • no power moves'],,['Heather','Oakland to Bahia'],['Coxa','Capoeira Angola novice'],,,['Dona Cinza','A última volta']];
 // Sprite sheets and saved ranks use stable fighter IDs.
 const iniciantes=window.RODAIniciantes;
 const prisma=window.RODAPrisma, PRISMA_ID=prisma.id;
@@ -651,7 +651,7 @@ const arenas = [
  {name:'SOLAR STUDIO',file:'arenas/solar-studio.webp'},
  {name:'BELÉM WATERFRONT',file:'brazil-arenas.webp',tile:3,owner:4},
  {name:'FORTALEZA BEACHFRONT',file:'brazil-arenas-2.webp',tile:1},
- {name:'MOSAIC STUDIO',file:'arenas/mosaic-studio.webp',owner:9},
+ {name:'MOSAIC STUDIO',file:'arenas/mosaic-studio.webp'},
  {name:'WINGED SUN DOJO',file:'arenas/winged-sun-dojo.webp'},
  {name:'SKULL EMBLEM STUDIO',file:'arenas/skull-gallery.webp',theme:{title:'Skull Studio',src:'audio/skull-studio-v26.wav'}},
  {name:'MESTRE’S SUNLIT STUDIO',file:'arenas/sunlit-studio.webp',owner:14,theme:{title:'Mestre’s Sunlit Studio',src:'audio/studio-v24.wav'}},
@@ -1208,7 +1208,7 @@ function drawFighterPose(p){
  if(p.id!==COXA_ID&&p.id!==CELINA_ID){
   ctx.imageSmoothingEnabled=true;
   ctx.imageSmoothingQuality='high';
-  ctx.filter=p.id===9?fighterInkFilter.replace('#roda-fighter-ink','#roda-sol-detail'):fighterInkFilter;
+  ctx.filter=fighterInkFilter;
  }
  const moving=p.travelDirection && p.attack===null && p.hp>0 && p.down<=0 && p.stun<=0 && !p.crouch && !inJump(p) && !p.landing;
  const roll=p.rollTime>0?p:moving?{...p,rollTime:24-(p.travelDistance/5)%24,rollDirection:p.travelDirection}:null;
@@ -1453,7 +1453,7 @@ $('#titlesetup').onclick=openSetup;
 $('#nextarena').onclick=()=>{if(trainingArenaLocked())return;stageChoice=(stageChoice+1)%stageNames.length;activeStage=stageChoice;updatePick()};
 window.addEventListener('pointerdown',()=>{if(sound)initAudio()},{once:true});
 show('title');
-const portraitImages=["dandara", "jurema", "celina", , "lua", "iara", "nala",  , "jaci", "sol-v24", "ayana", , , , "mestre-mare", , "heather"].map(slug=>{if(slug==='celina')return celinaCard;let im=new Image();const base=slug.replace('-v24','');im.src=["jaci", "jurema", "lua", "nala", "mestre-mare", "sol", "nestor", "zinga"].includes(base)?'portraits/'+base+'-card-v25.jpg':'portraits/'+slug+'.webp';return im});
+const portraitImages=["dandara", "jurema", "celina", , "lua", "iara", "nala",  , "jaci", , "ayana", , , , "mestre-mare", , "heather"].map(slug=>{if(slug==='celina')return celinaCard;let im=new Image();const base=slug.replace('-v24','');im.src=["jaci", "jurema", "lua", "nala", "mestre-mare", "nestor", "zinga"].includes(base)?'portraits/'+base+'-card-v25.jpg':'portraits/'+slug+'.webp';return im});
 portraitImages[CONSTANCA_ID]=constanca.portrait;
 portraitImages[PRISMA_ID]=prisma.portrait;
 portraitImages[CINZA_ID]=new Image();
@@ -1465,7 +1465,6 @@ for(const id of iniciantes.ids)portraitImages[id]=iniciantes.portrait(id);
 // A held rear-foot ginga base while idle; feet never move with the breath.
 function drawGinga(p){
  if(p.id===14){drawMare(p);return;}
- if(p.id===9){drawRedesignFrame(p,1);return;}
  const d=gingaV26[p.id],im=gingaImagesV26[p.id];if(!d||!im?.complete||!im.naturalWidth)return;
  // Hold the reference guard when stationary. A stable canvas origin replaces per-frame foot centering.
  const count=d.rects.length,cycle=count*22,phase=((p.ginga%cycle)+cycle)%cycle;
@@ -1588,7 +1587,7 @@ const confirmPlayable=confirmPick;confirmPick=function(...args){if(!playableIds.
 
 const gingaStanceHeights={"0": 201, "1": 193, "2": 189, "3": 188, "4": 185, "5": 197, "6": 200, "7": 199, "8": 197, "9": 186, "10": 219, "11": 204, "12": 198, "13": 189, "14": 163};
 const combatData={"14":{"src":mareAtlas.src,"referenceHeight":152,"stanceHeight":152}};
-const flipData={"9":{"src":"flip-9-v27.webp","referenceHeight":212,"stanceHeight":204},"14":{"src":mareAtlas.src,"referenceHeight":152,"stanceHeight":152}};
+const flipData={"14":{"src":mareAtlas.src,"referenceHeight":152,"stanceHeight":152}};
 // Mestre uses one full-body sheet for every state.
 const combatImages={14:mareAtlas};
 const flipImages=Object.fromEntries(Object.entries(flipData).map(([id,d])=>{if(Number(id)===14)return[id,mareAtlas];const im=new Image();im.src=d.src;return[id,im]}));
