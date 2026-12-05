@@ -11,7 +11,12 @@ const TerminalWardrobe=(()=>{
       return true;
     });
   }
-  const zingaReady=Promise.all(Object.entries(zingaFrames).map(([name,rects])=>load(name,'enemies/zinga-'+name+'.webp?v=1',rects))).then(()=>true).catch(()=>false);
+  // One native-size, transparent four-column atlas per action. Original colors retained.
+  const zingaRect=i=>[(i%4)*384,Math.floor(i/4)*384,384,384];
+  const zingaAssets={movement:'movement',strikes:'kicks',sweeps:'sweeps'};
+  const zingaReady=Promise.all(Object.entries(zingaAssets).map(([name,file])=>
+    load(name,'enemies-v2/zinga-'+file+'.webp?v=2',Array.from({length:12},(_,i)=>zingaRect(i)))
+  )).then(()=>true).catch(()=>false);
   let zinga=false,celina=false;
   const ready=zingaReady.then(z=>{zinga=z;return z;});
   const unit=n=>Math.max(0,Math.min(1,n));
@@ -51,7 +56,7 @@ const TerminalWardrobe=(()=>{
     const {image,rects}=assets[sheet],[x,y,w,h]=rects[frame];
     const canvas=document.createElement('canvas');canvas.width=w;canvas.height=h;
     const g=canvas.getContext('2d',{willReadFrequently:true});g.drawImage(image,x,y,w,h,0,0,w,h);
-    const pixels=g.getImageData(0,0,w,h);tint(pixels.data,outfit,base,w,h);g.putImageData(pixels,0,0);
+    // Preserve Zinga's original yellow shirt, red headwrap, and consistent skin tones.
     cache.set(key,canvas);return canvas;
   }
   function pose(mob,scale,koDuration){
@@ -67,9 +72,9 @@ const TerminalWardrobe=(()=>{
       if(isH)frame=wind?8:progress<.68?(high?9:11):8;
       else{sheet=high?'strikes':'sweeps';frame=wind?(high?1:4):progress<.68?(high?5:5):(high?1:4);}
     }else if(mob.moving){frame=[8,9,10,11][Math.floor(mob.steps/9)%4];}
-    const [x,y,w,h]=assets[sheet].rects[frame],px=isH?w/2:pivot[sheet][frame];
+    const [x,y,w,h]=assets[sheet].rects[frame],px=192;
     const size=scale*338/(isH?304:335);
-    return {rect:[x,y,w,h,px,h-1],size,source:assets[sheet].image,wardrobe:true,sheet,frame,look};
+    return {rect:[x,y,w,h,px,378],size,source:assets[sheet].image,wardrobe:true,sheet,frame,look};
   }
   return Object.freeze({ready,get zinga(){return zinga;},get celina(){return celina;},baseFor,pick,pose,art,tint});
 })();
