@@ -87,7 +87,8 @@ function selectionRoster(){
  const allowed=campaignTwo?playableIds.filter(id=>!isProtagonist(id) && !(mode===cinzaRewards.versus && pickStage===1 && chosen[0]===CINZA_ID && id===CINZA_ID)):
   playableIds.filter(id=>mode==='training'||mode===CPU_VERSUS||id!==CINZA_ID);
  // The visible card grid is created in roster ID order.
- return allowed.sort((a,b)=>a-b);
+ const noNathanMirror=pickStage===1&&(mode===CPU_VERSUS||mode===cinzaRewards.versus)&&chosen[0]===NATHAN_ID;
+ return allowed.filter(id=>!noNathanMirror||id!==NATHAN_ID).sort((a,b)=>a-b);
 }
 function isProtagonist(id){return id===11||id===13;}
 const moves=[{name:'Bênção',label:'MID KICK 1',button:'A',pose:2,start:8,active:8,end:12,damage:7,range:172,level:'mid',rank:1,cost:0},{name:'Rasteira',label:'MID KICK 2',button:'B',pose:5,start:11,active:9,end:14,damage:8,range:184,level:'low',rank:1,cost:0},{name:'Meia-lua de frente',label:'HARD KICK 1',button:'X',pose:3,start:14,active:9,end:17,damage:13,range:198,level:'high',rank:2,cost:0},{name:'Meia-lua de costas',label:'HARD KICK 2',button:'Y',pose:7,start:16,active:10,end:18,damage:15,range:214,level:'high',rank:2,cost:0},{name:'Aú com chapa',label:'SPECIAL MOVE 1',button:'LB',pose:6,start:12,active:17,end:18,damage:19,range:221,level:'high',rank:3,cost:35},{name:'Giro da roda',label:'SPECIAL MOVE 2',button:'RB',pose:7,start:17,active:20,end:20,damage:23,range:245,level:'mid',rank:3,cost:50}];
@@ -341,13 +342,14 @@ function setMode(m){
  arcadeAutoplay=m==='watcharcade';campaignTwo=m==='cinza'||arcadeAutoplay;mode=campaignTwo?'solo':m;menuMode=playModes.indexOf(m);setRounds();cinzaRewards.paint();
  $('#choose').textContent=m===endless?.mode?'START PRISMA SURVIVAL':m==='coxa'?'START COXA MODE':m===CPU_VERSUS?'SET UP MATCH':'CHOOSE YOUR FIGHTER';
  $('.round-options').hidden=m===endless?.mode;
+ coxaMenuSync();
  $$('[data-mode]').forEach(b=>b.classList.toggle('selected',b.dataset.mode===m));
 }
 function setDifficulty(d){difficulty=d;$$('[data-diff]').forEach(b=>b.classList.toggle('selected',b.dataset.diff===d));}
 $('#quit').textContent='RETURN TO MAIN MENU';$('#backmenu').textContent='RETURN TO MAIN MENU';
 $$('[data-rounds]').forEach(b=>b.onclick=()=>setRounds(b.dataset.rounds));
 $$('[data-mode]').forEach(b=>b.onclick=()=>setMode(b.dataset.mode));$$('[data-diff]').forEach(b=>b.onclick=()=>setDifficulty(b.dataset.diff));
-function show(id){if(id)rodaAnnouncer.stop();['title','menu','select','pause','setup','result','story','ending','score','coxa-complete','prisma-survival-result','cpu-match-result'].forEach(n=>$('#'+n)?.classList.toggle('hidden',n!==id))}
+function show(id){if(id)rodaAnnouncer.stop();['title','menu','select','pause','setup','result','story','ending','score','coxa-complete','campaign-finale','prisma-survival-result','cpu-match-result'].forEach(n=>$('#'+n)?.classList.toggle('hidden',n!==id))}
 function connected(){
  try{return Array.from(navigator.getGamepads?.()||[]).filter(p=>p?.connected);}
  catch{return [];}
@@ -419,7 +421,7 @@ function confirmPick(skipReveal=false){
  }
  if(mode===cinzaRewards.versus){
   cinzaRewards.pickFighter();
-  if(scene==='fight')pauseSelection=null;
+  if(scene==='fight'||storyReturn==='nathan-comic')pauseSelection=null;
   return;
  }
  if(pauseSelection){
@@ -448,6 +450,7 @@ function confirmPick(skipReveal=false){
    chosen[1]=nextFighter(pick,5);
   }
   wins=[0,0];round=1;startRound();
+  if(mode==='solo'&&scene==='fight'&&chosen.includes(NATHAN_ID))openNathanComic();
   return;
  }
 
@@ -487,6 +490,17 @@ function startCpuMatch(){
 }
 
 function startRound(newBout=round===1){
+ if(chosen[0]===NATHAN_ID&&chosen[1]===NATHAN_ID){
+  chosen[1]=playableIds.find(id=>id!==NATHAN_ID&&!isProtagonist(id));
+  if(mode==='solo'){
+   arcadeOrder[arcadeIndex]=chosen[1];
+   arcadeStages[arcadeIndex]=homeStageFor(chosen[1]);
+   if(namedArcadeRun?.route[arcadeIndex]){
+    namedArcadeRun.route[arcadeIndex].opponent=profiles[chosen[1]].name;
+    persistArcadeRun();
+   }
+  }
+ }
  const survival=mode===endless?.mode;
  setRounds();firstHitClaimed=false;roundRewarded=false;roundIntro=true;stopResultSound();musicCommand('setVolume',[35]);
  if(typeof localMusic!=='undefined'&&localMusic)localMusic.volume=.32;
@@ -519,6 +533,7 @@ function startRound(newBout=round===1){
  introDuration=survival?68:mode==='training'?60:round===1?270:120;announceTime=introDuration;
  $('#sessionlabel').textContent=(survival?'PRISMA SURVIVAL · WAVE '+endless.wave:mode===CPU_VERSUS?'PLAYER VS CPU':mode===cinzaRewards.versus?'STORY MODE · LOCAL VERSUS · BOUT '+(cinzaRewards.bout+1):mode==='coxa'?'COXA MODE · STAGE '+coxaRun.stage+'/20 · '+difficulty.toUpperCase():mode==='training'?'TRAINING':(arcadeAutoplay?'WATCH THE STORY MODE ':'STORY MODE ')+(arcadeIndex+1)+'/'+arcadeOrder.length+' · '+difficulty.toUpperCase())+' · '+stageNames[activeStage];
  if(newBout&&(chosen[1]===BENDITA_ID||(mode===cinzaRewards.versus&&chosen[0]===BENDITA_ID)))playBenditaIntro();
+ else if(newBout&&(mode===CPU_VERSUS||mode===cinzaRewards.versus)&&chosen.includes(NATHAN_ID))openNathanComic();
 }
 function playBenditaIntro(){
  scene='bendita-film';
@@ -536,6 +551,7 @@ function playBenditaIntro(){
   video.pause();overlay.remove();scene='fight';
   setStageMusic(activeStage);
   if(mode==='solo'&&chosen[1]===BENDITA_ID)openStory();
+  else if((mode===CPU_VERSUS||mode===cinzaRewards.versus)&&chosen.includes(NATHAN_ID))openNathanComic();
  }
  video.onended=finish;video.onerror=finish;skip.onclick=finish;
  overlay.append(video,skip);$('.screen').append(overlay);
@@ -692,6 +708,7 @@ function pollPads(){
    syncAnnouncerControls();
   }
  }
+ if(scene==='campaign-finale'){window.RODACampaignFinale.controls(s);return states;}
  if(scene==='cpu-match-result'){
   if(s.edge[0])startCpuMatch();
   else if(s.edge[2])choose();
@@ -1307,8 +1324,11 @@ async function loadFighterImage(image) {
  if(!(await loadedImage()))throw new Error('Fighter image unavailable: '+image.src);
 }
 installRecordUI();
+const coxaSelectArt=new Image();
+coxaSelectArt.src='../roda-coxa-update/assets/coxa-select-salvador.webp';
+const coxaResidence='Salvador, Bahia, Brasil';
 const coxaArtworkReady=Promise.race([Promise.all([coxaCombat,coxaMask,coxaCard,coxaFace].map(loadFighterImage)).then(()=>{prepareCoxaColors();return true;}),new Promise((_,reject)=>setTimeout(()=>reject(Error('Coxa artwork timeout')),15000))]).catch(error=>{console.error('Coxa artwork unavailable; preserving original roster',error);return false;});
-Promise.all([...mareAtlasImages,celinaImage,celinaMovement,celinaCard,heatherArt,heatherWhiteArt,groundRollArt,retreatArt,...Object.values(gingaImagesV26),...Object.values(defeatImages),...Object.values(redesignImages),...normalSequenceImages,...specialImages,...Object.values(leanMestreImages),...bencaoImages,...turnImages,highHitImage,...motionImages,...atlases,bossImage,...reactionImages,...transitionImages,bossExtra,...arenaImages,musicianImage].map(loadFighterImage)).then(async()=>{if(!(await constanca.ready.catch(()=>false))){delete roster[CONSTANCA_ID];playableIds.splice(playableIds.indexOf(CONSTANCA_ID),1);}if(!(await coxaArtworkReady)){delete roster[COXA_ID];const i=playableIds.indexOf(COXA_ID);if(i>=0)playableIds.splice(i,1);const m=playModes.indexOf('coxa');if(m>=0)playModes.splice(m,1);document.querySelector('[data-mode="coxa"]')?.remove();if(mode==='coxa')setMode(playModes[0]);}if(!(await cinzaArt.ready)){delete roster[CINZA_ID];playableIds.splice(playableIds.indexOf(CINZA_ID),1);playModes.splice(playModes.indexOf("cinza"),1);document.querySelector('[data-mode="cinza"]')?.remove();const watchMode=playModes.indexOf('watcharcade');if(watchMode>=0)playModes.splice(watchMode,1);document.querySelector('[data-mode="watcharcade"]')?.remove();if(campaignTwo)setMode('training');}try{
+Promise.all([...mareAtlasImages,celinaImage,celinaMovement,celinaCard,heatherArt,heatherWhiteArt,groundRollArt,retreatArt,...Object.values(gingaImagesV26),...Object.values(defeatImages),...Object.values(redesignImages),...normalSequenceImages,...specialImages,...Object.values(leanMestreImages),...bencaoImages,...turnImages,highHitImage,...motionImages,...atlases,bossImage,...reactionImages,...transitionImages,bossExtra,...arenaImages,musicianImage].map(loadFighterImage)).then(async()=>{if(!(await constanca.ready.catch(()=>false))){delete roster[CONSTANCA_ID];playableIds.splice(playableIds.indexOf(CONSTANCA_ID),1);}if(!(await coxaArtworkReady)){delete roster[COXA_ID];const i=playableIds.indexOf(COXA_ID);if(i>=0)playableIds.splice(i,1);const m=playModes.indexOf('coxa');if(m>=0)playModes.splice(m,1);document.querySelector('[data-mode="coxa"]')?.remove();if(mode==='coxa')setMode(playModes[0]);}else{playModes.push('coxa');installCoxaUI();coxaMenuSync();}if(!(await cinzaArt.ready)){delete roster[CINZA_ID];playableIds.splice(playableIds.indexOf(CINZA_ID),1);playModes.splice(playModes.indexOf("cinza"),1);document.querySelector('[data-mode="cinza"]')?.remove();const watchMode=playModes.indexOf('watcharcade');if(watchMode>=0)playModes.splice(watchMode,1);document.querySelector('[data-mode="watcharcade"]')?.remove();if(campaignTwo)setMode('training');}try{
  await iniciantes.ready;
  playableIds.push(...iniciantes.ids);
  }catch(error){
@@ -1367,7 +1387,14 @@ Promise.all([...mareAtlasImages,celinaImage,celinaMovement,celinaCard,heatherArt
  const titleCount=$('.titlecounts');
  if(titleCount)titleCount.textContent=count+' PLAYABLE FIGHTERS / ONE ROUND OR BEST OF FIVE / 99 SECONDS';
  await rodaAlternateOutfits.ready;
- loaded=true;roster.forEach((f,i)=>{if(i===endless?.id)return;let b=document.createElement('button');b.className='fightercard';b.dataset.fighterId=i;b.setAttribute('aria-label',f[0]);let c=document.createElement('canvas');c.width=300;c.height=200;b.append(c);facePortrait(c,i);let span=document.createElement('span');span.textContent=f[0].toUpperCase();b.append(span);b.onclick=()=>{pick=i;updatePick()};$('#roster').append(b)});rosterBuilt=true;updatePick()}).catch(error=>{console.error('RODA artwork or selection:',error);$('#padhelp').textContent='Could not prepare the roster: '+error.message;});
+ loaded=true;roster.forEach((f,i)=>{if(i===endless?.id)return;let b=document.createElement('button');b.className='fightercard';b.dataset.fighterId=i;b.setAttribute('aria-label',f[0]);let c=document.createElement('canvas');c.width=i===COXA_ID?450:300;c.height=i===COXA_ID?135:200;b.append(c);facePortrait(c,i);let span=document.createElement('span');span.textContent=f[0].toUpperCase();if(i===COXA_ID){
+   b.classList.add('coxa-select-card');
+   b.setAttribute('aria-description',coxaResidence);
+   c.setAttribute('aria-hidden','true');
+   const location=document.createElement('small');
+   location.textContent=coxaResidence;
+   span.append(location);
+  }b.append(span);b.onclick=()=>{pick=i;updatePick()};$('#roster').append(b)});rosterBuilt=true;updatePick()}).catch(error=>{console.error('RODA artwork or selection:',error);$('#padhelp').textContent='Could not prepare the roster: '+error.message;});
 buildStage();requestAnimationFrame(frame);
 
 const campaignStageArt = new Map();
@@ -1491,7 +1518,17 @@ function facePortrait(c,id){
   const g=c.getContext('2d');g.fillStyle='#282c64';g.fillRect(0,0,c.width,c.height);
   g.drawImage(coxaHiggins,65,40,230,154,0,0,c.width,c.height);return;
  }
- if(id===COXA_ID){if(!coxaFace.complete||!coxaFace.naturalWidth)return;const g=c.getContext('2d'),w=coxaFace.naturalWidth,h=coxaFace.naturalHeight,scale=Math.max(c.width/w,c.height/h);g.clearRect(0,0,c.width,c.height);g.drawImage(coxaFace,(c.width-w*scale)/2,(c.height-h*scale)/2,w*scale,h*scale);return;}
+ if(id===COXA_ID){
+  if(!coxaSelectArt.complete)coxaSelectArt.addEventListener('load',()=>facePortrait(c,id),{once:true});
+  const art=coxaSelectArt.naturalWidth?coxaSelectArt:coxaFace;
+  if(!art.naturalWidth)return;
+  const g=c.getContext('2d'),w=art.naturalWidth,h=art.naturalHeight;
+  const scale=Math.max(c.width/w,c.height/h);
+  g.clearRect(0,0,c.width,c.height);
+  const cropTop=art===coxaSelectArt ? .18 : .50;
+  g.drawImage(art,(c.width-w*scale)/2,(c.height-h*scale)*cropTop,w*scale,h*scale);
+  return;
+ }
  const im=id===HEATHER_ID&&heatherWhiteSelected?heatherWhiteCard:portraitImages[id];
  if(!im.complete||!im.naturalWidth){im.addEventListener('load',()=>facePortrait(c,id),{once:true});return}
  const [x,y,span]=selectFaceBounds[id];
@@ -1592,9 +1629,17 @@ const mestreNote=document.querySelector('.under p.small');if(mestreNote)mestreNo
 
 
 const rivalry=(first,second)=>(first===NATHAN_ID&&second===ADEWALE_ID)||(first===ADEWALE_ID&&second===NATHAN_ID);
+function openNathanComic(){
+ const final=mode==='solo'&&arcadeIndex===arcadeOrder.length-1;
+ const bout=mode==='solo'?'Bout '+(arcadeIndex+1)+' of '+arcadeOrder.length:mode===CPU_VERSUS?'Player vs CPU':'Local Versus';
+ nathan.chapter(final,bout+' · '+formatLabel());
+}
 const openRegularArcadeStory=openStory;
 openStory=function(ending=false){
  if(scene==='bendita-film')return;
+ if(!ending&&mode==='solo'&&(chosen[1]===NATHAN_ID||(chosen[0]===NATHAN_ID&&arcadeIndex===0))){
+  openNathanComic();return;
+ }
  if(!ending&&mode==='solo'&&luaIaraStory.isPair(...chosen)){
   luaIaraStory.open('lua-iara-before');return;
  }
@@ -1606,18 +1651,21 @@ openStory=function(ending=false){
   adewale.chapter(chosen[1],rivals,'Bout '+(arcadeIndex+1)+' · '+formatLabel());return;
  }
  const finale=arcadeIndex===arcadeOrder.length-1;
- if(!ending&&mode==='solo'&&(chosen[1]===NATHAN_ID||(chosen[0]===NATHAN_ID&&arcadeIndex===0))){
-  nathan.chapter(chosen[0]===NATHAN_ID,finale,'Bout '+(arcadeIndex+1)+' of '+arcadeOrder.length+' · '+formatLabel());return;
- }
  if(!ending&&mode==='solo'&&((finale&&chosen[1]===PRISMA_ID)||(campaignTwo&&cinza.entryChallenge(chosen[0],chosen[1],arcadeIndex)))){cinza.chapter();return;}
  return openRegularArcadeStory(ending);
 };
 
 const advanceRegularArcadeStory=advanceStory;
 advanceStory=function(){
+ if(storyReturn==='nathan-comic'&&!storyEnding){
+  if(nathan.advanceChapter())return;
+  storyReturn='fight';
+  if(mode!=='solo'){scene='fight';show(null);return;}
+ }
  if(storyReturn==='lua-iara-after'){luaIaraStory.open('lua-iara-home');return;}
  if(storyReturn==='lua-iara-home'){storyReturn='fight';showResults();return;}
  if(storyReturn==='lua-iara-before')storyReturn='fight';
+ if(storyReturn==='campaign-finale'&&!storyEnding){storyReturn='fight';window.RODACampaignFinale.gameOver();return;}
  if(storyReturn==='cinza-score'&&!storyEnding){storyReturn='fight';if(arcadeAutoplay)returnToMenu();else openArcadeScore();return;}
  if(storyReturn==='cinza-result'&&!storyEnding){storyReturn='fight';showResults();return;}
  return advanceRegularArcadeStory();
@@ -1658,6 +1706,14 @@ function finishBoutPresentation(){
   show(scene);
   $('#prisma-survival-retry').focus({preventScroll:true});
   return;
+ }
+ if(mode==='coxa'&&coxaRun?.stage===COXA_LIMIT){
+  recordCoxaBout();
+  if(coxaRun.complete){window.RODACampaignFinale.open();return;}
+ }
+ if((mode==='solo'&&arcadeIndex===arcadeOrder.length-1)
+   ||(mode===cinzaRewards.versus&&cinzaRewards.finalBout)){
+  window.RODACampaignFinale.open();return;
  }
  if(mode==='solo'&&luaIaraStory.isPair(players[0].id,players[1].id)){
   luaIaraStory.open('lua-iara-after');return;

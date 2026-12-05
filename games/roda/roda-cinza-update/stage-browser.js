@@ -49,7 +49,7 @@
     el.className = className;el.id=name;return el;
   };
   const choose = create('roda-choose-stages','roda-choose-stages');
-  choose.innerHTML = '<p class="roda-stage-label"></p><canvas class="roda-stage-visual" width="640" height="330" aria-label="Actual playable arena preview"></canvas><div class="roda-stage-action-row"><button type="button" data-prev>← PREVIOUS</button><button type="button" data-next>NEXT →</button><button type="button" data-audition>HEAR THIS STAGE BEAT</button></div><div class="roda-stage-grid" aria-label="Choose a playable stage"></div>';
+  choose.innerHTML = '<p class="roda-stage-label"></p><canvas class="roda-stage-visual" width="640" height="330" aria-label="Actual playable arena preview"></canvas><div class="roda-stage-action-row"><button type="button" data-prev>← PREVIOUS</button><button type="button" data-next>NEXT →</button><button type="button" data-audition>HEAR THIS STAGE BEAT</button><button type="button" data-use>USE THIS ARENA</button></div><div class="roda-stage-grid" aria-label="Choose a playable stage"></div>';
   const stages=document.createElement('details');
   stages.className='training-stage-list';
   const summary=document.createElement('summary');
@@ -57,6 +57,11 @@
   stages.append(summary,choose);
   q('#select .arena-selector').append(stages);
   stages.addEventListener('toggle',()=>{if(stages.open)preview();});
+  choose.querySelector('[data-use]').addEventListener('click',()=>{
+    stages.open=false;
+    q('#confirm')?.focus({preventScroll:true});
+  });
+
   let queued=false;
   const views=[choose];
   function preview() {
@@ -128,10 +133,7 @@
       detail.textContent=roster[owner][0]+' · Home arena';
       b.append(detail);
     }
-    b.addEventListener('click',()=>{
-      if(mode==='cpu-versus')stages.open=false;
-      chooseStage(id);
-    });
+    b.addEventListener('click',()=>chooseStage(id));
     grid.append(b);
   }}
   q('#select .arena-selector').querySelector('#nextarena')?.addEventListener('click',()=>requestAnimationFrame(sync));

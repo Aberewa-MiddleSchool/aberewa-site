@@ -88,18 +88,46 @@
       0,0,canvas.width,canvas.height);
   }
 
-  function chapter(playerIsNathan,finale,bout) {
-    const panels=playerIsNathan?[
-      [portrait.src,'Nathan greets the players, brings water, and volunteers to handle the invitations. He knows everyone’s name.'],
-      [stage.src,'He sends two start times. Everyone who arrives late loses a place. By morning, the only names left are people who owe him a favor.']
-    ]:[
-      [portrait.src,'Nathan sets out water and hands you the schedule with an easy smile. “I’ve made room for everybody,” he says.'],
-      [stage.src,'You lay two invitations side by side. Same roster, different start times. He’s been sending players away for showing up when he told them to.']
-    ];
-    openShortChapter(finale?'The last invitation':'He made room',
-      'Toledo, Ohio',panels,'NATHAN MERCER · CAPOEIRA INTERNATIONAL',
-      playerIsNathan?'NATHAN MERCER':'NEXT: NATHAN MERCER',bout);
+  const comic=[
+    {
+      title:'Everyone is invited',
+      alt:'Nathan brings water to Mestre Maré’s students. The class gathers around him and Maré.',
+      dialogue:'Nathan: “I brought enough for everyone. Maré, why don’t you let me handle the invitations?”'
+    },{
+      title:'Two start times',
+      alt:'Nathan hands Coxa an invitation. Adewale finds a second version and lays the two side by side.',
+      dialogue:'Adewale: “Same names. The time is different.” Nathan: “A few people needed a little extra time. I thought you’d understand.”'
+    },{
+      title:'One circle',
+      alt:'Adewale puts both schedules beside the berimbau. Maré’s students stand together as Nathan steps into the roda.',
+      dialogue:'Maré: “You looked every student in the eye and told them the door was open.” Nathan smiles. “It was. I just decided who would get through it.”'
+    }
+  ];
+  let comicPage=0, comicBout, comicIsFinal;
+  function paintChapter(){
+    const page=comic[comicPage];
+    const stageLabel='PAGE '+(comicPage+1)+' / '+comic.length;
+    openCoxaPage({
+      title:page.title,alt:page.alt,
+      source:new URL('comic-'+(comicPage+1)+'.webp',root).href
+    },'NATHAN MERCER · '+stageLabel,comicIsFinal?'FINAL BOUT':'MARÉ’S RODA',comicBout,'nathan-comic');
+    $('#storyplace').textContent='Maré’s studio · Salvador, Bahia';
+    const caption=document.createElement('p');
+    caption.className='nathan-comic-dialogue';
+    caption.textContent=page.dialogue;
+    $('#story .family-comic').append(caption);
+    $('#storyadvance').textContent=comicPage===comic.length-1?'A · ENTER THE RODA':'A · NEXT PAGE';
+  }
+  function chapter(finale,bout){
+    comicPage=0;comicBout=bout;comicIsFinal=finale;
+    paintChapter();
+  }
+  function advanceChapter(){
+    if(comicPage===comic.length-1)return false;
+    comicPage++;
+    paintChapter();
+    return true;
   }
 
-  window.RODANathan=Object.freeze({id,name,home,ready,arena,portrait,traversal,install,move,connects:sprites.connects,draw,spitBlood,face,chapter});
+  window.RODANathan=Object.freeze({id,name,home,ready,arena,portrait,traversal,install,move,connects:sprites.connects,draw,spitBlood,face,chapter,advanceChapter});
 })();

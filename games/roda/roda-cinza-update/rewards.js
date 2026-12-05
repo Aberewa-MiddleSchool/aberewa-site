@@ -2,6 +2,7 @@
 const cinzaRewards = (() => {
   const key = 'roda-campaign-two-coxa-clear-v1';
   const versus = 'cinza-versus';
+  const boutLimit=21;
   let earned = false;
   let clubIndex = -1;
   let versusBout = 0;
@@ -76,9 +77,9 @@ const cinzaRewards = (() => {
     wins=[0,0];round=1;startRound();
   }
   function nextVersus(){
-    if(++versusBout>=21){returnToMenu();return;}
+    if(++versusBout>=boutLimit){returnToMenu();return;}
     choose();
   }
   return {restore,win,paint,startVersus,pickFighter,pads,reconnect,nextVersus,kit,versus,
-    get bout(){return versusBout;},get justEarned(){return justEarned;}};
+    get bout(){return versusBout;},get finalBout(){return versusBout===boutLimit-1;},get justEarned(){return justEarned;}};
 })();
