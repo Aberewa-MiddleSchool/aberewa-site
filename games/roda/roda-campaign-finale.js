@@ -78,6 +78,8 @@
     if(coxaRoute){
       openCoxaPage(COXA_COMICS.home,'COXA MODE · AFTER BOUT 20/20','CHALLENGE COMPLETE',
         coxaRun.wins+' W / '+coxaRun.losses+' L',sceneId);
+    }else if(mode==='solo'&&player===FEMUR_ID){
+      femur.ending(winner+' · FINAL BOUT',sceneId);
     }else{
       const first=matchWinner===0
         ? `${fighter} wins the final game. As the berimbau falls quiet, ${rival} reaches out a hand.`

@@ -1647,6 +1647,9 @@ function openNathanComic(){
 const openRegularArcadeStory=openStory;
 openStory=function(ending=false){
  if(scene==='bendita-film')return;
+ if(!ending&&mode==='solo'&&chosen[0]===FEMUR_ID&&arcadeIndex===0){
+  femur.chapter('Bout 1 of '+arcadeOrder.length+' · '+formatLabel());return;
+ }
  if(!ending&&mode==='solo'&&(chosen[1]===NATHAN_ID||(chosen[0]===NATHAN_ID&&arcadeIndex===0))){
   openNathanComic();return;
  }
@@ -1676,6 +1679,10 @@ advanceStory=function(){
   if(nathan.advanceChapter())return;
   storyReturn='fight';
   if(mode!=='solo'){scene='fight';show(null);return;}
+ }
+ if(storyReturn==='femur-comic'&&!storyEnding){
+  if(femur.advanceChapter())return;
+  storyReturn='fight';
  }
  if(storyReturn==='sisters-comic'&&!storyEnding){
   if(sisters.advanceChapter())return;

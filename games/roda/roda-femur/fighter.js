@@ -51,7 +51,7 @@
 
   function install({roster,profiles,fighterTraits,fighterPlans,characterMoves}){
     roster[id]=[name,'Capoeira Angola'];
-    profiles[id]={name,home:'Brasil',personality:'A grounded capoeirista with a sharp sense of timing.',
+    profiles[id]={name,home:'Salvador, Bahia · 2026',personality:'Gula sent Femur to keep time in balance until Bendita and Adewale can return to the nineteenth century.',
       win:'A roda continua.',lose:'Mais uma vez.',pitch:157};
     fighterTraits[id]={height:174,build:1,speed:4.2,tempo:1,reach:1,power:1,accent:'#b782d9'};
     fighterPlans[id]='THREE-KICK CHAINS · GROUNDED ROLLS · RASTEIRAS';
@@ -137,5 +137,65 @@
     ctx.clearRect(0,0,canvas.width,canvas.height);
     ctx.drawImage(portrait,0,0,portrait.naturalWidth,height,0,0,canvas.width,canvas.height);
   }
-  window.RODAFemur={id,card,arena,ready,install,move,connects,draw,face};
+  const pages=[
+    {
+      title:'One beat, two shores',
+      alt:'A golden crack opens around Bendita in nineteenth-century Salvador and Adewale in nineteenth-century Lagos.',
+      place:'Salvador and Lagos · Nineteenth century',
+      line:'In Salvador, Bendita sounds the berimbau. In Lagos, Adewale’s heel strikes the earth on the same beat. A seam opens between their two shores and pulls them both into 2026.'
+    },{
+      title:'Gula’s charge',
+      alt:'Gula and her hound stand in the Akkadian Royal Court as Femur steps through a portal to Salvador.',
+      place:'The Akkadian Royal Court',
+      line:'Gula: “Two lives have been pulled out of their time. I’m sending you to 2026 to hold the seam steady. Keep both roads open until they can go home.”'
+    },{
+      title:'Hold the middle',
+      alt:'Femur braces the rift in a 2026 Salvador sawmill while Bendita and Adewale stand beside her.',
+      place:'Salvador, Bahia · 2026',
+      line:'Bendita: “Every time it opens, I see home for a breath.” Femur: “Then stay close. I’ll hold it until there’s time for both of you to cross.”'
+    },{
+      title:'Both roads home',
+      alt:'Bendita returns to her nineteenth-century Salvador courtyard and Adewale returns to Lagos. Femur watches the seam close.',
+      place:'Salvador, Bahia · 2026',
+      line:'Femur holds the seam until Bendita steps into her own Salvador and Adewale reaches his own Lagos. Only when both are home does she let go. For the first time since she arrived, the next beat comes exactly when it should.'
+    }
+  ];
+  const chapterLength=pages.length-1;
+  let pageIndex=0,boutLabel='';
+
+  function paintPage(index,label,destination){
+    const page=pages[index];
+    const source=new URL('time-'+(index+1)+'.webp',root).href;
+    openCoxaPage({...page,source},'FEMUR · THE BALANCE OF TIME',
+      index===chapterLength?'FINAL COMIC':'PAGE '+(index+1)+' / '+chapterLength,label,destination);
+    $('#storyplace').textContent=page.place;
+    const caption=document.createElement('p');
+    caption.className='nathan-comic-dialogue';
+    caption.textContent=page.line;
+    $('#story .family-comic').append(caption);
+  }
+
+  function paintChapter(){
+    paintPage(pageIndex,boutLabel,'femur-comic');
+    $('#storyadvance').textContent=pageIndex===chapterLength-1?'A · ENTER THE RODA':'A · NEXT PAGE';
+  }
+
+  function chapter(bout){
+    pageIndex=0;
+    boutLabel=bout;
+    paintChapter();
+  }
+
+  function advanceChapter(){
+    if(pageIndex===chapterLength-1)return false;
+    pageIndex++;
+    paintChapter();
+    return true;
+  }
+
+  function ending(label,destination){
+    paintPage(chapterLength,label,destination);
+  }
+
+  window.RODAFemur={id,card,arena,ready,install,move,connects,draw,face,chapter,advanceChapter,ending};
 })();
