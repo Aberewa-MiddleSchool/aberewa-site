@@ -1,32 +1,55 @@
 'use strict';
-// Terminal 3 only: approved black-and-red Amina animation atlas loader.
-// Every frame uses a consistent 384x384 transparent cell and a stable foot anchor.
-// If any atlas fails, the existing battle sprites remain active.
+// Terminal 3 Amina v3: every animation is from one coordinated black-and-red set.
+// Atomic loading: never fall back to the visually incompatible legacy Amina.
 window.TerminalAminaV2=(()=>{
   const CELL=384;
-  const files={movement:[4,3],forward:[4,1],rising:[4,1],spinning:[4,1]};
-  const names={movement:'movement.webp',forward:'forward-air.webp',rising:'rising-air.webp',spinning:'spinning-air.webp'};
+  const specifications={
+    movement:{name:'movement.webp',columns:4,rows:3},
+    forward:{name:'forward-air.webp',columns:4,rows:1},
+    rising:{name:'rising-air.webp',columns:4,rows:1},
+    spinning:{name:'spinning-air.webp',columns:4,rows:1},
+    combat:{name:'combat.webp',columns:4,rows:3}
+  };
   const images={};
-  const rect=(index,columns)=>[(index%columns)*CELL,Math.floor(index/columns)*CELL,CELL,CELL,192,374];
-  function clip(which,indices,extra={}){
-    const [cols]=files[which];
-    return {...extra,image:images[which],rects:indices.map(i=>rect(i,cols))};
+  const coordinates=(i,cols)=>[(i%cols)*CELL,Math.floor(i/cols)*CELL,CELL,CELL,192,370];
+  function clip(source,indices,properties={}){
+    return {...properties,image:images[source],
+      rects:indices.map(index=>coordinates(index,specifications[source].columns))};
   }
-  const ready=Promise.all(Object.keys(files).map(async key=>{
+  const ready=Promise.all(Object.entries(specifications).map(async ([key,spec])=>{
     const img=new Image();
-    img.src='amina-art-v2/'+names[key]+'?v=2';
+    img.src='amina-art-v2/'+spec.name+'?v=3-complete-set';
     await img.decode();
-    const [columns,rows]=files[key];
-    if(img.naturalWidth!==columns*CELL||img.naturalHeight!==rows*CELL)throw Error('Amina '+key+' atlas has incorrect dimensions');
+    if(img.naturalWidth!==CELL*spec.columns||img.naturalHeight!==CELL*spec.rows)
+      throw new Error('Invalid Amina atlas dimensions: '+key);
     images[key]=img;
-  })).then(()=>({
-    idle:clip('movement',[0,1,2]),
-    crouch:clip('movement',[3]),
-    walk:clip('movement',[4,5,6,7,4,5,6,7]),
-    jump:clip('movement',[8,9,10,11]),
-    'forward-air':clip('forward',[0,1,2,3],{contact:2,reach:246,duration:.42}),
-    'rising-air':clip('rising',[0,1,2,3],{contact:2,reach:226,duration:.44}),
-    'spinning-air':clip('spinning',[0,1,2,3],{contact:2,reach:255,duration:.50})
-  })).catch(error=>{console.warn('Terminal 3: new Amina artwork could not load; using the original sprite atlas.',error);return null;});
+  })).then(()=>{
+    const output={
+      idle:clip('movement',[0]),
+      crouch:clip('movement',[3]),
+      walk:clip('movement',[4,5,6,7,4,5,6,7]),
+      jump:clip('movement',[8,9,10,11]),
+      'forward-air':clip('forward',[0,1,2,3],{contact:2,reach:246,duration:.42}),
+      'rising-air':clip('rising',[0,1,2,3],{contact:2,reach:226,duration:.44}),
+      'spinning-air':clip('spinning',[0,1,2,3],{contact:2,reach:255,duration:.50}),
+      hit:clip('combat',[8,8,9,10]),
+      fall:clip('combat',[8,9,10,11])
+    };
+    const forward=['straight','low','down-a','lb-straight','rb-straight','hop-kick'];
+    const high=['high','vertical','hook','turning','down-y','lb-high','rb-high','au-batido','compasso'];
+    for(const [names,indices] of [[forward,[0,1,2,3]],[high,[4,5,6,7]]]){
+      for(const name of names){
+        const original=terminalAminaFrames[name]||{};
+        output[name]=clip('combat',indices,{
+          contact:2,reach:original.reach||230,
+          duration:original.duration||.36,
+          travel:original.travel||0
+        });
+      }
+    }
+    const missing=Object.keys(terminalAminaFrames).filter(name=>!output[name]);
+    if(missing.length)throw new Error('Missing coordinated Amina sprites: '+missing.join(', '));
+    return output;
+  });
   return Object.freeze({ready});
 })();
