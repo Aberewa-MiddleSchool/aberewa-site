@@ -19,7 +19,7 @@
     ginga:'bendita-ginga.png', action:'bendita-action.png', fall:'bendita-roll.png',
     roll:'bendita-ground-roll.webp', defense:'bendita-defense.webp', jump:'bendita-regular-jump.webp',
     motion:'bendita-kick-motion.webp', recovery:'bendita-kick-recovery.webp',
-    curves:'bendita-curves.webp', angles:'bendita-angles.webp'
+    curves:'bendita-curves.webp', angles:'bendita-angles.webp', heavy:'bendita-volta-rosario.webp'
   }).map(([key,file]) => [key,load(file)]));
   const ready = Promise.all([portrait,stage,...Object.values(art)].map(image=>image.decode()))
     .then(()=>true)
@@ -35,26 +35,49 @@
     outside: ['Queixada','mid',570,10,22,['curves',5],['curves',4],['recovery',0],['recovery',3]],
     side: ['Chapa lateral','mid',628,8,21,['angles',1],['angles',0],['motion',5],['recovery',3]],
     hammer: ['Martelo','mid',560,9,21,['angles',3],['angles',2],['recovery',1],['recovery',4]],
-    heel: ['Rabo de arraia','mid',633,11,24,['angles',5],['angles',4],['recovery',2],['recovery',5]]
+    heel: ['Rabo de arraia','mid',633,11,24,['angles',5],['angles',4],['recovery',2],['recovery',5]],
+    voltaSweep: ['Rasteira de apoio','low',610,11,24,['heavy',2],['heavy',0],['heavy',1],['heavy',3]],
+    voltaHeel: ['Meia-lua de compasso','high',610,12,25,['heavy',6],['heavy',4],['heavy',5],['heavy',7]],
+    voltaChapa: ['Chapa de passagem','mid',611,10,24,['heavy',10],['heavy',8],['heavy',9],['heavy',11]],
+    voltaAu: ['Aú batido','mid',613,12,25,['heavy',14],['heavy',12],['heavy',13],['heavy',15]]
   };
   const combos = [
     ['front','crescent','side','sweep'], ['outside','rear','turn','heel'],
     ['sweep','front','hammer','rear'], ['side','outside','crescent','turn'],
     ['crescent','hammer','side','heel'], ['rear','sweep','outside','front']
   ];
-  const moves = combos.map((sequence,slot)=>{
+  const buildMoves=(sequences,heavy=false)=>sequences.map((sequence,slot)=>{
     const rank = slot >= 4 ? 3 : 1;
     const phases = sequence.map((key,index)=>{
-      const [name,level,bootTip,contact,frames,impact,windup,transition,recover]=techniques[key];
+      const [name,level,bootTip,windupTime,frames,impact,windup,transition,recover]=techniques[key];
+      const contact=heavy?Math.max(6,windupTime-2):windupTime;
       const range=Math.round((bootTip-spritePivot)*spriteScale)+defenderRadius;
       const last=index===sequence.length-1;
-      return {name,key,level,range,contact,frames,impact,windup,transition,recover,rank,
-        damage:rank===3?4:3,travel:0,push:last?3:0,knockdown:last&&(key==='sweep'||key==='heel')};
+      const sweep=key==='sweep'||key==='voltaSweep';
+      const bridge=impact[0]==='heavy'?16+((impact[1]-2)/4)*3:null;
+      return {name,key,level,range,contact,frames:frames-(heavy?3:0),impact,windup,transition,recover,bridge,
+        rank:heavy&&last?3:rank,damage:heavy?(last&&rank===3?6:4):rank===3?4:3,
+        travel:heavy&&index===0?.9:0,push:last?(heavy?6:3):0,
+        hitStun:heavy?35:undefined,visual:sweep?'sweep':undefined,
+        knockdown:last&&(heavy||sweep||key==='heel')};
     });
     return {...phases[0],phases,name:phases.map(phase=>phase.name).join(' · '),
-      button:['A','B','X','Y','LB','RB'][slot],start:3,end:9,cost:0,
+      button:['A','B','X','Y','LB','RB'][slot],start:3,end:heavy?13:9,cost:heavy?(rank===3?48:15):0,
       active:phases.reduce((time,phase)=>time+phase.frames,0)};
   });
+
+  const moves=buildMoves(combos);
+  const heavyMoves=buildMoves([
+    ['voltaSweep','crescent','voltaChapa','voltaAu'],
+    ['voltaChapa','rear','voltaSweep','voltaHeel'],
+    ['voltaSweep','side','voltaAu','voltaChapa'],
+    ['outside','voltaChapa','voltaHeel','voltaSweep'],
+    ['voltaSweep','voltaChapa','turn','voltaAu','voltaHeel'],
+    ['voltaChapa','voltaSweep','voltaHeel','heel','voltaAu']
+  ],true);
+  const movesetNames=['Rosário','Volta do Rosário'];
+  const movesFor=(moveset)=>moveset===1?heavyMoves:moves;
+  const move=(player,slot)=>movesFor(player.attack===null?player.moveset:player.attackMoveset)[slot];
 
   function install({roster,profiles,fighterTraits,fighterPlans,characterMoves}){
     roster[id]=[name,'Capoeira Angola · Salvador'];
@@ -75,6 +98,14 @@
     if(age>=move.start+move.active)return move.phases.at(-1).recover;
     const phase=attackPhase(move,age);
     const t=phase.phaseFrame;
+    if(phase.bridge!==null){
+      if(t<phase.contact*.20)return phase.windup;
+      if(t<phase.contact*.42)return ['heavy',phase.bridge];
+      if(t<phase.contact*.73)return phase.transition;
+      if(t<phase.contact)return ['heavy',phase.bridge+1];
+      if(t<phase.contact+5)return phase.impact;
+      return t<phase.contact+8?['heavy',phase.bridge+2]:phase.recover;
+    }
     if(t<phase.contact*.45)return phase.windup;
     if(t<phase.contact)return phase.transition;
     if(t<phase.contact+5)return phase.impact;
@@ -98,7 +129,7 @@
       if(p.takeoff>0)return ['jump',p.takeoff>1?0:1];
       return ['jump',p.vy>8?2:p.vy>0?3:p.vy>-8?4:5];
     }
-    if(p.attack!==null)return kickPose(moves[p.attack],p.at,attackPhase);
+    if(p.attack!==null)return kickPose(move(p,p.attack),p.at,attackPhase);
     if(p.block)return ['defense',p.guardStun?5:4];
     if(p.crouch)return ['defense',2];
     if(!p.travelDirection)return ['ginga',1];
@@ -109,7 +140,7 @@
 
   function draw(context,p,tick,attackPhase){
     const [sheet,frame]=pose(p,tick,attackPhase);
-    const columns=sheet==='roll'||sheet==='jump'?4:3;
+    const columns=sheet==='roll'||sheet==='jump'||sheet==='heavy'?4:3;
     const facing=p.rollTime>0&&p.groundRollFacing||p.dir;
 
     context.save();
@@ -140,5 +171,5 @@
       'BENDITA DO ROSÁRIO','NEXT: '+profiles[opponent].name.toUpperCase(),bout);
   }
 
-  window.RODABendita={id,portrait,stage,theme,intro,ready,install,connects,draw,face,chapter};
+  window.RODABendita={id,portrait,stage,theme,intro,ready,install,move,movesFor,movesetNames,connects,draw,face,chapter};
 })();

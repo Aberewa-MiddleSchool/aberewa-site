@@ -19,7 +19,7 @@
     return image;
   };
   const movement = load('movement.webp?v=head-11');
-  const combat = load('combos.webp?v=full-poses-12');
+  const combat = load('combos.webp?v=second-kit-13');
   const acrobatics = load('acrobatics.webp?v=full-poses-12');
   const portrait = load('card.jpg');
   const studio = load('lagos-studio.webp');
@@ -38,13 +38,29 @@
     ['Chapa de queda de rins','queda-chapa','low',9],
     ['Rabo de arraia','rabo','mid',10],
     ['Tesoura de chão','rasteira','low',8],
-    ['Aú batido','au','high',10]
+    ['Aú batido','au','high',10],
+    ['Rasteira de palma','rasteira','low',11],
+    ['Rabo de arraia de apoio','rabo-apoio','high',12],
+    ['Chapa da negativa','chapa-negativa','low',11],
+    ['Aú batido de saída','au-saida','mid',12]
   ];
   const chains = [[1, 4, 6], [4, 2, 7], [3, 1, 5], [6, 0, 4], [5, 4, 7], [1, 6, 5]];
   const lowChains = [[6, 4, 0], [1, 3, 6], [4, 1, 5], [3, 6, 4], [6, 4, 7], [1, 4, 5]];
   const damage = {normal:[3.4,3.6,4.2],power:[3.6,4.0,5.2]};
   const moves = sprites.eliteCombos(chains,kicks,art,scale,damage,false);
   const lowMoves = sprites.eliteCombos(lowChains,kicks,art,scale,damage,true);
+  const heavyDamage={normal:[3.5,3.5,4,5],power:[3.5,3.5,4,4,5]};
+  const heavy= sprites.eliteCombos([
+    [8,0,7,10],[10,2,8,11],[3,8,11,9],[6,10,5,11],
+    [8,4,10,9,11],[10,7,8,11,9]
+  ],kicks,art,scale,heavyDamage,false,true);
+  const lowHeavy=sprites.eliteCombos([
+    [10,8,0,11],[8,3,10,9],[1,10,8,11],[4,8,11,10],
+    [10,8,4,11,9],[8,10,6,9,11]
+  ],kicks,art,scale,heavyDamage,true,true);
+  const movesetNames=['Angola de Lagos','Fundo da Roda'];
+  const movesFor=(moveset,low)=>moveset===1?(low?lowHeavy:heavy):(low?lowMoves:moves);
+
 
   function install({roster,profiles,fighterTraits,fighterPlans,characterMoves}) {
     roster[id]=[name,'Maré’s roda'];
@@ -61,7 +77,7 @@
   }
 
   function move(player,slot) {
-    return (player.attackCrouched?lowMoves:moves)[slot];
+    return movesFor(player.attack===null?player.moveset:player.attackMoveset,player.attackCrouched)[slot];
   }
 
   function draw(context,player,tick,attackPhase) {
@@ -100,6 +116,6 @@
   }
 
   window.RODAAdewale=Object.freeze({
-    id,name,home,ready,portrait,arena,traversal,install,move,connects:sprites.connects,draw,spitBlood,face,chapter
+    id,name,home,ready,portrait,arena,traversal,install,move,movesetNames,movesFor,connects:sprites.connects,draw,spitBlood,face,chapter
   });
 })();

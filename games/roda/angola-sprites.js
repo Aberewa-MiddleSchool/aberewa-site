@@ -41,19 +41,20 @@
     context.restore();
   }
 
-  function eliteCombos(chains,kicks,art,scale,damage,low) {
+  function eliteCombos(chains,kicks,art,scale,damage,low,heavy=false) {
     const buttons=['A','B','X','Y','LB','RB'];
     return chains.map((chain,slot)=>{
       const power=slot>=4;
       const phases=chain.map((index,i)=>{
-        const [name,key,level,contact]=kicks[index];
+        const [name,key,level,windup]=kicks[index];
+        const contact=heavy?Math.max(6,windup-2):windup;
         const final=i===chain.length-1;
         const sweep=key==='rasteira';
         return {
-          name,key,level,contact,index,frames:contact+12,
+          name,key,level,contact,index,frames:contact+(heavy?10:12),contactWindow:heavy?5:7,
           damage:(power?damage.power:damage.normal)[i],
           range:Math.min(207,Math.round(art.reach[index]*scale)+34),
-          rank:final&&power?3:2,hitStun:final?25:29,
+          rank:final&&power?3:2,hitStun:final?25:heavy?33:29,
           travel:i===0?(power?1.25:.95):0,push:final?5:0,
           knockdown:final&&(power||sweep),visual:sweep?'sweep':'kick'
         };
@@ -61,20 +62,20 @@
       return {
         ...phases[0],name:phases.map(phase=>phase.name).join(' → '),
         button:buttons[slot],phases,active:phases.reduce((n,phase)=>n+phase.frames,0),
-        start:power?8:6,end:power?15:11,cost:power?25:0,
-        label:power?'THREE-HIT POWER':'THREE-HIT COMBO',crouching:low
+        start:heavy?5:power?8:6,end:heavy?(power?16:12):power?15:11,cost:heavy?(power?55:18):power?25:0,
+        label:chain.length+'-HIT '+(power?'POWER':'COMBO'),crouching:low
       };
     });
   }
 
   function connects(player,other,phase) {
-    return phase.phaseFrame>=phase.contact && phase.phaseFrame<phase.contact+7 &&
+    return phase.phaseFrame>=phase.contact && phase.phaseFrame<phase.contact+phase.contactWindow &&
       Math.abs(other.x-player.x)<=phase.range;
   }
 
   function attackCel(attack,age,attackPhase,transitions) {
     const elapsed=age-attack.start;
-    const {index,contact,phaseFrame:frame}=attackPhase(attack,age);
+    const {index,contact,contactWindow,phaseFrame:frame}=attackPhase(attack,age);
     const base=index*4;
     const [prepare,extend,recover]=transitions[index];
     if(elapsed<0)return base;
@@ -86,8 +87,8 @@
       if(frame>=contact*.47)return base+1;
       return frame>=contact*.24?prepare:base;
     }
-    if(frame<contact+7)return base+2;
-    return frame<contact+11?recover:base+3;
+    if(frame<contact+contactWindow)return base+2;
+    return frame<contact+contactWindow+(contactWindow===5?3:4)?recover:base+3;
   }
 
   function acrobaticCel(player,duration) {
