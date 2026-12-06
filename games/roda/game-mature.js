@@ -476,11 +476,15 @@ $('#prisma-survival-menu')?.addEventListener('click',returnToMenu);
 
 function backToCpuPlayer(){
  if(mode!==CPU_VERSUS||pickStage!==1)return false;
- pickStage=0;pick=chosen[0];updatePick();
+ pickStage=0;pick=chosen[0];
+ if(rodaAlternateOutfits.selected(pick)!==cpuOutfits[0])rodaAlternateOutfits.toggle(pick);
+ updatePick();
  return true;
 }
+const cpuOutfits = [false,false];
 function confirmCpuPick(){
  chosen[pickStage]=pick;
+ cpuOutfits[pickStage]=rodaAlternateOutfits.selected(pick);
  if(pickStage===0){
   pickStage=1;
   pick=selectionRoster().includes(chosen[1])?chosen[1]:selectionRoster()[0];
@@ -531,6 +535,7 @@ function startRound(newBout=round===1){
  players.forEach(p=>{if(p.id===COXA_ID)p.coxaColor=coxaSelected;});
  players[0].whiteUniform=chosen[0]===HEATHER_ID&&heatherWhiteSelected;
  players[0].alternateOutfit=rodaAlternateOutfits.selected(chosen[0]);
+ if(mode===CPU_VERSUS)players.forEach((player,side)=>{player.alternateOutfit=cpuOutfits[side];});
  players[1].whiteUniform=chosen[0]===HEATHER_ID&&chosen[1]===HEATHER_ID&&!heatherWhiteSelected;
  if(mode===cinzaRewards.versus)players.forEach((p,side)=>Object.assign(p,cinzaRewards.kit[side]));
  timer=ROUND_SECONDS;endWait=0;matchWinner=-1;matchOver=false;freeze=0;particles=[];inputs=[];
@@ -1192,7 +1197,7 @@ function drawHighHit(p){if(p.id===14){drawLeanMestre(ctx,'extra',0,p.x,590-p.y,p
 const fighterInkFilter = 'url("' + location.href.split('#')[0] + '#roda-fighter-ink")';
 function drawFighter(p){
  if(p.id===IARA_ID){iara.draw(ctx,p,tick,attackPhase);return;}
- if(p.alternateOutfit){
+ if(p.alternateOutfit&&!iniciantes.has(p.id)){
   rodaAlternateOutfits.draw(ctx,p.id,()=>drawFighterPose(p));
   return;
  }
@@ -1205,7 +1210,7 @@ function drawFighterPose(p){
  if(groundedAtlasFighters.has(p.id)){groundedAtlasFighters.get(p.id).draw(ctx,p,tick,attackPhase);return;}
  if(iniciantes.has(p.id)||p.id===PRISMA_ID){
   if(p.id===PRISMA_ID)prisma.draw(ctx,p,tick,attackPhase);
-  else iniciantes.draw(ctx,p,tick,moveFor,attackPhase);
+  else iniciantes.draw(ctx,p,tick,moveFor,attackPhase,rodaAlternateOutfits.fullAtlas(p.id,p.alternateOutfit));
   if(p.combo>=2&&p.comboTimer>0){
    text(p.combo+' HIT',p.x,205,34,'#ffdb6e','center');
    text('COMBINATION',p.x,225,12,'#eee6c8','center');

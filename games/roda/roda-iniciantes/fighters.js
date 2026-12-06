@@ -320,8 +320,8 @@
     return 0;
   }
 
-  function draw(context,player,tick,moveFor,attackPhase) {
-    sprites.draw(context,atlases.get(player.id),player,
+  function draw(context,player,tick,moveFor,attackPhase,alternateAtlas) {
+    sprites.draw(context,alternateAtlas ?? atlases.get(player.id),player,
       pose(player,tick,moveFor,attackPhase),spriteScale(player.id),player.rollFacing);
   }
 

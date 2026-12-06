@@ -11,10 +11,23 @@ const rodaAlternateOutfits = (() => {
     4:{base:'BELÉM', alternate:'PINK RANGER', atlas:image('lua-pink-combat.webp'), portrait:image('lua-pink-portrait.webp')},
     5:{base:'PINK & BLACK RANGER', fixed:true, portrait:image('iara-lua-pink-black-portrait.webp')},
   };
+  const rangerColors = ['ORANGE & WHITE', 'ORANGE & BLACK', 'PURPLE & BLACK', 'PURPLE & WHITE'];
+  for (const [index, color] of rangerColors.entries()) {
+    const id = 30 + index;
+    skins[id] = {
+      base:'ORIGINAL', alternate:color,
+      fullAtlas:image('../roda-iniciantes/ranger-' + id + '.webp'),
+      portrait:image('../roda-iniciantes/ranger-' + id + '-portrait.webp')
+    };
+  }
   const selectedIds = new Set();
-  const ready = Promise.allSettled(Object.values(skins).flatMap(skin=>[skin.atlas,skin.portrait].filter(Boolean).map(image=>image.decode())));
+  const ready = Promise.allSettled(Object.values(skins).flatMap(skin=>[skin.atlas,skin.fullAtlas,skin.portrait].filter(Boolean).map(image=>image.decode())));
   const loaded = image => !!image?.naturalWidth;
-  const available = id => !!skins[id]&&(!skins[id].atlas||loaded(skins[id].atlas))&&loaded(skins[id].portrait);
+  const available = id => {
+    const skin = skins[id];
+    return !!skin && [skin.atlas, skin.fullAtlas, skin.portrait].filter(Boolean).every(loaded);
+  };
+  const fullAtlas = (id,alternate) => alternate && available(id) ? skins[id].fullAtlas : undefined;
   const fixed = id => skins[id]?.fixed===true;
   const selected = id => selectedIds.has(id)&&available(id);
   function toggle(id) {
@@ -59,5 +72,5 @@ const rodaAlternateOutfits = (() => {
     };
     try {render();} finally {context.drawImage=nativeDraw;}
   }
-  return {ready,available,fixed,selected,toggle,label,portrait,face,draw};
+  return {ready,available,fixed,selected,toggle,label,portrait,face,draw,fullAtlas};
 })();
