@@ -17,7 +17,9 @@
   const selected = id => Number.isFinite(Number(id))
     ? ((Math.trunc(Number(id)) % count()) + count()) % count() : defaultStage;
   const story = () => mode === 'solo' || mode === 'watcharcade' || !!arcadeAutoplay;
-  const current = () => story()
+  const garage = () => typeof garageSurvival!=='undefined'&&mode===garageSurvival.mode;
+  const locked = () => story()||garage()||(typeof trainingArenaLocked==='function'&&trainingArenaLocked());
+  const current = () => garage() ? garageSurvival.stageIndex : story()
     ? (['menu','select'].includes(scene) ? defaultStage : (arcadeStages[Number(arcadeIndex) || 0] ?? defaultStage))
     : stageChoice;
   const gameCanvas = q('#game');
@@ -88,28 +90,28 @@
   function sync() {
     addStages();
     const id = selected(current());
-    const locked = story() || (typeof trainingArenaLocked==='function' && trainingArenaLocked());
-    stages.hidden=locked;
-    if(locked)stages.open=false;
+    const fixed = locked();
+    stages.hidden=fixed;
+    if(fixed)stages.open=false;
     const label = (id + 1) + ' / ' + count() + ' — ' + stageList[id];
     for (const view of views) {
       const text = view.querySelector('.roda-stage-label');
-      text.textContent = label + (locked ? ' · ARCADE STORY STAGE (AUTOMATIC)' : ' · SELECTABLE');
+      text.textContent = label + (fixed ? ' · AUTOMATIC' : ' · SELECTABLE');
       for (const button of view.querySelectorAll('[data-prev],[data-next]')) {
-        button.hidden = locked;
-        button.disabled = locked;
+        button.hidden = fixed;
+        button.disabled = fixed;
       }
     }
     const grid = choose.querySelector('.roda-stage-grid');
     for (const btn of grid.children) {
       const which = Number(btn.dataset.stage);
       btn.setAttribute('aria-current',String(which === id));
-      btn.disabled = locked;
+      btn.disabled = fixed;
     }
     preview();
   }
   function chooseStage(i) {
-    if (story() || (typeof trainingArenaLocked==='function' && trainingArenaLocked())) {sync();return;}
+    if (locked()) {sync();return;}
     stageChoice = selected(i);
     activeStage = stageChoice;
     if (typeof window.updatePick === 'function' && scene === 'select') window.updatePick();
