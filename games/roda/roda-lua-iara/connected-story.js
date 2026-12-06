@@ -123,7 +123,8 @@
   const garageArena=Object.freeze({
     name:'ORANGE & PURPLE RANGER GARAGE · SALVADOR',
     file:panelArt(chapters['lua-iara-garage'],2),
-    paintedRoda:true
+    paintedRoda:true,
+    theme:{title:'REMIX',src:new URL('remix.mp3',document.currentScript.src).href}
   });
   window.RODALuaIaraStory=Object.freeze({partner,isPair,open,garageArena});
 })();
