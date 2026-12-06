@@ -1408,6 +1408,8 @@ Promise.all([...mareAtlasImages,celinaImage,celinaMovement,celinaCard,heatherArt
   playModes.splice(playModes.indexOf('training'),0,endless.mode);
   document.querySelector('[data-mode="prisma-endless"]').hidden=false;
  }
+ arenas.push(luaIaraStory.garageArena);
+ stageNames.push(luaIaraStory.garageArena.name);
  if(!(await iara.ready)){
   delete roster[IARA_ID];
   playableIds.splice(playableIds.indexOf(IARA_ID),1);
@@ -1455,6 +1457,7 @@ function drawArena(){
  ctx.drawImage(image,(arena.tile%2)*width,Math.floor(arena.tile/2)*height,width,height,0,0,W,H);
 }
 function drawRoda(){
+ if(arenas[activeStage]?.paintedRoda)return;
  ctx.save();ctx.strokeStyle='#f6e7b666';ctx.lineWidth=2;
  ctx.beginPath();ctx.ellipse(640,590,535,44,0,0,Math.PI*2);ctx.stroke();ctx.restore();
 }
@@ -1717,7 +1720,9 @@ advanceStory=function(){
   storyReturn='fight';
  }
  if(storyReturn==='lua-iara-after'){luaIaraStory.open('lua-iara-home');return;}
- if(storyReturn==='lua-iara-home'){storyReturn='fight';showResults();return;}
+ if(storyReturn==='lua-iara-home'){luaIaraStory.open('lua-iara-neighbors');return;}
+ if(storyReturn==='lua-iara-neighbors'){luaIaraStory.open('lua-iara-garage');return;}
+ if(storyReturn==='lua-iara-garage'){storyReturn='fight';showResults();return;}
  if(storyReturn==='lua-iara-before')storyReturn='fight';
  if(storyReturn==='campaign-finale'&&!storyEnding){storyReturn='fight';window.RODACampaignFinale.gameOver();return;}
  if(storyReturn==='cinza-score'&&!storyEnding){storyReturn='fight';if(arcadeAutoplay)returnToMenu();else openArcadeScore();return;}

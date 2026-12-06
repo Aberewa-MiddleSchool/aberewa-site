@@ -33,12 +33,40 @@
       title:'Our pink townhouse',
       label:'THEIR NEW HOME',
       prefix:'house',
-      next:'A · MATCH RESULTS',
+      next:'A · MEET THE NEIGHBORS',
       panels:[
         ['Lua and Iara arrive at a pink townhouse with a moving box.', 'Lua brought Iara to a little pink house with one moving box between them.'],
         ['Lua shows Iara the purchase paperwork at the front door.', '“My family just gave me my trust fund,” Lua said. “I used it to buy this place for us.”'],
         ['The living room is filled with pink Ranger collectibles and diamond patterns.', 'Iara took in the pink sofa, the diamond rug, and the display case. “Save some room for my Ranger Slayer collection.”'],
         ['Lua hands Iara a house key with a pink diamond tag.', 'Lua: “Pink Ranger fans live here now.”']
+      ]
+    },
+    'lua-iara-neighbors': {
+      title:'Welcome to the neighborhood',
+      label:'A KNOCK AT THE DOOR',
+      prefix:'neighbors',
+      next:'A · FOLLOW THEM',
+      panels:[
+        ['Lua and Iara open their door to four neighbors. Janaína is carrying a pan of lasagna.',
+          'Janaína knocked. “Welcome to the neighborhood.” She held up the pan. “We brought lasagna.”'],
+        ['Four helmetless fan suits, from left to right. Janaína wears orange and white, Marina orange and black, Catarina purple and black, and Taís purple and white.',
+          'Marina: “We’re into the Rangers too. We just use colors they never use. Orange or purple.”'],
+        ['Lua and Iara exchange an excited look. The neighbors beckon them out of the pink townhouse.',
+          'Iara: “We see. That’s pretty awesome.” She and Lua looked at each other. Catarina grinned. “We have something to show you all.”']
+      ]
+    },
+    'lua-iara-garage': {
+      title:'Behind the garage door',
+      label:'THE SECRET FAN RODA',
+      prefix:'garage',
+      next:'A · MATCH RESULTS',
+      panels:[
+        ['The six women pass a violet hatchback and an orange compact car parked by the garage.',
+          'They followed the four women home, past the two cars parked by the garage door.'],
+        ['The garage door rises. Orange and purple light spills across the driveway.',
+          'Catarina lifted the garage door. Orange and purple light spilled across the driveway.'],
+        ['A fan-made capoeira studio with a painted orange and purple ring, berimbaus and drums, and four mannequins in replicas of the neighbors’ suits and shoes.',
+          'Beyond the door was an orange-and-purple Ranger roda. Four mannequins along the back wall wore replicas of the neighbors’ suits. Lua: “Wow, you guys don’t play!”',true]
       ]
     }
   };
@@ -54,12 +82,14 @@
       heading.textContent=chapter.title;
       const grid=document.createElement('div');
       grid.className='lua-iara-reader-panels';
-      chapter.panels.forEach(([alt,line],index)=>{
+      if(chapter.prefix==='neighbors')grid.classList.add('lua-iara-neighbor-grid');
+      chapter.panels.forEach(([alt,line,wide],index)=>{
         const figure=document.createElement('figure');
+        if(wide)figure.classList.add('lua-iara-panorama');
         const art=document.createElement('img');
         art.src=panelArt(chapter,index);
         art.alt=alt;
-        art.width=620;
+        art.width=wide?1240:620;
         art.height=620;
         art.loading='lazy';
         const caption=document.createElement('figcaption');
@@ -79,6 +109,8 @@
       'LUA & IARA · '+chapter.label,'LUA & IARA','',destination);
     document.querySelectorAll('#story .roda-story-panel').forEach((panel,index)=>{
       panel.classList.add('roda-lua-iara-panel');
+      if(chapter.prefix==='neighbors')panel.classList.add('lua-iara-neighbor-panel');
+      if(chapter.panels[index][2])panel.classList.add('lua-iara-panorama');
       panel.querySelector('img').alt=chapter.panels[index][0];
     });
     const story=document.querySelector('#story');
@@ -88,5 +120,10 @@
   }
 
   document.querySelectorAll('[data-lua-iara-reader]').forEach(renderReader);
-  window.RODALuaIaraStory=Object.freeze({partner,isPair,open});
+  const garageArena=Object.freeze({
+    name:'ORANGE & PURPLE RANGER GARAGE · SALVADOR',
+    file:panelArt(chapters['lua-iara-garage'],2),
+    paintedRoda:true
+  });
+  window.RODALuaIaraStory=Object.freeze({partner,isPair,open,garageArena});
 })();
