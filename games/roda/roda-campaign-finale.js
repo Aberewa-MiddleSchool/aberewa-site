@@ -57,6 +57,7 @@
   const epilogues = {
     [PRISMA_ID]:'With the last game over, Prisma waits at the edge of the roda. When someone asks if there’s room for one more, she offers them her place.',
     [NATHAN_ID]:'Nathan brings one schedule to the next roda. Adewale pins it to the studio door where everybody can read it.',
+    [JORDAN_ID]:'Before the next roda, Jordan pins up one schedule where everyone can see it. Then he props the door open and waits for the first knock.',
     [ADEWALE_ID]:'Adewale sets both invitations down beside the berimbau. By the next game, everyone in the studio is working from the same one.',
     [BENDITA_ID]:'Bendita sweeps the sawmill floor as the light goes down. When the others ask if she will be there tomorrow, she leaves the door unlatched.',
     [COXA_ID]:'Coxa sits by Heather when the last game ends. She came to prove that she belonged. Now she’s the one making room for the next player.'
