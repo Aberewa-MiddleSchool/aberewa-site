@@ -76,8 +76,9 @@
   }
 
   function renderReader(reader) {
-    for (const chapter of Object.values(chapters)) {
+    for (const [id,chapter] of Object.entries(chapters)) {
       const section=document.createElement('section');
+      section.id=id;
       const heading=document.createElement('h3');
       heading.textContent=chapter.title;
       const grid=document.createElement('div');
@@ -120,6 +121,20 @@
   }
 
   document.querySelectorAll('[data-lua-iara-reader]').forEach(renderReader);
+  for(const link of document.querySelectorAll('[data-lua-iara-link]')){
+    link.href=new URL('#lua-iara-comic',location.href);
+  }
+  function revealLinkedChapter(){
+    const id=location.hash.slice(1);
+    if(id!=='lua-iara-comic'&&!Object.hasOwn(chapters,id))return;
+    const chapter=document.getElementById(id);
+    const reader=chapter?.closest('#lua-iara-comic');
+    if(reader instanceof HTMLDetailsElement)reader.open=true;
+    if(chapter)requestAnimationFrame(()=>chapter.scrollIntoView());
+  }
+  window.addEventListener('hashchange',revealLinkedChapter);
+  revealLinkedChapter();
+
   const garageArena=Object.freeze({
     name:'ORANGE & PURPLE RANGER GARAGE · SALVADOR',
     file:panelArt(chapters['lua-iara-garage'],2),
