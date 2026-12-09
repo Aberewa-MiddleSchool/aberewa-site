@@ -151,43 +151,33 @@
     return rodaInkPortraits.drawFace(canvas,portrait,.50,.215,.48);
   }
 
-  const powerBursts={
-    4:{fill:'#ffd45c',ring:'#ffeabc',label:'KRAK!'},
-    5:{fill:'#d88bff',ring:'#f8d4ff',label:'THOOM!'}
-  };
-  const burstDuration=24;
+  const powerInk={4:'#ffd66c',5:'#e0a5f9'};
+  const impactRays=[-.96,-.55,-.22,.29,.68,1.02,2.64,-2.52];
+  const impactDuration=12;
 
   function drawPowerImpact(context,impact,age){
-    const colors=powerBursts[impact.slot];
-    if(!colors||age>=burstDuration)return;
-    const progress=age/burstDuration;
-    const radius=32+progress*55;
+    const ink=powerInk[impact.slot];
+    if(!ink||age>=impactDuration)return;
+    const progress=age/impactDuration;
+    const inner=32+progress*18;
     context.save();
     context.translate(impact.x,impact.y);
-    context.globalAlpha=Math.min(1,(1-progress)*2);
-    context.strokeStyle=colors.ring;
-    context.lineWidth=3;
+    context.scale(impact.direction,1);
+    context.globalAlpha=Math.min(1,(1-progress)*1.65);
     context.beginPath();
-    context.arc(0,0,30+80*progress,Math.PI*.12,Math.PI*1.86);
+    impactRays.forEach((angle,index)=>{
+      const dx=Math.cos(angle),dy=Math.sin(angle);
+      const outer=inner+16+(index%3)*8+progress*12;
+      context.moveTo(dx*inner,dy*inner);
+      context.lineTo(dx*outer,dy*outer);
+    });
+    context.lineCap='round';
+    context.strokeStyle='#211522';
+    context.lineWidth=5;
     context.stroke();
-    context.rotate(impact.direction*.16);
-    context.beginPath();
-    for(let i=0;i<24;i++){
-      const angle=i*Math.PI/12;
-      const distance=i%2 ? radius*.61 : radius*(i%4 ? 1 : 1.26);
-      context.lineTo(Math.cos(angle)*distance,Math.sin(angle)*distance*.78);
-    }
-    context.closePath();
-    context.fillStyle=colors.fill;
-    context.strokeStyle='#241629';
-    context.lineWidth=4;
-    context.fill();
+    context.strokeStyle=ink;
+    context.lineWidth=2.5;
     context.stroke();
-    context.font='italic 900 29px Georgia, serif';
-    context.textAlign='center';
-    context.textBaseline='middle';
-    context.fillStyle='#241629';
-    context.fillText(colors.label,0,1);
     context.restore();
   }
 
