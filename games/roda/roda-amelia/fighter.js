@@ -17,6 +17,7 @@ const amelia=(() => {
  const arena=Object.freeze({
   name:'DONA AMÉLIA’S PARLOR · SALVADOR',
   file:new URL('parlor.webp',root).href,
+  theme:{title:'Victorian Boom-Bap',src:new URL('victorian-boom-bap.mp3',root).href},
   owner:id,
   paintedRoda:true
  });
