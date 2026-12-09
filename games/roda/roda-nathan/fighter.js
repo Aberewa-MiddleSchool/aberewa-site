@@ -91,29 +91,32 @@
 
   const comic=[
     {
-      title:'Everyone is invited',
+      title:'Everyone is invited',image:'comic-1-ink.webp',
       alt:'Nathan smiles as he brings water to Mestre Maré’s students. The class gathers around him and Maré.',
       dialogue:'Nathan: “I brought enough for everyone. Maré, why don’t you let me handle the invitations?”'
     },{
-      title:'Two start times',
+      title:'Two start times',image:'comic-2-ink.webp',
       alt:'Nathan smiles as he hands Coxa an invitation. Adewale finds a second version and lays the two side by side.',
       dialogue:'Adewale: “Same names. The time is different.” Nathan: “A few people needed a little extra time. I thought you’d understand.”'
     },{
-      title:'One circle',
+      title:'One circle',image:'comic-3-ink.webp',
       alt:'Adewale puts both schedules beside the berimbau. Maré’s students stand together as Nathan steps into the roda.',
       dialogue:'Maré: “You looked every student in the eye and told them the door was open.” Nathan smiles. “It was. I just decided who would get through it.”'
     },{
-      title:'The photograph',
-      alt:'Nathan smiles as he tears the class photograph in two. Coxa picks up one half.',
-      dialogue:'Coxa: “You asked me to bring this so you could be in the next one.” Nathan smiles. “I wanted to see your face when I ruined it.”'
-    },{
-      title:'What he came for',
+      title:'What he came for',image:'comic-5-ink.webp',
       alt:'Adewale confronts Nathan at the edge of the roda. Nathan keeps smiling as Maré’s students stand behind them.',
       dialogue:'Adewale: “You wanted his school?” Nathan: “I wanted every one of you to go home thinking the others left you out. I’d have done it for free.”'
     },{
-      title:'Still smiling',
+      title:'Still smiling',image:'comic-6-ink.webp',
       alt:'Maré lifts the berimbau as the students stand together. Nathan waits at the foot of the berimbau with the same smile.',
       dialogue:'Maré: “Look around. Everyone came.” Nathan smiles at the whole class. “I know. Now I get to find out who cries for whom.”'
+    },{
+      title:'Coxa’s paper',image:'comic-handover.webp',
+      alt:'With the other fighters gathered in the studio, Coxa hands Nathan the intact paper.',
+      dialogue:'Coxa gives Nathan the paper he asked her to bring. The other fighters are still in the room.'
+    },{
+      title:'The last word',image:'comic-uppercut.webp',
+      alt:'Two silent panels. Nathan rips Coxa’s paper while the fighters watch. Eyesland Shabazz comes in immediately and knocks him out with an uppercut.'
     }
   ];
   let comicPage=0, comicBout, comicIsFinal;
@@ -122,13 +125,15 @@
     const stageLabel='PAGE '+(comicPage+1)+' / '+comic.length;
     openCoxaPage({
       title:page.title,alt:page.alt,
-      source:new URL('comic-'+(comicPage+1)+'.webp?v=coxa-16',root).href
+      source:new URL(page.image,root).href
     },'NATHAN MERCER · '+stageLabel,comicIsFinal?'FINAL BOUT':'MARÉ’S RODA',comicBout,'nathan-comic');
     $('#storyplace').textContent='Maré’s studio · Salvador, Bahia';
-    const caption=document.createElement('p');
-    caption.className='nathan-comic-dialogue';
-    caption.textContent=page.dialogue;
-    $('#story .family-comic').append(caption);
+    if(page.dialogue){
+      const caption=document.createElement('p');
+      caption.className='nathan-comic-dialogue';
+      caption.textContent=page.dialogue;
+      $('#story .family-comic').append(caption);
+    }
     $('#storyadvance').textContent=comicPage===comic.length-1?'A · ENTER THE RODA':'A · NEXT PAGE';
   }
   function chapter(finale,bout){
