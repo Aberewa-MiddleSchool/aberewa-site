@@ -102,19 +102,25 @@
   // Uniform corrections measured from shoulders, hips and limbs. Keep
   // the same calibration every time a painted pose appears in a chain.
   const poseCalibration = {
-    fly_forward:[[0.96,17],[1.11,-7],[0.89,-41],[0.89,-19],[0.89,-41],[1.11,-7]],
-    fly_backward:[[0.93,42],[0.86,41],[0.89,-19],[0.89,-41],[0.89,-19],[0.86,41]],
+    fly_forward:[[1.05,17],[1.15,-7],[.97,-41],[.97,-19],[.97,-41],[1.15,-7]],
+    fly_backward:[[1.02,42],[.96,41],[.97,-19],[.97,-41],[.97,-19],[.96,41]],
     super_jump:[[1.19,-21],[1.11,-7],[0.89,-19],[0.93,-28],[1.0,0]],
-    X:[[1.0,0],[1.12,-35],[1.14,-9],[1.07,6],[1.0,-9],[1.0,0]],
+    X:[[1.0,0],[1.02,-35],[1.04,-9],[.99,6],[1.0,-9],[1.0,0]],
     Y:[[1.0,0],[0.87,-27],[1.22,22],[1.0,-25],[1.0,0]],
     A:[[1.0,0],[0.92,-62],[0.9,-57],[0.93,39],[1.0,0]],
     B:[[1.0,0],[1.03,7],[1.03,42],[0.97,6],[1.0,0]],
     DOWN_X:[[1.0,0],[0.92,-50],[1.0,-20],[0.78,-54],[1.0,0]],
-    DOWN_Y:[[1.0,0],[0.86,-39],[0.78,-18],[0.93,39],[1.0,0]],
-    DOWN_A:[[1.0,0],[0.78,-43],[1.17,-18],[0.78,-65],[1.0,0]],
+    DOWN_Y:[[1.0,0],[.79,-39],[.73,-18],[.87,39],[1.0,0]],
+    DOWN_A:[[1.0,0],[.74,-43],[1.04,-18],[.74,-65],[1.0,0]],
     DOWN_B:[[1.0,0],[0.92,-62],[0.93,39],[0.79,-45],[1.0,0]],
     LB:[[1.0,0],[0.86,22],[1.04,15],[1.12,8],[1.06,-26],[1.0,0]],
     RB:[[1.0,0],[1.02,34],[1.17,36],[1.05,3],[0.98,-2],[1.0,0]],
+  };
+
+  const transitionScale = {
+    X:[1,1.02/1.12,1.04/1.14,.99/1.07,1,1],
+    DOWN_A:[1,.74/.78,1.04/1.17,.74/.78,1],
+    DOWN_Y:[1,.79/.86,.73/.78,.87/.93,1]
   };
 
   const transitionCells = {
@@ -145,7 +151,14 @@
       // The generated in-between cells use a half-resolution canvas with
       // the same fighter axis and floor anchor as the full-resolution poses.
       const w = 384, h = 304;
-      context.drawImage(attackTransitions,tween%4*w,Math.floor(tween/4)*h,w,h,-384,-560,w*2,h*2);
+      // These in-betweens were painted for the original registered poses.
+      // Blend only the correction relative to those poses, anchored at the floor.
+      const revisions = transitionScale[atlas];
+      const correction = revisions
+        ? revisions[from] + (revisions[to]-revisions[from])*(progress>=.56?.72:.39)
+        : 1;
+      context.drawImage(attackTransitions,tween%4*w,Math.floor(tween/4)*h,
+        w,h,-384*correction,-560*correction,w*2*correction,h*2*correction);
       return;
     }
     drawCell(context,atlas,progress >= .89 ? to : from,360,470);

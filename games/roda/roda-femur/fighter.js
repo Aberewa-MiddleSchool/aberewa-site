@@ -128,7 +128,10 @@
     ctx.fill();
     ctx.translate(p.x,590-p.y);
     ctx.scale((sheet.startsWith('roll')?(p.groundRollFacing??p.dir):p.dir)*scale,scale);
-    ctx.drawImage(image,(frame%columns)*512,Math.floor(frame/columns)*448,512,448,-256,-390,512,448);
+    const correction=sheet==='jump-hit'&&frame===7 ? .90 :
+      sheet==='roll'&&[0,1,3,6].includes(frame) ? .94 : 1;
+    ctx.drawImage(image,(frame%columns)*512,Math.floor(frame/columns)*448,
+      512,448,-256*correction,-390*correction,512*correction,448*correction);
     ctx.restore();
   }
   function face(canvas){

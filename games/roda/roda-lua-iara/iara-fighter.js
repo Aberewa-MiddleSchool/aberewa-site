@@ -104,10 +104,13 @@
     return 0;
   }
 
+  // The stepping and blocking drawings were painted slightly smaller than the guard.
+  const stanceCalibration = {size:{stance:{3:1.08,4:1.08}}};
+
   function draw(context, player, tick, attackPhase) {
     const attacking = player.attack!==null&&player.hp>0&&!player.down&&!player.stun&&!player.rollTime;
     const {cell, glow} = attacking ? attackFrame(player,attackPhase) : {cell:pose(player,tick),glow:0};
-    body.draw(context, atlas, player, cell, 1, player.groundRollFacing);
+    body.draw(context, atlas, player, cell, 1, player.groundRollFacing, stanceCalibration, attacking?undefined:'stance');
     if (glow>0) {
       const [x,y] = art.feet[cell];
       const confirmed = tick - (player.iaraKickAt??-100) < 6;

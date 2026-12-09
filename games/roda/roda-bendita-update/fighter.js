@@ -27,14 +27,14 @@
     .catch(error=>{console.error('Bendita artwork unavailable:',error);return false;});
 
   // Correct the source proportions around the floor anchor, including low and inverted poses.
-  const heavyScale=[.88,.91,1.23,.91,.96,.92,1.17,.96,.90,.95,1.32,.98,.94,.95,1.18,.94];
+  const heavyScale=[.88,.84,1.13,.85,.91,.89,1.13,.89,.86,.92,1.26,.94,.90,.93,1.10,.89];
   const size={
     ginga:[1,1,1,1,1,1],
     action:[1.04,1.02,1.06,1,.99,1],
     fall:[.96,1.02,1,.96,.95,.96],
     defense:[1,.97,.98,.99,1,1],
-    roll:[.96,.95,.94,.96,.99,.98,.96,.96],
-    jump:[1,1,1.02,1.03,1.02,1.02,1,1],
+    roll:[.91,.87,.94,.96,.94,.88,.88,.91],
+    jump:[1.11,1.11,1.12,1.14,1.13,1.15,1.11,1.08],
     motion:[1,1.01,1.05,1.04,1.02,1.04],
     recovery:[1.02,1.02,1.05,1,1,.99],
     curves:[1,1.02,1.03,1.03,1.01,1.02],

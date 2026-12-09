@@ -49,7 +49,9 @@ function drawMareAt(c,index,x,y,dir=1,opacity=1){
  let im=mareAtlasImages[Math.floor(i/6)],cell=i%6;
  if(!im?.complete||!im.naturalWidth){im=mareAtlas;cell=0;}
  if(!im.complete||!im.naturalWidth)return;
- const f=305/465;
+ // The two crouched roll cels use the same costume drawing at a larger size.
+ const correction=i===7||i===10 ? .90 : 1;
+ const f=305/465*correction;
  c.save();c.filter='none';c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';c.globalAlpha*=opacity;
  c.translate(x,y);c.scale(dir,1);c.drawImage(im,(cell%3)*800,Math.floor(cell/3)*600,800,600,-400*f,-560*f,800*f,600*f);c.restore();
 }

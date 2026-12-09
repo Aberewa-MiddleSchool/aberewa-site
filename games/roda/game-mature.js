@@ -35,7 +35,7 @@ function heatherPose(p){
 }
 function drawHeather(p){
  const frame=heatherPose(p);
- const scale=HEATHER_GUARD_PIXELS/301;
+ const scale=HEATHER_GUARD_PIXELS/301*(frame===8||frame===15 ? 1.07 : 1);
  ctx.save();ctx.translate(p.x,590-p.y);ctx.scale(p.dir*scale,scale);
  ctx.drawImage(p.whiteUniform?heatherWhiteArt:heatherArt,frame%6*448,Math.floor(frame/6)*352,
   448,352,-184,-320,448,352);
@@ -954,7 +954,7 @@ function updateRoll(p,input,dt){
 // guard. Keep a single lens through each move so tucked limbs stay tucked.
 const identityRowScale = {
   1: [1,.86,.92,.90,.90,.88,.89,.90],
-  4: [1,.92,1,.93,.94,.92,.90,.94],
+  4: [1,.92,1,.90,.94,.86,.90,.94],
   6: [1,.87,.86,.84,.83,.84,.84,.82],
   8: [1,.93,.85,.90,.89,.85,.84,.90],
   9: [1,.98,.94,.94,.96,.94,.95,.96],
@@ -1291,7 +1291,7 @@ function drawFighterPose(p){
  if(p.id===CONSTANCA_ID){constanca.draw(p);return;}
  if(p.id===14){drawMareFighter(p);return;}
  ctx.fillStyle='#10190f66';ctx.beginPath();ctx.ellipse(p.x,592,Math.max(18,82*(1-p.y/420))*fighterTraits[p.id].build,Math.max(5,14-p.y*.025),0,0,Math.PI*2);ctx.fill();
- const t=fighterTraits[p.id],h=visualHeight(p.id);ctx.save();ctx.translate(p.x,590-p.y);ctx.scale(h*t.build,h);ctx.translate(-p.x,-(590-p.y));
+ const t=fighterTraits[p.id],h=visualHeight(p.id);ctx.save();ctx.translate(p.x,590-p.y);ctx.scale(h,h);ctx.translate(-p.x,-(590-p.y));
  if(p.id!==COXA_ID&&p.id!==CELINA_ID){
   ctx.imageSmoothingEnabled=true;
   ctx.imageSmoothingQuality='high';
@@ -1588,18 +1588,24 @@ function drawGinga(p){
  ctx.save();ctx.translate(p.x,590-p.y);ctx.scale(p.dir,1);ctx.drawImage(im,...r,-160*f,-300*f,320*f,320*f);ctx.restore();
 }
 
-function showResultCard(slot,id,whiteUniform=false,alternateOutfit=false){
- const card=$('#'+slot+'portrait');
- const ink=coxaUsesDefaultPortrait(id)?rodaInkPortraits.portrait(id):undefined;
- card.src=whiteUniform?heatherWhiteCard.src:
-   ((alternateOutfit&&rodaAlternateOutfits.portrait(id,true))||ink||rodaAlternateOutfits.portrait(id,false)||portraitImages[id]).src;
- card.alt=profiles[id].name+' fighter card';
-}
-function boutProfile(p){
- return profiles[p.id];
-}
-function showResults(){recordNamedBout();renderNamedRecords();scene='result';resultTime=300;show('result');let wi=matchWinner<0?0:matchWinner,li=1-wi,w=boutProfile(players[wi]),l=boutProfile(players[li]);$('#resulttitle').textContent=mode==='solo'&&wi===0&&arcadeIndex===arcadeOrder.length-1?'RODA CHAMPION':w.name.toUpperCase()+' WINS';$('#winnername').textContent=w.name;$('#winnerhome').textContent=w.home;$('#winnerquote').textContent='“'+w.win+'”';$('#losername').textContent=l.name;$('#loserhome').textContent=l.home;$('#loserquote').textContent='“'+l.lose+'”';showResultCard('winner',players[wi].id,players[wi].whiteUniform,players[wi].alternateOutfit);showResultCard('loser',players[li].id,players[li].whiteUniform,players[li].alternateOutfit);
- if(mode==='solo'&&!campaignTwo&&chosen[1]===CELINA_ID){const mentorIndex=arcadeOrder.slice(0,arcadeIndex).filter(id=>id===CELINA_ID).length;const slot=wi===1?'winner':'loser';$('#'+slot+'quote').textContent='“'+celinaAdvice(mentorIndex,wi===0)+'”';const portrait=$('#'+slot+'portrait');portrait.src=CELINA_ASSET_ROOT+'wisdom-'+(1+mentorIndex%6)+'.webp';portrait.alt='Celina offers advice';resultTime=arcadeAutoplay?540:Infinity; if(!arcadeAutoplay)$('#resulttitle').textContent+=' · A TO CONTINUE';}
+function showResults(){
+ recordNamedBout();
+ renderNamedRecords();
+ scene='result';
+ resultTime=300;
+ show('result');
+ const wi=matchWinner<0?0:matchWinner;
+ const winner=profiles[players[wi].id];
+ const title=$('#resulttitle');
+ title.textContent=mode==='solo'&&wi===0&&arcadeIndex===arcadeOrder.length-1?'RODA CHAMPION':winner.name.toUpperCase()+' WINS';
+ const advice=$('#resultadvice');
+ advice.hidden=mode!=='solo'||campaignTwo||chosen[1]!==CELINA_ID;
+ if(!advice.hidden){
+  const mentorIndex=arcadeOrder.slice(0,arcadeIndex).filter(id=>id===CELINA_ID).length;
+  advice.textContent='“'+celinaAdvice(mentorIndex,wi===0)+'”';
+  resultTime=arcadeAutoplay?540:Infinity;
+  if(!arcadeAutoplay)title.textContent+=' · A TO CONTINUE';
+ }
  if(mode!=='solo'||arcadeAutoplay)$('#roda-bout-record').textContent='';
  if(campaignTwo&&mode==='solo'&&cinzaRewards.justEarned)$('#roda-bout-record').textContent+=' · UNLOCKED: COMEDY CLUB + CAMPAIGN TWO LOCAL VERSUS';
  if(mode==='coxa')recordCoxaBout();

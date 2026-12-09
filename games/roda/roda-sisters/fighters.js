@@ -109,6 +109,12 @@
   function makeFighter(spec) {
     const card = load(spec.slug+'-card.jpg');
     const movement = load(spec.slug+'-movement-ink.webp');
+    // Match the anatomy to the planted pose while keeping crouch and jump silhouettes.
+    const movementScale = {
+      dandara:{3:.93,7:.93,9:.94},
+      nala:{6:1.08}
+    }[spec.slug];
+    const calibration = movementScale ? {size:{movement:movementScale}} : undefined;
     const impact = load(spec.slug+'-kicks-ink.webp');
     const windup = load(spec.slug+'-windup-ink.webp');
     const flips = load(spec.slug+'-flips-ink.webp');
@@ -141,7 +147,7 @@
           }
         }
       }
-      sprites.draw(context,sheet,player,frame,1,player.groundRollFacing);
+      sprites.draw(context,sheet,player,frame,1,player.groundRollFacing,calibration,sheet===movement?'movement':undefined);
     }
 
     function face(canvas) {

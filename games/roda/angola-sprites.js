@@ -21,8 +21,8 @@
     context.scale(facing*scale,scale);
     context.imageSmoothingEnabled = true;
     context.imageSmoothingQuality = 'high';
-    const correction=calibration?.size[sheet]?.[frame]??1;
-    const floor=calibration?.floor[sheet]?.[frame]??anchorY;
+    const correction=calibration?.size?.[sheet]?.[frame]??1;
+    const floor=calibration?.floor?.[sheet]?.[frame]??anchorY;
     cell(context,atlas,frame,correction,floor);
     context.restore();
   }

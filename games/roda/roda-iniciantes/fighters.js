@@ -320,9 +320,17 @@
     return 0;
   }
 
+  // Both outfits use the same painted poses and the same floor registration.
+  const stanceCalibration = {
+    30:{size:{body:{24:1.07,28:1.06}}},
+    31:{size:{body:{5:1.10,24:1.08}}},
+    32:{size:{body:{6:1.07,28:1.09}}},
+    33:{size:{body:{5:1.08,27:.94}}}
+  };
+
   function draw(context,player,tick,moveFor,attackPhase,alternateAtlas) {
     sprites.draw(context,alternateAtlas ?? atlases.get(player.id),player,
-      pose(player,tick,moveFor,attackPhase),spriteScale(player.id),player.rollFacing);
+      pose(player,tick,moveFor,attackPhase),spriteScale(player.id),player.rollFacing,stanceCalibration[player.id],'body');
   }
 
   window.RODAIniciantes = {ids, arena, ready, has:id => byId.has(id), install, move, portrait, face,
