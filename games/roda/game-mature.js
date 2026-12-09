@@ -1769,8 +1769,15 @@ function openNathanComic(){
  nathan.chapter(final,bout+' · '+formatLabel());
 }
 const openRegularArcadeStory=openStory;
-openStory=function(ending=false){
+function openMatureStory(ending=false,skipHeritageOpening=false){
  if(scene==='bendita-film')return;
+ if(!ending&&!skipHeritageOpening&&mode==='solo'&&arcadeIndex===0){
+  const debut=chosen[0]===BENDITA_ID?bendita:chosen[0]===ADEWALE_ID?adewale:null;
+  if(debut){
+   debut.chapter(chosen[1],'Bout 1 of '+arcadeOrder.length+' · '+formatLabel());
+   storyReturn='heritage-opening';return;
+  }
+ }
  if(!ending&&mode==='solo'&&(chosen[1]===EYESLAND_ID||(chosen[0]===EYESLAND_ID&&arcadeIndex===0))){
   openEyeslandComic();return;
  }
@@ -1780,16 +1787,13 @@ openStory=function(ending=false){
  if(!ending&&mode==='solo'&&chosen[0]===FEMUR_ID&&arcadeIndex===0){
   femur.chapter('Bout 1 of '+arcadeOrder.length+' · '+formatLabel());return;
  }
- if(!ending&&mode==='solo'&&chosen[0]===ADEWALE_ID&&arcadeIndex===0){
-  adewale.chapter(chosen[1],'Bout 1 of '+arcadeOrder.length+' · '+formatLabel());return;
- }
  if(!ending&&mode==='solo'&&(chosen[1]===NATHAN_ID||(chosen[0]===NATHAN_ID&&arcadeIndex===0))){
   openNathanComic();return;
  }
  if(!ending&&mode==='solo'&&luaIaraStory.isPair(...chosen)){
   luaIaraStory.open('lua-iara-before');return;
  }
- if(!ending&&mode==='solo'&&(chosen[1]===BENDITA_ID||(chosen[0]===BENDITA_ID&&arcadeIndex===0))){
+ if(!ending&&mode==='solo'&&chosen[1]===BENDITA_ID){
   bendita.chapter(chosen[1],'Bout '+(arcadeIndex+1)+' of '+arcadeOrder.length+' · '+formatLabel());return;
  }
  const rivals=rivalry(...chosen);
@@ -1804,10 +1808,14 @@ openStory=function(ending=false){
  const finale=arcadeIndex===arcadeOrder.length-1;
  if(!ending&&mode==='solo'&&((finale&&chosen[1]===PRISMA_ID)||(campaignTwo&&cinza.entryChallenge(chosen[0],chosen[1],arcadeIndex)))){cinza.chapter();return;}
  return openRegularArcadeStory(ending);
-};
+}
+openStory=openMatureStory;
 
 const advanceRegularArcadeStory=advanceStory;
 advanceStory=function(){
+ if(storyReturn==='heritage-opening'){
+  storyReturn='fight';scene='fight';show(null);openMatureStory(false,true);return;
+ }
  if(storyReturn==='amelia-select'){
   storyReturn='fight';scene='select';show('select');updatePick();$('#amelia-select').focus();return;
  }
