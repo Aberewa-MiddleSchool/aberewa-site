@@ -44,9 +44,7 @@ const gingaV26={"0":{"src":"ginga-0-v26.webp","rects":[[0,0,320,320],[320,0,320,
 const gingaImagesV26=Object.fromEntries(Object.entries(gingaV26).map(([id,d])=>{let i=new Image();i.src=d.src+([11,13].includes(Number(id))?"?v=3.4.2":"");return [id,i]}));
 'use strict';
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
-const canvas=$('#game'),worldContext=canvas.getContext('2d'),W=1280,H=660;
-const artLayers=rodaComicPress.createLayers(canvas),hudContext=artLayers.hud;
-let ctx=worldContext;
+const canvas=$('#game'),ctx=canvas.getContext('2d'),W=1280,H=660;
 // Keep the game's logical playing field while drawing at the display resolution.
 if (typeof ResizeObserver === 'function') {
  const fitCanvas = () => {
@@ -1385,46 +1383,8 @@ function drawAttack(p,t){
 
 function hud(){const survival=activeSurvival();if(mode==='solo'||mode==='coxa'||mode===CPU_VERSUS){text('SCORE '+arcadeScore.total.toLocaleString(),640,26,20,'#ffdb6e','center');if(scoreToast&&tick<scoreToast.until)text(scoreToast.text,640,174,20,'#ffdb6e','center');}players.forEach((p,i)=>{let x=i?770:65;let right=i===1;text(roster[p.id][0].toUpperCase(),right?1215:65,46,30,'#fff0cc',right?'right':'left');text(mode===cinzaRewards.versus?'PLAYER '+(i+1):i===0?(arcadeAutoplay?'CPU · WATCH THE STORY MODE':'YOU'):mode==='training'?'TRAINING DUMMY':`CPU · ${difficulty.toUpperCase()}`,right?1215:65,65,12,'#d3d6b5',right?'right':'left');rect(x,78,445,27,'#141f18');rect(x+3,81,439,21,'#6c392c');let w=439*p.hp/p.maxHp;rect(right?x+442-w:x+3,81,w,21,p.hp>30?'#e7c45d':'#e15d3b');for(let j=0;j<winsNeeded();j++){ctx.fillStyle=j<wins[i]?'#f6d76e':'#72715a';ctx.beginPath();ctx.arc(right?1204-j*21:76+j*21,121,5,0,7);ctx.fill()}if(!iniciantes.has(p.id)&&p.id!==PRISMA_ID&&p.id!==14&&p.id!==CINZA_ID&&!isProtagonist(p.id)){rect(x,601,445,12,'#15231c');rect(right?x+445-p.meter*4.45:x,601,p.meter*4.45,12,i?'#72bbc0':'#f1c457');text('AXÉ '+Math.floor(p.meter)+' / 100',right?1215:65,637,13,'#e5d8b0',right?'right':'left');}text(p.moveText,right?1215:65,581,16,'#fff1ca',right?'right':'left')});text(survival?'∞':String(Math.ceil(timer)),640,100,70,'#fff0c7','center');text(survival===garageSurvival?'WAVE '+garageSurvival.wave+' · '+(garageSurvival.challenger-1)+' / '+garageSurvival.waveSize:mode===endless?.mode?'WAVE '+endless.wave+' · '+endless.tokens+' PROTESTERS DEFEATED':mode==='coxa'?'STAGE '+coxaRun.stage+'/20 · ROUND '+round:roundLimit===1?formatLabel():`ROUND ${round} · BEST OF 5`,640,124,survival?16:12,'#e4dcb5','center');if(survival===garageSurvival)text('SPEED ×'+players[0].garagePace.toFixed(2)+' · '+garageSurvival.defeated+' DEFEATED',640,146,14,'#fff0c7','center');if(mode===endless?.mode)text('RUN STRENGTH +'+endless.tokens*10+'% · BANKED +'+endless.banked*10+'%',640,146,14,'#fff0c7','center');text(stageNames[activeStage]+(arenas[activeStage]?.owner===NATHAN_ID?'':' · BRASIL'),640,650,13,'#fff5dd','center');if(mode==='training'){rect(28,156,260,iniciantes.has(players[0].id)?269:217,'#15251ce8');text('MOVEMENT LAB',43,181,20,'#f3cf68');const trainee=players[0];const selected=switchableMovesets.get(trainee.id);
 (selected?selected.movesFor(trainee.moveset,trainee.crouch):characterMoves[trainee.id]).forEach((m,i)=>{const y=208+i*(players[0].id===14||iniciantes.has(players[0].id)?20:25);if(iniciantes.has(players[0].id)||groundedAtlasFighters.has(players[0].id)){ctx.save();ctx.font='800 14px Barlow Condensed';ctx.textAlign='left';ctx.fillStyle='#efe9d1';ctx.fillText(m.button+'  '+m.name,43,y,230);ctx.restore();}else{text(m.button+'  '+(m.signature||m.name),43,y,15,'#efe9d1');}});text(iniciantes.has(players[0].id)?'DOWN + ANY ATTACK: THREE LOW HITS':players[0].id===CINZA_ID?'A / LB / RB: THREE CLEAN HITS RESTORE 4%':players[0].id===COXA_ID?'DOWN + B ONLY: TWO-LEG LOW KICK':'DOWN + A/B/X/Y: LOW KICKS',43,380,12,'#ffe08a');text('VIEW: DUMMY '+['STAND','GUARD','LOW GUARD'][trainingDummy],43,395,14,'#ffe08a');text(iniciantes.has(players[0].id)?'D-PAD ← →: ROLL · LT / RT: ATTACK':players[0].id===JORDAN_ID?'D-PAD TOWARD / AWAY: FRONT / BACK TUCK':groundedAtlasFighters.has(players[0].id)?'D-PAD ← / →: ACROBATICS':(players[0].id===FEMUR_ID||players[0].id===IARA_ID)?'D-PAD LEFT / RIGHT: ROLL':players[0].id===14?'HOLD VIEW + LT: RESET · RT: ARENA':(trainingArenaLocked()?'LT: RESET':'LT: RESET · RT: NEXT ARENA'),43,415,14,'#ffe08a');text((selected?selected.movesetNames[trainee.moveset||0]:fighterPlans[trainee.id]).toUpperCase(),640,160,16,'#ffe08a','center');if(players[0].attack!==null)text(moveFor(players[0],players[0].attack).name,640,188,17,'#fff1cc','center');inputs.forEach((h,i)=>text(h.text,1240,180+i*25,15,i===0?'#ffdc76':'#f1ead3','right'))}}
-function render(dt){
- endless?.syncCrowd(mode===endless.mode&&scene==='fight'&&!document.hidden&&sound);
- hudContext.clearRect(0,0,W,H);
- if(scene==='foundation'){drawFoundation();artLayers.present();return;}
- watchExit.hidden=!['fight','pause','result','story'].includes(scene)||!arcadeAutoplay;
- ctx.save();
- if(shake>0&&scene==='fight'){
-  ctx.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);
-  shake=Math.max(0,shake-dt);
- }
- drawArena();
- if(activeStage===iniciantesStage)iniciantes.shadeArena(ctx,W,H);
- drawRoda();
- if(players.length&&['fight','pause'].includes(scene)){
-  if(mode===garageSurvival.mode)garageSurvival.drawFalling(ctx,scene==='fight'?dt:0,tick);
-  players.forEach(drawFighter);
-  particles=particles.filter(p=>p.life>0);
-  for(const p of particles){
-   if(scene==='fight'){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=(p.gravity??0)*dt;p.life-=dt;}
-   ctx.globalAlpha=clamp(p.life/25,0,1);
-   rect(p.x,p.y,p.size??5,p.size??5,p.color);
-  }
-  ctx.globalAlpha=1;
-  drawOnHud(()=>{
-   hud();
-   if(announceTime>0)drawAnnouncement();
-   if(mode===endless?.mode)endless.drawToken(ctx,...players,endWait);
-  });
- }
- ctx.restore();
- artLayers.present();
-}
-
-function drawOnHud(draw){
- hudContext.save();
- hudContext.setTransform(ctx.getTransform());
- ctx=hudContext;
- try{draw();}finally{hudContext.restore();ctx=worldContext;}
-}
-let uiTick=0;let accumulator=0;function frame(now){if(typeof animationReview==='function'){animationReview(now);artLayers.present();requestAnimationFrame(frame);return}let elapsed=Math.min(100,Math.max(0,now-last||16.6667));last=now;accumulator+=elapsed;while(accumulator>=16.6667){uiTick++;let states=pollPads();if(scene!=='pause'&&freeze<=0)tick++;update(1,states);accumulator-=16.6667}render(1);requestAnimationFrame(frame)}
+function render(dt){endless?.syncCrowd(mode===endless.mode&&scene==='fight'&&!document.hidden&&sound);if(scene==='foundation'){drawFoundation();return;}watchExit.hidden=!['fight','pause','result','story'].includes(scene)||!arcadeAutoplay;ctx.save();if(shake>0&&scene==='fight'){ctx.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);shake=Math.max(0,shake-dt)}drawArena();if(activeStage===iniciantesStage)iniciantes.shadeArena(ctx,W,H);drawRoda();if(players.length&&['fight','pause'].includes(scene)){if(mode===garageSurvival.mode)garageSurvival.drawFalling(ctx,scene==='fight'?dt:0,tick);players.forEach(drawFighter);particles=particles.filter(p=>p.life>0);for(let p of particles){if(scene==='fight'){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=(p.gravity??0)*dt;p.life-=dt}ctx.globalAlpha=clamp(p.life/25,0,1);rect(p.x,p.y,p.size??5,p.size??5,p.color);ctx.globalAlpha=1}hud();if(announceTime>0){drawAnnouncement()}if(mode===endless?.mode)endless.drawToken(ctx,...players,endWait)}ctx.restore()}
+let uiTick=0;let accumulator=0;function frame(now){if(typeof animationReview==='function'){animationReview(now);requestAnimationFrame(frame);return}let elapsed=Math.min(100,Math.max(0,now-last||16.6667));last=now;accumulator+=elapsed;while(accumulator>=16.6667){uiTick++;let states=pollPads();if(scene!=='pause'&&freeze<=0)tick++;update(1,states);accumulator-=16.6667}render(1);requestAnimationFrame(frame)}
 window.addEventListener('blur',()=>{if((scene==='fight'||scene==='result'||scene==='story'))togglePause('Game paused while the window is inactive.')});document.addEventListener('visibilitychange',()=>{if(document.hidden&&(scene==='fight'||scene==='result'||scene==='story'))togglePause('Game paused while the page is hidden.')});
 const motionImages=[1,2,3].map(n=>{let im=new Image();im.src='motion-'+n+'.webp'+(n===3?'?v=3.4.2':'');return im});
 const gingaImages=[1,2,3,4].map(n=>{let im=new Image();im.src='ginga-'+n+'.webp';return im});
@@ -1762,22 +1722,7 @@ const foundationSound=document.createElement('button');foundationSound.textConte
 document.querySelector('.cabinet-top').append(foundationSound,foundationSkip);
 function startFoundation(){scene='foundation';foundationStarted=tick;show(null);foundationSkip.hidden=false;foundationSound.hidden=false;}
 function finishFoundation(){scene='menu';show('menu');foundationSkip.hidden=true;foundationSound.hidden=true;setStageMusic(-1);}
-function drawFoundation(){
- const age=tick-foundationStarted;
- if(age>=1440){finishFoundation();return;}
- const part=Math.floor(age/360);
- rect(0,0,W,H,'#15211c');
- ctx.strokeStyle='#c7a04b';ctx.lineWidth=4;
- ctx.beginPath();ctx.ellipse(640,590,310,48,0,0,Math.PI*2);ctx.stroke();
- drawMareAt(ctx,mareIntroPose(part,age),640,590,1);
- drawOnHud(()=>{
-  text('THE MOVEMENT BEHIND RODA',640,72,38,'#edc768','center');
-  const titles=['GINGA · THE MOVING BASE','BÊNÇÃO · DIRECT PRESSURE','MEIA-LUA DE COSTAS · TURNING KICK','RASTEIRA · LOW SWEEP'];
-  text(titles[part],640,122,25,'#fff0d1','center');
-  text('Inspired by Mestre Curtis Pierre’s published movement curriculum',640,637,18,'#d5cdaa','center');
-  text('Arcade interpretations · not an instructional demonstration',640,665,15,'#b4baae','center');
- });
-}
+function drawFoundation(){const age=tick-foundationStarted;if(age>=1440){finishFoundation();return;}const part=Math.floor(age/360);rect(0,0,W,H,'#15211c');ctx.strokeStyle='#c7a04b';ctx.lineWidth=4;ctx.beginPath();ctx.ellipse(640,590,310,48,0,0,Math.PI*2);ctx.stroke();text('THE MOVEMENT BEHIND RODA',640,72,38,'#edc768','center');const titles=['GINGA · THE MOVING BASE','BÊNÇÃO · DIRECT PRESSURE','MEIA-LUA DE COSTAS · TURNING KICK','RASTEIRA · LOW SWEEP'];text(titles[part],640,122,25,'#fff0d1','center');drawMareAt(ctx,mareIntroPose(part,age),640,590,1);text('Inspired by Mestre Curtis Pierre’s published movement curriculum',640,637,18,'#d5cdaa','center');text('Arcade interpretations · not an instructional demonstration',640,665,15,'#b4baae','center');}
 foundationSkip.hidden=true;foundationSound.hidden=true;
 // The school page shares this runtime, so its older shell receives current labels.
 
