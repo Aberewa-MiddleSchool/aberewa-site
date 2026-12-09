@@ -3,16 +3,23 @@
 const downloadButton = document.querySelector('#download-roda');
 const downloadStatus = document.querySelector('#roda-download-status');
 const downloadRoot = new URL('./downloads/', document.currentScript.src);
-const pieces = [75497472, 75497472, 75497472, 75497472, 75497472, 75497472, 14361161];
+const pieces = [
+  ['roda-mature-v29.part-00', 75497472],
+  ['roda-mature-v29.part-01', 75497472],
+  ['roda-mature-v29.part-02', 75497472],
+  ['roda-mature-v30.part-03', 75497472],
+  ['roda-mature-v30.part-04', 75497472],
+  ['roda-mature-v30.part-05', 75497472],
+  ['roda-mature-v30.part-06', 16635239]
+];
 
 downloadButton.addEventListener('click', async () => {
   downloadButton.disabled = true;
   const parts = [];
   try {
-    for (const [index, bytes] of pieces.entries()) {
-      const suffix = String(index).padStart(2, '0');
+    for (const [file, bytes] of pieces) {
       downloadStatus.textContent = 'Downloading ' + (parts.length + 1) + ' of ' + pieces.length + '…';
-      const response = await fetch(new URL('roda-mature-v29.part-' + suffix + '?v=mature-25', downloadRoot));
+      const response = await fetch(new URL(file + '?v=mature-25-boxing', downloadRoot));
       if (!response.ok) throw new Error('Download returned ' + response.status);
       const part = await response.blob();
       if (part.size !== bytes) throw new Error('Incomplete download');
