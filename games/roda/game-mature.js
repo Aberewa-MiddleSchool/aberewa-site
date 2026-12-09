@@ -1073,13 +1073,14 @@ if(cancel||p.at>=m.start+m.active+m.end){p.attack=null;if(p.buffer){let queued=p
 }else{p.crouch=p.y<=0&&s?.y>.5;p.block=holdingGuard(p,s);if(p.crouch)p.vx=0;if(!p.crouch&&s){const digitalRoll=(p.id===IARA_ID||groundedAtlasFighters.has(p.id)||iniciantes.has(p.id))&&p.y===0&&s.digitalX;const flipMovement=p.y===0&&groundedAtlasFighters.get(p.id)?.traversal?.defaultMovement;const steer=digitalRoll||flipMovement||(p.id===PRISMA_ID&&p.y===0&&s.digitalX===-p.dir)?0:s.x;let target=steer*(p.block&&opp.attack!==null?2.7:fighterTraits[p.id].speed)*pace;if((p.id===COXA_ID||p.id===14||p.id===CELINA_ID||p.id===FEMUR_ID||p.id===CINZA_ID)&&p.y===0){target=0;p.vx=0;}p.vx+=(target-p.vx)*(p.y>0?.16:.62);if((!steer&&!inJump(p))||Math.abs(p.vx)<.03)p.vx=0;p.x+=p.vx*dt}if(p.jumpBuffer>0&&p.y<=0&&p.takeoff<=0){p.buffer=null;p.takeoff=3;p.jumpBuffer=0;p.crouch=false;p.block=false}p.moveText=p.crouch?(p.block?'LOW GUARD':'ESQUIVA'):p.block?'GUARD':'GINGA';if(p.buffer){let queued=p.buffer;p.buffer=null;beginAttack(p,queued.n,queued.crouched)}}
 advanceAir(p,dt);p.x=clamp(p.x,100,1180);
 {
- const stride=iniciantes.has(p.id)?s?.x&&p.x-stepStart:p.vx;
+ const stride=p.id===EYESLAND_ID||iniciantes.has(p.id)?s?.x&&p.x-stepStart:p.vx;
  const moving=p.y===0&&p.attack===null&&!p.crouch&&Math.abs(stride)>.25;
  const direction=moving?Math.sign(stride):0;
  if(!direction||direction!==p.travelDirection)p.travelDistance=0;
  if(direction)p.travelDistance=(p.travelDistance||0)+Math.abs(p.x-stepStart);
  p.travelDirection=direction;
  if(direction&&(p.id===IARA_ID||groundedAtlasFighters.has(p.id)||p.id===BENDITA_ID||iniciantes.has(p.id)))p.moveText='STEP';
+ if(direction&&p.id===EYESLAND_ID)p.moveText=direction===p.dir?'WALK FORWARD':'WALK BACKWARD';
  if(direction&&p.id===PRISMA_ID)p.moveText=direction===p.dir?'FORWARD FLIGHT':'BACKWARD FLIGHT';
 }
 // Distance-driven phase; never translate a whole sprite with a resetting sawtooth.

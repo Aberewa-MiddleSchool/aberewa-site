@@ -13,9 +13,12 @@
     return image;
   }
   const art=load('combat.webp');
+  const walk=load('walk.webp');
+  const walkCels=8;
+  const walkStride=100;
   const portrait=load('card.jpg');
   const panels=Array.from({length:5},(_,index)=>load('panel-'+(index+1)+'.webp'));
-  const ready=Promise.all([art,portrait,...panels].map(image=>image.decode())).then(()=>true,()=>false);
+  const ready=Promise.all([art,walk,portrait,...panels].map(image=>image.decode())).then(()=>true,()=>false);
 
   const punches = {
     jab:['Jab',4,137,'mid',3,10,2],
@@ -80,7 +83,7 @@
   function frame(p,attackPhase){
     if(p.hp<=0)return 14;
     if(p.down>0)return p.down>36?13:p.down>12?14:15;
-    if(p.stun>0&&!p.guardStun)return 13;
+    if(p.stun>0)return p.guardStun?3:13;
     if(p.takeoff>0)return 10;
     if(p.y>0)return 11;
     if(p.landing>0)return 12;
@@ -91,12 +94,18 @@
       return phase.phaseFrame>=phase.contact&&phase.phaseFrame<phase.contact+phase.contactWindow
         ?phase.pose:phase.key==='body'?3:0;
     }
-    if(p.block||p.crouch)return 3;
-    if(p.travelDirection&&Math.floor(p.travelDistance/14)%2===0)return p.travelDirection===p.dir?1:2;
-    return 0;
+    return p.block||p.crouch?3:0;
   }
 
   function draw(context,p,tick,attackPhase){
+    const moving=p.hp>0&&p.down<=0&&p.stun<=0&&p.attack===null&&p.y===0&&
+      p.takeoff<=0&&p.landing<=0&&!p.crouch&&p.travelDirection;
+    if(moving){
+      const step=Math.floor(p.travelDistance*walkCels/walkStride)%walkCels;
+      const cel=p.travelDirection===p.dir?step:walkCels-1-step;
+      window.RODAAngolaSprites.draw(context,walk,p,cel,scale);
+      return;
+    }
     window.RODAAngolaSprites.draw(context,art,p,frame(p,attackPhase),scale);
   }
 
