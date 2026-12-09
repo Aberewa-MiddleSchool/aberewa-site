@@ -66,7 +66,6 @@
   function open() {
     clearTimeout(filmDelay);
     film.pause();
-    stopResultSound();
     rodaAnnouncer.stop();
     const local=mode===cinzaRewards.versus;
     const coxaRoute=mode==='coxa';

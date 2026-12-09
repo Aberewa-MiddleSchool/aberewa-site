@@ -113,14 +113,17 @@ function coxaAdvanceBout(run,stageCount,random=Math.random){if(run.complete||run
 function beginCoxaRun(){if(!loaded||!playableIds.includes(COXA_ID))return;arcadeAutoplay=false;mode='coxa';coxaRun=coxaNewRun(stageNames.length);coxaRun.player=(document.getElementById('coxa-player-name')?.value||'').trim().slice(0,32)||'Coxa';coxaRun.difficulty=difficulty;coxaRun.roundLimit=roundLimit;chosen=[COXA_ID,HEATHER_ID];resetArcadeScore();wins=[0,0];round=1;startRound();openCoxaModeStory();}
 function recordCoxaBout(){if(mode!=='coxa'||!coxaRun||!matchOver||matchWinner<0||coxaRun.recordedStage===coxaRun.stage)return;
  const color=coxaApplyBout(coxaRun,matchWinner===0,arcadeScore.total);if(coxaRun.complete&&!arcadeScore.completed){award('clear',5000);arcadeScore.completed=true;coxaRun.score=arcadeScore.total;}
- coxaRun.saved=coxaSaveHistory(coxaRun);$('#resulttitle').textContent+=(color?' · '+color.toUpperCase()+' UNLOCKED':'');$('#roda-bout-record').textContent='STAGE '+coxaRun.stage+' / 20 · '+coxaRun.wins+' W / '+coxaRun.losses+' L · '+coxaMoney(coxaRun.score)+' · '+coxaUnlocked+' / '+COXA_COLORS.length+' COLORS';
+ coxaRun.saved=coxaSaveHistory(coxaRun);
+ const title=$('#resulttitle'),record=$('#roda-bout-record');
+ if(title&&color)title.textContent+=' · '+color.toUpperCase()+' UNLOCKED';
+ if(record)record.textContent='STAGE '+coxaRun.stage+' / 20 · '+coxaRun.wins+' W / '+coxaRun.losses+' L · '+coxaMoney(coxaRun.score)+' · '+coxaUnlocked+' / '+COXA_COLORS.length+' COLORS';
 }
 function advanceCoxaAfterStory(){
  if(mode!=='coxa'||!coxaRun||!coxaAdvanceBout(coxaRun,stageNames.length))return false;
  wins=[0,0];round=1;startRound();return true;
 }
 function continueCoxaRun(){
- if(mode!=='coxa'||!coxaRun||scene!=='result')return;
+ if(mode!=='coxa'||!coxaRun||!matchOver)return;
  recordCoxaBout();if(coxaRun.recordedStage!==coxaRun.stage)return;
  if(coxaRun.complete){openCoxaModeEnding();return;}
  if(openCoxaPostBout())return;

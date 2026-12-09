@@ -151,39 +151,44 @@
     return rodaInkPortraits.drawFace(canvas,portrait,.50,.215,.48);
   }
 
-  const impactBuffers=new WeakMap();
-  function impact(context,rank){
-    let buffers=impactBuffers.get(context);
-    if(!buffers){
-      buffers=new Map();
-      impactBuffers.set(context,buffers);
+  const powerBursts={
+    4:{fill:'#ffd45c',ring:'#ffeabc',label:'KRAK!'},
+    5:{fill:'#d88bff',ring:'#f8d4ff',label:'THOOM!'}
+  };
+  const burstDuration=24;
+
+  function drawPowerImpact(context,impact,age){
+    const colors=powerBursts[impact.slot];
+    if(!colors||age>=burstDuration)return;
+    const progress=age/burstDuration;
+    const radius=32+progress*55;
+    context.save();
+    context.translate(impact.x,impact.y);
+    context.globalAlpha=Math.min(1,(1-progress)*2);
+    context.strokeStyle=colors.ring;
+    context.lineWidth=3;
+    context.beginPath();
+    context.arc(0,0,30+80*progress,Math.PI*.12,Math.PI*1.86);
+    context.stroke();
+    context.rotate(impact.direction*.16);
+    context.beginPath();
+    for(let i=0;i<24;i++){
+      const angle=i*Math.PI/12;
+      const distance=i%2 ? radius*.61 : radius*(i%4 ? 1 : 1.26);
+      context.lineTo(Math.cos(angle)*distance,Math.sin(angle)*distance*.78);
     }
-    const heavy=rank>=3;
-    if(!buffers.has(heavy)){
-      const rate=context.sampleRate;
-      const buffer=context.createBuffer(1,Math.round(rate*(heavy?.205:.155)),rate);
-      const samples=buffer.getChannelData(0);
-      let seed=9127,previous=0,peak=0;
-      for(let i=0;i<samples.length;i++){
-        const t=i/rate;
-        seed=(Math.imul(seed,1664525)+1013904223)>>>0;
-        const noise=seed/2147483648-1;
-        const crack=(noise-previous*.85)*Math.exp(-t*300)*.66;
-        previous=noise;
-        const pitch=heavy?93:119;
-        const thud=Math.sin(2*Math.PI*(pitch*t+1.4*(1-Math.exp(-t*42))))*Math.exp(-t*(heavy?31:38));
-        const snap=Math.sin(2*Math.PI*832*t)*Math.exp(-t*115)*.31;
-        samples[i]=(crack+thud*.85+snap)*Math.min(1,t*1600);
-        peak=Math.max(peak,Math.abs(samples[i]));
-      }
-      const gain=(heavy?.96:.82)/peak;
-      for(let i=0;i<samples.length;i++)samples[i]*=gain;
-      buffers.set(heavy,buffer);
-    }
-    const source=context.createBufferSource();
-    source.buffer=buffers.get(heavy);
-    source.connect(context.destination);
-    source.start();
+    context.closePath();
+    context.fillStyle=colors.fill;
+    context.strokeStyle='#241629';
+    context.lineWidth=4;
+    context.fill();
+    context.stroke();
+    context.font='italic 900 29px Georgia, serif';
+    context.textAlign='center';
+    context.textBaseline='middle';
+    context.fillStyle='#241629';
+    context.fillText(colors.label,0,1);
+    context.restore();
   }
 
   const pages=[
@@ -240,6 +245,6 @@
     return true;
   }
 
-  window.RODAEyesland=Object.freeze({id,ready,install,portrait,arena,face,draw,impact,cpu,chapter,advanceChapter,
+  window.RODAEyesland=Object.freeze({id,ready,install,portrait,arena,face,draw,drawPowerImpact,cpu,chapter,advanceChapter,
     move,movesForCard,connects});
 })();

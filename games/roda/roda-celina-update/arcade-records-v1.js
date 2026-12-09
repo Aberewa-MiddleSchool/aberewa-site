@@ -24,8 +24,11 @@ function recordNamedBout(){
  namedArcadeRun.earnings=arcadeScore.total;
  if(arcadeIndex===arcadeOrder.length-1)namedArcadeRun.completedAt=new Date().toISOString();
  const saved=persistArcadeRun();
- const count=arcadeRunTotals(namedArcadeRun);
- document.getElementById('roda-bout-record').textContent=count.wins+' W · '+count.losses+' L · '+(saved?'RECORD SAVED':'STORAGE UNAVAILABLE');
+ const result=document.getElementById('roda-bout-record');
+ if(result){
+  const count=arcadeRunTotals(namedArcadeRun);
+  result.textContent=count.wins+' W · '+count.losses+' L · '+(saved?'RECORD SAVED':'STORAGE UNAVAILABLE');
+ }
 }
 function arcadeRunTotals(run){return {wins:run?.matches.filter(m=>m.outcome==='win').length||0,losses:run?.matches.filter(m=>m.outcome==='loss').length||0};}
 function renderNamedRecords(){
@@ -38,7 +41,7 @@ function installRecordUI(){
  const label=document.createElement('label');label.id='roda-player-name-wrap';label.style.cssText='display:flex;flex-direction:column;gap:4px;color:#ffe1aa;font-weight:700;margin:8px 0';label.textContent='PLAYER NAME (REQUIRED FOR ARCADE)';
  const input=document.createElement('input');input.id='roda-player-name';input.maxLength=32;input.autocomplete='off';input.placeholder='Enter your name';input.style.cssText='padding:9px;color:#111;background:#fff;border:1px solid #d6b258';try{input.value=localStorage.getItem('roda-last-player')||'';}catch{}label.append(input);document.getElementById('confirm').before(label);
  input.addEventListener('change',()=>{try{localStorage.setItem('roda-last-player',input.value.trim());}catch{}});
- const result=document.createElement('p');result.id='roda-bout-record';result.style.cssText='color:#ffe1aa;font-weight:800;text-align:center';document.querySelector('#result .result-head').append(result);
+ const result=document.createElement('p');result.id='roda-bout-record';result.style.cssText='color:#ffe1aa;font-weight:800;text-align:center';document.querySelector('#result .result-head')?.append(result);
  const section=document.createElement('section');section.id='roda-match-ledger';section.style.cssText='margin:18px auto;max-width:1000px;padding:18px;background:#1c2b22;color:#f8eccb;border:1px solid #ae9453;overflow:auto';
  section.innerHTML='<h3>HALL OF RHYTHM · NAMED ARCADE RECORDS</h3><p>Completed matches are saved automatically on this browser. Records include both wins and losses.</p><table style="width:100%;text-align:left"><thead><tr><th>Player</th><th>Fighter</th><th>Campaign</th><th>Difficulty</th><th>Wins</th><th>Losses</th><th>Matches</th><th>Status</th></tr></thead><tbody id="roda-record-rows"></tbody></table>';
  document.querySelector('#cabinet').after(section);renderNamedRecords();

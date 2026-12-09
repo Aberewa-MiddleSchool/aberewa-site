@@ -94,10 +94,11 @@ const cinzaComics = (() => {
     const bout=local?cinzaRewards.bout:arcadeIndex;
     const total=local?pages.length:arcadeOrder.length;
     // Additional fighters extend the route. Keep all comic pages in order
-    // and send intervening bouts straight to results instead of replaying art.
+    // and send intervening bouts straight to the next bout instead of replaying art.
     const spreadPage = index => Math.min(pages.length, 1 + Math.floor(index * (pages.length - 1) / (total - 1)));
     if (!replay && total > pages.length && bout > 0 && spreadPage(bout) === spreadPage(bout - 1)) {
-      showResults();
+      if(typeof advanceAfterBout==='function')advanceAfterBout();
+      else showResults();
       return;
     }
     const number = replay ? pages.length : total === shortCut.length
