@@ -55,6 +55,7 @@ const rodaComicPress = (() => {
       .campaign-ending-picture, #winnercard, #losercard) {
       filter: var(--roda-comic-press);
     }
+    #story .story-bottom { position: relative; z-index: 1; }
     #game { filter: saturate(1.22) contrast(1.12); }
     #game.roda-press-source { opacity: 0; filter: none; }
     #roda-comic-world, #roda-art-hud, #roda-press-dots {
@@ -71,7 +72,8 @@ const rodaComicPress = (() => {
       background: radial-gradient(circle at 2px 2px, #2b1c30 0 .65px, transparent 1px) 0 0 / 6px 6px;
     }
     @media print {
-      #game { filter: saturate(1.22) contrast(1.12); }
+      #story .story-bottom { position: relative; z-index: 1; }
+    #game { filter: saturate(1.22) contrast(1.12); }
     #game.roda-press-source { opacity: 0; filter: none; }
     #roda-comic-world, #roda-art-hud, #roda-press-dots { display: none; }
     }`;
