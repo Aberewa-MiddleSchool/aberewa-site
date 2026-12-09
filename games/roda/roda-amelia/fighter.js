@@ -11,8 +11,16 @@ const amelia=(() => {
   return image;
  }
  const atlas=load('combat.webp');
+ const whipAtlas=load('whip.webp');
+ const whipLayout={cellWidth:540};
  const portrait=load('card.jpg');
- const ready=Promise.all([atlas,portrait].map(image=>image.decode())).then(()=>true,error=>{
+ const arena=Object.freeze({
+  name:'DONA AMÉLIA’S PARLOR · SALVADOR',
+  file:new URL('parlor.webp',root).href,
+  owner:id,
+  paintedRoda:true
+ });
+ const ready=Promise.all([atlas,whipAtlas,portrait].map(image=>image.decode())).then(()=>true,error=>{
   console.error('Amélia’s artwork failed to load',error);
   return false;
  });
@@ -31,14 +39,14 @@ const amelia=(() => {
   batido:{name:'Aú batido', level:'high', contact:12, range:199, entry:27, cels:[30,31,32]},
   armada:{name:'Armada pulada', level:'mid', contact:12, range:195, entry:21, cels:[33,34,35], lift:29}
  };
- const buttons=['A','B','X','Y','LB','RB'];
+ const buttons=['A','B','X','Y','RB'];
  const sequences=[
   ['batido','chapa'], ['frente','compasso'], ['rasteira','batido'],
-  ['chapa','armada'], ['compasso','rasteira'], ['armada','bencao']
+  ['chapa','armada'], ['armada','bencao']
  ];
  const lowSequences=[
   ['rasteira','chapa'], ['rasteira','compasso'], ['rasteira','batido'],
-  ['rasteira','armada'], ['rasteira','frente'], ['rasteira','bencao']
+  ['rasteira','armada'], ['rasteira','bencao']
  ];
  function buildMoves(chains,crouching){
   return chains.map(([first,second],slot)=>{
@@ -57,15 +65,27 @@ const amelia=(() => {
  }
  const standing=buildMoves(sequences,false);
  const low=buildMoves(lowSequences,true);
+ const whipCost=25;
+ const whipPhases=[
+  {name:'Level lash',level:'mid',range:310,damage:3,cels:[0,1,2]},
+  {name:'Rising lash',level:'high',range:307,damage:3,cels:[3,4,5]},
+  {name:'Low lash',level:'low',range:333,damage:5,cels:[6,7,8]}
+ ].map((pose,i)=>({...pose,key:'whip',visual:'whip',contact:13+i,contactWindow:5,frames:25+i,
+  rank:i===2?3:2,hitStun:i===2?27:34,travel:0,push:i===2?5:0,knockdown:false}));
+ const whipMove={...whipPhases[0],name:'Three-lash whip chain',button:'LB',label:'THREE-HIT WHIP · 11%',
+  power:true,phases:whipPhases,start:8,active:whipPhases.reduce((total,hit)=>total+hit.frames,0),
+  end:16,cost:whipCost};
+ standing.splice(4,0,whipMove);
+ low.splice(4,0,whipMove);
  const move=(player,slot)=>(player.attackCrouched?low:standing)[slot];
 
  function install({roster,profiles,fighterTraits,fighterPlans,characterMoves}){
   const home='Salvador, Bahia · 1878';
-  roster[id]=[name,'Capoeira Angola · Acrobatic two-kick chains'];
+  roster[id]=[name,'Capoeira Angola · Two-kick chains and whip'];
   profiles[id]={name,home,pitch:172,win:'I know every step.',lose:'You opened the gate.',
    personality:'An enslaver from 1878 Bahia who learned Capoeira by spying on a roda. She followed Bendita and Adewale through the break in time.'};
   fighterTraits[id]={height:178,build:1,speed:4.75,tempo:1,reach:1,power:1,accent:'#d5a586'};
-  fighterPlans[id]='CAPOEIRA ANGOLA · ACROBATIC TWO-KICK CHAINS';
+  fighterPlans[id]='CAPOEIRA ANGOLA · ACROBATIC KICKS AND WHIP';
   characterMoves[id]=standing;
  }
 
@@ -88,7 +108,7 @@ const amelia=(() => {
  }
 
  function draw(ctx,p,tick,attackPhase){
-  let cel=movementCel(p,tick),lift=0;
+  let sheet=atlas,cel=movementCel(p,tick),lift=0;
   if(p.rollTime>0&&p.hp>0&&!p.down&&!p.stun){
    const progress=1-p.rollTime/traversal.duration;
    const forward=p.rollDirection===(p.groundRollFacing??p.dir);
@@ -96,7 +116,16 @@ const amelia=(() => {
    cel=sequence[Math.min(sequence.length-1,Math.floor(progress*sequence.length))];
   }else if(p.attack!==null&&p.hp>0&&!p.down&&!p.stun){
    const attack=move(p,p.attack);
-   if(p.at<attack.start)cel=attack.crouching?3:0;
+   if(attack.power){
+    sheet=whipAtlas;
+    const phase=attackPhase(attack,p.at);
+    const t=phase.phaseFrame;
+    if(p.at<attack.start)cel=0;
+    else if(p.at>=attack.start+attack.active)cel=8;
+    else if(t<phase.contact)cel=phase.cels[0];
+    else if(t<phase.contact+phase.contactWindow)cel=phase.cels[1];
+    else cel=phase.cels[2];
+   }else if(p.at<attack.start)cel=attack.crouching?3:0;
    else if(p.at<attack.start+attack.active){
     const phase=attackPhase(attack,p.at);
     const t=phase.phaseFrame;
@@ -107,11 +136,11 @@ const amelia=(() => {
     if(phase.lift)lift=phase.lift*Math.sin(Math.PI*t/phase.frames);
    }else cel=p.at<attack.start+attack.active+5?23:0;
   }
-  sprites.draw(ctx,atlas,lift?{...p,y:p.y+lift}:p,cel,1,p.groundRollFacing);
+  sprites.draw(ctx,sheet,lift?{...p,y:p.y+lift}:p,cel,1,p.groundRollFacing,sheet===whipAtlas?whipLayout:undefined);
  }
 
  function face(canvas){
   return rodaInkPortraits.drawFace(canvas,portrait,.50,.36,.98);
  }
- return Object.freeze({id,ready,install,portrait,traversal,move,draw,face,connects:sprites.connects});
+ return Object.freeze({id,ready,install,portrait,arena,traversal,whipCost,move,draw,face,connects:sprites.connects});
 })();

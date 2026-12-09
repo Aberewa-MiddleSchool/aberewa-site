@@ -4,9 +4,9 @@
   const width = 448, height = 352, columns = 6;
   const anchorX = 184, anchorY = 320;
 
-  function cell(context, atlas, frame, correction, floor) {
-    context.drawImage(atlas,frame%columns*width,Math.floor(frame/columns)*height,width,height,
-      -anchorX*correction,floor*(1-correction)-anchorY,width*correction,height*correction);
+  function cell(context, atlas, frame, correction, floor, cellWidth = width) {
+    context.drawImage(atlas,frame%columns*cellWidth,Math.floor(frame/columns)*height,cellWidth,height,
+      -anchorX*correction,floor*(1-correction)-anchorY,cellWidth*correction,height*correction);
   }
 
   function draw(context, atlas, player, frame, scale, rollFacing, calibration, sheet) {
@@ -23,7 +23,7 @@
     context.imageSmoothingQuality = 'high';
     const correction=calibration?.size?.[sheet]?.[frame]??1;
     const floor=calibration?.floor?.[sheet]?.[frame]??anchorY;
-    cell(context,atlas,frame,correction,floor);
+    cell(context,atlas,frame,correction,floor,calibration?.cellWidth);
     context.restore();
   }
 
