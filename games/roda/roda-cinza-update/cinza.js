@@ -54,12 +54,15 @@ const cinza = (() => {
     const final = finalOpponent(player);
     const family=sistersReady?sisters.partner(player):-1;
     const first=player===NATHAN_ID?ADEWALE_ID:player===ADEWALE_ID?NATHAN_ID:
-      player===JORDAN_ID?NATHAN_ID:player===EYESLAND_ID?14:player===COXA_ID?HEATHER_ID:player===FEMUR_ID?BENDITA_ID:family>=0?family:luaIaraStory.partner(player);
+      player===JORDAN_ID?NATHAN_ID:player===EYESLAND_ID?14:player===COXA_ID?HEATHER_ID:player===FEMUR_ID||player===AMELIA_ID?BENDITA_ID:family>=0?family:luaIaraStory.partner(player);
     const opening=playableIds.includes(first)?[first]:[];
-    const pool = playableIds.filter(id=>id!==player && id!==final && id!==CINZA_ID && !isProtagonist(id) && !opening.includes(id));
+    const ameliaEncounter=(player===BENDITA_ID||player===ADEWALE_ID)&&playableIds.includes(AMELIA_ID);
+    const pool = playableIds.filter(id=>id!==player && id!==final && id!==CINZA_ID &&
+      !(ameliaEncounter&&id===AMELIA_ID) && !isProtagonist(id) && !opening.includes(id));
     const start = rotate ? Math.floor(Math.random()*pool.length) : 0;
     const result = [...opening,...pool.slice(start),...pool.slice(0,start)];
     if(player!==CINZA_ID)result.splice(iniciantes.has(player)?0:2,0,CINZA_ID);
+    if(ameliaEncounter)result.push(AMELIA_ID);
     result.push(final);
     return result;
   }

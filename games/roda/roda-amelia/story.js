@@ -13,18 +13,21 @@ const rodaAmelia = (() => {
  ].map(([alt,caption],index)=>[new URL('panel-'+(index+1)+'.webp',root).href,caption,alt]);
  const title='The woman with the keys';
  const place='Bahia · 1878 / 2026';
- function open(){
-  openFourPanelChapter(title,place,panels,name.toUpperCase(),'STORY VILLAIN','','amelia-select');
-  storyTime=Infinity;
+ function chapter(bout,opponent,destination='fight'){
+  openFourPanelChapter(title,place,panels,name.toUpperCase(),opponent,bout,destination);
   $('#story .family-comic').classList.add('roda-portrait-panels');
+ }
+ function open(){
+  chapter('','STORY VILLAIN','amelia-select');
+  storyTime=Infinity;
   $('#storyhint').textContent='A OR B · BACK TO FIGHTER SELECT';
   $('#storyadvance').textContent='A · BACK TO FIGHTER SELECT';
  }
  function mount(){
-  const button=$('#amelia-select');
+  const button=$('#amelia-comic-preview');
   button.onclick=open;
   const reader=$('#amelia-comic .roda-heritage-panels');
   appendStoryPanels(reader,panels,'lazy');
  }
- return {open,mount};
+ return {open,mount,chapter};
 })();

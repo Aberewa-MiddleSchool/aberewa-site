@@ -34,30 +34,7 @@
  border-top:2px solid #241913;
  font:600 clamp(10px,1.08vw,15px)/1.2 Georgia,serif;
 }
-#select #amelia-select {
- display:grid;
- min-width:0;
- min-height:106px;
- grid-template-rows:minmax(0,1fr) auto;
- place-items:center;
- padding:0;
- overflow:hidden;
- border:1px solid #b99b68;
-}
-#amelia-select img {
- display:block;
- width:100%;
- height:100%;
- min-height:0;
- object-fit:cover;
- object-position:center 36%;
-}
-#amelia-select span {
- display:block;
- padding:4px;
- font-size:clamp(10px,1.15vw,14px);
-}
-#amelia-select small {display:block}
+#amelia-comic-preview {font-size:clamp(10px,1.15vw,14px);margin-left:auto}
 .roda-heritage-panels {
  display:grid;
  grid-template-columns:repeat(2,minmax(0,1fr));
