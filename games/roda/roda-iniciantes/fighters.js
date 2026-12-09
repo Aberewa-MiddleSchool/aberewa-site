@@ -47,7 +47,7 @@
     asset.src = new URL(file, assetRoot).href;
     return asset;
   }
-  const atlases = new Map(ids.map(id => [id,image('angola-'+id+'.webp')]));
+  const atlases = new Map(ids.map(id => [id,image('angola-'+id+'-ink.webp')]));
   const livingRoom = image('living-room.webp');
   const arena = {name:'SHARED LIVING ROOM', file:livingRoom.src, owners:ids};
   const cards = definitions.map(({id}) => {

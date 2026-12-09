@@ -4,7 +4,7 @@
   const id = 5;
   const root = new URL('.', document.currentScript.src);
   const atlas = new Image();
-  atlas.src = new URL('iara-angola.webp', root).href;
+  atlas.src = new URL('iara-angola-ink.webp', root).href;
   const ready = atlas.decode().then(() => true, error => {
     console.error('Iara’s combat atlas failed to load', error);
     return false;

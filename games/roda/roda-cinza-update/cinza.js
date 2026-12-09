@@ -99,7 +99,7 @@ const cinza = (() => {
       };
       openCoxaPage({
         title:'A place in the roda',
-        source:asset('comics/entry-'+newcomer+'.webp'),
+        source:asset('comics/entry-'+newcomer+'-ink.webp'),
         alt:'Three panels show Dona Cinza stopping '+name+' at the edge of the roda and finally making room for her to enter.'
       },'A ÚLTIMA VOLTA','NEXT: '+profiles[chosen[1]].name,
         'Bout '+(arcadeIndex+1)+' of '+arcadeOrder.length+' · '+formatLabel());

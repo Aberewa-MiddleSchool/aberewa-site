@@ -19,9 +19,9 @@
     image.src = new URL(filename,root).href;
     return image;
   };
-  const movement = load('movement.webp?v=head-11');
-  const combat = load('combos.webp?v=second-kit-13');
-  const acrobatics = load('acrobatics.webp?v=full-poses-12');
+  const movement = load('movement-ink.webp');
+  const combat = load('combos-ink.webp');
+  const acrobatics = load('acrobatics-ink.webp');
   const portrait = load('card.jpg');
   const studio = load('lagos-studio.webp');
   const arena = {

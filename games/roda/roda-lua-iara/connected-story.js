@@ -73,7 +73,7 @@
 
   function panelArt(chapter,index) {
     if(chapter.prefix==='garage'&&index===2)return new URL('garage-3-ink.webp',artRoot).href;
-    return new URL(chapter.prefix+'-'+(index+1)+'.webp',artRoot).href;
+    return new URL(chapter.prefix+'-'+(index+1)+'-ink.webp',artRoot).href;
   }
 
   function renderReader(reader) {

@@ -1504,6 +1504,7 @@ Promise.all([...mareAtlasImages,celinaImage,celinaMovement,celinaCard,heatherArt
   delete roster[IARA_ID];
   playableIds.splice(playableIds.indexOf(IARA_ID),1);
  }
+ rodaInkArenas.apply(arenas);
  Object.freeze(playableIds);
  const count=playableIds.length;
  const versionLabel=$('.intro .eyebrow');

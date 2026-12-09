@@ -10,9 +10,9 @@
     image.src = new URL(filename,root).href;
     return image;
   };
-  const movement = load('movement.webp?v=reactions-10');
-  const combat = load('combos.webp?v=full-poses-12');
-  const acrobatics = load('acrobatics.webp?v=full-poses-12');
+  const movement = load('movement-ink.webp');
+  const combat = load('combos-ink.webp');
+  const acrobatics = load('acrobatics-ink.webp');
   const portrait = load('card.jpg?v=nathan-10');
   const stage = load('toledo-arena.webp');
   const ready = Promise.all([movement,combat,acrobatics,portrait,stage].map(image=>image.decode()))

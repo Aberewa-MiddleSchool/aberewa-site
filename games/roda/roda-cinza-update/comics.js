@@ -111,7 +111,7 @@ const cinzaComics = (() => {
         [portraitImages[COXA_ID]?.src??cinza.society,'They play until the berimbau calls them back. Coxa is ready for the next game.']
       ],'COXA & DONA CINZA',label,'A Última Volta',destination);
     } else {
-      const source = cinza.asset('comics/page-'+String(number).padStart(2,'0')+'.webp');
+      const source = cinza.asset('comics/page-'+String(number).padStart(2,'0')+'-ink.webp');
       openCoxaPage({...page,source},'COXA & DONA CINZA',label,'A Última Volta',destination);
     }
     $('#storyadvance').textContent=replay?'A · RETURN TO SCORE':'A · MATCH RESULTS';

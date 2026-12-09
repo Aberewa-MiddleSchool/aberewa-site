@@ -108,10 +108,10 @@
 
   function makeFighter(spec) {
     const card = load(spec.slug+'-card.jpg');
-    const movement = load(spec.slug+'-movement.webp');
-    const impact = load(spec.slug+'-kicks.webp');
-    const windup = load(spec.slug+'-windup.webp');
-    const flips = load(spec.slug+'-flips.webp');
+    const movement = load(spec.slug+'-movement-ink.webp');
+    const impact = load(spec.slug+'-kicks-ink.webp');
+    const windup = load(spec.slug+'-windup-ink.webp');
+    const flips = load(spec.slug+'-flips-ink.webp');
     const moves = makeMoves(spec);
 
     function draw(context,player,tick,attackPhase) {
@@ -164,7 +164,7 @@
     {title:'Café Três Irmãs', alt:'The sisters open the café to their neighbors and gather at the edge of the roda.',
       line:'Nala: “Coffee first or capoeira first?” Dandara: “Open the door. Let them decide.”'}
   ];
-  const comicImages = pages.map((_,index)=>load('comic-'+(index+1)+'.webp'));
+  const comicImages = pages.map((_,index)=>load('comic-'+(index+1)+'-ink.webp'));
   const ready = Promise.all([load('cafe.webp'),...comicImages,...[...fighters.values()].flatMap(fighter=>fighter.images)]
     .map(image=>image.decode())).then(()=>true,error=>{
       console.error('Café Três Irmãs artwork did not load',error);

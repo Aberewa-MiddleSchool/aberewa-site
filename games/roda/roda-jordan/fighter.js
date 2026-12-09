@@ -18,11 +18,11 @@
   }
 
   const portrait=load('card.jpg');
-  const movement=load('movement.webp');
-  const flips=load('flips.webp');
-  const front=load('front-chains.webp');
-  const back=load('back-chains.webp');
-  const comic=new URL('the-open-door.webp',root).href;
+  const movement=load('movement-ink.webp');
+  const flips=load('flips-ink.webp');
+  const front=load('front-chains-ink.webp');
+  const back=load('back-chains-ink.webp');
+  const comic=new URL('the-open-door-ink.webp',root).href;
   const ready=Promise.all([portrait,movement,flips,front,back].map(image=>image.decode())).then(()=>true,error=>{
     console.error('Jordan’s artwork did not load',error);
     return false;

@@ -16,7 +16,7 @@ const rodaAlternateOutfits = (() => {
     const id = 30 + index;
     skins[id] = {
       base:'ORIGINAL', alternate:color,
-      fullAtlas:image('../roda-iniciantes/ranger-' + id + '.webp'),
+      fullAtlas:image('../roda-iniciantes/ranger-' + id + '-ink.webp'),
       portrait:image('../roda-iniciantes/ranger-' + id + '-portrait.webp')
     };
   }

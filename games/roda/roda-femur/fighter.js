@@ -165,7 +165,7 @@
 
   function paintPage(index,label,destination){
     const page=pages[index];
-    const source=new URL('time-'+(index+1)+'.webp',root).href;
+    const source=new URL('time-'+(index+1)+'-ink.webp',root).href;
     openCoxaPage({...page,source},'FEMUR · THE BALANCE OF TIME',
       index===chapterLength?'FINAL COMIC':'PAGE '+(index+1)+' / '+chapterLength,label,destination);
     $('#storyplace').textContent=page.place;
