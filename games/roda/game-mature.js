@@ -1262,8 +1262,6 @@ function drawHighHit(p){if(p.id===14){drawLeanMestre(ctx,'extra',0,p.x,590-p.y,p
  if(!highHitImage.complete||!highHitImage.naturalWidth){extraSprite(p,0,p.x,590-p.y);return}
  let r=highHitRects[p.id],factor=legacyModelScale(p.id,'highHit')*300/r[3];ctx.save();ctx.translate(p.x,590-p.y);ctx.scale(p.dir,1);ctx.drawImage(highHitImage,...r,-r[2]*factor/2,-r[3]*factor,r[2]*factor,r[3]*factor);ctx.restore();
 }
-// Use a document-qualified fragment because the school page has an external base URL.
-const fighterInkFilter = 'url("' + location.href.split('#')[0] + '#roda-fighter-ink")';
 function drawFighter(p){
  if(p.id===IARA_ID){iara.draw(ctx,p,tick,attackPhase);return;}
  if(p.alternateOutfit&&!iniciantes.has(p.id)){
@@ -1296,7 +1294,6 @@ function drawFighterPose(p){
  if(p.id!==COXA_ID&&p.id!==CELINA_ID){
   ctx.imageSmoothingEnabled=true;
   ctx.imageSmoothingQuality='high';
-  ctx.filter=fighterInkFilter;
  }
  const moving=p.travelDirection && p.attack===null && p.hp>0 && p.down<=0 && p.stun<=0 && !p.crouch && !inJump(p) && !p.landing;
  const roll=p.rollTime>0?p:moving?{...p,rollTime:24-(p.travelDistance/5)%24,rollDirection:p.travelDirection}:null;
