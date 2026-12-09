@@ -119,7 +119,7 @@ const prismaEndless = (() => {
     const time=chant.paused?performance.now()/1000:chant.currentTime;
     const frame=Math.floor(time*6)%24;
     const width=808,height=134;
-    ctx.drawImage(crowd,frame%4*width,Math.floor(frame/4)*height,width,height,372,235,width,height);
+    ctx.drawImage(crowd,frame%4*width,Math.floor(frame/4)*height,width,height,372,269,width,height);
   }
 
   function drawToken(ctx,prisma,opponent,remaining){
