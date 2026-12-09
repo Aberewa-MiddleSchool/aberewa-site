@@ -19,7 +19,7 @@ const rodaInkArenas = (() => {
     "CELINA’S HOME · SALVADOR, BAHIA": "arena-14.webp",
     "SHARED LIVING ROOM": "arena-15.webp",
     "PRISMA’S PRIDE TERRACE · RIO DE JANEIRO": "arena-16.webp",
-    "RANGER FAN ROOM · SALVADOR": "arena-17.webp",
+    "RANGER FAN ROOM · SALVADOR": "ranger-pride-flag.webp",
     "TOLEDO ROCKETS ARENA · OHIO": "arena-18.webp",
     "ADEWALE’S STUDIO · SALVADOR": "arena-19.webp",
     "AKKADIAN ROYAL COURT": "arena-20.webp",

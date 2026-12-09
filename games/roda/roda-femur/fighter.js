@@ -13,13 +13,15 @@
   portrait.src = new URL('portrait.png?v=6',root).href;
   const card = new Image();
   card.src = new URL('card.jpg',root).href;
+  const faceCard= new Image();
+  faceCard.src=new URL('face-card.jpg',root).href;
   const stage = new Image();
   stage.src = new URL('akkadian-royal-court.webp?v=bronze',root).href;
   const arena = {
     name:'AKKADIAN ROYAL COURT',file:stage.src,owner:id,
     theme:{title:'Akkadian Empire Anthem Instrumental Assyrian Fortress',src:new URL('akkadian-empire-anthem.mp3',root).href}
   };
-  const ready = Promise.all([...Object.values(art),portrait,stage].map(image=>image.decode())).then(()=>true,()=>false);
+  const ready = Promise.all([...Object.values(art),portrait,stage].map(image=>image.decode())).then(()=>faceCard.decode().catch(()=>{})).then(()=>true,()=>false);
   const scale = 303/282;
   const attacks = [
     ['a','Chapa · Bênção · Martelo',['mid','mid','high'],[158,172,177]],
@@ -135,6 +137,7 @@
     ctx.restore();
   }
   function face(canvas){
+    if(rodaInkPortraits.drawFace(canvas,faceCard,.50,.50,.98))return true;
     const ctx=canvas.getContext('2d');
     const height=Math.min(portrait.naturalHeight,portrait.naturalWidth*canvas.height/canvas.width);
     ctx.clearRect(0,0,canvas.width,canvas.height);

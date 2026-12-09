@@ -182,12 +182,19 @@
     context.drawImage(portrait,0,0,cropWidth,cropHeight,0,0,canvas.width,canvas.height);
   }
 
+  const chapterPanels=[
+    ['Bendita turns toward the sound of a key in an old Salvador courtyard.',
+     'Salvador, 1878. Bendita hears the click of Amélia’s key across the Rosário courtyard.'],
+    ['Bendita braces herself as light breaks across the archway.',
+     'The archway fills with light. Bendita stumbles through.'],
+    ['Bendita stands in a sunlit sawmill, looking out at a place she almost recognizes.',
+     'She wakes in a sawmill in 2026. The smell of cut wood is the first thing she recognizes.'],
+    ['Bendita lowers into her guard when Dona Amélia appears at the sawmill.',
+     'Amélia reaches the sawmill with the key still in her hand. Bendita lowers into her guard.']
+  ].map(([alt,caption],index)=>[new URL('chapter-'+(index+1)+'.webp',root).href,caption,alt]);
+
   function chapter(opponent,bout){
-    const panels=[
-      [portrait.src,'Bendita remembers leaving the Rosário courtyard in the 1800s. In 2026 she wakes up in Bahia and cannot explain how she got there.'],
-      [stage.src,'The sawmill still smells of cut wood. When the berimbau calls, the rhythm is one thing she recognizes.']
-    ];
-    openShortChapter('The year she woke up','Bendita’s Sawmill · Salvador, Bahia',panels,
+    openFourPanelChapter('The year she woke up','Bendita’s Sawmill · Salvador, Bahia',chapterPanels,
       'BENDITA DO ROSÁRIO','NEXT: '+profiles[opponent].name.toUpperCase(),bout);
   }
 

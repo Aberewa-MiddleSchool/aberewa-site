@@ -4,7 +4,7 @@ let comicPage=0;
 function paintFamilyPanels(title,place,panels){
  $('#storytitle').textContent=title;$('#storyplace').textContent=place;
  const strip=$('#story .family-comic');
- strip.classList.remove('roda-two-panel','roda-coxa-page');strip.replaceChildren();
+ strip.classList.remove('roda-two-panel','roda-coxa-page','roda-four-panel','roda-portrait-panels');strip.replaceChildren();
  const illustrated=panels.find(panel=>panel.source);
  if(illustrated){
   const image=document.createElement('img');image.className='chapter-art';
@@ -21,10 +21,13 @@ function paintFamilyPanels(title,place,panels){
 const COXA_STORY_POINTER='To see Coxa’s full journey against Heather, select COXA MODE from the main menu.';
 function paintTwoPanelComic(title,place,panels){
  $('#storytitle').textContent=title;$('#storyplace').textContent=place;
- const strip=$('#story .family-comic');strip.replaceChildren();strip.classList.remove('roda-coxa-page');strip.classList.add('roda-two-panel');
- for(const [source,caption] of panels){
+ const strip=$('#story .family-comic');strip.replaceChildren();strip.classList.remove('roda-coxa-page','roda-four-panel','roda-portrait-panels');strip.classList.add('roda-two-panel');
+ appendStoryPanels(strip,panels);
+}
+function appendStoryPanels(strip,panels,loading='eager'){
+ for(const [source,caption,alt=caption] of panels){
   const panel=document.createElement('article');panel.className='roda-story-panel';
-  const image=document.createElement('img');image.className='roda-story-art';image.src=source;image.alt=caption;
+  const image=document.createElement('img');image.className='roda-story-art';image.src=source;image.alt=alt;image.loading=loading;
   const copy=document.createElement('p');copy.textContent=caption;panel.append(image,copy);strip.append(panel);
  }
 }
@@ -33,6 +36,13 @@ function openShortChapter(title,place,panels,chapter,opponent,role,destination='
  $('#storychapter').textContent=chapter;paintTwoPanelComic(title,place,panels);
  $('#storyopponent').textContent=opponent;$('#storyrole').textContent=role;
  $('#storyadvance').textContent=destination==='fight'?'A · ENTER THE RODA':'A · CONTINUE';setStoryHint();
+}
+function openFourPanelChapter(...chapter){
+ openShortChapter(...chapter);
+ const strip=$('#story .family-comic');
+ strip.classList.replace('roda-two-panel','roda-four-panel');
+ if(arcadeAutoplay)storyTime=1050;
+ $('#story').scrollIntoView({block:'nearest'});
 }
 // One complete four-panel artwork per chapter. The family key scene remains separate.
 const COXA_COMIC_ROOT='../roda-coxa-update/comics/';
@@ -45,7 +55,7 @@ const COXA_COMICS=Object.freeze({
 function openCoxaPage(page,chapter,opponent,role,destination='fight'){
  storyEnding=false;storyPrologue=false;storyReturn=destination;scene='story';show('story');storyTime=arcadeAutoplay?900:Infinity;
  $('#storychapter').textContent=chapter;$('#storytitle').textContent=page.title;$('#storyplace').textContent='Salvador, Bahia · Brasil';
- const strip=$('#story .family-comic');strip.replaceChildren();strip.classList.remove('roda-two-panel');strip.classList.add('roda-coxa-page');
+ const strip=$('#story .family-comic');strip.replaceChildren();strip.classList.remove('roda-two-panel','roda-four-panel','roda-portrait-panels');strip.classList.add('roda-coxa-page');
  const art=document.createElement('img');art.className='roda-coxa-comic-art';art.src=page.source || COXA_COMIC_ROOT+page.file;art.alt=page.alt;strip.append(art);
  $('#storyopponent').textContent=opponent;$('#storyrole').textContent=role;
  $('#storyadvance').textContent=destination==='fight'?'A · ENTER THE RODA':destination==='coxa-next'?'A · NEXT BOUT':'A · CONTINUE';setStoryHint();

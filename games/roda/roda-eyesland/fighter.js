@@ -18,10 +18,11 @@
   const walkCels=8;
   const walkStride=100;
   const portrait=load('front-card.jpg');
+  const faceCard=load('face-card.jpg');
   const stage=load('empty-gym.webp');
   const arena=Object.freeze({name:'EMPTY BOXING GYM · SALVADOR',file:stage.src,owner:id,paintedRoda:true});
   const panels=Array.from({length:5},(_,index)=>load('panel-'+(index+1)+'.webp'));
-  const ready=Promise.all([art,walk,footworkPunches,portrait,stage,...panels].map(image=>image.decode())).then(()=>true,()=>false);
+  const ready=Promise.all([art,walk,footworkPunches,portrait,stage,...panels].map(image=>image.decode())).then(()=>faceCard.decode().catch(()=>{})).then(()=>true,()=>false);
 
   const punches={
     jab:['Jab',4,164,'mid',3,10,3.8],
@@ -148,7 +149,7 @@
   }
 
   function face(canvas){
-    return rodaInkPortraits.drawFace(canvas,portrait,.50,.215,.48);
+    return rodaInkPortraits.drawFace(canvas,faceCard,.50,.55,.96)||rodaInkPortraits.drawFace(canvas,portrait,.50,.215,.48);
   }
 
   const powerInk={4:'#ffd66c',5:'#e0a5f9'};

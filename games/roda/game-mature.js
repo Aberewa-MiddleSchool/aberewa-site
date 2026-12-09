@@ -608,6 +608,7 @@ function playBenditaIntro(){
 }
 function isMenuPrologue(targetScene=scene){return targetScene==='story'&&typeof storyPrologue!=='undefined'&&storyPrologue&&storyReturn==='menu';}
 function togglePause(reason){
+ if(scene==='story'&&storyReturn==='amelia-select')return;
  if(scene==='fight'||scene==='story'){
   if(activeStage===homeStageFor(CELINA_ID))localMusic?.pause();
   resumeScene=scene;scene='pause';pauseFocus=0;$('#pausetitle').textContent='PAUSED';$('#pausereason').textContent=reason||'Start to resume';show('pause');paintPause();
@@ -715,7 +716,7 @@ arenas.push(prisma.arena);
 const fanRoom=typeof rangerRoom==='undefined'?null:rangerRoom;
 const fanRoomStage=fanRoom?arenas.length:-1;
 function trainingArenaLocked(){return mode==='training'&&fanRoomStage>=0;}
-if(fanRoom)arenas.push({...fanRoom.arena,drawOverlay:fanRoom.drawPortraits});
+if(fanRoom)arenas.push(fanRoom.arena);
 const stageNames=arenas.map(arena=>arena.name);
 const DEFAULT_STAGE=openingStage;
 const homeStages=new Map(arenas.flatMap((arena,index)=>
@@ -793,6 +794,7 @@ function pollPads(){
   if(s.edge[1]&&campaignTwo&&!arcadeAutoplay)cinzaRewards.startVersus();
   else if(s.edge[8])openSetup();else if(s.edge[0]||s.edge[9])choose();
  }else if(scene==='select'){
+  if(s.edge[8]){rodaAmelia.open();return states;}
   if(s.edge[4]||s.edge[5]){setRounds(s.edge[4]?1:5);updatePick();}
   if((mode==='training'||mode===CPU_VERSUS||versus)&&!trainingArenaLocked()&&(s.edge[6]||s.edge[7])){stageChoice=(stageChoice+(s.edge[7]?1:stageNames.length-1))%stageNames.length;activeStage=stageChoice;updatePick();}
   if(Math.abs(s.x)>.5||Math.abs(s.y)>.5){pick=nextFighter(pick,Math.abs(s.x)>.5?Math.sign(s.x):6*Math.sign(s.y));updatePick();navAt=uiTick+13;}
@@ -802,6 +804,10 @@ function pollPads(){
  }else if(scene==='score'){
   if(s.edge[9]){returnToMenu();return states}if(s.edge[0])saveArcadeName();if(s.edge[1])openComicEnding();
  }else if(scene==='story'){
+  if(storyReturn==='amelia-select'){
+   if(s.edge[0]||s.edge[1]||s.edge[9])advanceStory();
+   return states;
+  }
   if(s.edge[9])togglePause();else if(s.edge[0])advanceStory();
  }else if(scene==='pause'){
   if(s.edge[9])togglePause();
@@ -1520,7 +1526,7 @@ Promise.all([...mareAtlasImages,celinaImage,celinaMovement,celinaCard,heatherArt
    const location=document.createElement('small');
    location.textContent=coxaResidence;
    span.append(location);
-  }b.append(span);b.onclick=()=>{pick=i;updatePick()};$('#roster').append(b)});rosterBuilt=true;updatePick()}).catch(error=>{console.error('RODA artwork or selection:',error);$('#padhelp').textContent='Could not prepare the roster: '+error.message;});
+  }b.append(span);b.onclick=()=>{pick=i;updatePick()};$('#roster').append(b)});$('#roster').append($('#amelia-select'));rosterBuilt=true;updatePick()}).catch(error=>{console.error('RODA artwork or selection:',error);$('#padhelp').textContent='Could not prepare the roster: '+error.message;});
 buildStage();requestAnimationFrame(frame);
 
 const campaignStageArt = new Map();
@@ -1624,6 +1630,7 @@ const selectFaceBounds={"2":[76,37,39],"0": [75, 40, 41], "1": [76, 38, 41], "3"
 function coxaUsesDefaultPortrait(id){return id!==COXA_ID||!coxaSelected;}
 function facePortrait(c,id){
  if(id===EYESLAND_ID){eyesland.face(c);return;}
+ if(id===FEMUR_ID&&femur.face(c))return;
  const outfit=rodaAlternateOutfits.selected(id)&&rodaAlternateOutfits.portrait(id,true);
  if(outfit&&rodaInkPortraits.drawFace(c,outfit,.54,id===4?.37:.255,.66))return;
  if(id===HEATHER_ID&&heatherWhiteSelected&&rodaInkPortraits.drawFace(c,heatherWhiteCard,.51,.26,.63))return;
@@ -1773,6 +1780,9 @@ openStory=function(ending=false){
  if(!ending&&mode==='solo'&&chosen[0]===FEMUR_ID&&arcadeIndex===0){
   femur.chapter('Bout 1 of '+arcadeOrder.length+' · '+formatLabel());return;
  }
+ if(!ending&&mode==='solo'&&chosen[0]===ADEWALE_ID&&arcadeIndex===0){
+  adewale.chapter(chosen[1],'Bout 1 of '+arcadeOrder.length+' · '+formatLabel());return;
+ }
  if(!ending&&mode==='solo'&&(chosen[1]===NATHAN_ID||(chosen[0]===NATHAN_ID&&arcadeIndex===0))){
   openNathanComic();return;
  }
@@ -1784,7 +1794,7 @@ openStory=function(ending=false){
  }
  const rivals=rivalry(...chosen);
  if(!ending&&mode==='solo'&&(rivals||chosen[1]===ADEWALE_ID)){
-  adewale.chapter(chosen[1],rivals,'Bout '+(arcadeIndex+1)+' · '+formatLabel());return;
+  adewale.chapter(chosen[1],'Bout '+(arcadeIndex+1)+' · '+formatLabel());return;
  }
  if(!ending&&mode==='solo'&&sistersReady&&!sistersStorySeen&&chosen.some(id=>sisters.ids.includes(id))){
   sistersStorySeen=true;
@@ -1798,6 +1808,9 @@ openStory=function(ending=false){
 
 const advanceRegularArcadeStory=advanceStory;
 advanceStory=function(){
+ if(storyReturn==='amelia-select'){
+  storyReturn='fight';scene='select';show('select');updatePick();$('#amelia-select').focus();return;
+ }
  if(storyReturn==='eyesland-comic'&&!storyEnding){
   if(eyesland.advanceChapter())return;
   storyReturn='fight';

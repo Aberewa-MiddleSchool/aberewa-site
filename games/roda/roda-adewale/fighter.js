@@ -104,16 +104,20 @@
     sprites.spitBlood(player,particles,player.down?art.fallingMouth:art.recoilMouth);
   }
 
-  function chapter(opponent,rivals,bout) {
-    const panels=rivals?[
-      [portrait.src,'The last year Adewale remembers in Lagos is 1878. He woke up in Salvador and still cannot explain how he got here.'],
-      [studio.src,'Nathan comes to Adewale’s studio with a new schedule. Adewale sets both versions by the berimbau. “We’ll talk after the game.”']
-    ]:[
-      [portrait.src,'Adewale remembers leaving his practice room in nineteenth-century Lagos. The next street he saw was in Salvador in 2026.'],
-      [studio.src,'He built his own studio in Salvador from what he remembered of home. Maré visits to play the opening toque.']
-    ];
-    openShortChapter(rivals?'Two invitations':'When the berimbau calls','Adewale’s Studio · Salvador, Bahia',
-      panels,'MARÉ’S RODA','NEXT: '+profiles[opponent].name.toUpperCase(),bout);
+  const chapterPanels=[
+    ['Adewale hesitates before a strange door outside a practice room in Lagos.',
+     'Lagos, 1878. Adewale leaves his practice room. A strange light shines under the door.'],
+    ['Adewale catches himself on the cobblestones of modern Salvador.',
+     'He steps through and falls onto a street in Salvador. The year is 2026.'],
+    ['Adewale makes a place for a berimbau in his new studio.',
+     'He builds a studio with the things he remembers from Lagos. Mestre Maré comes by to play the opening toque.'],
+    ['Adewale looks back as Dona Amélia stands in the doorway holding her key.',
+     'Keys scrape against the door. He turns. Dona Amélia has crossed over too.']
+  ].map(([alt,caption],index)=>[new URL('chapter-'+(index+1)+'.webp',root).href,caption,alt]);
+
+  function chapter(opponent,bout) {
+    openFourPanelChapter('When the berimbau calls','Lagos, 1878 · Salvador, 2026',
+      chapterPanels,'ADEWALE ADEBAYO','NEXT: '+profiles[opponent].name.toUpperCase(),bout);
   }
 
   window.RODAAdewale=Object.freeze({
