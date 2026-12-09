@@ -246,6 +246,9 @@ function resizeScene() {
 window.addEventListener('resize', resizeScene);
 resizeScene();
 setupParts();
+app.selectDifficulty($('difficulty').value);
+$('difficulty').disabled = false;
+$('begin').disabled = false;
 setState(app);
 let previousTime = performance.now();
 function frame(now) {
