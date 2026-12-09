@@ -6,7 +6,7 @@
   const animated=['a','b','x','y','lb','rb','rasteira','rasteira-back','guard','roll'];
   const art = Object.fromEntries(['idle','jump-hit',...animated,...animated.filter(key=>key!=='guard').map(key=>key+'-motion')].map(key => {
     const image = new Image();
-    image.src = new URL(key + '.webp?v=6',root).href;
+    image.src = new URL(key + '-ink.webp',root).href;
     return [key,image];
   }));
   const portrait = new Image();

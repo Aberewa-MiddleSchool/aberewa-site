@@ -1,8 +1,8 @@
 const cinzaArt = (() => {
   const sheet = new Image();
-  sheet.src = cinza.asset('cinza-atlas.webp');
+  sheet.src = cinza.asset('cinza-atlas-ink.webp');
   const rolls = new Image();
-  rolls.src = cinza.asset('cinza-rolls.webp');
+  rolls.src = cinza.asset('cinza-rolls-ink.webp');
   const ready = Promise.all([sheet.decode(),rolls.decode(),cinza.portrait.decode()]).then(()=>{
     if(sheet.naturalWidth!==sheet.naturalHeight || sheet.naturalWidth%4!==0 || rolls.naturalWidth!==sheet.naturalWidth || rolls.naturalHeight*2!==sheet.naturalHeight)throw Error('Unexpected Dona Cinza atlas dimensions');
     return true;
@@ -21,7 +21,7 @@ const cinzaArt = (() => {
     if(!kit.combat){
       for(const part of ['combat','rolls']){
         const image=new Image();
-        image.src=cinza.asset('outfits/'+kit.key+'-'+part+'.webp');
+        image.src=cinza.asset('outfits/'+kit.key+'-'+part+'-ink.webp');
         kit[part]=image;
       }
     }

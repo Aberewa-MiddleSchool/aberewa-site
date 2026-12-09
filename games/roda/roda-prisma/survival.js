@@ -6,11 +6,11 @@ const prismaEndless = (() => {
   const name = 'Anti-Prisma Challenger';
   const root = new URL('.', document.currentScript.src);
   const sprite = new Image();
-  sprite.src = new URL('challenger-combat.webp',root).href;
+  sprite.src = new URL('challenger-combat-ink.webp',root).href;
   const stage = new Image();
   stage.src = new URL('prism-square.webp',root).href;
   const crowd = new Image();
-  crowd.src = new URL('prism-square-crowd.webp',root).href;
+  crowd.src = new URL('prism-square-crowd-ink.webp',root).href;
   const chant = new Audio(new URL('prism-crowd.mp3',root).href);
   chant.loop=true;
   chant.volume=.44;

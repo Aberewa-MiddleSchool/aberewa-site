@@ -6,7 +6,7 @@ const garageSurvival = (() => {
   const name = 'Clay Challenger';
   const eligible = new Set([4,5,30,31,32,33]);
   const sprite = new Image();
-  sprite.src = new URL('clay-challenger.webp',document.currentScript.src).href;
+  sprite.src = new URL('clay-challenger-ink.webp',document.currentScript.src).href;
   const ready = sprite.decode().then(()=>true,()=>false);
   const waveSize = 5;
   const moves = [

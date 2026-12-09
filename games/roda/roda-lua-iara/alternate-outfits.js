@@ -8,7 +8,7 @@ const rodaAlternateOutfits = (() => {
     return art;
   }
   const skins = {
-    4:{base:'BELÉM', alternate:'PINK RANGER', atlas:image('lua-pink-combat.webp'), portrait:image('lua-pink-portrait.webp')},
+    4:{base:'BELÉM', alternate:'PINK RANGER', atlas:image('lua-pink-combat-ink.webp'), portrait:image('lua-pink-portrait-ink.webp')},
     5:{base:'PINK & BLACK RANGER', fixed:true, portrait:image('iara-lua-pink-black-portrait.webp')},
   };
   const rangerColors = ['ORANGE & WHITE', 'ORANGE & BLACK', 'PURPLE & BLACK', 'PURPLE & WHITE'];
@@ -17,7 +17,7 @@ const rodaAlternateOutfits = (() => {
     skins[id] = {
       base:'ORIGINAL', alternate:color,
       fullAtlas:image('../roda-iniciantes/ranger-' + id + '-ink.webp'),
-      portrait:image('../roda-iniciantes/ranger-' + id + '-portrait.webp')
+      portrait:image('../roda-iniciantes/ranger-' + id + '-portrait-ink.webp')
     };
   }
   const selectedIds = new Set();
@@ -58,7 +58,7 @@ const rodaAlternateOutfits = (() => {
     const nativeDraw=context.drawImage;
     context.drawImage=function (image,...coords) {
       if (coords.length===8&&image.src) {
-        if (!filename.has(image)) filename.set(image,new URL(image.src).pathname.split('/').at(-1));
+        if (!filename.has(image)) filename.set(image,new URL(image.src).pathname.split('/').at(-1).replace(/-ink\.webp$/, '.webp').replace(/-ink\.webp$/, '.webp').replace(/-ink\.webp$/, '.webp').replace(/-ink\.webp$/, '.webp'));
         const rect=rodaAlternateFrames[id]?.[filename.get(image)+':'+coords.slice(0,4).join(',')];
         if (rect) {
           const {atlas, atlasScale=1}=skins[id];

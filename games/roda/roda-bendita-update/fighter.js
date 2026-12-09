@@ -17,10 +17,10 @@
   const stage = load('sawmill-comic.webp');
   const theme = {title:'São Bento Grande',src:new URL('sao-bento-grande.mp3',root).href};
   const art = Object.fromEntries(Object.entries({
-    ginga:'bendita-ginga.png', action:'bendita-action.png', fall:'bendita-roll.png',
-    roll:'bendita-ground-roll.webp', defense:'bendita-defense.webp', jump:'bendita-regular-jump.webp',
-    motion:'bendita-kick-motion.webp', recovery:'bendita-kick-recovery.webp',
-    curves:'bendita-curves.webp', angles:'bendita-angles.webp', heavy:'bendita-volta-rosario.webp'
+    ginga:'bendita-ginga-ink.webp', action:'bendita-action-ink.webp', fall:'bendita-roll-ink.webp',
+    roll:'bendita-ground-roll-ink.webp', defense:'bendita-defense-ink.webp', jump:'bendita-regular-jump-ink.webp',
+    motion:'bendita-kick-motion-ink.webp', recovery:'bendita-kick-recovery-ink.webp',
+    curves:'bendita-curves-ink.webp', angles:'bendita-angles-ink.webp', heavy:'bendita-volta-rosario-ink.webp'
   }).map(([key,file]) => [key,load(file)]));
   const ready = Promise.all([portrait,stage,...Object.values(art)].map(image=>image.decode()))
     .then(()=>true)

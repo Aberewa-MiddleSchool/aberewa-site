@@ -3,7 +3,7 @@ const constanca=(()=>{
  const root=new URL('.',document.currentScript.src);
  function image(file){const img=new Image();img.src=new URL(file,root);return img;}
  const portrait=image('character-card.jpg');
- const sheets=Object.fromEntries(['body','turn','rise','bat','invert','high'].map(k=>[k,image(k+'.webp')]));
+ const sheets=Object.fromEntries(['body','turn','rise','bat','invert','high'].map(k=>[k,image(k+'-ink.webp')]));
 const brideContacts={B:[2,4],X:[3,4],Y:[4,2],LB:[1,2],RB:[0,3]};
 // The contact drawings straddle the actual hit checks. Between hits the bride
 // keeps moving through the rotation instead of returning to her initial windup.

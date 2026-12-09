@@ -22,9 +22,9 @@
   const spriteKeys = ['idle_ginga', 'fly_forward', 'fly_backward', 'backward_roll', 'super_jump',
     'hit_light', 'hit_heavy', 'knockdown', 'recovery', ...buttons, ...buttons.slice(0, 4).map(button => 'DOWN_' + button)];
   const refreshedReactions = new Set(['hit_light', 'hit_heavy', 'knockdown', 'recovery']);
-  const spriteFile = key => key + (refreshedReactions.has(key) ? '-prismatic' : '') + '.webp';
+  const spriteFile = key => key + (refreshedReactions.has(key) ? '-prismatic' : '') + '-ink.webp';
   const sprites = Object.fromEntries(spriteKeys.map(key => [key, image(spriteFile(key))]));
-  const attackTransitions = image('attack-transitions.webp');
+  const attackTransitions = image('attack-transitions-ink.webp');
   const portrait = image('card.jpg');
   const stage = image('stage.webp');
   const arena = {

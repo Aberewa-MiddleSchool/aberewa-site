@@ -2,7 +2,7 @@
 const MARE_ID=14;
 const MARE_HD_SHEETS=['move','high','au','back','roll','mid'];
 const mareAtlasImages=MARE_HD_SHEETS.map(key=>{
- const im=new Image();im.src=new URL('hd/mare-hd-'+key+'.webp?v=3',document.currentScript.src).href;return im;
+ const im=new Image();im.src=new URL('hd/mare-hd-'+key+'-ink.webp',document.currentScript.src).href;return im;
 });
 const mareAtlas=mareAtlasImages[0];
 const MARE_ART=Object.freeze({idle:0,crouch:1,jump:[2,3,4,5],forward:[0,25,26,27,28,0],backward:[0,28,27,26,25,0]});

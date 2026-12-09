@@ -37,10 +37,10 @@ function openShortChapter(title,place,panels,chapter,opponent,role,destination='
 // One complete four-panel artwork per chapter. The family key scene remains separate.
 const COXA_COMIC_ROOT='../roda-coxa-update/comics/';
 const COXA_COMICS=Object.freeze({
- opening:{title:'The novice’s journey',file:'opening.webp',alt:'Four panels: Coxa arrives from Paris, meets Heather, asks for twenty games, and Heather accepts.'},
- training:{title:'Training together',file:'training.webp',alt:'Four panels: Coxa and Heather practice together. Heather teaches Coxa to lower her center and feel the ground. Their rivalry becomes collaboration.'},
- respect:{title:'Beyond the fight',file:'respect.webp',alt:'Four panels: Coxa and Heather exchange compliments after training, share their desire to learn, and discover common ground.'},
- home:{title:'A home to share',file:'home.webp',alt:'Four panels: after twenty games, Heather invites Coxa to move in. They carry boxes to their new home and relax together.'}
+ opening:{title:'The novice’s journey',file:'opening-ink.webp',alt:'Four panels: Coxa arrives from Paris, meets Heather, asks for twenty games, and Heather accepts.'},
+ training:{title:'Training together',file:'training-ink.webp',alt:'Four panels: Coxa and Heather practice together. Heather teaches Coxa to lower her center and feel the ground. Their rivalry becomes collaboration.'},
+ respect:{title:'Beyond the fight',file:'respect-ink.webp',alt:'Four panels: Coxa and Heather exchange compliments after training, share their desire to learn, and discover common ground.'},
+ home:{title:'A home to share',file:'home-ink.webp',alt:'Four panels: after twenty games, Heather invites Coxa to move in. They carry boxes to their new home and relax together.'}
 });
 function openCoxaPage(page,chapter,opponent,role,destination='fight'){
  storyEnding=false;storyPrologue=false;storyReturn=destination;scene='story';show('story');storyTime=arcadeAutoplay?900:Infinity;

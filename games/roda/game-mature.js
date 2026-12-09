@@ -342,7 +342,7 @@ juremaHD.onload=()=>{
  const portrait=document.querySelector('.fightercard[aria-label="Jurema"] canvas');
  if(portrait)facePortrait(portrait,1);
 };
-juremaHD.src=COXA_ASSETS+'jurema-fresh.webp';
+juremaHD.src=COXA_ASSETS+'jurema-fresh-ink.webp';
 const bossImage=mareAtlas;
 const atlases=[1,2,3].map(n=>{let i=new Image();i.src=`fighters-${n}.webp`+(n===3?"?v=3.4.2":"");return i});
 let arcadeAutoplay=false;let roundIntro=false;let loaded=false,scene='title',mode='solo',difficulty='easy',menuMode=0,pick=0,pickStage=0,chosen=[0,5],players=[],round=1,wins=[0,0],timer=99,tick=0,last=0,freeze=0,shake=0,announcement='',announceTime=0,endWait=0,matchOver=false,pauseFocus=0,prevPads={},inputs=[],particles=[],sound=true,audioCtx,beat=0,lastPads=[],trainingDummy=0,rosterBuilt=false;
@@ -987,7 +987,7 @@ function drawHandspring(p){
  ctx.drawImage(retreatArt,cell*320,p.id*320,320,320,-160*scale,-306*scale,320*scale,320*scale);ctx.restore();
 }
 const groundRollArt=new Image();
-groundRollArt.src='ground-rolls.webp';
+groundRollArt.src='ground-rolls-ink.webp';
 // The height calibration is measured once against each fighter’s standing sprite.
 const groundRollTucks={"0": [0, 0.9189], "1": [1, 1.0041], "3": [2, 0.9486], "4": [3, 0.93], "5": [4, 0.8736], "6": [5, 0.8616], "8": [6, 0.8265], "9": [7, 0.8679], "10": [8, 0.8921], "11": [9, 0.8719], "13": [10, 0.8044], "14": [11, 0.9692]};
 function drawGroundRoll(p){
@@ -1626,7 +1626,7 @@ function stopResultSound(){if(resultSound){try{resultSound.stop()}catch(e){}resu
 function drawAnnouncement(){const elapsed=roundIntro?introDuration-announceTime:180-announceTime;const phase=roundIntro&&round===1?(elapsed<80?elapsed:elapsed<180?elapsed-80:elapsed-180):elapsed;const entrance=Math.min(1,phase/12),pulse=1+Math.sin(phase*.14)*.015;ctx.save();ctx.translate(640+(1-entrance)*180,330);ctx.scale((.85+entrance*.15)*pulse,(.85+entrance*.15)*pulse);ctx.globalAlpha=Math.min(1,entrance+.25);ctx.fillStyle='#10251eea';ctx.fillRect(-620,-75,1240,140);ctx.fillStyle='#a63529';ctx.fillRect(-600,-75,1200*entrance,8);ctx.fillStyle='#f6cc61';ctx.fillRect(600-1200*entrance,57,1200*entrance,5);ctx.shadowColor='#e58d31';ctx.shadowBlur=18;const size=announcement.length>32?32:announcement.length>20?42:64;text(announcement.toUpperCase(),0,9,size,'#ffe29b','center');ctx.shadowBlur=0;if(roundIntro)text(mode===endless?.mode?'DEFEAT THE CHALLENGER TO GAIN STRENGTH':(winsNeeded()===1?'ONE ROUND':'FIRST TO THREE')+' · 99 SECONDS',0,42,14,'#fff3d1','center');ctx.restore();}
 
 const heatherWhiteCard=new Image();
-heatherWhiteCard.src='portraits/heather-white.webp';
+heatherWhiteCard.src='portraits/heather-white-ink.webp';
 // Each source card has different framing. Coordinates refer to a 152 × 208 thumbnail.
 const selectFaceBounds={"2":[76,37,39],"0": [75, 40, 41], "1": [76, 38, 41], "3": [76, 35, 44], "4": [76, 40, 40], "5": [76, 38, 42], "6": [73, 39, 40], "7": [81, 73, 46], "8": [73, 36, 42], "9": [83, 49, 43], "10": [76, 32, 41], "11": [76, 31, 41], "13": [73, 32, 42], "14": [75, 32, 42], "15": [75, 68, 128], "16": [79, 50, 45]};
 function coxaUsesDefaultPortrait(id){return id!==COXA_ID||!coxaSelected;}
