@@ -14,7 +14,7 @@
   };
   const intro = new URL('intro.mp4',root).href;
   const portrait = load('history-portrait.webp');
-  const stage = load('sawmill.webp');
+  const stage = load('sawmill-comic.webp');
   const theme = {title:'São Bento Grande',src:new URL('sao-bento-grande.mp3',root).href};
   const art = Object.fromEntries(Object.entries({
     ginga:'bendita-ginga.png', action:'bendita-action.png', fall:'bendita-roll.png',
