@@ -14,7 +14,7 @@
         ['Lua and Iara touch hands outside the capoeira hall.', 'Lua and Iara are both 23. They fell in love in the time they spent together after the roda.'],
         ['They stand on a doorstep with their overnight bags.', 'When their parents found out, both families told them to leave home.'],
         ['Iara takes Lua’s hand as they sit with their bags.', 'Lua: “I don’t know where we’re going.” Iara: “We’ll figure it out together.”'],
-        ['Lua and Iara face each other in the roda.', 'Iara: “One game before we go?” Lua: “You know I never let you win.”']
+        ['Iara asks Lua for one more game.', 'Iara: “One game before we go?” Lua: “You know I never let you win.”']
       ]
     },
     'lua-iara-after': {
@@ -23,7 +23,7 @@
       prefix:'after',
       next:'A · THEIR NEW HOME',
       panels:[
-        ['Lua and Iara smile as the bout ends.', 'The berimbau calls them back to the foot of the roda. They’re both catching their breath and smiling.'],
+        ['Lua at the end of the game.', 'The berimbau calls them back to the foot of the roda. They’re both catching their breath and smiling.'],
         ['They lean against each other at the edge of the roda.', 'Lua: “You were watching my feet.” Iara: “Only because you caught me looking at you.”'],
         ['They sit beside two bags in the studio doorway.', 'Iara: “We still need somewhere to sleep.” Lua: “Let’s ask if we can stay here tonight.”'],
         ['Lua and Iara walk down the street hand in hand.', 'They pick up their bags and leave together, hand in hand.']
@@ -66,12 +66,14 @@
         ['The garage door rises. Orange and purple light spills across the driveway.',
           'Catarina lifted the garage door. Orange and purple light spilled across the driveway.'],
         ['A fan-made capoeira studio with a painted orange and purple ring, berimbaus and drums, and four mannequins in replicas of the neighbors’ suits and shoes.',
-          'Beyond the door was an orange-and-purple Ranger roda. Four mannequins along the back wall wore replicas of the neighbors’ suits. Lua: “Wow, you guys don’t play!”',true]
+          'Beyond the door was an orange-and-purple Ranger roda. Four mannequins along the back wall wore replicas of the neighbors’ suits. Lua: “Wow, you really went all out!”',true]
       ]
     }
   };
 
   function panelArt(chapter,index) {
+    if(chapter.prefix==='before'&&index===3)return '../anime/faces/5.webp';
+    if(chapter.prefix==='after'&&index===0)return '../anime/faces/4.webp';
     if(chapter.prefix==='garage'&&index===2)return new URL('garage-3-ink.webp',artRoot).href;
     return new URL(chapter.prefix+'-'+(index+1)+'-ink.webp',artRoot).href;
   }

@@ -7,13 +7,12 @@ const cinzaRewards = (() => {
   let clubIndex = -1;
   let versusBout = 0;
   let justEarned = false;
-  const kit = [{}, {}];
   const seats = [];
   function register(){
     if(earned)return;
     earned=true;
     clubIndex=arenas.length;
-    arenas.push({name:'COMEDY CLUB · SALVADOR',file:cinza.asset('comedy-club.webp'),
+    arenas.push({name:'COMEDY CLUB · SALVADOR',file:cinza.asset('../anime/arenas/club.webp'),
       theme:{title:'Berimbau Bounce',src:cinza.asset('music/berimbau-bounce.mp3')}});
     stageNames.push(arenas[clubIndex].name);
   }
@@ -37,11 +36,11 @@ const cinzaRewards = (() => {
   function paint(){
     const option=document.querySelector('#cinza-versus');
     const hint=document.querySelector('#cinza-reward-hint');
-    option.hidden=!campaignTwo;
+    option.hidden=false;
     hint.hidden=true;
   }
   function startVersus(){
-    if(!campaignTwo)return;
+    if(!campaignTwo)setMode('local');
     mode=versus;arcadeAutoplay=false;stageChoice=earned?clubIndex:DEFAULT_STAGE;versusBout=0;
     seats.length=0;
     choose();
@@ -68,7 +67,6 @@ const cinzaRewards = (() => {
     if(!pickStage){seats.splice(0,seats.length,active[0].index,active[1].index);}
     const side=pickStage;
     chosen[side]=pick;
-    kit[side]={cinzaCostume:cinzaArt.selected,coxaColor:coxaSelected,whiteUniform:pick===HEATHER_ID&&heatherWhiteSelected,alternateOutfit:rodaAlternateOutfits.selected(pick)};
     if(!side){
       pickStage=1;
       pick=selectionRoster().includes(chosen[1])?chosen[1]:selectionRoster()[0];
@@ -80,6 +78,6 @@ const cinzaRewards = (() => {
     if(++versusBout>=boutLimit){returnToMenu();return;}
     choose();
   }
-  return {restore,win,paint,startVersus,pickFighter,pads,reconnect,nextVersus,kit,versus,
+  return {restore,win,paint,startVersus,pickFighter,pads,reconnect,nextVersus,versus,
     get bout(){return versusBout;},get finalBout(){return versusBout===boutLimit-1;},get justEarned(){return justEarned;}};
 })();

@@ -167,11 +167,11 @@
       line:'Nala: “That’s the last table.” Ayana: “Then we’ve got room.” Dandara: “Good. Show me the step I taught you.”'},
     {title:'The same beginning', alt:'Dandara leads Ayana and Nala through the shared opening. Each younger sister finds her own finish.',
       line:'Dandara: “You learned the same beginning. You don’t owe me the same ending.” Ayana: “Good. I’ve been working on mine.”'},
-    {title:'Café Três Irmãs', alt:'The sisters open the café to their neighbors and gather at the edge of the roda.',
+    {title:'Café Três Irmãs', alt:'Café Três Irmãs before the neighbors arrive.',
       line:'Nala: “Coffee first or capoeira first?” Dandara: “Open the door. Let them decide.”'}
   ];
-  const comicImages = pages.map((_,index)=>load('comic-'+(index+1)+'-ink.webp'));
-  const ready = Promise.all([load('cafe.webp'),...comicImages,...[...fighters.values()].flatMap(fighter=>fighter.images)]
+  const comicImages = [load('comic-1-ink.webp'),load('comic-2-ink.webp'),load('cafe.webp')];
+  const ready = Promise.all([...comicImages,...[...fighters.values()].flatMap(fighter=>fighter.images)]
     .map(image=>image.decode())).then(()=>true,error=>{
       console.error('Café Três Irmãs artwork did not load',error);
       return false;
@@ -185,7 +185,7 @@
       'SALVADOR, BAHIA',boutLabel,'sisters-comic');
     $('#storyplace').textContent='Café Três Irmãs · Salvador, Bahia';
     const caption = document.createElement('p');
-    caption.className='nathan-comic-dialogue';
+    caption.className='roda-comic-dialogue';
     caption.textContent=page.line;
     $('#story .family-comic').append(caption);
     $('#storyadvance').textContent=pageIndex===pages.length-1?'A · ENTER THE RODA':'A · NEXT PAGE';

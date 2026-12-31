@@ -13,8 +13,8 @@ const fighterTraits=[
 {height:191,build:.95,speed:4.4,tempo:1.08,reach:1.14,power:1.07,style:'Patient long-range guard',signature:'Guarda de Ayana',accent:'#d6cc94',variant:1},
 {height:199,build:1.24,speed:3.9,tempo:1.14,reach:1.12,power:1.12,style:'Heavyweight pressure',signature:'Muralha',accent:'#c6bbad',variant:3},
 {height:169,build:.85,speed:5.6,tempo:.85,reach:.98,power:.91,style:'Quick airborne attacks',signature:'Trovão de Natal',accent:'#efbc35',variant:4},
-{height:160,build:1.08,speed:4.3,tempo:1.03,reach:.94,power:1.05,style:'Deceptive low counters',signature:'Armadilha do Velho',accent:'#609067',variant:2},
-{height:182,build:1,speed:4.3,tempo:1,reach:1.06,power:1,style:'Six heavy kicks',signature:'Maré Cheia',accent:'#739ecf',variant:3}
+{height:160,build:1.08,speed:4.3,tempo:1.03,reach:.94,power:1.05,style:'Deceptive low counters',signature:'Armadilha Baixa',accent:'#609067',variant:2},
+{height:182,build:1,speed:4.3,tempo:1,reach:1.06,power:1,style:'Six heavy kicks',signature:'Volta Completa',accent:'#739ecf',variant:3}
 ];
 const characterMoves=fighterTraits.map((t,id)=>movesForTraits(t,id));
 function movesForTraits(t,id){return []} // Filled after the base move tables initialize.
@@ -92,7 +92,7 @@ const exclusiveSpecials=[
  [['Palma da Guarda',['bencao'],[5]],['Guarda de Ayana',['frente'],[5]]],
  [['Portão de Pedra',['chapa'],[5]],['Muralha',['costas'],[5]]],
  [['Salto de Natal',['au','chapa'],[3,5]],['Trovão de Natal',['armada'],[5]]],
- [['Isca do Velho',['rasteira'],[5]],['Armadilha do Velho',['costas'],[5]]],
- [['Passo do Mestre',['bencao'],[4]],['Maré Cheia',['costas'],[5]]]
+ [['Isca Baixa',['rasteira'],[5]],['Armadilha Baixa',['costas'],[5]]],
+ [['Passo Lateral',['bencao'],[4]],['Volta Completa',['costas'],[5]]]
 ];
 function connectExclusiveSpecials(){fighterTraits.forEach((t,id)=>{for(let slot=0;slot<2;slot++){const old=characterMoves[id][slot+4],def=exclusiveSpecials[id][slot],keys=def[1];const phases=keys.map((key,i)=>({...techniqueBook[key],key,frames:keys.length===1?24:14,range:old.range,damage:Math.round(old.phases.reduce((sum,phase)=>sum+phase.damage,0)/keys.length),knockdown:i===keys.length-1,push:i===keys.length-1?5:1.1,contactPose:def[2][i]}));characterMoves[id][slot+4]={...old,...phases[0],phases,start:Math.round((slot?21:17)*t.tempo),active:phases.reduce((n,p)=>n+p.frames,0),end:Math.round(17*t.tempo),signature:def[0],name:keys.map(k=>techniqueBook[k].name).join(' → '),exclusiveSlot:slot,retreat:[1,2,4,13].includes(id)&&slot===1?-1.1:0};}})}

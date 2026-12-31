@@ -1,0 +1,100 @@
+/* A Última Volta • sunset and indigo from the Salvador key art */
+:root{--gold:#ffca5a;--night:#120f23;--ivory:#fff0cf;--ember:#ee5139;--shell:#211c37}
+body>header,body>main#main-content{background:var(--night);color:var(--ivory)}
+body>header{border-bottom:1px solid #493047}
+.brand{font-style:italic}
+#main-content .intro{padding:16px 0 20px;align-items:center}
+.intro h1{font-size:clamp(27px,3vw,44px);font-style:italic;line-height:1}
+#cabinet{background:#100d20;border:1px solid #67425a;box-shadow:0 15px 42px #07051499}
+#cabinet .cabinet-top,#cabinet .cabinet-bottom{background:#211a31;border-color:#54354d}
+#cabinet button:not(.fightercard):not(.primary):not(.selected):not([aria-pressed=true]){background:#221c35;border-color:#62435c;color:#ffe6c5}
+#cabinet button.primary,#cabinet button.selected,#cabinet button:not(.fightercard):hover{background:#ffcc61;color:#1d1124;border-color:#ffcd67;text-shadow:none}
+#cabinet button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+#cabinet .screen{container-type:inline-size;background:#140f22}
+#cabinet #title{
+  background:#0d0c1f url(duel.webp) center right / cover no-repeat;
+  align-items:center;justify-content:flex-start;text-align:left;padding:3% 4.6%;overflow:auto
+}
+#title .title-rings,#title .titlecounts,#title .audiohint{display:none}
+#title .title-content{width:34%;max-width:none;margin:auto 0;color:var(--ivory)}
+#title .eyebrow{letter-spacing:.32em;color:#ffca61;font:800 clamp(10px,1.25cqw,20px) 'Barlow Condensed',sans-serif;margin:0 0 1cqw}
+#title .title-content h2{
+  color:#ffe7a1;font-size:12cqw;letter-spacing:-.55cqw;line-height:.87;display:inline-block;margin:0;
+  transform:skew(-5deg) rotate(-4deg);transform-origin:20% 90%;-webkit-text-stroke:.12cqw #37132d;
+  text-shadow:-.18cqw .21cqw #ff993f,-.42cqw .48cqw #e53a2e,-.58cqw .7cqw #612040,-.82cqw 1cqw #140d24
+}
+#title .title-content h2 span{color:#ffbe4b}
+#title .title-content h3{color:#fff3cf;letter-spacing:.16em;font-size:2.3cqw;font-style:italic;margin:1.1cqw 0 1.4cqw;text-shadow:2px 2px #8b1830}
+#title .title-content .story-premise{max-width:29cqw;color:#ffe8d5;line-height:1.4;font-size:clamp(12px,1.18cqw,22px);margin:0 0 1.9cqw}
+#cabinet #title #entermenu{
+  background:#f74832;color:#fff3ce;text-shadow:2px 2px #9e1e2e;border:0;border-bottom:.27cqw solid #ffbd53;
+  border-radius:0;transform:skew(-12deg);box-shadow:.3cqw .28cqw #35172f;
+  padding:.61cqw 3.5cqw;font:900 italic clamp(18px,2.1cqw,42px) 'Barlow Condensed',sans-serif;
+  letter-spacing:.07em;margin:0 0 .6cqw .4cqw
+}
+#cabinet #title #entermenu:hover{background:#ffe497;color:#381027;text-shadow:none}
+#title .titlehelp{color:#eadbdf;font-size:clamp(10px,.92cqw,17px);margin:.7cqw 0 .9cqw}
+#cabinet #title button:not(.primary){padding:.55cqw .7cqw;font-size:clamp(9px,.83cqw,15px);color:#fff0d8;background:#1c1730ec;border-color:#8b5965}
+#cabinet #menu{
+  background:linear-gradient(90deg,#160e26dc,#1a102440 55%,#110d20b0),url(arenas/15.webp) center/cover;
+  overflow:auto;padding:2% 4%
+}
+#menu .menu-title h2{font-size:6.5cqw;text-shadow:.22cqw .24cqw #ae2430,.4cqw .48cqw #120d26}
+#menu .menu-title p{color:#fff1d0}
+#cabinet .menupanel,#cabinet .pausepanel{background:#130f26f5;border:1px solid #9c5960;border-top:4px solid #f56242}
+#cabinet .menupanel{width:46%;max-height:100%;overflow-y:auto;padding:1.15cqw}
+#menu .mode-buttons{gap:.34cqw;margin:.6cqw 0}
+#menu .mode-buttons button{min-height:2.6cqw;padding:.42cqw .76cqw}
+#menu .mode-buttons b{font-size:clamp(13px,1.4cqw,25px);font-style:italic}
+#menu .mode-buttons span{font-size:clamp(8px,.7cqw,14px)}
+#menu .round-options,#menu .difficulty{padding:5px 0;margin:4px 0}
+#menu .mode-buttons .selected{box-shadow:inset 5px 0 #eb492e}
+#cabinet #select,#cabinet #story{background:linear-gradient(115deg,#14122a 37%,#451d3c 80%,#a22b35);color:var(--ivory)}
+#select .selectheading h2,#story .story-heading h2{font-style:italic;color:#ffe5ad}
+#cabinet #select #roster{grid-auto-rows:minmax(108px,1fr);gap:8px;scrollbar-color:#feaa4c #221829;padding-right:4px}
+#cabinet #select #roster .fightercard{background:#170f29;border:1px solid #844457;grid-template-rows:minmax(0,1fr) auto;padding:0}
+#cabinet #select #roster .fightercard canvas{width:100%;height:100%;object-fit:cover;object-position:50% 43%;display:block;max-height:none}
+#cabinet #select #roster .fightercard span{display:block;text-align:left;padding:3px 8px 4px;font:800 italic clamp(12px,1.25cqw,23px)/1.05 'Barlow Condensed',sans-serif;letter-spacing:.045em;color:#fff0cf;background:#211830;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border:0}
+#select .coxa-select-card span small{display:none!important}
+#cabinet #select #roster button.active{outline:3px solid #ffcb51;outline-offset:-3px}
+#cabinet #select #roster button.active span{color:#1a1021;background:#ffcb51}
+#cabinet #select #roster button:hover{border-color:#ffcf77}
+#select .arena-selector,#cabinet .selectbottom,#cabinet #story .roda-story-panel{background-color:#181327;border-color:#924559}
+#main-content #roda-character-gallery .roda-gallery-card{background:#21182f;color:var(--ivory);border-color:#72405a}
+#main-content #roda-character-gallery .roda-gallery-card img{aspect-ratio:428/282;object-fit:cover}
+#main-content .soundtrack,#main-content .under{border-color:#5f3b55}
+@container(max-width:940px){
+ #title .title-content .story-premise{display:none}
+ #title .title-content{width:39%}
+ #cabinet #menu .menupanel{width:55%}
+ #title .titlehelp{max-width:26cqw}
+ #menu .mode-buttons span{display:none}
+ #select #roster .fightercard canvas{object-position:center}
+}
+@container(max-width:650px){
+ #cabinet #title{background-size:100% auto;background-position:top right;align-items:flex-end;padding:3%}
+ #title .title-content{width:100%;margin:auto 0 0}
+ #title .title-content h3{font-size:3.3cqw;margin:1.2cqw 0 2.5cqw}
+ #title .title-content h2{font-size:13cqw}
+ #title .titlehelp,#title .eyebrow{display:none}
+ #cabinet #title #entermenu{display:block;font-size:16px;margin-bottom:1.6cqw}
+ #cabinet #title button:not(.primary){padding:6px}
+ #cabinet #menu .menupanel{width:100%}
+ #cabinet #menu .menu-title{display:none}
+ #cabinet #select #roster{grid-auto-rows:90px;gap:4px}
+ #cabinet #select #roster .fightercard{min-height:0}
+ #cabinet #select #roster .fightercard span{font-size:10px;padding:4px}
+}
+@container(min-width:651px) {
+ #cabinet #select #roster{grid-auto-rows:minmax(79px,1fr);gap:.5cqw}
+ #cabinet #select #roster .fightercard{grid-template-columns:49% 1fr;grid-template-rows:100%;min-height:0;align-items:center}
+ #cabinet #select #roster .fightercard canvas{object-position:50% 39%}
+ #cabinet #select #roster .fightercard span{height:100%;display:flex;align-items:center;white-space:normal;font-size:clamp(13px,1.45cqw,26px)}
+ #cabinet #select #roster button.active span{background:#ffca5a;color:#17142b}
+ #cabinet #menu .mode-buttons{margin:1.2cqw 0;gap:.5cqw}
+ #cabinet #menu .mode-buttons button{min-height:3.65cqw}
+ #cabinet #menu .mode-buttons b{font-size:1.65cqw}
+}
+#cabinet #menu .round-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:10px}
+#cabinet .round-options span{grid-column:1/-1;font-size:11px}
+#cabinet .round-options button{font:800 clamp(12px,1.12cqw,18px) 'Barlow Condensed',sans-serif;padding:8px 2px}

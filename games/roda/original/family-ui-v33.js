@@ -10,16 +10,6 @@
  setRounds();
 })();
 
-const protagonistKits={
- 11:[['bencao','rasteira','chapa'],['rasteira','costas','bencao'],['chapa','martelo','frente'],['costas','chapa','rasteira'],['frente','bencao','costas'],['martelo','rasteira','chapa']],
- 13:[['frente','armada','costas'],['costas','rasteira','frente'],['martelo','armada','chapa'],['armada','bencao','martelo'],['rasteira','chapa','armada'],['chapa','frente','martelo']]
-};
-for(const [id,kits] of Object.entries(protagonistKits)){
- characterMoves[id]=kits.map((keys,button)=>{
-  const phases=keys.map((key,i)=>({...techniqueBook[key],key,frames:12,range:195,damage:5+i,rank:2,knockdown:i===2,push:i===2?3:0}));
-  return {...phases[0],button:moves[button].button,name:keys.map(k=>techniqueBook[k].name).join(' → '),start:9,active:36,end:14,cost:0,phases};
- });
-}
 const watchComplete=document.createElement('section');
 watchComplete.id='watchcomplete';watchComplete.className='overlay';watchComplete.hidden=true;
 watchComplete.innerHTML='<h2>ARCADE COMPLETE</h2><button id="watchdone">A · RETURN TO MAIN MENU</button>';

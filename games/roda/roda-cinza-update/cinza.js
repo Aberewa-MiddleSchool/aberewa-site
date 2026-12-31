@@ -11,7 +11,7 @@ const cinza = (() => {
     ['Porta Fechada', ['bencao','frente']],
     ['Duas Luas', ['frente','costas']],
     ['Cinza Fria', ['rasteira','armada']],
-    ['Maré Baixa', ['rasteira','rasteira','frente']],
+    ['Passo Baixo', ['rasteira','rasteira','frente']],
     ['Sino Fúnebre', ['frente','armada','costas']]
   ];
   function install(){
@@ -42,9 +42,7 @@ const cinza = (() => {
     }
   }
   function finalOpponent(player){
-    if(player===PRISMA_ID && playableIds.includes(NATHAN_ID))return NATHAN_ID;
-    if(player!==PRISMA_ID && playableIds.includes(PRISMA_ID))return PRISMA_ID;
-    return player===COXA_ID || !playableIds.includes(COXA_ID) ? (player===14?0:14) : COXA_ID;
+    return [PRISMA_ID,COXA_ID,HEATHER_ID,0,1].find(id=>id!==player && playableIds.includes(id));
   }
   function entryChallenge(player,opponent,index){
     return (index===0 && opponent===CINZA_ID && iniciantes.has(player))
@@ -53,40 +51,38 @@ const cinza = (() => {
   function route(player,rotate){
     const final = finalOpponent(player);
     const family=sistersReady?sisters.partner(player):-1;
-    const first=player===NATHAN_ID?ADEWALE_ID:player===ADEWALE_ID?NATHAN_ID:
-      player===JORDAN_ID?NATHAN_ID:player===EYESLAND_ID?14:player===COXA_ID?HEATHER_ID:player===FEMUR_ID||player===AMELIA_ID?BENDITA_ID:family>=0?family:luaIaraStory.partner(player);
-    const opening=playableIds.includes(first)?[first]:[];
-    const ameliaEncounter=(player===BENDITA_ID||player===ADEWALE_ID)&&playableIds.includes(AMELIA_ID);
+    const first=player===EYESLAND_ID?0:player===COXA_ID?HEATHER_ID:
+      player===FEMUR_ID||player===AMELIA_ID?BENDITA_ID:family>=0?family:luaIaraStory.partner(player);
+    const opening=first!==player&&first!==final&&playableIds.includes(first)?[first]:[];
+    const ameliaEncounter=player===BENDITA_ID&&playableIds.includes(AMELIA_ID);
     const pool = playableIds.filter(id=>id!==player && id!==final && id!==CINZA_ID &&
       !(ameliaEncounter&&id===AMELIA_ID) && !isProtagonist(id) && !opening.includes(id));
     const start = rotate ? Math.floor(Math.random()*pool.length) : 0;
     const result = [...opening,...pool.slice(start),...pool.slice(0,start)];
-    if(player!==CINZA_ID)result.splice(iniciantes.has(player)?0:2,0,CINZA_ID);
+    if(player!==CINZA_ID&&playableIds.includes(CINZA_ID))result.splice(iniciantes.has(player)?0:2,0,CINZA_ID);
     if(ameliaEncounter)result.push(AMELIA_ID);
     result.push(final);
     return result;
   }
   const chapters = [
-    ['Two coffees','Doralice waits outside the newly opened studio. Maré recognizes her and opens the door. “Come in. I’ve put coffee on.”'],
-    ['The photograph','Doralice stops beneath Lídia’s photograph. “You used the one I took.” Maré sets down the coffee. “It was the best one we had.”'],
-    ['The invitation','Lídia’s friends are gathering at the old social club. Doralice asks to close the memorial roda with Maré. “Tell them first,” he says. “Tell them why she never came home.”'],
+    ['Two coffees','Doralice waits outside the newly opened studio. Dandara recognizes her and opens the door. “Come in. I’ve put coffee on.”'],
+    ['The photograph','Doralice stops beneath Lídia’s photograph. “You used the one I took.” Dandara sets down the coffee. “It was the best one we had.”'],
+    ['The invitation','Lídia’s friends are gathering at the old social club. Doralice asks to close the memorial roda with Dandara. “Tell them first,” she says. “Tell them why she never came home.”'],
     ['The missing beat','When the instruments fall quiet, Jurema glances at the door. This time Doralice is already inside.'],
-    ['Who gets to stand','“Lídia yielded,” Maré says. Doralice smooths the wrap round her ankle. From the doorway, Jurema asks, “Did you see her yield?” Doralice answers, “Yes.”'],
+    ['Who gets to stand','“Lídia yielded,” Dandara says. Doralice smooths the wrap round her ankle. From the doorway, Jurema asks, “Did you see her yield?” Doralice answers, “Yes.”'],
     ['The score on the back','Jurema lifts the old photograph from its hook. Behind it she finds a domino score in Lídia’s handwriting. She takes it with her to the club.'],
-    ['The last chair','There is one folding chair left by the shutters. Nobody claims it. Maré sets Lídia’s domino tin on the seat.'],
+    ['The last chair','There is one folding chair left by the shutters. Nobody claims it. Dandara sets Lídia’s domino tin on the seat.'],
     ['The closing game','Doralice stands where the afternoon light crosses the boards. For the first time since she came back, she waits for someone else to invite her in.']
   ];
   const regularLines = {
     0:'Dandara carries Lídia’s old pandeiro in its soft case. She asks the youngest player to hold it while she plays.',
     1:'Jurema has brought six folding chairs from home. She sets them along the wall and leaves her place in the circle open.',
-    2:'Celina lays a palm on the wooden floor. “This board was loose even when we were girls.”',
     3:'Zinga waits until the last person has taken their seat. Then she answers the call.',
-    4:'Lua finds a little pencilled L on the bottom of a domino. She slips it into Maré’s hand.',
+    4:'Lua finds a little pencilled L on the bottom of a domino. She slips it into Dandara’s hand.',
     5:'Iara comes in carrying fresh coffee. The cups go on the windowsill, away from the game.',
     6:'Nala sits beside the photograph for a moment before she joins the circle.',
     9:'Sol opens the high shutter. A stripe of sunlight reaches all the way across the floor.',
     10:'Ayana brushes the dust from an old bench. Someone has carved the score of a very close game into the underside.',
-    14:'Maré turns the photograph toward the light. “She always hated that frame. Loved the picture, though.”',
     16:'Heather rolls up her sleeves and takes the place beside the door. She can hear the music from the street.',
     17:'Coxa watches the players exchange places. When her turn comes, she puts her shoes squarely against the boards.',
   };
@@ -100,17 +96,11 @@ const cinza = (() => {
         32:'I know the rhythm. There’s room for my game too.',
         33:'I’ll wait for the call. Then you can see my game.'
       };
-      openCoxaPage({
-        title:'A place in the roda',
-        source:asset('comics/entry-'+newcomer+'-ink.webp'),
-        alt:'Three panels show Dona Cinza stopping '+name+' at the edge of the roda and finally making room for her to enter.'
-      },'A ÚLTIMA VOLTA','NEXT: '+profiles[chosen[1]].name,
+      openShortChapter('A place in the roda','Lídia’s Social Club · Salvador, Bahia',[
+        ['../anime/faces/20.webp','Dona Cinza: “I don’t think you belong in this roda.”'],
+        ['../anime/faces/'+newcomer+'.webp',name+': “'+replies[newcomer]+'”']
+      ],'A ÚLTIMA VOLTA','NEXT: '+profiles[chosen[1]].name,
         'Bout '+(arcadeIndex+1)+' of '+arcadeOrder.length+' · '+formatLabel());
-      $('#storyplace').textContent='Lídia’s Social Club · Salvador, Bahia';
-      const dialogue = document.createElement('p');
-      dialogue.className='roda-entry-dialogue';
-      dialogue.textContent='Dona Cinza: “I don’t think you belong in this roda.”  '+name+': “'+replies[newcomer]+'”';
-      $('#story .family-comic').append(dialogue);
       return;
     }
     if(chosen[1]===PRISMA_ID){
@@ -126,7 +116,7 @@ const cinza = (() => {
     const regular = !encounter && arcadeIndex>0 && (!playerIsCinza || arcadeIndex%2===1);
     const host = profiles[chosen[1]].name;
     const [title,line] = regular
-      ? [host+' opens the circle',regularLines[chosen[1]]]
+      ? [host+' opens the circle',regularLines[chosen[1]] || host+' takes her place beside the berimbau.']
       : chapters[Math.min(milestone,chapters.length-1)];
     openShortChapter(title, 'Salvador, Bahia', [
       [encounter || playerIsCinza ? portrait.src : society, line],
@@ -134,8 +124,8 @@ const cinza = (() => {
     ],'A ÚLTIMA VOLTA','NEXT: '+profiles[chosen[1]].name,'Bout '+(arcadeIndex+1)+' of '+arcadeOrder.length+' · '+formatLabel());
   }
   const ending = [
-    [society,'At Lídia’s memorial the players step back into ginga. Win or lose, the books carry every result. Maré opens the shutters.'],
-    [portrait.src,'A child asks about the score behind the photograph. “She beat me by forty,” Maré says. “Forty-two,” says Doralice. He turns it over and smiles. “Forty-two.”']
+    [society,'At Lídia’s memorial the players step back into ginga. Win or lose, the books carry every result. Dandara opens the shutters.'],
+    [portrait.src,'A child asks about the score behind the photograph. “She beat me by forty,” Dandara says. “Forty-two,” says Doralice. She turns it over and smiles. “Forty-two.”']
   ];
   return {asset,portrait,society,install,inReach,onCleanHit,route,finalOpponent,entryChallenge,chapter,ending};
 })();

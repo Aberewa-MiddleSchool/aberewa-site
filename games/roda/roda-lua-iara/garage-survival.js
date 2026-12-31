@@ -3,11 +3,9 @@
 const garageSurvival = (() => {
   const mode = 'garage-survival';
   const id = 40;
-  const name = 'Clay Challenger';
+  const name = 'Garage Challenger';
   const eligible = new Set([4,5,30,31,32,33]);
-  const sprite = new Image();
-  sprite.src = new URL('clay-challenger-ink.webp',document.currentScript.src).href;
-  const ready = sprite.decode().then(()=>true,()=>false);
+  const ready = Promise.resolve(true);
   const waveSize = 5;
   const moves = [
     {name:'Bênção',button:'A',level:'mid',start:16,active:6,end:16,range:161,damage:8,push:4,rank:1,windup:4,impact:5,recovery:6},
@@ -26,7 +24,7 @@ const garageSurvival = (() => {
   function install({roster,profiles,fighterTraits,characterMoves},stage) {
     stageIndex=stage;
     roster[id]=[name,'Orange & Purple Ranger Garage'];
-    profiles[id]={name,home:'Salvador, Bahia',pitch:90};
+    profiles[id]={name,home:'Salvador, Bahia',pitch:190};
     fighterTraits[id]={height:174,build:1,speed:3.7,tempo:1,reach:1,power:1,accent:'#d28e5c'};
     characterMoves[id]=moves;
   }
@@ -39,6 +37,7 @@ const garageSurvival = (() => {
   function setupOpponent(opponent) {
     opponent.hp=opponent.maxHp=62+6*(challenger()-1);
     opponent.aiWait=40;
+    opponent.challengerId=sisters.ids[defeated%sisters.ids.length];
   }
 
   function setup(player,opponent) {
@@ -78,28 +77,7 @@ const garageSurvival = (() => {
   }
 
   function draw(context,player,tick) {
-    let frame=0;
-    if(player.hp<=0||player.down>0)frame=13;
-    else if(player.stun>0&&!player.guardStun)frame=12;
-    else if(player.attack!==null){
-      const move=moves[player.attack];
-      frame=player.at<move.start?move.windup:player.at<move.start+move.active?move.impact:move.recovery;
-    }
-    else if(player.y>0)frame=14;
-    else if(player.crouch)frame=2;
-    else if(player.block)frame=3;
-    else if(player.travelDirection)frame=Math.floor(tick/8)%2===0?0:15;
-
-    const cell=384;
-    context.save();
-    context.fillStyle='#140f197a';
-    context.beginPath();
-    context.ellipse(player.x,591,55,10,0,0,Math.PI*2);
-    context.fill();
-    context.translate(player.x,590-player.y);
-    context.scale(player.dir,1);
-    context.drawImage(sprite,frame%4*cell,Math.floor(frame/4)*cell,cell,cell,-cell/2,10-cell,cell,cell);
-    context.restore();
+    drawSurvivalFighter(context,player,tick,moves[player.attack]);
   }
 
   return {mode,id,eligible,ready,waveSize,install,begin,setup,setupOpponent,defeat,cpu,draw,drawFalling,

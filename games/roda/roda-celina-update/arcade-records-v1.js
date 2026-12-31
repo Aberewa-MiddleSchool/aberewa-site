@@ -13,7 +13,7 @@ function beginNamedArcade(){
  namedArcadeRun=null;if(arcadeAutoplay)return;
  const player=arcadeNameInput().value.trim().slice(0,32);
  if(!player)throw Error('Player name required');
- namedArcadeRun={id:crypto.randomUUID(),campaign:campaignTwo?2:1,player,fighter:profiles[chosen[0]].name,difficulty,roundLimit,route:arcadeOrder.map(id=>({opponent:profiles[id].name,mentor:!campaignTwo&&id===CELINA_ID})),matches:[],createdAt:new Date().toISOString()};
+ namedArcadeRun={id:crypto.randomUUID(),campaign:campaignTwo?2:1,player,fighter:profiles[chosen[0]].name,difficulty,roundLimit,route:arcadeOrder.map(id=>({opponent:profiles[id].name})),matches:[],createdAt:new Date().toISOString()};
  persistArcadeRun();
 }
 function recordNamedBout(){
@@ -31,11 +31,21 @@ function recordNamedBout(){
  }
 }
 function arcadeRunTotals(run){return {wins:run?.matches.filter(m=>m.outcome==='win').length||0,losses:run?.matches.filter(m=>m.outcome==='loss').length||0};}
+// The standalone ledger also runs without the game engine. Keep legacy scores
+// and achievements in storage while showing names from the current roster.
+const recordFighters = [
+ 'Janaína','Marina','Catarina','Taís','Dandara','Jurema','Lua','Iara','Nala','Ayana',
+ 'Heather','Coxa','Dona Cinza','Dona Constança da Luz','Eyesland Shabazz',
+ 'Dona Amélia do Vale','Femur','Bendita do Rosário','Prisma'
+];
+function recordFighterName(name){
+ return recordFighters.includes(name) ? name : 'Archived fighter';
+}
 function renderNamedRecords(){
  const tbody=document.getElementById('roda-record-rows');if(!tbody)return;tbody.replaceChildren();
  let rows;try{rows=readArcadeRuns();}catch{const tr=tbody.insertRow();tr.insertCell().textContent='Saved records could not be read.';return;}
- for(const r of [...rows].reverse().slice(0,100)){const t=arcadeRunTotals(r),tr=tbody.insertRow();for(const value of [r.player,r.fighter,r.campaign===2?'A Última Volta':'Arcade',r.difficulty,t.wins,t.losses,r.matches.length+' / '+r.route.length,r.completedAt?'Complete':'In progress'])tr.insertCell().textContent=String(value);}
- if(!rows.length){const tr=tbody.insertRow(),cell=tr.insertCell();cell.colSpan=8;cell.textContent='No named Arcade runs recorded yet.';}
+ for(const r of [...rows].reverse().slice(0,100)){const t=arcadeRunTotals(r),tr=tbody.insertRow();for(const value of [r.player,recordFighterName(r.fighter),r.campaign===2?'A Última Volta':'Arcade',r.difficulty,r.roundLimit===1?'One round':'Best of '+(r.roundLimit||5),t.wins,t.losses,r.matches.length+' / '+r.route.length,r.completedAt?'Complete':'In progress'])tr.insertCell().textContent=String(value);}
+ if(!rows.length){const tr=tbody.insertRow(),cell=tr.insertCell();cell.colSpan=9;cell.textContent='No named Arcade runs recorded yet.';}
 }
 function installRecordUI(){
  const label=document.createElement('label');label.id='roda-player-name-wrap';label.style.cssText='display:flex;flex-direction:column;gap:4px;color:#ffe1aa;font-weight:700;margin:8px 0';label.textContent='PLAYER NAME (REQUIRED FOR ARCADE)';
@@ -43,6 +53,6 @@ function installRecordUI(){
  input.addEventListener('change',()=>{try{localStorage.setItem('roda-last-player',input.value.trim());}catch{}});
  const result=document.createElement('p');result.id='roda-bout-record';result.style.cssText='color:#ffe1aa;font-weight:800;text-align:center';document.querySelector('#result .result-head')?.append(result);
  const section=document.createElement('section');section.id='roda-match-ledger';section.style.cssText='margin:18px auto;max-width:1000px;padding:18px;background:#1c2b22;color:#f8eccb;border:1px solid #ae9453;overflow:auto';
- section.innerHTML='<h3>HALL OF RHYTHM · NAMED ARCADE RECORDS</h3><p>Completed matches are saved automatically on this browser. Records include both wins and losses.</p><table style="width:100%;text-align:left"><thead><tr><th>Player</th><th>Fighter</th><th>Campaign</th><th>Difficulty</th><th>Wins</th><th>Losses</th><th>Matches</th><th>Status</th></tr></thead><tbody id="roda-record-rows"></tbody></table>';
+ section.innerHTML='<h3>HALL OF RHYTHM · NAMED ARCADE RECORDS</h3><p>Completed matches are saved automatically on this browser. Records include both wins and losses.</p><table style="width:100%;text-align:left"><thead><tr><th>Player</th><th>Fighter</th><th>Campaign</th><th>Difficulty</th><th>Format</th><th>Wins</th><th>Losses</th><th>Matches</th><th>Status</th></tr></thead><tbody id="roda-record-rows"></tbody></table>';
  document.querySelector('#cabinet').after(section);renderNamedRecords();
 }

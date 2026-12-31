@@ -11,8 +11,8 @@ const profiles=[
 {name:'Jaci',home:'Fortaleza, Ceará',personality:'Playful and daring, she enjoys testing the edge of an opponent’s patience.',win:'You almost caught me. Almost makes a fine story.',lose:'That was clever! Now I want another turn.',pitch:200},
 {name:'Sol',home:'Rio de Janeiro, Rio de Janeiro',personality:'A white Irish-Brazilian fighter with copper-red hair and Celtic-trimmed training clothes; warm, charismatic, and fiercely loyal to her roda.',win:'A beautiful game. Shall we make the next one better?',lose:'You earned that smile. I will earn the next one.',pitch:226},
 {name:'Ayana',home:'Belo Horizonte, Minas Gerais',personality:'Composed and protective, she combines disciplined practice with generous teaching.',win:'Strength means little without control.',lose:'I lost the exchange, not my direction.',pitch:172},
-{name:'Bento',home:'Porto Alegre, Rio Grande do Sul',personality:'A patient challenger who trusts steady footwork and well-timed counters.',win:'Nothing fancy. Just the right move at the right time.',lose:'Fair play. Let me get my footing again.',pitch:112},
 ,
-{name:'Nestor',home:'Ouro Preto, Minas Gerais',personality:'A calculating veteran challenger, an old tactician who respects a worthy opponent.',win:'The oldest trick still works on the newest confidence.',lose:'Well now. You have given me something to think about.',pitch:98},
-{name:'Mestre Maré',home:'Salvador, Bahia',personality:'A demanding but generous Capoeira Angola teacher in Salvador.',win:'Respect the circle. Then show me what you learned.',lose:'Very good. A teacher must welcome a worthy challenge.',pitch:104}
+,
+,
+,
 ];

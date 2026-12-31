@@ -1,26 +1,17 @@
 'use strict';
 
 const rodaInkPortraits = (() => {
-  const root=new URL('.',document.currentScript.src);
-  const ids=[0,1,2,4,5,6,10,14,16,17,19,20,21,24,30,31,32,33,35,36,37,39];
-  const focus={
-    0:[.51,.355],1:[.55,.344],2:[.44,.342],4:[.52,.351],5:[.56,.353],6:[.52,.351],10:[.57,.343],
-    14:[.52,.342],16:[.52,.363],17:[.58,.321],19:[.59,.382],20:[.56,.339],21:[.59,.378],
-    24:[.51,.359],30:[.53,.300],31:[.43,.329],32:[.56,.315],33:[.46,.327],35:[.51,.374],
-    36:[.53,.320],37:[.50,.329],39:[.49,.270]
-  };
-  const assets=new Map(ids.map(id=>{
-    const card=new Image();
-    card.src=new URL('card-'+id+'.jpg',root).href;
-    return [id,card];
+  const root=new URL('../anime/faces/',document.currentScript.src);
+  const assets=new Map([0,1,4,5,6,10,16,17,19,20,21,24,30,31,32,33,35,41,42].map(id=>{
+    const image=new Image();
+    image.src=new URL(id+'.webp',root).href;
+    return [id,image];
   }));
-  const ready=Promise.allSettled([...assets.values()].map(card=>card.decode()));
-
+  const ready=Promise.allSettled([...assets.values()].map(image=>image.decode()));
   function portrait(id) {
     const image=assets.get(id);
     return image?.naturalWidth ? image : undefined;
   }
-
   function drawFace(canvas,image,cx,cy,fraction=.69) {
     if(!image?.naturalWidth)return false;
     const ratio=canvas.width/canvas.height;
@@ -34,8 +25,7 @@ const rodaInkPortraits = (() => {
     return true;
   }
   function face(canvas,id) {
-    const [x,y]=focus[id]||[.50,.35];
-    return drawFace(canvas,portrait(id),x,y);
+    return drawFace(canvas,portrait(id),.5,.5,1);
   }
   return {ready,portrait,face,drawFace};
 })();

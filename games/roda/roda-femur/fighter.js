@@ -53,7 +53,7 @@
 
   function install({roster,profiles,fighterTraits,fighterPlans,characterMoves}){
     roster[id]=[name,'Capoeira Angola'];
-    profiles[id]={name,home:'Salvador, Bahia · 2026',personality:'Gula sent Femur to keep time in balance until Bendita and Adewale can return to the nineteenth century.',
+    profiles[id]={name,home:'Salvador, Bahia · 2026',personality:'Gula sent Femur to keep time in balance until Bendita can return to the nineteenth century.',
       win:'A roda continua.',lose:'Mais uma vez.',pitch:157};
     fighterTraits[id]={height:174,build:1,speed:4.2,tempo:1,reach:1,power:1,accent:'#b782d9'};
     fighterPlans[id]='THREE-KICK CHAINS · GROUNDED ROLLS · RASTEIRAS';
@@ -145,25 +145,29 @@
   }
   const pages=[
     {
-      title:'One beat, two shores',
-      alt:'A golden crack opens around Bendita in nineteenth-century Salvador and Adewale in nineteenth-century Lagos.',
-      place:'Salvador and Lagos · Nineteenth century',
-      line:'In Salvador, Bendita sounds the berimbau. In Lagos, Adewale’s heel strikes the earth on the same beat. A seam opens between their two shores and pulls them both into 2026.'
+      title:'A beat out of time',
+      source:'../roda-bendita-update/chapter-2.webp',
+      alt:'A flash of blue light catches Bendita in a courtyard.',
+      place:'Salvador, Bahia · 1878',
+      line:'Bendita hears a key turn in the courtyard gate. Before the latch can click, a seam of blue light opens and pulls her into 2026.'
     },{
       title:'Gula’s charge',
-      alt:'Gula and her hound stand in the Akkadian Royal Court as Femur steps through a portal to Salvador.',
+      source:'../anime/faces/35.webp',
+      alt:'Femur listens to Gula.',
       place:'The Akkadian Royal Court',
-      line:'Gula: “Two lives have been pulled out of their time. I’m sending you to 2026 to hold the seam steady. Keep both roads open until they can go home.”'
+      line:'Gula calls Femur to her side. “A woman in Salvador has slipped out of her time. Follow the sound of the berimbau. Hold the way open until she can go home.”'
     },{
       title:'Hold the middle',
-      alt:'Femur braces the rift in a 2026 Salvador sawmill while Bendita and Adewale stand beside her.',
+      source:'../roda-bendita-update/chapter-3.webp',
+      alt:'Bendita looks across the floor of the sawmill.',
       place:'Salvador, Bahia · 2026',
-      line:'Bendita: “Every time it opens, I see home for a breath.” Femur: “Then stay close. I’ll hold it until there’s time for both of you to cross.”'
+      line:'“Every time it opens, I see home for a breath,” Bendita says. Femur listens to the beat. “When you hear the next note, step through. I’ll hold it.”'
     },{
-      title:'Both roads home',
-      alt:'Bendita returns to her nineteenth-century Salvador courtyard and Adewale returns to Lagos. Femur watches the seam close.',
+      title:'The next beat',
+      source:'time-3-ink.webp',
+      alt:'Femur closes her eyes beside the instruments as the sun sets over Salvador.',
       place:'Salvador, Bahia · 2026',
-      line:'Femur holds the seam until Bendita steps into her own Salvador and Adewale reaches his own Lagos. Only when both are home does she let go. For the first time since she arrived, the next beat comes exactly when it should.'
+      line:'Bendita steps back into her courtyard. Across a century and a half, Femur hears the latch click shut. The next beat comes exactly when it should.'
     }
   ];
   const chapterLength=pages.length-1;
@@ -171,12 +175,12 @@
 
   function paintPage(index,label,destination){
     const page=pages[index];
-    const source=new URL('time-'+(index+1)+'-ink.webp',root).href;
+    const source=new URL(page.source,root).href;
     openCoxaPage({...page,source},'FEMUR · THE BALANCE OF TIME',
       index===chapterLength?'FINAL COMIC':'PAGE '+(index+1)+' / '+chapterLength,label,destination);
     $('#storyplace').textContent=page.place;
     const caption=document.createElement('p');
-    caption.className='nathan-comic-dialogue';
+    caption.className='roda-comic-dialogue';
     caption.textContent=page.line;
     $('#story .family-comic').append(caption);
   }

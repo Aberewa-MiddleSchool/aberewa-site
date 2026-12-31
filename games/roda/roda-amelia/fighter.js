@@ -84,7 +84,7 @@ const amelia=(() => {
   const home='Salvador, Bahia · 1878';
   roster[id]=[name,'Capoeira Angola · Two-kick chains and whip'];
   profiles[id]={name,home,pitch:172,win:'I know every step.',lose:'You opened the gate.',
-   personality:'An enslaver from 1878 Bahia who learned Capoeira by spying on a roda. She followed Bendita and Adewale through the break in time.'};
+   personality:'An enslaver from 1878 Bahia who learned Capoeira by spying on a roda. She followed Bendita through the break in time.'};
   fighterTraits[id]={height:178,build:1,speed:4.75,tempo:1,reach:1,power:1,accent:'#d5a586'};
   fighterPlans[id]='CAPOEIRA ANGOLA · ACROBATIC KICKS AND WHIP';
   characterMoves[id]=standing;

@@ -7,7 +7,6 @@ function stageTheme(n){
  n=musicStage(n);
  if(n===-1)n=openingStage;
  if(arenas[n]?.theme)return arenas[n].theme.src;
- if(n===homeStageFor(CELINA_ID))return CELINA_ASSET_ROOT+'music.mp3';
  return sessionStageThemes[n]??=nextStageBeat();
 }
 function setStageMusic(n){

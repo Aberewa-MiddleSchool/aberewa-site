@@ -130,7 +130,9 @@
     const number=Number(stage);
     const id=Number.isFinite(number)?Math.max(-1,Math.min(stageNames.length-1,Math.trunc(number))):DEFAULT_STAGE;
     const result=originalMusic.call(this,id);
-    start(arenas[id]?.theme || id===homeStageFor(CELINA_ID)?-1:id,false);
+    // Keep each surviving location’s original rhythm index.
+    const rhythm=id<12?id:id===12?13:id<18?id+2:-1;
+    start(arenas[id]?.theme?-1:rhythm,false);
     return result;
   };
   function audition(id){
@@ -140,7 +142,7 @@
     // 'select' scene is permitted for the preview music.
     schedule();
     const status=document.getElementById('musicstatus');
-    if(status&&!arenas[id]?.theme&&Number(id)!==homeStageFor(CELINA_ID)) status.textContent='Stage '+(Number(id)+1)+': unique original berimbau, atabaque and pandeiro arrangement.';
+    if(status&&currentStage>=0&&!arenas[id]?.theme) status.textContent='Stage '+(Number(id)+1)+': unique original berimbau, atabaque and pandeiro arrangement.';
   }
   document.addEventListener('visibilitychange',()=>{if(document.hidden)nextTime=0;});
   window.RODAStageRhythms=Object.freeze({

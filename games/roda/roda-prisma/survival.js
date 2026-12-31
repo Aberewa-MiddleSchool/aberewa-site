@@ -5,18 +5,14 @@ const prismaEndless = (() => {
   const id = 34;
   const name = 'Anti-Prisma Challenger';
   const root = new URL('.', document.currentScript.src);
-  const sprite = new Image();
-  sprite.src = new URL('challenger-combat-ink.webp',root).href;
   const stage = new Image();
   stage.src = new URL('prism-square.webp',root).href;
-  const crowd = new Image();
-  crowd.src = new URL('prism-square-crowd-ink.webp',root).href;
   const chant = new Audio(new URL('prism-crowd.mp3',root).href);
   chant.loop=true;
   chant.volume=.44;
   let crowdPlaying=false;
-  const ready = Promise.all([sprite.decode(),stage.decode()]).then(()=>true,()=>false);
-  const arena = {name:'PRISM SQUARE · RIO DE JANEIRO',file:stage.src,drawOverlay:drawCrowd,
+  const ready = stage.decode().then(()=>true,()=>false);
+  const arena = {name:'PRISM SQUARE · RIO DE JANEIRO',file:stage.src,
     theme:{title:'Triumph in the Beat',src:new URL('triumph-in-the-beat.mp3',root).href}};
   const moves = [
     {name:'Bênção',button:'A',level:'mid',start:14,active:6,end:15,range:161,damage:8,push:4,rank:1,windup:4,impact:5,recovery:6},
@@ -32,8 +28,8 @@ const prismaEndless = (() => {
   let tokens=0;
 
   function install({roster,profiles,fighterTraits,characterMoves,arenas,stageNames}) {
-    roster[id]=[name,'Protester · Prism Square'];
-    profiles[id]={name,home:'Rio de Janeiro',pitch:119};
+    roster[id]=[name,'Prism Square'];
+    profiles[id]={name,home:'Rio de Janeiro',pitch:190};
     fighterTraits[id]={height:174,build:1,speed:3.6,tempo:1,reach:1,power:1,accent:'#d1aa72'};
     characterMoves[id]=moves;
     stageIndex=arenas.length;
@@ -55,7 +51,7 @@ const prismaEndless = (() => {
     prisma.meter=meter;
     opponent.hp=opponent.maxHp=100;
     opponent.aiWait=42;
-    opponent.crowdVariant=tokens%3;
+    opponent.challengerId=sisters.ids[tokens%sisters.ids.length];
   }
 
   function resolve(prisma,opponent) {
@@ -84,27 +80,7 @@ const prismaEndless = (() => {
   }
 
   function draw(ctx,p,tick) {
-    let frame=Math.floor(tick/16)%2;
-    if(p.hp<=0||p.down>0)frame=13;
-    else if(p.stun>0&&!p.guardStun)frame=12;
-    else if(p.attack!==null){
-      const move=moves[p.attack];
-      frame=p.at<move.start?move.windup:p.at<move.start+move.active?move.impact:move.recovery;
-    }
-    else if(p.y>0)frame=14;
-    else if(p.crouch)frame=2;
-    else if(p.block)frame=3;
-    else if(p.travelDirection)frame=Math.floor(tick/8)%2===0?0:15;
-
-    const size=384;
-    ctx.save();
-    ctx.fillStyle='#130d1990';
-    ctx.beginPath();ctx.ellipse(p.x,591,56,10,0,0,Math.PI*2);ctx.fill();
-    ctx.translate(p.x,590-p.y);
-    ctx.scale(p.dir,1);
-    const tile=p.crowdVariant*16+frame;
-    ctx.drawImage(sprite,tile%8*size,Math.floor(tile/8)*size,size,size,-size/2,-size+10,size,size);
-    ctx.restore();
+    drawSurvivalFighter(ctx,p,tick,moves[p.attack]);
   }
 
   function syncCrowd(enabled){
@@ -112,14 +88,6 @@ const prismaEndless = (() => {
     crowdPlaying=enabled;
     if(enabled)chant.play().catch(()=>{});
     else chant.pause();
-  }
-
-  function drawCrowd(ctx){
-    if(!crowd.naturalWidth)return;
-    const time=chant.paused?performance.now()/1000:chant.currentTime;
-    const frame=Math.floor(time*6)%24;
-    const width=808,height=134;
-    ctx.drawImage(crowd,frame%4*width,Math.floor(frame/4)*height,width,height,372,269,width,height);
   }
 
   function drawToken(ctx,prisma,opponent,remaining){

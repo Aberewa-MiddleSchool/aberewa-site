@@ -2,7 +2,7 @@
   'use strict';
   const id = 24;
   const name = 'Bendita do Rosário';
-  // Match Maré's standing height using the planted ginga cel's silhouette.
+  // Scale from the planted ginga cel’s silhouette.
   const spriteScale = 319/470;
   const spritePivot = 320;
   const defenderRadius = 40;

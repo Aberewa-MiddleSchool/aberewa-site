@@ -4,7 +4,7 @@
   const id=41;
   const name='Eyesland Shabazz';
   const home='Toledo, Ohio · visiting Salvador, Bahia, Brasil';
-  const university='Universidade da Baía do Sol · Salvador, Bahia';
+  const place='Salvador, Bahia · Brasil';
   const root=new URL('.',document.currentScript.src);
   const asset=file=>new URL(file,root).href;
   function load(file){
@@ -21,8 +21,7 @@
   const faceCard=load('face-card.jpg');
   const stage=load('empty-gym.webp');
   const arena=Object.freeze({name:'EMPTY BOXING GYM · SALVADOR',file:stage.src,owner:id,paintedRoda:true});
-  const panels=Array.from({length:5},(_,index)=>load('panel-'+(index+1)+'.webp'));
-  const ready=Promise.all([art,walk,footworkPunches,portrait,stage,...panels].map(image=>image.decode())).then(()=>faceCard.decode().catch(()=>{})).then(()=>true,()=>false);
+  const ready=Promise.all([art,walk,footworkPunches,portrait,stage].map(image=>image.decode())).then(()=>faceCard.decode().catch(()=>{})).then(()=>true,()=>false);
 
   const punches={
     jab:['Jab',4,164,'mid',3,10,3.8],
@@ -185,39 +184,42 @@
   const pages=[
     {
       title:'A visitor from Toledo',
-      alt:['Eyesland jogs past a Brazilian university building.','She slows and sees Mestre Maré practicing inside the studio.'],
+      art:['../anime/faces/41.webp','../roda-sisters/comic-2-ink.webp'],
+      alt:['Eyesland Shabazz.','Dandara and her sisters mark out a roda on the café floor.'],
       captions:[
-        'Eyesland Shabazz, a University of Toledo cheerleader from Toledo, Ohio, is in Brasil on a mission trip. She goes for a jog near the Universidade da Baía do Sol, where Mestre Maré is staying.',
-        'Through an open door she sees Maré practicing alone. Eyesland slows to a stop, then walks into the studio.'
+        'Eyesland Shabazz, a University of Toledo cheerleader, is visiting Salvador on a mission trip. On her morning run she hears a berimbau.',
+        'The sound leads her to a café. Three sisters have pushed the tables against the wall. One of them waves her inside.'
       ]
     },{
       title:'Inside the roda',
-      alt:['Maré greets Eyesland as she steps into the studio.','Maré laughs and explains the roda and Capoeira Angola.'],
+      art:['../anime/faces/0.webp','../anime/faces/41.webp'],
+      alt:['Dandara welcomes Eyesland.','Eyesland considers the invitation.'],
       captions:[
-        '“Can I help you, ma’am?” Maré asks. Eyesland looks around. “So this some kinda karate?”',
-        'Maré laughs. “Not quite. Right now you’re in the roda circle. This is Capoeira Angola. Come join us tomorrow and Monday for our community exercise.”'
+        '“I’m Dandara. Want to play?” Eyesland looks down at the circle on the floor. “So this some kinda karate?”',
+        '“Capoeira Angola,” Dandara says. “We play here before the café opens. Come see for yourself.”'
       ]
     },{
       title:'Stick to boxing',
-      alt:['Eyesland laughs and walks out of Maré’s studio.'],
-      captions:['Eyesland laughs. “Naw, I’d rather stick to knocking bitches out.” She walks out.']
+      art:[stage.src],
+      alt:['The boxing gym in Salvador.'],
+      captions:['“I’ll stick to boxing,” Eyesland says. Back at the gym, she catches herself stepping to the rhythm of the berimbau.']
     }
   ];
   let current=0;
   let label='';
   let opponent='';
   function paint(){
-    const {title,alt,captions}=pages[current];
+    const {title,art,alt,captions}=pages[current];
     const chapter='EYESLAND SHABAZZ · '+(current+1)+' / '+pages.length;
     if(captions.length===1){
-      openCoxaPage({title,alt:alt[0],source:panels[current*2].src},chapter,'NEXT: '+opponent,label,'eyesland-comic');
+      openCoxaPage({title,alt:alt[0],source:art[0]},chapter,'NEXT: '+opponent,label,'eyesland-comic');
       const caption=document.createElement('p');
-      caption.className='nathan-comic-dialogue';
+      caption.className='roda-comic-dialogue';
       caption.textContent=captions[0];
       document.querySelector('#story .family-comic').append(caption);
-      document.getElementById('storyplace').textContent=university;
+      document.getElementById('storyplace').textContent=place;
     }else{
-      openShortChapter(title,university,captions.map((caption,index)=>[panels[current*2+index].src,caption]),
+      openShortChapter(title,place,captions.map((caption,index)=>[art[index],caption]),
         chapter,'NEXT: '+opponent,label,'eyesland-comic');
       document.querySelectorAll('#story .roda-story-art').forEach((image,index)=>{image.alt=alt[index];});
     }

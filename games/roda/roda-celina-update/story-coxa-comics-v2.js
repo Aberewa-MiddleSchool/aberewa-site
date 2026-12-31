@@ -18,7 +18,7 @@ function paintFamilyPanels(title,place,panels){
  strip.append(dialogue);
 }
 // Short two-panel chapters share the established story overlay, input and pause flow.
-const COXA_STORY_POINTER='To see Coxa’s full journey against Heather, select COXA MODE from the main menu.';
+const COXA_STORY_POINTER='Coxa faces Heather in the roda.';
 function paintTwoPanelComic(title,place,panels){
  $('#storytitle').textContent=title;$('#storyplace').textContent=place;
  const strip=$('#story .family-comic');strip.replaceChildren();strip.classList.remove('roda-coxa-page','roda-four-panel','roda-portrait-panels');strip.classList.add('roda-two-panel');
@@ -91,19 +91,19 @@ function openHeatherComic(after){
  scene='story';show('story');storyTime=arcadeAutoplay?1080:Infinity;
  const panels=after?[
   {speaker:'HEATHER',speech:'I had another turn ready. Then I saw the opening close.'},
-  {speaker:'MESTRE MARÉ',speech:'Yesterday you would have finished the turn anyway. Today you saw the other player change the question. That’s the Angola game we practiced.'},
-  {speaker:'HEATHER',speech:'And tomorrow I get to ask the first question? Good. Hand me the berimbau, Mestre. I’ll open up.'}
+  {speaker:'DANDARA',speech:'Yesterday you would have finished the turn anyway. Today you saw the other player change the question. That’s the Angola game we practiced.'},
+  {speaker:'HEATHER',speech:'And tomorrow I get to ask the first question? Good. Hand me the berimbau, Dandara. I’ll open up.'}
  ]:[
-  {speaker:'HEATHER',speech:mirror?'Same cord, different uniform, my own grin. I know exactly which turn she wants to throw.':'Back in Oakland, I drilled this Cordão de Ouro sequence until I could land it on a dime. Watch the finish, Mestre.'},
-  {speaker:'MESTRE MARÉ',speech:'Heather, you’re already planning your second kick. Here in our Angola roda, listen to my berimbau and watch your partner before you choose the first.'},
-  {speaker:'HEATHER',speech:'You tell me that every practice.'},{speaker:'MESTRE MARÉ',speech:'And you still have a key to the studio. Come on, Oakland. Play.'}
+  {speaker:'HEATHER',speech:mirror?'Same cord, different uniform, my own grin. I know exactly which turn she wants to throw.':'Back in Oakland, I drilled this Cordão de Ouro sequence until I could land it on a dime. Watch the finish, Dandara.'},
+  {speaker:'DANDARA',speech:'Heather, you’re already planning your second kick. Here in our Angola roda, listen to my berimbau and watch your partner before you choose the first.'},
+  {speaker:'HEATHER',speech:'You tell me that every practice.'},{speaker:'DANDARA',speech:'And you still have a key to the studio. Come on, Oakland. Play.'}
  ];
- panels[0].source=after?'comic/heather-after.webp':'comic/heather-before.webp';
- panels[0].description=after?'Heather listens to her partner and helps Mestre Maré put away the instruments.':'Heather brings her Oakland sequence into Mestre Maré’s Bahia studio.';
+ panels[0].source=after?'../anime/faces/0.webp':'../anime/faces/16.webp';
+ panels[0].description=after?'Dandara answers Heather after the bout.':'Heather recalls her training in Oakland.';
  $('#storychapter').textContent=after?'HEATHER · AFTER THE BOUT':'HEATHER · BEFORE THE BOUT';
  paintFamilyPanels(after?'The second question':'Watch the finish','Oakland–Bahia Exchange · Salvador',panels);
  $('#storyopponent').textContent=mirror?'HEATHER · MIRROR MATCH':'HEATHER';
- $('#storyrole').textContent='Mestre Maré’s studio';$('#storyadvance').textContent=after?'A · CONTINUE':'A · ENTER THE RODA';setStoryHint();
+ $('#storyrole').textContent='The Oakland–Bahia Exchange';$('#storyadvance').textContent=after?'A · CONTINUE':'A · ENTER THE RODA';setStoryHint();
 }
 
 function openStory(ending=false){

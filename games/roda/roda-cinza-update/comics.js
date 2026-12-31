@@ -3,7 +3,7 @@ const cinzaComics = (() => {
   const pages = [
   {
     "title": "Room at the door",
-    "alt": "COXA. Morning. I brought Lídia’s dominoes. DONA CINZA. Turn sideways, big girl. Maré just paid for that door. COXA. It opens both ways, madame. Step aside."
+    "alt": "COXA. Morning. I brought Lídia’s dominoes. DONA CINZA. Turn sideways, big girl. I just paid for that door. COXA. It opens both ways, madame. Step aside."
   },
   {
     "title": "The entry list",
@@ -51,7 +51,7 @@ const cinzaComics = (() => {
   },
   {
     "title": "The tailor",
-    "alt": "DONA CINZA. Tell me, does your tailor charge by the metre? COXA. He charges extra for opinions like yours. COXA. You couldn’t afford the fitting."
+    "alt": "DONA CINZA. Tell me, does your tailor charge by the metre? COXA. She charges extra for opinions like yours. COXA. You couldn’t afford the fitting."
   },
   {
     "title": "At the chalk mark",
@@ -67,7 +67,7 @@ const cinzaComics = (() => {
   },
   {
     "title": "On the back",
-    "alt": "MESTRE MARÉ. Coxa, is that you? I’d know Doralice’s grin anywhere. Look at you pulling on her sleeve. IN DORALICE’S HAND. Paris. For my niece, Coxa, who hid the double six in my shoe. Love, Tia Doralice. COXA. Yeah, Mestre. Dona Cinza is my aunt. I wanted you to get to know me first."
+    "alt": "HEATHER. Coxa, is that you? I’d know Doralice’s grin anywhere. Look at you pulling on her sleeve. IN DORALICE’S HAND. Paris. For my niece, Coxa, who hid the double six in my shoe. Love, Tia Doralice. COXA. Yeah, Heather. Dona Cinza is my aunt. I wanted you to get to know me first."
   },
   {
     "title": "A circle for two",
@@ -83,7 +83,7 @@ const cinzaComics = (() => {
   },
   {
     "title": "Holding my own",
-    "alt": "THE LAST GAME. Cinza turns. Coxa ducks under her kick and comes up facing her. They play until the berimbau calls them back. HEATHER. You came up looking her right in the eye. Maré saw it. We were right there, Coxa. COXA. All day I wondered what you saw when you looked at me. You saw me out there holding my own. That means something to me."
+    "alt": "THE LAST GAME. Cinza turns. Coxa ducks under her kick and comes up facing her. They play until the berimbau calls them back. HEATHER. You came up looking her right in the eye. I saw the whole thing, Coxa. COXA. All day I wondered what you saw when you looked at me. You saw me out there holding my own. That means something to me."
   }
 ];
   // The Cinza route has no mirror matches. Its shorter cut keeps every
@@ -95,25 +95,39 @@ const cinzaComics = (() => {
     const total=local?pages.length:arcadeOrder.length;
     // Additional fighters extend the route. Keep all comic pages in order
     // and send intervening bouts straight to the next bout instead of replaying art.
-    const spreadPage = index => Math.min(pages.length, 1 + Math.floor(index * (pages.length - 1) / (total - 1)));
+    const spreadPage = index => Math.min(pages.length, 1 + Math.floor(index * (pages.length - 1) / Math.max(1,total - 1)));
     if (!replay && total > pages.length && bout > 0 && spreadPage(bout) === spreadPage(bout - 1)) {
       if(typeof advanceAfterBout==='function')advanceAfterBout();
       else showResults();
       return;
     }
     const number = replay ? pages.length : total === shortCut.length
-      ? shortCut[bout] : total > pages.length ? spreadPage(bout) : Math.min(bout + 1, pages.length);
+      ? shortCut[bout] : spreadPage(bout);
     const page = pages[number - 1];
     const destination = replay ? 'cinza-score' : 'cinza-result';
     const label = replay ? 'CAMPAIGN ENDING' : 'BOUT '+(bout+1)+' OF '+total+' COMPLETE';
     if (number === pages.length) {
       openShortChapter(page.title,'Lídia’s Social Club · Salvador, Bahia',[
-        [cinza.portrait.src,'Cinza turns. Coxa ducks under her kick and comes up facing her.'],
-        [portraitImages[COXA_ID]?.src??cinza.society,'They play until the berimbau calls them back. Coxa is ready for the next game.']
+        ['../anime/faces/20.webp','Cinza turns. Coxa ducks under her kick and comes up facing her.'],
+        ['../anime/faces/17.webp','They play until the berimbau calls them back. Coxa is ready for the next game.']
       ],'COXA & DONA CINZA',label,'A Última Volta',destination);
-    } else {
+    } else if ([6,7,8,11,14,15,16,18].includes(number)) {
       const source = cinza.asset('comics/page-'+String(number).padStart(2,'0')+'-ink.webp');
       openCoxaPage({...page,source},'COXA & DONA CINZA',label,'A Última Volta',destination);
+    } else {
+      // Use spoken lines and portraits when the old lettering or cast is out of date.
+      const friend = number===17 || number===19;
+      const speakers = friend ? ['Heather','Coxa'] : ['Dona Cinza','Coxa'];
+      const ids = [friend?16:20,17];
+      if (number===1 || number===19) {
+        speakers.reverse();
+        ids.reverse();
+      }
+      const dialogue = page.alt.split(/ (?=(?:COXA|HEATHER|IN DORALICE’S HAND|AT THE RINGSIDE|BY THE SHUTTERS|ON THE CLUB FLOOR|DONA CINZA)\. )/);
+      const panels = ids.map((id,i)=>['../anime/faces/'+id+'.webp',
+        i===0?dialogue[0]:dialogue.slice(1).join(' '),speakers[i]]);
+      openShortChapter(page.title,'Lídia’s Social Club · Salvador, Bahia',panels,
+        'COXA & DONA CINZA',label,'A Última Volta',destination);
     }
     $('#storyadvance').textContent=replay?'A · RETURN TO SCORE':'A · MATCH RESULTS';
   }

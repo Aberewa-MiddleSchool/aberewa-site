@@ -10,7 +10,7 @@
   panel.innerHTML = `
     <div class="campaign-intertitle">
       <h2 id="campaign-finale-title">Game Over</h2>
-      <img class="campaign-ending-picture" alt="Coxa at Mestre Maré’s studio" hidden>
+      <img class="campaign-ending-picture" alt="Coxa and Dona Cinza face each other at sunset." hidden>
       <p id="campaign-finale-caption"></p>
       <button type="button" id="campaign-finale-next" class="primary"></button>
     </div>
@@ -46,7 +46,7 @@
   const film = panel.querySelector('video');
   const filmError = panel.querySelector('.campaign-film-error');
   const play = $('#campaign-film-play');
-  picture.src=coxaSelectArt.src;
+  picture.src=new URL('anime/duel.webp',root).href;
   film.poster=picture.src;
   const filmSource = new URL('roda-coxa-update/assets/coxa-welcome.mp4',root).href;
   const next = $('#campaign-finale-next');
@@ -56,9 +56,7 @@
 
   const epilogues = {
     [PRISMA_ID]:'With the last game over, Prisma waits at the edge of the roda. When someone asks if there’s room for one more, she offers them her place.',
-    [NATHAN_ID]:'Nathan brings one schedule to the next roda. Adewale pins it to the studio door where everybody can read it.',
-    [JORDAN_ID]:'Before the next roda, Jordan pins up one schedule where everyone can see it. Then he props the door open and waits for the first knock.',
-    [ADEWALE_ID]:'Adewale sets both invitations down beside the berimbau. By the next game, everyone in the studio is working from the same one.',
+    [EYESLAND_ID]:'The next morning, Dandara hears a knock before the café opens. Eyesland is already in her running shoes. “You said I could come play.”',
     [BENDITA_ID]:'Bendita sweeps the sawmill floor as the light goes down. When the others ask if she will be there tomorrow, she leaves the door unlatched.',
     [COXA_ID]:'Coxa sits by Heather when the last game ends. She came to prove that she belonged. Now she’s the one making room for the next player.'
   };
@@ -84,10 +82,10 @@
       const first=matchWinner===0
         ? `${fighter} wins the final game. As the berimbau falls quiet, ${rival} reaches out a hand.`
         : `${rival} wins the final game. ${fighter} takes the offered hand and walks back into the circle.`;
-      const closing=epilogues[player]||`${fighter} stays to help put the instruments away. Before leaving, they agree to meet for the next roda.`;
+      const closing=epilogues[player]||`${fighter} stays to help put the instruments away. Before leaving, she asks who will open the next roda.`;
       openShortChapter(player===COXA_ID?'A place of her own':'After the last game','Salvador, Bahia · Brasil',[
-        [portraitImages[opponent]?.src??arenas[activeStage].file,first],
-        [portraitImages[player]?.src??arenas[activeStage].file,closing]
+        ['../anime/faces/'+opponent+'.webp',first],
+        ['../anime/faces/'+player+'.webp',closing]
       ],'FINAL COMIC',winner+' · FINAL BOUT',local?'Local Versus':'Story Mode · Epilogue',sceneId);
     }
     $('#storyadvance').textContent='A · FINISH THE STORY';

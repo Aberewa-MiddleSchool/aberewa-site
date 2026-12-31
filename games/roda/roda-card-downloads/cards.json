@@ -1,58 +1,78 @@
 [
   {
+    "slug": "janaina",
+    "source": "anime/faces/30.webp"
+  },
+  {
+    "slug": "marina",
+    "source": "anime/faces/31.webp"
+  },
+  {
+    "slug": "catarina",
+    "source": "anime/faces/32.webp"
+  },
+  {
+    "slug": "tais",
+    "source": "anime/faces/33.webp"
+  },
+  {
     "slug": "dandara",
-    "source": "https://roda-angola-arcade.woodsystone14.chatgpt.site/portraits/dandara.webp"
+    "source": "anime/faces/0.webp"
   },
   {
     "slug": "jurema",
-    "source": "roda-coxa-update/assets/jurema-higgins-card.jpg"
-  },
-  {
-    "slug": "celina",
-    "source": "roda-celina-update/celina/card.webp"
-  },
-  {
-    "slug": "zinga",
-    "source": "roda-coxa-update/assets/zinga-approved-card.webp"
+    "source": "anime/faces/1.webp"
   },
   {
     "slug": "lua",
-    "source": "roda-lua-iara/lua-portrait.webp"
+    "source": "anime/faces/4.webp"
   },
   {
     "slug": "iara",
-    "source": "roda-lua-iara/iara-portrait.webp"
+    "source": "anime/faces/5.webp"
   },
   {
     "slug": "nala",
-    "source": "roda-nala/nala-portrait.webp"
-  },
-  {
-    "slug": "jaci",
-    "source": "https://roda-angola-arcade.woodsystone14.chatgpt.site/portraits/jaci-card-v25.jpg"
+    "source": "anime/faces/6.webp"
   },
   {
     "slug": "ayana",
-    "source": "https://roda-angola-arcade.woodsystone14.chatgpt.site/portraits/ayana.webp"
-  },
-  {
-    "slug": "bento",
-    "source": "https://roda-angola-arcade.woodsystone14.chatgpt.site/portraits/bento.webp"
-  },
-  {
-    "slug": "nestor",
-    "source": "https://roda-angola-arcade.woodsystone14.chatgpt.site/portraits/nestor-card-v25.jpg"
-  },
-  {
-    "slug": "mestre-mare",
-    "source": "https://roda-angola-arcade.woodsystone14.chatgpt.site/portraits/mestre-mare-card-v25.jpg"
+    "source": "anime/faces/10.webp"
   },
   {
     "slug": "heather",
-    "source": "https://roda-angola-arcade.woodsystone14.chatgpt.site/portraits/heather.webp"
+    "source": "anime/faces/16.webp"
   },
   {
     "slug": "coxa",
-    "source": "roda-coxa-update/assets/card-v2.webp"
+    "source": "anime/faces/17.webp"
+  },
+  {
+    "slug": "dona-cinza",
+    "source": "anime/faces/20.webp"
+  },
+  {
+    "slug": "dona-constanca-da-luz",
+    "source": "anime/faces/21.webp"
+  },
+  {
+    "slug": "eyesland-shabazz",
+    "source": "anime/faces/41.webp"
+  },
+  {
+    "slug": "dona-amelia-do-vale",
+    "source": "anime/faces/42.webp"
+  },
+  {
+    "slug": "femur",
+    "source": "anime/faces/35.webp"
+  },
+  {
+    "slug": "bendita-do-rosario",
+    "source": "anime/faces/24.webp"
+  },
+  {
+    "slug": "prisma",
+    "source": "anime/faces/19.webp"
   }
 ]

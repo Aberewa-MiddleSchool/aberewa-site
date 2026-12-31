@@ -1,39 +1,41 @@
 'use strict';
 
 const rodaInkArenas = (() => {
-  const directory = new URL('arenas/', document.currentScript.src);
-  const drawings = new Map(Object.entries({
-    "AMAZONIAN RESEARCH STATION INTERIOR": "arena-01.webp",
-    "PELOURINHO ART STUDIO": "arena-02.webp",
-    "PAULISTA AVENUE APARTMENT": "arena-03.webp",
-    "SKULL STUDIO": "arena-04.webp",
-    "WEATHERED CAPOEIRA STUDIO": "arena-05.webp",
-    "CACHOEIRA HERITAGE SQUARE": "arena-06.webp",
-    "SOLAR STUDIO": "arena-07.webp",
-    "BELÉM WATERFRONT": "arena-08.webp",
-    "FORTALEZA BEACHFRONT": "arena-09.webp",
-    "MOSAIC STUDIO": "arena-10.webp",
-    "WINGED SUN DOJO": "arena-11.webp",
-    "SKULL EMBLEM STUDIO": "arena-12.webp",
-    "OAKLAND–BAHIA EXCHANGE": "arena-13.webp",
-    "CELINA’S HOME · SALVADOR, BAHIA": "arena-14.webp",
-    "SHARED LIVING ROOM": "arena-15.webp",
-    "PRISMA’S PRIDE TERRACE · RIO DE JANEIRO": "arena-16.webp",
-    "RANGER FAN ROOM · SALVADOR": "ranger-pride-flag.webp",
-    "TOLEDO ROCKETS ARENA · OHIO": "arena-18.webp",
-    "ADEWALE’S STUDIO · SALVADOR": "arena-19.webp",
-    "AKKADIAN ROYAL COURT": "arena-20.webp",
-    "CAFÉ TRÊS IRMÃS · SALVADOR": "arena-21.webp",
-    "PRISM SQUARE · RIO DE JANEIRO": "arena-22.webp"
-}));
-  return {
-    apply(arenas) {
-      for (const arena of arenas) {
-        const drawing = drawings.get(arena.name);
-        if (!drawing) continue;
-        arena.file = new URL(drawing, directory).href;
-        delete arena.tile;
-      }
-    }
+  const directory = new URL('../anime/arenas/',document.currentScript.src);
+  // Keys follow the original art sheets, independent of stage unlock and load order.
+  const paintings = {
+    "AMAZONIAN RESEARCH STATION INTERIOR": 0,
+    "PELOURINHO ART STUDIO": 1,
+    "PAULISTA AVENUE APARTMENT": 2,
+    "GOLDEN VAULT": 3,
+    "WEATHERED CAPOEIRA STUDIO": 4,
+    "CACHOEIRA HERITAGE SQUARE": 5,
+    "SOLAR STUDIO": 6,
+    "BELÉM WATERFRONT": 7,
+    "FORTALEZA BEACHFRONT": 8,
+    "MOSAIC STUDIO": 9,
+    "WINGED SUN DOJO": 10,
+    "GALLERY DOJO": 11,
+    "OAKLAND–BAHIA EXCHANGE": 13,
+    "LÍDIA’S SOCIAL CLUB · SALVADOR": 15,
+    "BENDITA’S SAWMILL · SALVADOR": 16,
+    "SHARED LIVING ROOM": 17,
+    "PRISMA’S PRIDE TERRACE · RIO DE JANEIRO": 18,
+    "RANGER FAN ROOM · SALVADOR": 19,
+    "EMPTY BOXING GYM · SALVADOR": 21,
+    "DONA AMÉLIA’S PARLOR · SALVADOR": 23,
+    "AKKADIAN ROYAL COURT": 24,
+    "CAFÉ TRÊS IRMÃS · SALVADOR": 25,
+    "PRISM SQUARE · RIO DE JANEIRO": 26,
+    "ORANGE & PURPLE RANGER GARAGE · SALVADOR": 27
   };
+  function apply(arenas) {
+    arenas.forEach((arena,index) => {
+      const cel = paintings[arena.name];
+      if (cel === undefined) return;
+      const {tile,...scene} = arena;
+      arenas[index] = {...scene, file:new URL(cel+'.webp',directory).href};
+    });
+  }
+  return {apply};
 })();

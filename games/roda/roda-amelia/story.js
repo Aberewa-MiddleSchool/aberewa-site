@@ -4,13 +4,15 @@ const rodaAmelia = (() => {
  const panels=[
   ['An estate ledger lies open before Amélia. Her other hand holds the keys to the gates.',
    'Bahia, 1878. Dona Amélia keeps a plantation ledger. She writes down people’s names as if they were property.'],
-  ['From behind a doorway, Amélia spies two Black capoeiristas practicing in a courtyard.',
-   'She watches a clandestine roda from the shadows and memorizes the movements.'],
+  ['Bendita turns at the sound of a key in the courtyard.',
+   'From the doorway, Amélia watches Bendita play in a clandestine roda and memorizes her movements.',
+   '../roda-bendita-update/chapter-1.webp'],
   ['In her riding clothes, Amélia sinks into an esquiva in a lamplit courtyard.',
    'Alone, she practices the esquiva until she can slip beneath a kick. She intends to use what she learned to keep people from leaving.'],
-  ['Still in her riding clothes, Amélia emerges onto a modern Salvador street gripping a brass key.',
-   'In Salvador, 2026, Amélia steps out of the same break in time. She still carries the key. Bendita and Adewale know the sound of it.']
- ].map(([alt,caption],index)=>[new URL('panel-'+(index+1)+'.webp',root).href,caption,alt]);
+  ['Bendita braces herself as Amélia appears at the sawmill.',
+   'Salvador, 2026. Amélia follows Bendita through the break in time. Bendita knows the sound of that key.',
+   '../roda-bendita-update/chapter-4.webp']
+ ].map(([alt,caption,source],index)=>[new URL(source||'panel-'+(index+1)+'.webp',root).href,caption,alt]);
  const title='The woman with the keys';
  const place='Bahia · 1878 / 2026';
  function chapter(bout,opponent,destination='fight'){
