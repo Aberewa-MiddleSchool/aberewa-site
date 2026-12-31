@@ -35,7 +35,7 @@ function arcadeRunTotals(run){return {wins:run?.matches.filter(m=>m.outcome==='w
 // and achievements in storage while showing names from the current roster.
 const recordFighters = [
  'Janaína','Marina','Catarina','Taís','Dandara','Jurema','Lua','Iara','Nala','Ayana',
- 'Heather','Coxa','Dona Cinza','Dona Constança da Luz','Eyesland Shabazz',
+ 'Heather','Coxa','Dona Cinza','Dona Constança da Luz',
  'Dona Amélia do Vale','Femur','Bendita do Rosário','Prisma'
 ];
 function recordFighterName(name){

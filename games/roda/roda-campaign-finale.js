@@ -55,10 +55,23 @@
   let filmDelay;
 
   const epilogues = {
-    [PRISMA_ID]:'With the last game over, Prisma waits at the edge of the roda. When someone asks if there’s room for one more, she offers them her place.',
-    [EYESLAND_ID]:'The next morning, Dandara hears a knock before the café opens. Eyesland is already in her running shoes. “You said I could come play.”',
+    0:'Dandara opens the café early. She finds the Mestre outside with a folding chair under each arm. “I heard you had a full class.”',
+    1:'On the walk home Jurema nudges her housemate. “You know you’ll have to say that again tomorrow.” The Mestre sighs. “I know.”',
+    4:'Lua waits until Iara turns her back to slip Lídia’s double six into her pocket. From the door, Iara calls, “That counts as cheating.”',
+    5:'Iara opens her hand to show Lua a little piece of chalk. “For the garage,” she says. “We’re going to need a bigger circle.”',
+    6:'Nala stays for extra drills. This time, when her partner freezes, Nala shows her how to slip under the kick. They try it slowly.',
+    10:'At the café, Taís picks her starting foot. Ayana follows, just as she promised. By the third turn they’ve traded the lead twice.',
+    [HEATHER_ID]:'Heather and Coxa spend the morning fixing the loose board. They test it with a dance before they put the chairs back.',
+    [COXA_ID]:'Coxa calls her aunt into the first game. Halfway through, the Mestre raises a hand. Coxa stops. “Good,” her aunt says. “Now teach me that turn.”',
+    [PRISMA_ID]:'Prisma is halfway through a story about Rio when she spots someone watching from the door. “Come on in. You can have my turn.”',
+    [CINZA_ID]:'At dawn the Mestre starts the drill again. A heel wobbles. Everyone looks at her. “I said we’d try again, didn’t I?” She takes the first step herself.',
+    [CONSTANCA_ID]:'Dona Constança waits until everyone has gone. Then she writes her own name on the board for the morning class.',
     [BENDITA_ID]:'Bendita sweeps the sawmill floor as the light goes down. When the others ask if she will be there tomorrow, she leaves the door unlatched.',
-    [COXA_ID]:'Coxa sits by Heather when the last game ends. She came to prove that she belonged. Now she’s the one making room for the next player.'
+    30:'Janaína leaves the chair by the wall. Halfway through her first game, she hears the Mestre singing her favorite verse.',
+    31:'Marina finally finishes counting. “Seventeen tries,” she tells Coxa. “At least.”',
+    32:'Catarina heads home by the shortest street. She’s late for supper. For once, that makes her smile.',
+    33:'Taís misses the first beat. She catches the second. By the third, she’s forgotten to look at the board.',
+    [AMELIA_ID]:'Dona Amélia demands the list. Bendita gives her a long look. “These women write their own names.” She closes the door on the sound of keys.'
   };
 
   function open() {
@@ -73,21 +86,40 @@
     const rival=profiles[opponent].name;
     const winner=matchWinner===1?rival:fighter;
     ending={coxaRoute,local,watch:arcadeAutoplay};
+    if(mode==='solo'&&campaignTwo){
+      cinza.memorial(winner);
+      $('#sessionlabel').textContent='A ÚLTIMA VOLTA · LÍDIA’S SOCIAL CLUB';
+      return;
+    }
     if(coxaRoute){
       openCoxaPage(COXA_COMICS.home,'COXA MODE · AFTER BOUT 20/20','CHALLENGE COMPLETE',
         coxaRun.wins+' W / '+coxaRun.losses+' L',sceneId);
-    }else if(mode==='solo'&&player===FEMUR_ID){
-      femur.ending(winner+' · FINAL BOUT',sceneId);
     }else{
       const first=matchWinner===0
         ? `${fighter} wins the final game. As the berimbau falls quiet, ${rival} reaches out a hand.`
         : `${rival} wins the final game. ${fighter} takes the offered hand and walks back into the circle.`;
-      const closing=epilogues[player]||`${fighter} stays to help put the instruments away. Before leaving, she asks who will open the next roda.`;
+      const closing=`${fighter} stays to help put the instruments away. Before leaving, she asks who will open the next roda.`;
       openShortChapter(player===COXA_ID?'A place of her own':'After the last game','Salvador, Bahia · Brasil',[
         ['../anime/faces/'+opponent+'.webp',first],
         ['../anime/faces/'+player+'.webp',closing]
       ],'FINAL COMIC',winner+' · FINAL BOUT',local?'Local Versus':'Story Mode · Epilogue',sceneId);
     }
+    $('#storyadvance').textContent='A · FINISH THE STORY';
+    $('#sessionlabel').textContent='RODA · FINAL COMIC';
+  }
+
+  function epilogue() {
+    const player=players[0].id;
+    if(player===FEMUR_ID){
+      femur.ending('After the memorial',sceneId);
+    }else{
+      openShortChapter('The first call','Lídia’s Social Club · Salvador',[
+        ['../anime/arenas/15.webp','The Mestre hangs the full list beneath Lídia’s photograph. This time she gives the berimbau to Dandara and waits to be invited in.','Lídia’s Social Club'],
+        ['../anime/faces/'+player+'.webp',epilogues[player],profiles[player].name]
+      ],'A ÚLTIMA VOLTA',profiles[player].name,arcadeAutoplay?'Watch Story · Epilogue':'Story Mode · Epilogue',sceneId);
+      if(arcadeAutoplay)storyTime=960;
+    }
+    $('#story').scrollTop=0;
     $('#storyadvance').textContent='A · FINISH THE STORY';
     $('#sessionlabel').textContent='RODA · FINAL COMIC';
   }
@@ -205,5 +237,5 @@
   scoreMenu.textContent='RETURN TO MAIN MENU';
   scoreMenu.onclick=()=>returnToMenu();
   $('#score div')?.append(scoreMenu);
-  window.RODACampaignFinale=Object.freeze({open,gameOver,controls});
+  window.RODACampaignFinale=Object.freeze({open,epilogue,gameOver,controls});
 })();

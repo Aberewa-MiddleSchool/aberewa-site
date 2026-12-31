@@ -2,7 +2,7 @@
 
 const rodaInkPortraits = (() => {
   const root=new URL('../anime/faces/',document.currentScript.src);
-  const assets=new Map([0,1,4,5,6,10,16,17,19,20,21,24,30,31,32,33,35,41,42].map(id=>{
+  const assets=new Map([0,1,4,5,6,10,16,17,19,20,21,24,30,31,32,33,35,42].map(id=>{
     const image=new Image();
     image.src=new URL(id+'.webp',root).href;
     return [id,image];
