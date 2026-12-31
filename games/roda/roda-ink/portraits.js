@@ -11,7 +11,9 @@ const rodaInkPortraits = (() => {
   };
   const assets=new Map(ids.map(id=>{
     const card=new Image();
-    card.src=new URL('card-'+id+'.jpg',root).href;
+    const file=new URL('card-'+id+'.jpg',root);
+    if ([0,1,16].includes(id)) file.search='?v=anime-1';
+    card.src=file.href;
     return [id,card];
   }));
   const ready=Promise.allSettled([...assets.values()].map(card=>card.decode()));

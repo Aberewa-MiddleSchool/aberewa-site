@@ -1,8 +1,8 @@
 const HEATHER_GUARD_PIXELS=300;
 const HEATHER_ID=16;
 const heatherArt=new Image(),heatherWhiteArt=new Image();
-heatherArt.src='../roda-ink/heather-combat.webp';
-heatherWhiteArt.src='../roda-ink/heather-white-combat.webp';
+heatherArt.src='../roda-ink/heather-combat.webp?v=anime-1';
+heatherWhiteArt.src='../roda-ink/heather-white-combat.webp?v=anime-1';
 function installHeather(){
  profiles[HEATHER_ID]={name:'Heather',home:'Oakland, California · now in Bahia',personality:'A Cordão de Ouro player who brings Oakland flair to Mestre Maré’s Bahia studio.',win:'Did you hear that, Mestre? I waited for the answer.',lose:'I practiced the finish. Tomorrow I’ll practice listening.',pitch:210};
  fighterTraits[HEATHER_ID]={height:174,build:1,speed:5.2,tempo:1,reach:1,power:1,style:'Acrobatic standing combinations',signature:'Two Shores',accent:'#f29569',variant:0};

@@ -3,9 +3,9 @@
 const rodaInkArenas = (() => {
   const directory = new URL('arenas/', document.currentScript.src);
   const drawings = new Map(Object.entries({
-    "AMAZONIAN RESEARCH STATION INTERIOR": "arena-01.webp",
-    "PELOURINHO ART STUDIO": "arena-02.webp",
-    "PAULISTA AVENUE APARTMENT": "arena-03.webp",
+    "AMAZONIAN RESEARCH STATION INTERIOR": "arena-01.webp?v=anime-1",
+    "PELOURINHO ART STUDIO": "arena-02.webp?v=anime-1",
+    "PAULISTA AVENUE APARTMENT": "arena-03.webp?v=anime-1",
     "SKULL STUDIO": "arena-04.webp",
     "WEATHERED CAPOEIRA STUDIO": "arena-05.webp",
     "CACHOEIRA HERITAGE SQUARE": "arena-06.webp",
