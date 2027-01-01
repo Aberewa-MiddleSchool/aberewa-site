@@ -44,6 +44,7 @@ const cinza = (() => {
   function finalOpponent(player){
     return [PRISMA_ID,COXA_ID,HEATHER_ID,0,1].find(id=>id!==player && playableIds.includes(id));
   }
+  const toledoBout=4;
   function route(player,rotate){
     const final = finalOpponent(player);
     const family=sistersReady?sisters.partner(player):-1;
@@ -56,6 +57,11 @@ const cinza = (() => {
     const start = rotate ? Math.floor(Math.random()*pool.length) : 0;
     const result = [...opening,...pool.slice(start),...pool.slice(0,start)];
     if(player!==CINZA_ID&&playableIds.includes(CINZA_ID))result.splice(iniciantes.has(player)?0:2,0,CINZA_ID);
+    // Preserve the lead's opener and the finale. Heather visits when Keisha hosts as the lead.
+    if(playableIds.includes(keisha.id)){
+      const host=result.indexOf(player===keisha.id?HEATHER_ID:keisha.id);
+      if(host>=0)result.splice(toledoBout,0,result.splice(host,1)[0]);
+    }
     if(ameliaEncounter)result.push(AMELIA_ID);
     result.push(final);
     return result;
@@ -100,6 +106,22 @@ const cinza = (() => {
         panel(0,'“Who else is sick of being shamed in front of everybody?” Dandara asks. Nearly every woman in the room raises her hand.'),
         panel(COXA_ID,'Coxa faces her aunt. “Come to our rodas, Mestre. Watch us play. Then tell me I should’ve finished that kick.”')]);
     }
+    const touring=playableIds.includes(keisha.id);
+    if(touring&&arcadeIndex===1){
+      pending.push(['The spotter',club,
+        panel(keisha.id,'Keisha Ellis, 26, came from Toledo, Ohio, to train with the Mestre. She knew that signal from her cheerleading days, long before she took up Capoeira Angola.'),
+        panel(HEATHER_ID,'“As a spotter, I’d stop a whole routine for that signal,” Keisha says. “Did you tell her?” Heather tapes her ankle. “She was busy erasing names.”')]);
+    }
+    if(touring&&arcadeIndex===toledoBout){
+      pending.push(['A roda in Toledo',keisha.arena.name,
+        [keisha.arena.file,'Keisha cleared her living room for the roda. The only seats left are on the floor beneath the Rockets pennants.','Keisha’s living room in Toledo, Ohio'],
+        panel(keisha.id,'Keisha sets Dona Cinza by the window. “You had a good view of Coxa’s kick. Now stand where I stood. Watch Heather.”')]);
+    }
+    if(touring&&arcadeIndex===toledoBout+1){
+      pending.push(['The signal','After the game · Toledo, Ohio',
+        panel(keisha.id,'Keisha and Heather replay the drill. A palm goes up. Keisha stops her heel a breath from Heather’s cheek. This time the Mestre sees the signal.'),
+        panel(HEATHER_ID,'“Did Coxa hurt you?” the Mestre asks. “Coxa kept me from getting hurt,” Heather says. “When we get back to Salvador, I’ll show you how.”')]);
+    }
     if(arcadeIndex===2){
       pending.push(['Half a second',club,
         panel(6,'Nala was one of the few who kept her hand down. “I used to freeze when a heel came at me. After a month of that drill, I could slip right under it.”'),
@@ -137,5 +159,5 @@ const cinza = (() => {
     if(arcadeAutoplay)storyTime=900;
     $('#story').scrollTop=0;
   }
-  return {asset,portrait,society,install,inReach,onCleanHit,route,finalOpponent,chapter,advanceChapter,memorial};
+  return {asset,portrait,society,install,inReach,onCleanHit,route,toledoBout,finalOpponent,chapter,advanceChapter,memorial};
 })();

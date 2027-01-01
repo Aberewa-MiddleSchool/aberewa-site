@@ -61,6 +61,7 @@
     5:'Iara opens her hand to show Lua a little piece of chalk. “For the garage,” she says. “We’re going to need a bigger circle.”',
     6:'Nala stays for extra drills. This time, when her partner freezes, Nala shows her how to slip under the kick. They try it slowly.',
     10:'At the café, Taís picks her starting foot. Ayana follows, just as she promised. By the third turn they’ve traded the lead twice.',
+    [keisha.id]:'Back in Toledo, Keisha gets a postcard from Salvador. “I tried your drill. Halfway through, I traded places with a student. Obrigada, Keisha.” The Mestre has signed it Doralice.',
     [HEATHER_ID]:'Heather and Coxa spend the morning fixing the loose board. They test it with a dance before they put the chairs back.',
     [COXA_ID]:'Coxa calls her aunt into the first game. Halfway through, the Mestre raises a hand. Coxa stops. “Good,” her aunt says. “Now teach me that turn.”',
     [PRISMA_ID]:'Prisma is halfway through a story about Rio when she spots someone watching from the door. “Come on in. You can have my turn.”',

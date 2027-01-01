@@ -304,6 +304,7 @@ function makeArcade(){
  if(chosen[0]===COXA_ID&&namedArcadeRun){namedArcadeRun.currency='EUR';persistArcadeRun();}
  arcadeIndex=0;chosen[1]=arcadeOrder[0];
  arcadeStages.splice(0,arcadeStages.length,...arcadeOrder.map((id,index)=>id!==CINZA_ID&&id!==PRISMA_ID&&index===arcadeOrder.length-1?DEFAULT_STAGE:homeStageFor(id)));
+ if(campaignTwo&&chosen[0]===keisha.id)arcadeStages[cinza.toledoBout]=homeStageFor(keisha.id);
  if(chosen[0]===BENDITA_ID)arcadeStages[0]=homeStageFor(BENDITA_ID);
  if(chosen[0]===AMELIA_ID)arcadeStages[0]=homeStageFor(AMELIA_ID);
 }
@@ -384,6 +385,7 @@ function updatePick(){
   ?'A S D Z Q E R F · attacks / ← → · rolls / ↓ + attack · low chains'
   :iniciantes.has(pick)?'D-pad ← → · rolls / LT & RT · attacks / ↓ + attack · low chains · '+formatLabel()
   :pick===AMELIA_ID?'D-PAD ← / → · CARTWHEEL / LB · WHIP / VIEW · COMIC'
+  :pick===keisha.id?'Stick · Ginga / D-pad ← → · Aú / A B X Y LB RB · Three-hit chains'
   :groundedAtlasFighters.get(pick)?.traversal?.defaultMovement?'Toward · Front flip / Away · Backflip · Hold to repeat'
   :'LB / RB · MATCH LENGTH   ·   '+formatLabel();
 }
@@ -1293,6 +1295,14 @@ Promise.all([heatherArt,groundRollArt,retreatArt,...Object.values(gingaImagesV26
   for(const id of sisters.ids)homeStages.set(id,cafe);
   arenas.push(sisters.arena);
   stageNames.push(sisters.arena.name);
+ }
+ if(await keisha.ready){
+  await rodaInkPortraits.ready;
+  keisha.install({roster,profiles,fighterTraits,fighterPlans,characterMoves,groundedAtlasFighters,portraitImages});
+  playableIds.push(keisha.id);
+  homeStages.set(keisha.id,arenas.length);
+  arenas.push(keisha.arena);
+  stageNames.push(keisha.arena.name);
  }
  const square={name:'PRISM SQUARE · RIO DE JANEIRO',file:'../anime/arenas/26.webp',
   theme:{title:'Triumph in the Beat',src:'../roda-prisma/triumph-in-the-beat.mp3'}};

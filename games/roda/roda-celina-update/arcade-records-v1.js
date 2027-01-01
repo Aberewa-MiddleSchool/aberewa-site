@@ -36,7 +36,7 @@ function arcadeRunTotals(run){return {wins:run?.matches.filter(m=>m.outcome==='w
 const recordFighters = [
  'Janaína','Marina','Catarina','Taís','Dandara','Jurema','Lua','Iara','Nala','Ayana',
  'Heather','Coxa','Dona Cinza','Dona Constança da Luz',
- 'Dona Amélia do Vale','Femur','Bendita do Rosário','Prisma'
+ 'Dona Amélia do Vale','Femur','Bendita do Rosário','Prisma','Keisha Ellis'
 ];
 function recordFighterName(name){
  return recordFighters.includes(name) ? name : 'Archived fighter';
