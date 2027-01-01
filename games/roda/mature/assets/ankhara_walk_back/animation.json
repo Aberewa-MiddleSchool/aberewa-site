@@ -1,0 +1,71 @@
+{
+  "anims": [
+    {
+      "key": "ankhara_walk_back",
+      "type": "frame",
+      "frameRate": 10,
+      "repeat": -1,
+      "frames": [
+        {
+          "key": "ankhara_walk_back__f000",
+          "frame": "__BASE"
+        },
+        {
+          "key": "ankhara_walk_back__f001",
+          "frame": "__BASE"
+        },
+        {
+          "key": "ankhara_walk_back__f002",
+          "frame": "__BASE"
+        },
+        {
+          "key": "ankhara_walk_back__f003",
+          "frame": "__BASE"
+        },
+        {
+          "key": "ankhara_walk_back__f004",
+          "frame": "__BASE"
+        },
+        {
+          "key": "ankhara_walk_back__f005",
+          "frame": "__BASE"
+        },
+        {
+          "key": "ankhara_walk_back__f006",
+          "frame": "__BASE"
+        },
+        {
+          "key": "ankhara_walk_back__f007",
+          "frame": "__BASE"
+        },
+        {
+          "key": "ankhara_walk_back__f008",
+          "frame": "__BASE"
+        },
+        {
+          "key": "ankhara_walk_back__f009",
+          "frame": "__BASE"
+        },
+        {
+          "key": "ankhara_walk_back__f010",
+          "frame": "__BASE"
+        }
+      ]
+    }
+  ],
+  "cycleSeconds": 1.1,
+  "textureSize": [
+    512,
+    512
+  ],
+  "contentBox": [
+    76,
+    95,
+    436,
+    508
+  ],
+  "origin": [
+    0.5,
+    0.9922
+  ]
+}

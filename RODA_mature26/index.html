@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#100b1b">
+<meta name="robots" content="noindex,follow">
+<title>Dark RODA · RODA Mature</title>
+<link rel="canonical" href="https://aberewamiddleschool.org/RODA_mature26/">
+<style>
+@font-face{font-family:Bangers;src:url(/games/roda/mature/assets/fonts/Bangers-Regular.ttf)}
+@font-face{font-family:Chakra;src:url(/games/roda/mature/assets/fonts/ChakraPetch-Bold.ttf);font-weight:700}
+*{box-sizing:border-box}body{margin:0;background:#090712;color:#fff2d6;font:17px/1.45 system-ui,sans-serif}
+body:before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(92deg,#09061230,#0a0616e8 57%,#080512c9),linear-gradient(0deg,#080510aa,transparent),url(/games/roda/mature/assets/backgrounds/stage_12.webp) center/cover}
+main{width:min(1140px,93vw);margin:auto;display:grid;min-height:100svh;grid-template-columns:47fr 53fr;gap:6%;align-items:center;padding:clamp(25px,5vh,80px) 0}
+img{display:block;max-height:88vh;width:100%;aspect-ratio:2/3;object-fit:contain;transform:rotate(-3deg);filter:drop-shadow(10px 20px 10px #030007ac)}
+b,small,dt,.bar{font:700 .81rem Chakra,sans-serif;text-transform:uppercase;letter-spacing:.1em}
+.bar{display:flex;gap:1rem;align-items:center;color:#ffd73f}.bar:before{content:"";background:#ec432c;width:2.5rem;height:5px}
+h1{font:normal clamp(65px,8.5vw,130px)/.93 Bangers,Impact,sans-serif;margin:.16em 0;color:#ffd630;letter-spacing:.025em;transform:skewY(-3deg);text-shadow:0 4px #c32e1e,3px 7px #541025,6px 10px #05040b}
+p{max-width:46ch;font-size:clamp(15px,1.3vw,18px);margin:1.8em 0 1.45em}
+nav{display:flex;flex-wrap:wrap;gap:12px}nav>*{cursor:pointer;display:inline-flex;align-items:center;justify-content:center;flex:auto;padding:.58em .7em;border:2px solid #ffd63a;background:#ffd63a;color:#110c19;text-decoration:none;box-shadow:0 4px #b62427;font:normal clamp(21px,2vw,28px)/1 Bangers,Impact,sans-serif;letter-spacing:.04em;transform:skewX(-6deg)}
+button#download-roda{background:#161128;color:#fff2ce;border-color:#efe1bb;box-shadow:0 4px #5f3551}nav>*:hover,nav>*:focus-visible{filter:brightness(1.2);outline:3px solid white;outline-offset:4px}button:disabled{opacity:.65}
+#roda-download-status{font-size:13px;line-height:1.5;margin:1.3em 0;color:#d2c6da;min-height:2.8em}
+dl{margin:1rem 0;display:grid;grid-template-columns:max-content auto;align-items:baseline;gap:6px 20px;border-block:1px solid #574254;padding:15px 0}
+dt{color:#ffd63a}dd{margin:0;font-size:15px}footer a{color:#e7dcc5;font-size:13px;margin-right:1.2em}
+@media(max-width:780px){main{display:flex;flex-direction:column;max-width:520px;gap:28px}img{max-height:55vh;width:auto;max-width:91vw}h1{font-size:clamp(65px,17vw,93px)}dl{gap:6px 12px}dt{font-size:11px}article{width:94%}}
+</style>
+</head>
+<body>
+<main>
+<img src="/games/roda/mature/cover.webp" alt="Dark RODA, issue 01. Keisha kicks across the castle hall as Jade ducks and Mestre Ankhara watches.">
+<article>
+<div class="bar">RODA Mature &nbsp; / &nbsp; Capoeira Angola</div>
+<h1>Dark Roda</h1>
+<p>At midnight, Mestre Ankhara opens the castle gates. Choose one of ten capoeiristas and fight your way through 27 bouts, or see how long you can last in Endless Snowmen.</p>
+<nav aria-label="Game"><a id="play" href="/capoeira-angola-game.html">Play Dark RODA</a><button id="download-roda" type="button">Download offline ZIP</button></nav>
+<div role="status" aria-live="polite" id="roda-download-status">To play offline, extract the ZIP and open Play RODA.html.</div>
+<b>Xbox or Logitech controller required</b>
+<dl>
+<dt>D-pad / stick</dt><dd>Move, jump or crouch</dd>
+<dt>A</dt><dd>Confirm or use your power move</dd>
+<dt>B / X / Y / RB</dt><dd>Kick combinations</dd>
+<dt>LB / ↓ + LB</dt><dd>Esquiva / negativa into rolê</dd>
+<dt>LT</dt><dd>Feint</dd>
+<dt>Start</dt><dd>Pause or change fighter</dd>
+</dl>
+<footer><a href="/">Aberewa home</a><a href="/games/roda/roda-scores.html">Earlier records</a><a href="https://cash.app/$ReverendAntoine" target="_blank" rel="noopener noreferrer">Donate</a></footer>
+</article>
+</main>
+<script src="/games/roda/mature/vendor/fflate.js"></script>
+<script src="/games/roda-download.js?v=dark-2027-1"></script>
+<script>
+let ready=false;
+function checkStart(){
+ const pads=navigator.getGamepads?.()||[];
+ const launch=Array.from(pads).some(p=>p?.connected&&(p.buttons[9]?.pressed||p.buttons[p.mapping!=='standard'&&/logitech|046d|f310|f710/i.test(p.id)?1:0]?.pressed));
+ if(launch&&ready&&!document.hidden&&document.hasFocus()){ready=false;document.getElementById('play').click();return}
+ if(!launch)ready=true;
+ requestAnimationFrame(checkStart);
+}
+addEventListener('pageshow',()=>{ready=false;checkStart()});
+</script>
+</body>
+</html>

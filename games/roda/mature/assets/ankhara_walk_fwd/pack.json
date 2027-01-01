@@ -1,0 +1,81 @@
+{
+  "ankhara_walk_fwd": {
+    "files": [
+      {
+        "type": "image",
+        "key": "ankhara_walk_fwd__f000",
+        "url": "assets/ankhara_walk_fwd/frame_000.webp"
+      },
+      {
+        "type": "image",
+        "key": "ankhara_walk_fwd__f001",
+        "url": "assets/ankhara_walk_fwd/frame_001.webp"
+      },
+      {
+        "type": "image",
+        "key": "ankhara_walk_fwd__f002",
+        "url": "assets/ankhara_walk_fwd/frame_002.webp"
+      },
+      {
+        "type": "image",
+        "key": "ankhara_walk_fwd__f003",
+        "url": "assets/ankhara_walk_fwd/frame_003.webp"
+      },
+      {
+        "type": "image",
+        "key": "ankhara_walk_fwd__f004",
+        "url": "assets/ankhara_walk_fwd/frame_004.webp"
+      },
+      {
+        "type": "image",
+        "key": "ankhara_walk_fwd__f005",
+        "url": "assets/ankhara_walk_fwd/frame_005.webp"
+      },
+      {
+        "type": "image",
+        "key": "ankhara_walk_fwd__f006",
+        "url": "assets/ankhara_walk_fwd/frame_006.webp"
+      },
+      {
+        "type": "image",
+        "key": "ankhara_walk_fwd__f007",
+        "url": "assets/ankhara_walk_fwd/frame_007.webp"
+      },
+      {
+        "type": "image",
+        "key": "ankhara_walk_fwd__f008",
+        "url": "assets/ankhara_walk_fwd/frame_008.webp"
+      },
+      {
+        "type": "image",
+        "key": "ankhara_walk_fwd__f009",
+        "url": "assets/ankhara_walk_fwd/frame_009.webp"
+      },
+      {
+        "type": "image",
+        "key": "ankhara_walk_fwd__f010",
+        "url": "assets/ankhara_walk_fwd/frame_010.webp"
+      },
+      {
+        "type": "image",
+        "key": "ankhara_walk_fwd__f011",
+        "url": "assets/ankhara_walk_fwd/frame_011.webp"
+      },
+      {
+        "type": "image",
+        "key": "ankhara_walk_fwd__f012",
+        "url": "assets/ankhara_walk_fwd/frame_012.webp"
+      },
+      {
+        "type": "image",
+        "key": "ankhara_walk_fwd__f013",
+        "url": "assets/ankhara_walk_fwd/frame_013.webp"
+      },
+      {
+        "type": "animation",
+        "key": "ankhara_walk_fwd__anims",
+        "url": "assets/ankhara_walk_fwd/animation.json"
+      }
+    ]
+  }
+}
