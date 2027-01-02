@@ -1,7 +1,0 @@
-{
-  "dependencies": {
-    "esbuild": "0.25.12",
-    "fflate": "0.8.2",
-    "phaser": "4.2.1"
-  }
-}
