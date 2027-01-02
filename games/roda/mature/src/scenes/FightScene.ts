@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
-import { audio, SfxKey } from '../audio';
+import voiceManifest from '../../assets/voices/manifest.json';
+import { audio, BgmTrackKey, SfxKey } from '../audio';
 import { applyHiDpiCamera, getLogicalSize, getLogicalSizeFromResize } from '../display';
 import {
   AMBER_CARTWHEEL_ANCHOR_X,
@@ -22,6 +23,7 @@ import {
   ANKHARA_SCALE_FACTOR,
   ANKHARA_SPIN_MS,
   ANKHARA_STAGE_ID,
+  CAMI_STAGE_ID,
   COMBO_CELL_SIZE,
   COMBO_ORIGIN_X,
   COMBO_ORIGIN_Y,
@@ -30,23 +32,26 @@ import {
   DODGE_ORIGIN_Y,
   FIGHTER_COMBO_ATLAS_LIST,
   FIGHTER_DODGE_ATLAS_LIST,
+  FIGHTER_WALK_ATLAS_LIST,
   FIGHTERS,
   getBestOfForFight,
   getCastleStoryIntroLines,
   getComboAtlasConfig,
   getDodgeAtlasConfig,
   getFighterDefById,
+  getFighterComboStyle,
   getFinalBossIntroLines,
   getOpponentForFight,
   getSignatureKickConfig,
   getSignatureKickStep,
-  getStageComment,
+  getSkullWinLine,
   getStageForFight,
   getStoryMidFightLine,
   getStoryPostMatchLines,
-  getTotalFightsForMode,
+  getWalkAtlasConfig,
   getWinterAtlasPrefix,
   HAZARD_DAMAGE,
+  SKULL_INTRO_LINE,
   HOLLY_ARC_END_MS,
   HOLLY_ARC_START_MS,
   HOLLY_ATTACK_TIMELINE,
@@ -64,9 +69,15 @@ import {
   HollyAttackStep,
   isAmber,
   isAnkhara,
+  isCustomMoveFighter,
+  isGothicNewFighter,
+  isHeather,
   isKeisha,
+  isPrisma,
   isRuby,
+  isSteampunkFighter,
   isWinterTwin,
+  isZelia,
   IVORY_ARC_END_MS,
   IVORY_ARC_PEAK_LOGICAL,
   IVORY_ARC_START_MS,
@@ -83,6 +94,9 @@ import {
   KEISHA_ORIGIN_Y,
   KEISHA_SCALE_FACTOR,
   KEISHA_STAGE_ID,
+  KEISHA_WALK_SCALE,
+  KEISHA_COMBO_SCALE,
+  KEISHA_DODGE_SCALE,
   KICK_COMBO_STYLES,
   KICK_HIT_COUNT,
   KICK_HIT_DAMAGE,
@@ -94,11 +108,12 @@ import {
   SIGNATURE_KICK_LIST,
   SignatureKickConfig,
   SignatureKickFxKind,
-  SNOWMAN_FIGHTER_DEF,
-  SNOWMAN_FIGHTER_ID,
-  STAGES,
   StoryDialogueTrigger,
   TOTAL_FIGHTS,
+  WALK_CELL_SIZE,
+  WALK_ORIGIN_X,
+  WALK_ORIGIN_Y,
+  STAGES,
 } from '../data';
 import { inputManager } from '../input';
 import { StageAtmosphere } from '../stageAtmosphere';
@@ -304,16 +319,15 @@ const PUSHBOX_VERT_OVERLAP = 245; // Full torso/head vertical band so fighters o
 const EVADE_DURATION = 0.34; // Crisp invulnerable 4-frame Capoeira esquiva dodge duration
 const EVADE_COOLDOWN = 0.72; // Responsive recharge cooldown between evades
 const EVADE_SPEED = 560; // Horizontal burst speed during evade roll/dash
-const WALK_STRIDE_LOGICAL = 245; // Logical horizontal distance covered by one full 2-step walk cycle
+const WALK_STRIDE_LOGICAL = 210; // Logical horizontal distance covered by one full 2-step walk cycle
 
 export class FightScene extends Phaser.Scene {
   private run!: RunProgress;
-  private isEndlessSnowmen = false;
-  private totalFights = TOTAL_FIGHTS;
+  private readonly totalFights = TOTAL_FIGHTS;
   private stageDef!: StageDef;
   private p1Def!: FighterDef;
   private p2Def!: FighterDef;
-  private bestOf: 1 | 3 | 5 | 7 | 9 = 3;
+  private bestOf: 1 | 3 | 5 | 7 | 9 | 31 = 3;
   private roundsToWin = 2;
   private p1RoundsWon = 0;
   private p2RoundsWon = 0;
@@ -335,6 +349,8 @@ export class FightScene extends Phaser.Scene {
   private roundPhase: 'fighting' | 'round_end' = 'fighting';
   private roundWinnerIsPlayer: boolean | null = null;
   private roundEndTimer = 0;
+  private voiceWaitElapsed = 0;
+  private pendingWinVoice: { line: string; minWait: number; voiceKey: SfxKey } | null = null;
   private hitStopTimer = 0;
   private aiDecisionTimer = 0;
   private aiIntent: 'approach' | 'retreat' | 'kick' | 'combo' | 'evade' | 'jump' | 'idle' = 'idle';
@@ -344,6 +360,8 @@ export class FightScene extends Phaser.Scene {
   private bgImg!: Phaser.GameObjects.Image;
   private floorDeckTile?: Phaser.GameObjects.TileSprite;
   private floorDeckTrimGfx!: Phaser.GameObjects.Graphics;
+  private floorEtchImg?: Phaser.GameObjects.Image;
+  private floorEtchBaseX = 640;
   private atmosphere?: StageAtmosphere;
   private hazardGfx!: Phaser.GameObjects.Graphics;
   private iceOverlayGfx!: Phaser.GameObjects.Graphics;
@@ -379,6 +397,10 @@ export class FightScene extends Phaser.Scene {
   private skullSpeechGfx!: Phaser.GameObjects.Graphics;
   private skullSpeechTxt!: Phaser.GameObjects.Text;
   private skullTalkTimer = 0;
+  private dialogueQueue: FighterDef[] = [];
+  private dialogueClip?: Phaser.Sound.BaseSound;
+  private dialogueSpeaker?: number;
+  private dialogueEnabled = true;
   private skullBaseScale = 0.25;
   private fightCounterTxt!: Phaser.GameObjects.Text;
   private p1Pips: Phaser.GameObjects.Arc[] = [];
@@ -428,32 +450,14 @@ export class FightScene extends Phaser.Scene {
           totalBlocks: 0,
         };
 
-    this.isEndlessSnowmen = this.run.gameMode === 'endless_snowmen';
-    if (
-      this.isEndlessSnowmen &&
-      !isWinterTwin(this.run.playerFighterId) &&
-      !isAnkhara(this.run.playerFighterId) &&
-      !isKeisha(this.run.playerFighterId)
-    ) {
-      this.run.playerFighterId = HOLLY_FIGHTER_ID;
-    }
-
-    this.totalFights = getTotalFightsForMode(this.run.playerFighterId, this.run.gameMode);
+    this.run.gameMode = 'arcade';
     this.run.finalChallengerId =
       this.run.playerFighterId === ANKHARA_FIGHTER_ID ? HOLLY_FIGHTER_ID : ANKHARA_FIGHTER_ID;
 
     this.p1Def = getFighterDefById(this.run.playerFighterId);
-    this.p2Def = this.isEndlessSnowmen
-      ? SNOWMAN_FIGHTER_DEF
-      : getOpponentForFight(this.run.fightIndex, this.run.playerFighterId, this.run.finalChallengerId);
-    this.stageDef = this.isEndlessSnowmen
-      ? STAGES.find((s) => s.id === HOLLY_STAGE_ID) ?? STAGES[STAGES.length - 1]
-      : getStageForFight(this.run.fightIndex, this.p1Def.id, this.p2Def.id);
-    this.bestOf = getBestOfForFight(
-      this.run.fightIndex,
-      this.run.seriesMode,
-      this.isEndlessSnowmen
-    );
+    this.p2Def = getOpponentForFight(this.run.fightIndex, this.run.playerFighterId, this.run.finalChallengerId);
+    this.stageDef = getStageForFight(this.run.fightIndex, this.p1Def.id, this.p2Def.id);
+    this.bestOf = getBestOfForFight(this.run.fightIndex, this.run.seriesMode);
     this.roundsToWin = Math.ceil(this.bestOf / 2);
 
     this.p1RoundsWon = 0;
@@ -462,10 +466,18 @@ export class FightScene extends Phaser.Scene {
     this.roundPhase = 'fighting';
     this.roundWinnerIsPlayer = null;
     this.roundEndTimer = 0;
+    this.voiceWaitElapsed = 0;
+    this.pendingWinVoice = null;
     this.hitStopTimer = 0;
     this.aiDecisionTimer = 0;
     this.aiIntent = 'idle';
     this.skullTalkTimer = 0;
+    try {
+      this.dialogueEnabled = localStorage.getItem('roda_fighter_voices') !== 'off';
+    } catch {
+      this.dialogueEnabled = true;
+    }
+    this.dialogueQueue = this.dialogueEnabled ? [this.p1Def, this.p2Def] : [];
     this.ivoryCaptionTimer = 0;
     this.paused = false;
     this.pauseSelection = 0;
@@ -521,6 +533,28 @@ export class FightScene extends Phaser.Scene {
     this.cleanupUnusedFightTextures();
 
     let queued = 0;
+    // Cache optional lines separately from swap-critical fighter atlases.
+    // A missing voice must never prevent a mid-fight character change.
+    if (this.dialogueEnabled) {
+      for (const [id, line] of Object.entries(voiceManifest)) {
+        const key = 'fighter_voice_' + id;
+        if (!this.cache.audio.exists(key)) {
+          this.load.audio(key, line.file);
+          queued++;
+        }
+      }
+    }
+    const bgmTrack = this.pickFightBgmTrack();
+    const bgmUrlMap: Partial<Record<BgmTrackKey, string>> = {
+      bgm_heather: 'assets/audio/heather_hiphop_bgm.mp3',
+      bgm_prisma: 'assets/audio/prisma_hiphop_bgm.mp3',
+      bgm_zelia: 'assets/audio/zelia_hiphop_bgm.mp3',
+    };
+    const bgmUrl = bgmUrlMap[bgmTrack];
+    if (bgmUrl && !this.cache.audio.exists(bgmTrack)) {
+      this.load.audio(bgmTrack, bgmUrl);
+      queued++;
+    }
     if (!this.textures.exists(this.stageDef.key)) {
       this.load.image(this.stageDef.key, `assets/backgrounds/${this.stageDef.key}.webp`);
       queued++;
@@ -535,24 +569,6 @@ export class FightScene extends Phaser.Scene {
     }
 
     const activeFighters = [this.p1Def, this.p2Def];
-
-    if (this.isEndlessSnowmen) {
-      if (!this.textures.exists('snowman_fighter')) {
-        this.load.spritesheet('snowman_fighter', 'assets/sprites/snowman_fighter_4x2.webp', {
-          frameWidth: 512,
-          frameHeight: 512,
-        });
-        queued++;
-      }
-      if (!this.textures.exists('snowman_xray')) {
-        this.load.spritesheet('snowman_xray', 'assets/sprites/snowman_xray.webp', {
-          frameWidth: 512,
-          frameHeight: 512,
-        });
-        queued++;
-      }
-    }
-
     queued += this.queueFighterTextures(activeFighters);
     if (queued > 0) {
       applyHiDpiCamera(this);
@@ -586,7 +602,6 @@ export class FightScene extends Phaser.Scene {
     let queued = 0;
     let anyTwin = false;
     for (const def of activeFighters) {
-      if (def.id === SNOWMAN_FIGHTER_ID) continue;
       const dodgeCfg = getDodgeAtlasConfig(def.id);
       if (dodgeCfg && !this.textures.exists(dodgeCfg.textureKey)) {
         this.load.spritesheet(dodgeCfg.textureKey, dodgeCfg.assetPath, {
@@ -603,7 +618,24 @@ export class FightScene extends Phaser.Scene {
         });
         queued++;
       }
-      if (isKeisha(def.id)) {
+      const walkCfg = getWalkAtlasConfig(def.id);
+      if (walkCfg) {
+        if (!this.textures.exists(walkCfg.fwdKey)) {
+          this.load.spritesheet(walkCfg.fwdKey, walkCfg.fwdPath, {
+            frameWidth: WALK_CELL_SIZE,
+            frameHeight: WALK_CELL_SIZE,
+          });
+          queued++;
+        }
+        if (walkCfg.backKey !== walkCfg.fwdKey && !this.textures.exists(walkCfg.backKey)) {
+          this.load.spritesheet(walkCfg.backKey, walkCfg.backPath, {
+            frameWidth: WALK_CELL_SIZE,
+            frameHeight: WALK_CELL_SIZE,
+          });
+          queued++;
+        }
+      }
+      if (isKeisha(def.id) || isCustomMoveFighter(def.id)) {
         const sigKick = getSignatureKickConfig(def.id);
         if (sigKick && !this.textures.exists(sigKick.textureKey)) {
           this.load.spritesheet(sigKick.textureKey, sigKick.assetPath, {
@@ -679,7 +711,7 @@ export class FightScene extends Phaser.Scene {
         queued++;
       }
       const walkKey = `${def.key}_walk`;
-      if (!this.textures.exists(walkKey)) {
+      if (!walkCfg && !this.textures.exists(walkKey)) {
         this.load.spritesheet(walkKey, `assets/sprites/${walkKey}.webp`, {
           frameWidth: 256,
           frameHeight: 256,
@@ -766,21 +798,23 @@ export class FightScene extends Phaser.Scene {
         this.textures.remove(comboCfg.textureKey);
       }
     }
+    // The forward and backward rows may share a texture. Keep all active keys
+    // before removing walk sheets left over from a previous hall or pause swap.
+    for (const fighter of [this.p1Def, this.p2Def]) {
+      const cfg = getWalkAtlasConfig(fighter.id);
+      if (!cfg) continue;
+      keepKeys.add(cfg.fwdKey);
+      keepKeys.add(cfg.backKey);
+    }
+    for (const cfg of FIGHTER_WALK_ATLAS_LIST) {
+      for (const key of [cfg.fwdKey, cfg.backKey]) {
+        if (!keepKeys.has(key) && this.textures.exists(key)) this.textures.remove(key);
+      }
+    }
     if (isAmber(this.p1Def.id) || isAmber(this.p2Def.id)) {
       keepKeys.add('fighter_08_cartwheel');
     } else if (this.textures.exists('fighter_08_cartwheel')) {
       this.textures.remove('fighter_08_cartwheel');
-    }
-    if (this.isEndlessSnowmen) {
-      keepKeys.add('snowman_fighter');
-      keepKeys.add('snowman_xray');
-    } else {
-      if (this.textures.exists('snowman_fighter')) {
-        this.textures.remove('snowman_fighter');
-      }
-      if (this.textures.exists('snowman_xray')) {
-        this.textures.remove('snowman_xray');
-      }
     }
     let anyTwin = false;
     for (const def of [this.p1Def, this.p2Def]) {
@@ -812,7 +846,7 @@ export class FightScene extends Phaser.Scene {
     }
 
     for (const f of FIGHTERS) {
-      if (isWinterTwin(f.id) || isAnkhara(f.id) || isKeisha(f.id)) continue;
+      if (isWinterTwin(f.id) || isAnkhara(f.id) || isKeisha(f.id) || isCustomMoveFighter(f.id)) continue;
       for (const suffix of ['_actions', '_walk']) {
         const key = `${f.key}${suffix}`;
         if (!keepKeys.has(key) && this.textures.exists(key)) {
@@ -849,9 +883,8 @@ export class FightScene extends Phaser.Scene {
         this.textures.remove(fxKey);
       }
     }
-    for (let i = 2; i <= 15; i++) {
-      const key = `stage_${String(i).padStart(2, '0')}`;
-      if (i !== 12 && !keepKeys.has(key) && this.textures.exists(key)) {
+    for (const { key } of STAGES) {
+      if (!keepKeys.has(key) && this.textures.exists(key)) {
         this.textures.remove(key);
       }
       const animTexKey = `${key}_anim`;
@@ -883,17 +916,28 @@ export class FightScene extends Phaser.Scene {
     }
   }
 
+  private pickFightBgmTrack(): BgmTrackKey {
+    if (isHeather(this.p1Def.id) || isHeather(this.p2Def.id)) return 'bgm_heather';
+    if (isPrisma(this.p1Def.id) || isPrisma(this.p2Def.id)) return 'bgm_prisma';
+    if (isZelia(this.p1Def.id) || isZelia(this.p2Def.id)) return 'bgm_zelia';
+    if (isSteampunkFighter(this.p1Def.id) || isSteampunkFighter(this.p2Def.id)) return 'bgm_steampunk';
+    if (isGothicNewFighter(this.p1Def.id) || isGothicNewFighter(this.p2Def.id)) return 'bgm_gothic';
+    if (
+      this.stageDef.id === HOLLY_STAGE_ID ||
+      isWinterTwin(this.p1Def.id) ||
+      isWinterTwin(this.p2Def.id)
+    ) {
+      return 'bgm_frosted';
+    }
+    return 'bgm';
+  }
+
   public create(): void {
     this.openingTime = 0.9;
     this.gingaClock = 0;
     inputManager.init();
     inputManager.resetEdges();
-    const useFrostedBeat =
-      this.stageDef.id === HOLLY_STAGE_ID ||
-      this.isEndlessSnowmen ||
-      isWinterTwin(this.p1Def.id) ||
-      isWinterTwin(this.p2Def.id);
-    audio.setBgmTrack(this, useFrostedBeat ? 'bgm_frosted' : 'bgm');
+    audio.setBgmTrack(this, this.pickFightBgmTrack());
     inputManager.onFirstGesture(() => audio.unlockAndStartBgm(this));
     this.ensureBloodAnimations();
 
@@ -909,6 +953,7 @@ export class FightScene extends Phaser.Scene {
         .setAlpha(0.86);
     }
     this.floorDeckTrimGfx = this.add.graphics().setDepth(3.8);
+    this.floorEtchImg = this.createFloorDisclaimerEtching();
     this.atmosphere = new StageAtmosphere(this, this.stageDef);
 
     // Hazard, ice-block/shock overlay, and FX graphics layers
@@ -939,25 +984,16 @@ export class FightScene extends Phaser.Scene {
     this.layout(initW, initH);
     this.triggerStageComments();
     this.syncFighterSprites();
-    const isFinalBossFight =
-      !this.isEndlessSnowmen && this.run.fightIndex === this.totalFights - 1;
-    const startBanner = this.isEndlessSnowmen
-      ? `ENDLESS SNOWMEN • WAVE ${this.run.fightIndex + 1}!`
-      : isFinalBossFight
-        ? `FINAL RODA • ${this.p2Def.name}!`
-        : `FIGHT ${this.run.fightIndex + 1} • ROUND 1!`;
+    const isFinalBossFight = this.run.fightIndex === this.totalFights - 1;
+    const startBanner = isFinalBossFight
+      ? `FINAL RODA • ${this.p2Def.name}!`
+      : `FIGHT ${this.run.fightIndex + 1} • ROUND 1!`;
     this.showBanner(
       startBanner,
-      this.isEndlessSnowmen ? '#7dd3fc' : isFinalBossFight ? '#f43f5e' : '#fde047',
+      isFinalBossFight ? '#f43f5e' : '#fde047',
       isFinalBossFight ? 1.75 : 1.35
     );
-    this.triggerSkullAnnouncement(
-      this.isEndlessSnowmen
-        ? `Wave ${this.run.fightIndex + 1}! Shatter the Endless Snowmen!`
-        : 'Dark RODA begins! Angola Capoeiristas—kick your way out!',
-      3.0,
-      this.isEndlessSnowmen ? 'skull_endless_snowmen' : 'skull_intro'
-    );
+    this.triggerSkullAnnouncement(SKULL_INTRO_LINE, 3.5, 'skull_intro');
 
     this.onResizeBound = (size: Phaser.Structs.Size) => {
       applyHiDpiCamera(this);
@@ -970,7 +1006,9 @@ export class FightScene extends Phaser.Scene {
       if (this.onResizeBound) {
         this.scale.off('resize', this.onResizeBound);
       }
-      audio.stopSkullVoice();
+      this.dialogueQueue = [];
+      this.stopDialogue();
+      audio.stopAllVoices();
       this.atmosphere?.destroy();
       this.atmosphere = undefined;
 
@@ -979,9 +1017,184 @@ export class FightScene extends Phaser.Scene {
     this.syncWindowState();
   }
 
+  /**
+   * Generates a weathered, perspective-foreshortened "17+ MATURE CONTENT" etching
+   * chiseled directly into each stage's floor material (stone, ice, marble, or hardwood).
+   */
+  private createFloorDisclaimerEtching(): Phaser.GameObjects.Image {
+    const material: 'stone' | 'ice' | 'marble' | 'wood' =
+      this.stageDef.id === HOLLY_STAGE_ID
+        ? 'ice'
+        : this.stageDef.id === ANKHARA_STAGE_ID
+          ? 'marble'
+          : this.stageDef.id === KEISHA_STAGE_ID || this.stageDef.id === CAMI_STAGE_ID
+            ? 'wood'
+            : 'stone';
+
+    const texKey = `floor_etch_${material}`;
+    if (!this.textures.exists(texKey)) {
+      const palette = {
+        stone: {
+          groove: 'rgba(8, 6, 14, 0.92)',
+          core: 'rgba(18, 16, 26, 0.68)',
+          bevel: 'rgba(203, 213, 225, 0.44)',
+        },
+        ice: {
+          groove: 'rgba(12, 42, 74, 0.85)',
+          core: 'rgba(24, 68, 108, 0.56)',
+          bevel: 'rgba(224, 242, 254, 0.62)',
+        },
+        marble: {
+          groove: 'rgba(4, 28, 26, 0.9)',
+          core: 'rgba(10, 44, 40, 0.64)',
+          bevel: 'rgba(153, 246, 228, 0.48)',
+        },
+        wood: {
+          groove: 'rgba(28, 13, 5, 0.88)',
+          core: 'rgba(54, 26, 10, 0.62)',
+          bevel: 'rgba(245, 198, 128, 0.36)',
+        },
+      }[material];
+
+      const srcW = 880;
+      const srcH = 150;
+      const srcCanvas = document.createElement('canvas');
+      srcCanvas.width = srcW;
+      srcCanvas.height = srcH;
+      const ctx = srcCanvas.getContext('2d');
+
+      if (ctx) {
+        const cx = srcW * 0.5;
+        const drawChiseled = (drawFn: (c: CanvasRenderingContext2D) => void) => {
+          // Lower-right lit bevel lip catching torch/ambient light
+          ctx.save();
+          ctx.translate(1.8, 2.0);
+          ctx.fillStyle = palette.bevel;
+          ctx.strokeStyle = palette.bevel;
+          drawFn(ctx);
+          ctx.restore();
+
+          // Upper-left deep recessed chisel shadow
+          ctx.save();
+          ctx.translate(-1.5, -1.6);
+          ctx.fillStyle = palette.groove;
+          ctx.strokeStyle = palette.groove;
+          drawFn(ctx);
+          ctx.restore();
+
+          // Recessed carved trough fill
+          ctx.save();
+          ctx.fillStyle = palette.core;
+          ctx.strokeStyle = palette.core;
+          drawFn(ctx);
+          ctx.restore();
+        };
+
+        drawChiseled((c) => {
+          // Weathered top & bottom chiseled border rules with corner diamond notches
+          c.lineWidth = 2.6;
+          c.beginPath();
+          c.moveTo(76, 24);
+          c.lineTo(310, 24);
+          c.moveTo(334, 24);
+          c.lineTo(546, 24);
+          c.moveTo(570, 24);
+          c.lineTo(804, 24);
+
+          c.moveTo(64, 130);
+          c.lineTo(372, 130);
+          c.moveTo(508, 130);
+          c.lineTo(816, 130);
+          c.stroke();
+
+          // Small carved corner diamond emblems
+          for (const dx of [58, 822]) {
+            c.beginPath();
+            c.moveTo(dx, 68);
+            c.lineTo(dx + 9, 77);
+            c.lineTo(dx, 86);
+            c.lineTo(dx - 9, 77);
+            c.closePath();
+            c.fill();
+          }
+
+          // Primary chiseled 17+ disclaimer text
+          c.textAlign = 'center';
+          c.textBaseline = 'middle';
+          c.font = '700 44px Georgia, "Times New Roman", serif';
+          c.fillText('17+  MATURE  CONTENT', cx, 67);
+
+          // Secondary carved advisory sub-line
+          c.font = '700 18px ChakraPetch, Georgia, sans-serif';
+          c.fillText('STRONG LANGUAGE  ·  ARCADE COMBAT VIOLENCE', cx, 108);
+        });
+
+        // Apply deterministic weathered stone/wood/ice erosion & hairline cracks so it looks ancient
+        ctx.save();
+        ctx.globalCompositeOperation = 'destination-out';
+        let seed = material === 'stone' ? 1337 : material === 'ice' ? 2027 : material === 'marble' ? 4099 : 7717;
+        const rand = () => {
+          seed = (seed * 1664525 + 1013904223) >>> 0;
+          return seed / 4294967296;
+        };
+        // Hairline diagonal floor cracks crossing the inscription
+        ctx.strokeStyle = 'rgba(0, 0, 0, 0.72)';
+        for (let i = 0; i < 9; i++) {
+          let x = 70 + rand() * (srcW - 140);
+          let y = 12 + rand() * (srcH - 24);
+          ctx.lineWidth = 1.2 + rand() * 1.6;
+          ctx.beginPath();
+          ctx.moveTo(x, y);
+          const segs = 3 + Math.floor(rand() * 3);
+          for (let s = 0; s < segs; s++) {
+            x += (rand() - 0.5) * 44;
+            y += (rand() - 0.35) * 26;
+            ctx.lineTo(x, y);
+          }
+          ctx.stroke();
+        }
+        // Subtle worn-down pitting speckles from countless footsteps
+        for (let i = 0; i < 220; i++) {
+          const px = 48 + rand() * (srcW - 96);
+          const py = 14 + rand() * (srcH - 28);
+          const rx = 1.0 + rand() * 3.8;
+          const ry = 0.8 + rand() * 2.2;
+          ctx.fillStyle = `rgba(0, 0, 0, ${0.22 + rand() * 0.45})`;
+          ctx.beginPath();
+          ctx.ellipse(px, py, rx, ry, rand() * Math.PI, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      // Warp flat inscription into true 2.5D receding floor perspective
+      const dstW = srcW;
+      const dstH = 108;
+      const tex = this.textures.createCanvas(texKey, dstW, dstH);
+      if (tex) {
+        const dCtx = tex.getContext();
+        const topWidthFrac = 0.76;
+        for (let y = 0; y < dstH; y++) {
+          const t = y / Math.max(1, dstH - 1);
+          const srcY = Math.min(srcH - 1, Math.floor(Math.pow(t, 1.14) * (srcH - 1)));
+          const rowW = dstW * (topWidthFrac + (1 - topWidthFrac) * t);
+          const rowX = (dstW - rowW) * 0.5;
+          dCtx.drawImage(srcCanvas, 0, srcY, srcW, 1, rowX, y, rowW, 1);
+        }
+        tex.refresh();
+      }
+    }
+
+    const baseAlpha = material === 'wood' ? 0.52 : material === 'ice' ? 0.56 : 0.62;
+    return this.add
+      .image(0, 0, texKey)
+      .setOrigin(0.5, 0.5)
+      .setDepth(3.9)
+      .setAlpha(baseAlpha);
+  }
+
   private triggerStageComments(): void {
-    // On the final fight (Fight 27), deliver Dark RODA final confrontation lines!
-    if (!this.isEndlessSnowmen && this.run.fightIndex === this.totalFights - 1) {
+    if (this.run.fightIndex === this.totalFights - 1) {
       const lines = getFinalBossIntroLines(this.p1.def, this.p2.def);
       this.p1.commentTxt.setText(lines.playerLine);
       this.p1.commentDelay = 0;
@@ -994,31 +1207,19 @@ export class FightScene extends Phaser.Scene {
     }
 
     // Dark RODA story exchange told purely through Angola Capoeirista sprites speaking to each other!
-    if (!this.isEndlessSnowmen) {
-      const storyLines = getCastleStoryIntroLines(
-        this.p1.def,
-        this.p2.def,
-        this.stageDef.id,
-        this.run.fightIndex
-      );
-      this.p1.commentTxt.setText(storyLines.p1Line);
-      this.p1.commentDelay = 0;
-      this.p1.commentTimer = this.run.fightIndex < 2 ? 4.2 : 3.5;
-
-      this.p2.commentTxt.setText(storyLines.p2Line);
-      this.p2.commentDelay = 0.25;
-      this.p2.commentTimer = this.run.fightIndex < 2 ? 4.2 : 3.5;
-      return;
-    }
-
-    // Endless Snowmen mode stage comments
-    this.p1.commentTxt.setText(getStageComment(this.p1.def.id, this.stageDef.id));
+    const storyLines = getCastleStoryIntroLines(
+      this.p1.def,
+      this.p2.def,
+      this.stageDef.id,
+      this.run.fightIndex
+    );
+    this.p1.commentTxt.setText(storyLines.p1Line);
     this.p1.commentDelay = 0;
-    this.p1.commentTimer = 3.4;
+    this.p1.commentTimer = this.run.fightIndex < 2 ? 4.2 : 3.5;
 
-    this.p2.commentTxt.setText(getStageComment(this.p2.def.id, this.stageDef.id));
+    this.p2.commentTxt.setText(storyLines.p2Line);
     this.p2.commentDelay = 0.25;
-    this.p2.commentTimer = 3.4;
+    this.p2.commentTimer = this.run.fightIndex < 2 ? 4.2 : 3.5;
   }
 
   private triggerStoryCallout(
@@ -1026,7 +1227,6 @@ export class FightScene extends Phaser.Scene {
     trigger: StoryDialogueTrigger,
     force = false
   ): void {
-    if (this.isEndlessSnowmen) return;
     if (!force && (speaker.rivalryCalloutCooldown > 0 || speaker.commentTimer > 0.2)) return;
     const opponent = speaker === this.p1 ? this.p2 : this.p1;
     const seed =
@@ -1321,13 +1521,11 @@ export class FightScene extends Phaser.Scene {
       .text(
         0,
         0,
-        this.isEndlessSnowmen
-          ? `ENDLESS SNOWMEN • WAVE ${this.run.fightIndex + 1} • 1-RD`
-          : `FIGHT ${this.run.fightIndex + 1}/${TOTAL_FIGHTS} • BO${this.bestOf}`,
+        `FIGHT ${this.run.fightIndex + 1}/${TOTAL_FIGHTS} • BO${this.bestOf}`,
         {
           fontFamily: 'ChakraPetch, sans-serif',
           fontSize: '11.5px',
-          color: this.isEndlessSnowmen ? '#7dd3fc' : '#fde047',
+          color: '#fde047',
           stroke: '#090611',
           strokeThickness: 4,
         }
@@ -1477,7 +1675,8 @@ export class FightScene extends Phaser.Scene {
     this.bgImg.setPosition(w / 2, bgBottomY).setScale(bgScale);
 
     // Layout foreground castle stone fighting floor deck + architectural baseboard trim
-    const isHardwoodStage = this.stageDef.id === KEISHA_STAGE_ID;
+    const isHardwoodStage =
+      this.stageDef.id === KEISHA_STAGE_ID || this.stageDef.id === CAMI_STAGE_ID;
     if (this.floorDeckTile) {
       this.floorDeckTile.setVisible(!isHardwoodStage);
       if (!isHardwoodStage) {
@@ -1526,6 +1725,18 @@ export class FightScene extends Phaser.Scene {
       this.floorDeckTrimGfx.fillStyle(0x05030a, 0.28);
       this.floorDeckTrimGfx.fillRect(0, h - footerH - Math.round(14 * this.unitScale), w, Math.round(16 * this.unitScale));
       }
+    }
+
+    // Position the carved 17+ floor disclaimer directly in perspective on the walkable foreground floor of every stage
+    if (this.floorEtchImg) {
+      this.floorEtchBaseX = w * 0.5;
+      const floorWalkBandH = Math.max(32, h - footerH - floorDeckTopY);
+      const etchCenterY = floorDeckTopY + floorWalkBandH * 0.58;
+      const targetW = Math.min(w * 0.64, 620 * this.unitScale);
+      const targetH = Math.min(floorWalkBandH * 0.58, targetW * (108 / 880));
+      this.floorEtchImg
+        .setPosition(this.floorEtchBaseX, etchCenterY)
+        .setDisplaySize(targetW, targetH);
     }
 
     // Layout sprite-atlas stage atmosphere locked to exact background architectural coordinates
@@ -1584,12 +1795,21 @@ export class FightScene extends Phaser.Scene {
       .setFontSize(compact ? 9.5 : 12.5)
       .setWordWrapWidth(Math.min(w - 40, 560));
 
-    // Round win pips
+    // Keep a clear lane on either side of the skull. The long series needs
+    // two rows of eight marks. On narrow displays they sit inside each HP bar.
+    const longSeries = this.roundsToWin > 8;
+    const insideBar = longSeries && (w < 840 || compact);
+    const pipR = insideBar ? Math.min(3, barW / 45) : longSeries ? (compact ? 3.25 : 4) : compact ? 4.5 : 5.5;
     const pipY = barY + barH / 2 + (compact ? 12 : 14);
-    const pipR = compact ? 4.5 : 5.5;
+    const spacing = pipR * 2.8;
     for (let i = 0; i < this.p1Pips.length; i++) {
-      this.p1Pips[i].setPosition(w / 2 - (compact ? 42 : 58) - i * (pipR * 2.8), pipY).setRadius(pipR);
-      this.p2Pips[i].setPosition(w / 2 + (compact ? 42 : 58) + i * (pipR * 2.8), pipY).setRadius(pipR);
+      const x = insideBar
+        ? leftPad + barW - (i + 0.5) * barW / this.roundsToWin
+        : w / 2 - (compact ? 42 : 58) - (i % 8) * spacing;
+      const y = insideBar ? barY : pipY + Math.floor(i / 8) * spacing;
+      const border = longSeries ? 1.5 : 2.5;
+      this.p1Pips[i].setPosition(x, y).setRadius(pipR).setStrokeStyle(border, 0x090611);
+      this.p2Pips[i].setPosition(w - x, y).setRadius(pipR).setStrokeStyle(border, 0x090611);
     }
 
     // Banner & stage whisper (banner sits cleanly below whisperTxt and above fighter speech bubbles)
@@ -1621,14 +1841,49 @@ export class FightScene extends Phaser.Scene {
     this.refreshHudBars();
   }
 
+  // A spoken line uses the stage-caption slot until its actual sound ends.
+  // Chat bubbles cannot erase it and hit stop cannot desynchronise it.
+  private stopDialogue(): void {
+    const clip = this.dialogueClip;
+    if (!clip) return;
+    this.dialogueClip = undefined;
+    this.dialogueSpeaker = undefined;
+    clip.destroy();
+    if (this.whisperTxt?.scene) this.whisperTxt.setText(this.stageDef.phantomWhisper);
+  }
+
+  private updateDialogue(): void {
+    if (!this.dialogueQueue.length || this.dialogueClip || this.roundPhase !== 'fighting' ||
+        this.skullTalkTimer > 0 || audio.muted || audio.isAnyVoicePlaying()) return;
+    const speaker = this.dialogueQueue.shift()!;
+    const key = 'fighter_voice_' + speaker.id;
+    const line = voiceManifest[speaker.id as keyof typeof voiceManifest];
+    if (!line || !this.cache.audio.exists(key)) return;
+    try {
+      const clip = this.sound.add(key, { volume: 0.91 });
+      this.dialogueClip = clip;
+      this.dialogueSpeaker = speaker.id;
+      const finish = () => {
+        if (this.dialogueClip === clip) this.stopDialogue();
+      };
+      clip.once('complete', finish);
+      clip.once('stop', finish);
+      if (!clip.play()) { this.stopDialogue(); return; }
+      this.whisperTxt.setText(speaker.name + '   •   ' + line.text);
+    } catch {
+      // The game remains fully playable if the browser cannot decode a clip.
+      this.stopDialogue();
+    }
+  }
+
   private triggerIvoryChuteVoiceAndCaption(): void {
     // Play recorded pt-BR voice clip (respecting mute, zero delay) alongside snowy wind gust; fallback to Web Speech pt-BR if unavailable
     if (!audio.muted) {
       audio.playSfx(this, 'ivory_snow_wind', 0.42, 1.08);
-      if (this.cache.audio.exists('ivory_chute_giratorio')) {
+      if (!this.dialogueClip && !audio.isAnyVoicePlaying() && this.cache.audio.exists('ivory_chute_giratorio')) {
         const isWebAudio = 'context' in this.sound;
-        audio.playSfx(this, 'ivory_chute_giratorio', isWebAudio ? 1.18 : 1.0, 1.02);
-      } else if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+        audio.playVoiceSfx(this, 'ivory_chute_giratorio', isWebAudio ? 1.18 : 1.0, 1.02);
+      } else if (!this.dialogueClip && !audio.isAnyVoicePlaying() && typeof window !== 'undefined' && 'speechSynthesis' in window) {
         try {
           window.speechSynthesis.cancel();
           const u = new SpeechSynthesisUtterance('Chute giratório!');
@@ -1708,11 +1963,7 @@ export class FightScene extends Phaser.Scene {
     this.p2HpFill.width = p2MaxW * (Phaser.Math.Clamp(this.p2.hp, 0, 100) / 100);
     this.p2HpTrail.width = p2MaxW * (Phaser.Math.Clamp(this.p2.displayHp, 0, 100) / 100);
 
-    this.p1RecordTxt.setText(
-      this.isEndlessSnowmen
-        ? `SNOWMEN: ${this.run.wins}   L: ${this.run.losses}`
-        : `W: ${this.run.wins}   L: ${this.run.losses}`
-    );
+    this.p1RecordTxt.setText(`W: ${this.run.wins}   L: ${this.run.losses}`);
 
     for (let i = 0; i < this.p1Pips.length; i++) {
       this.p1Pips[i].setFillStyle(i < this.p1RoundsWon ? 0x22c55e : 0x1e293b);
@@ -1722,6 +1973,9 @@ export class FightScene extends Phaser.Scene {
 
   private togglePause(force?: boolean): void {
     this.paused = force !== undefined ? force : !this.paused;
+    if (this.paused && this.dialogueClip?.isPlaying) this.dialogueClip.pause();
+    if (!this.paused && this.dialogueClip?.isPaused) this.dialogueClip.resume();
+    audio.pauseVoices(this.paused);
     this.pauseSelection = 0;
     this.switchChoice = null;
     this.switchFailed = false;
@@ -1752,8 +2006,7 @@ export class FightScene extends Phaser.Scene {
   }
 
   private browseFighters(step: number): void {
-    const choices = FIGHTERS.filter(({ id }) => id !== this.p2Def.id &&
-      (!this.isEndlessSnowmen || isWinterTwin(id) || isAnkhara(id) || isKeisha(id)));
+    const choices = FIGHTERS.filter(({ id }) => id !== this.p2Def.id);
     const current = choices.indexOf(this.switchChoice ?? this.p1Def);
     this.switchChoice = choices[(current + step + choices.length) % choices.length];
     this.switchFailed = false;
@@ -1789,6 +2042,10 @@ export class FightScene extends Phaser.Scene {
   private installFighter(choice: FighterDef): void {
     const old = this.p1;
     const next = this.createFighter(true, choice, old.x, old.facing);
+    if (this.dialogueEnabled) {
+      if (this.dialogueSpeaker === old.def.id) this.stopDialogue();
+      this.dialogueQueue = [choice, ...this.dialogueQueue.filter(f => f.id === this.p2Def.id)];
+    }
     // Keep the exact body position, health and recovery. Never carry a
     // character-specific attack timeline into a different atlas.
     next.y = old.y;
@@ -1993,6 +2250,7 @@ export class FightScene extends Phaser.Scene {
       return;
     }
 
+    this.updateDialogue();
     this.stepSimulation(dt, inp);
   }
 
@@ -2031,7 +2289,7 @@ export class FightScene extends Phaser.Scene {
     }
 
     if (this.roundPhase === 'round_end') {
-      this.roundEndTimer -= dt;
+      this.roundEndTimer = Math.max(0, this.roundEndTimer - dt);
       // Settle any walking/blocking/crouching winner cleanly to idle with zero floor slide during round_end
       for (const f of [this.p1, this.p2]) {
         if (
@@ -2062,7 +2320,28 @@ export class FightScene extends Phaser.Scene {
       this.refreshHudBars();
       this.syncWindowState();
 
+      // If a win announcement was queued behind a previous voice (e.g., intro or fighter callout),
+      // wait for the previous voice to finish (with safety timeout) before speaking the win line.
+      if (this.pendingWinVoice) {
+        const prevSpeaking = audio.isAnyVoicePlaying();
+        if (prevSpeaking && this.voiceWaitElapsed < 3.5) {
+          this.voiceWaitElapsed += dt;
+          return;
+        }
+        const pending = this.pendingWinVoice;
+        this.pendingWinVoice = null;
+        this.voiceWaitElapsed = 0;
+        const talkDur = this.triggerSkullAnnouncement(pending.line, pending.minWait, pending.voiceKey);
+        this.roundEndTimer = Math.max(pending.minWait, talkDur);
+        return;
+      }
+
       if (this.roundEndTimer <= 0) {
+        const voiceStillPlaying = audio.isAnyVoicePlaying();
+        if (voiceStillPlaying && this.voiceWaitElapsed < 5.5) {
+          this.voiceWaitElapsed += dt;
+          return;
+        }
         this.advanceAfterRound();
       }
       return;
@@ -2161,6 +2440,12 @@ export class FightScene extends Phaser.Scene {
       this.floorDeckTile.tilePositionX = corridorScroll * 0.95;
     }
 
+    if (this.floorEtchImg) {
+      const etchScrollFactor =
+        this.stageDef.id === KEISHA_STAGE_ID || this.stageDef.id === CAMI_STAGE_ID ? 0.42 : 0.95;
+      this.floorEtchImg.x = this.floorEtchBaseX - corridorScroll * etchScrollFactor;
+    }
+
     // Render everything
     this.syncFighterSprites();
     this.updateAndDrawIceAndShockEffects(dt);
@@ -2172,13 +2457,7 @@ export class FightScene extends Phaser.Scene {
   private getFighterPushHalfWidth(f: FighterEntity): number {
     // Size pushbox from actual rendered body width so fighters never visually overlap at any viewport aspect ratio,
     // while staying comfortably inside KICK_REACH (244) and SWORD_REACH (256) when standing chest-to-chest.
-    const bodyHalfPx = isAnkhara(f.def.id)
-      ? 66
-      : f.def.id === SNOWMAN_FIGHTER_ID
-        ? 65
-        : isWinterTwin(f.def.id)
-          ? 64
-          : 62;
+    const bodyHalfPx = isAnkhara(f.def.id) ? 66 : isWinterTwin(f.def.id) ? 64 : 62;
     const visualHalfLogical =
       bodyHalfPx * this.getFighterScale() * (ARENA_W / Math.max(1, this.viewW));
     const baseHalf = Phaser.Math.Clamp(visualHalfLogical, 94, 108);
@@ -2368,7 +2647,7 @@ export class FightScene extends Phaser.Scene {
   }
 
   private startKickCombo(f: FighterEntity, comboIdx: number): void {
-    const style = KICK_COMBO_STYLES[comboIdx] ?? KICK_COMBO_STYLES[0];
+    const style = getFighterComboStyle(f.def.id, comboIdx, 0);
     f.state = 'kick';
     f.activeKickCombo = style.index;
     f.kickComboStep = 0;
@@ -2501,7 +2780,7 @@ export class FightScene extends Phaser.Scene {
     ) {
       const evadeDir: 1 | -1 = cmd.left && !cmd.right ? -1 : cmd.right && !cmd.left ? 1 : (-f.facing as 1 | -1);
       f.feintTimer = f.counterWindow = 0;
-      f.role = cmd.down && f.def.id !== SNOWMAN_FIGHTER_ID;
+      f.role = cmd.down;
       this.startEvade(f, evadeDir);
       return;
     }
@@ -2669,7 +2948,7 @@ export class FightScene extends Phaser.Scene {
 
     // Grounded ginga transfers weight from the back foot to the front.
     // Advance and withdrawal have opposite accents. Steps remain distance driven.
-    const pulse = f.def.id === SNOWMAN_FIGHTER_ID ? 0 : 0.24 * this.gingaBeat;
+    const pulse = 0.24 * this.gingaBeat;
     const advance = moveSpd * (1 + pulse);
     const withdraw = backSpd * (1 - pulse);
     if (cmd.left && !cmd.right) {
@@ -2728,7 +3007,7 @@ export class FightScene extends Phaser.Scene {
       const r = Math.random();
 
       if ((this.p1.state === 'kick' || this.p1.feintTimer > 0) && dist < KICK_REACH + 35) {
-        const evadeChance = isEasy ? 0.16 : 0.34 + stageFactor * 0.12;
+        const evadeChance = isEasy ? 0.08 : 0.18 + stageFactor * 0.12;
         if (r < evadeChance && this.p2.evadeCooldown <= 0) {
           this.aiIntent = 'evade';
         } else {
@@ -2785,7 +3064,7 @@ export class FightScene extends Phaser.Scene {
       this.aiIntent = 'approach';
     }
 
-    const down = evadeJustPressed && this.gingaBeat < 0 && this.p2Def.id !== SNOWMAN_FIGHTER_ID;
+    const down = evadeJustPressed && this.gingaBeat < 0;
     return { left, right, down, jumpJustPressed, kickJustPressed, comboJustPressed, evadeJustPressed };
   }
 
@@ -2795,7 +3074,7 @@ export class FightScene extends Phaser.Scene {
     f.counterWindow = Math.max(0, f.counterWindow - dt);
     const walking = f.state === 'walk_fwd' || f.state === 'walk_back';
     // Sink into the low guard at each transfer, without changing airborne poses.
-    const low = walking && f.def.id !== SNOWMAN_FIGHTER_ID &&
+    const low = walking &&
       (f.state === 'walk_fwd' ? this.gingaBeat < -0.72 : this.gingaBeat > 0.72);
     f.weightShift = low ? f.weightShift + dt : 0;
     if (f.kickCooldown > 0) f.kickCooldown = Math.max(0, f.kickCooldown - dt);
@@ -3192,10 +3471,13 @@ export class FightScene extends Phaser.Scene {
       } else {
         f.stateTimer -= dt;
         if (f.stateTimer <= 0) {
-          const comboStyle =
-            f.activeKickCombo !== null ? KICK_COMBO_STYLES[f.activeKickCombo] : null;
+          let comboStyle =
+            f.activeKickCombo !== null ? getFighterComboStyle(f.def.id, f.activeKickCombo, f.kickComboStep) : null;
           if (f.kickComboStep < KICK_HIT_COUNT - 1 && this.roundPhase === 'fighting') {
             f.kickComboStep++;
+            if (f.activeKickCombo !== null) {
+              comboStyle = getFighterComboStyle(f.def.id, f.activeKickCombo, f.kickComboStep);
+            }
             f.kickStepDuration = comboStyle
               ? comboStyle.stepDurations[f.kickComboStep]
               : f.kickComboStep === KICK_HIT_COUNT - 1
@@ -3256,7 +3538,7 @@ export class FightScene extends Phaser.Scene {
     if (defender.state === 'knockdown') return;
 
     const comboStyle =
-      attacker.activeKickCombo !== null ? KICK_COMBO_STYLES[attacker.activeKickCombo] : null;
+      attacker.activeKickCombo !== null ? getFighterComboStyle(attacker.def.id, attacker.activeKickCombo, attacker.kickComboStep) : null;
     const isPowerMove = comboStyle === null;
     const isHollyAttacker = isPowerMove && isWinterTwin(attacker.def.id);
     const isIvoryAttacker = isPowerMove && attacker.def.id === IVORY_FIGHTER_ID;
@@ -3372,7 +3654,7 @@ export class FightScene extends Phaser.Scene {
               : KICK_REACH;
 
       const dx = (defender.x - attacker.x) * atkFacing;
-      if (dx < 10 || dx > attackReach) return;
+      if (dx < 8 || dx > attackReach) return;
 
       let kickTopY: number;
       let kickBottomY: number;
@@ -3755,6 +4037,7 @@ export class FightScene extends Phaser.Scene {
 
   private handleRoundKO(playerWonRound: boolean): void {
     if (this.roundPhase === 'round_end') return;
+    this.stopDialogue();
     this.roundPhase = 'round_end';
     this.roundWinnerIsPlayer = playerWonRound;
 
@@ -3774,11 +4057,7 @@ export class FightScene extends Phaser.Scene {
       if (this.p1RoundsWon >= this.roundsToWin) {
         seriesConcluded = true;
         this.run.wins++;
-        this.showBanner(
-          this.isEndlessSnowmen ? 'SNOWMAN SHATTERED!' : 'VICTORY!',
-          this.isEndlessSnowmen ? '#7dd3fc' : '#fde047',
-          1.45
-        );
+        this.showBanner('VICTORY!', '#fde047', 1.45);
       } else {
         this.showBanner(`ROUND ${this.currentRound} WON!`, '#86efac', 1.05);
       }
@@ -3787,46 +4066,46 @@ export class FightScene extends Phaser.Scene {
       if (this.p2RoundsWon >= this.roundsToWin) {
         seriesConcluded = true;
         this.run.losses++;
-        this.showBanner(
-          this.isEndlessSnowmen ? 'FROZEN • NEXT WAVE!' : 'DEFEATED • NEXT HALL!',
-          '#f87171',
-          1.45
-        );
+        this.showBanner(this.run.fightIndex + 1 === this.totalFights ? 'DEFEATED!' : 'DEFEATED • NEXT HALL!', '#f87171', 1.45);
       } else {
         this.showBanner(`ROUND ${this.currentRound} LOST`, '#fca5a5', 1.05);
       }
     }
 
+    this.voiceWaitElapsed = 0;
+    this.pendingWinVoice = null;
+
     if (seriesConcluded) {
       const winnerDef = playerWonRound ? this.p1Def : this.p2Def;
-      const winVoiceKey =
-        winnerDef.id === SNOWMAN_FIGHTER_ID
-          ? ('skull_win_snowman' as SfxKey)
-          : (`skull_win_${String(winnerDef.id).padStart(2, '0')}` as SfxKey);
-      const baseWait = this.isEndlessSnowmen ? 1.85 : 2.35;
-      const talkDur = this.triggerSkullAnnouncement(`${winnerDef.name} WINS!`, baseWait, winVoiceKey);
-      this.roundEndTimer = Math.min(3.8, Math.max(baseWait, talkDur));
+      const winVoiceKey = `skull_win_${String(winnerDef.id).padStart(2, '0')}` as SfxKey;
+      const baseWait = 2.5;
+      const winLine = getSkullWinLine(winnerDef.id, winnerDef.name);
+      if (audio.isAnyVoicePlaying()) {
+        this.pendingWinVoice = { line: winLine, minWait: baseWait, voiceKey: winVoiceKey };
+        this.roundEndTimer = 0.25;
+      } else {
+        const talkDur = this.triggerSkullAnnouncement(winLine, baseWait, winVoiceKey);
+        this.roundEndTimer = Math.max(baseWait, talkDur);
+      }
     } else {
       this.roundEndTimer = 1.45;
     }
 
     // Post-match / post-round sprite-guided story dialogue across all bouts!
-    if (!this.isEndlessSnowmen) {
-      const loser = playerWonRound ? this.p2 : this.p1;
-      const postLines = getStoryPostMatchLines(
-        this.p1Def.id,
-        this.p2Def.id,
-        playerWonRound,
-        this.run.fightIndex + this.currentRound
-      );
-      winner.commentTxt.setText(postLines.winnerLine);
-      winner.commentDelay = 0;
-      winner.commentTimer = seriesConcluded ? 3.2 : 1.35;
-      if (seriesConcluded) {
-        loser.commentTxt.setText(postLines.loserLine);
-        loser.commentDelay = 0.25;
-        loser.commentTimer = 2.9;
-      }
+    const loser = playerWonRound ? this.p2 : this.p1;
+    const postLines = getStoryPostMatchLines(
+      this.p1Def.id,
+      this.p2Def.id,
+      playerWonRound,
+      this.run.fightIndex + this.currentRound
+    );
+    winner.commentTxt.setText(postLines.winnerLine);
+    winner.commentDelay = 0;
+    winner.commentTimer = seriesConcluded ? 4.4 : 1.5;
+    if (seriesConcluded) {
+      loser.commentTxt.setText(postLines.loserLine);
+      loser.commentDelay = 0.25;
+      loser.commentTimer = 3.2;
     }
 
     this.refreshHudBars();
@@ -3836,9 +4115,8 @@ export class FightScene extends Phaser.Scene {
     // Series decided (Win OR Loss) -> NO rematches, NO continues! Immediately progress to the next stage & fighter!
     if (this.p1RoundsWon >= this.roundsToWin || this.p2RoundsWon >= this.roundsToWin) {
       const nextFight = this.run.fightIndex + 1;
-      // Endless modes loop forever!
-      if (!this.isEndlessSnowmen && nextFight >= this.totalFights) {
-        this.scene.start('EndingScene', {
+      if (nextFight >= this.totalFights) {
+        this.scene.start('EndingComicScene', {
           run: {
             ...this.run,
             fightIndex: this.totalFights,
@@ -4005,7 +4283,7 @@ export class FightScene extends Phaser.Scene {
       frame = 2;
       angle = f.evadeDir * 12;
     } else if (f.state === 'kick' && f.activeKickCombo !== null) {
-      const style = KICK_COMBO_STYLES[f.activeKickCombo] ?? KICK_COMBO_STYLES[0];
+      const style = getFighterComboStyle(f.def.id, f.activeKickCombo, f.kickComboStep);
       const stepDur = Math.max(0.01, f.kickStepDuration);
       const prog = Phaser.Math.Clamp((stepDur - f.stateTimer) / stepDur, 0, 0.999);
       const spinA = `${prefix}_spin_a`;
@@ -4266,7 +4544,7 @@ export class FightScene extends Phaser.Scene {
       frame = 2;
       angle = f.evadeDir * 14;
     } else if (f.state === 'kick' && f.activeKickCombo !== null) {
-      const style = KICK_COMBO_STYLES[f.activeKickCombo] ?? KICK_COMBO_STYLES[0];
+      const style = getFighterComboStyle(f.def.id, f.activeKickCombo, f.kickComboStep);
       const stepDur = Math.max(0.01, f.kickStepDuration);
       const prog = Phaser.Math.Clamp((stepDur - f.stateTimer) / stepDur, 0, 0.999);
       texKey = hasTex('ankhara_kick') ? 'ankhara_kick' : f.def.key;
@@ -4393,14 +4671,22 @@ export class FightScene extends Phaser.Scene {
     }
   }
 
-  private syncKeishaSprite(
+  private syncCustomMoveSprite(
     f: FighterEntity,
     sx: number,
     sy: number,
     baseSpriteScale: number
   ): void {
-    const keishaScale = baseSpriteScale * KEISHA_SCALE_FACTOR;
-    const hasKick = this.textures.exists('keisha_kick');
+    const isKei = isKeisha(f.def.id);
+    const moveScale = isKei ? baseSpriteScale * KEISHA_SCALE_FACTOR : baseSpriteScale;
+    const walkScale = isKei ? baseSpriteScale * KEISHA_WALK_SCALE : baseSpriteScale;
+    let origX = isKei ? KEISHA_ORIGIN_X : COMBO_ORIGIN_X;
+    let origY = isKei ? KEISHA_ORIGIN_Y : COMBO_ORIGIN_Y;
+    let activeScale = moveScale;
+    const sigKick = getSignatureKickConfig(f.def.id);
+    const walkCfg = getWalkAtlasConfig(f.def.id);
+    const kickKey = sigKick?.textureKey ?? '';
+    const hasKick = this.textures.exists(kickKey);
     let texKey = f.def.key;
     let frame = 0;
     let flipX = f.facing === -1;
@@ -4413,6 +4699,12 @@ export class FightScene extends Phaser.Scene {
     } else if (f.state === 'walk_fwd') {
       if (Math.abs(f.actualVx) < 12) {
         frame = Math.sin(f.breathePhase) > 0.2 ? 11 : 0;
+      } else if (walkCfg && this.textures.exists(walkCfg.fwdKey)) {
+        texKey = walkCfg.fwdKey;
+        frame = walkCfg.fwdRowOffset + (Math.floor(f.walkCycle * 0.5) % walkCfg.fwdFrames);
+        origX = WALK_ORIGIN_X;
+        origY = WALK_ORIGIN_Y;
+        activeScale = walkScale;
       } else {
         const seq = [1, 2, 0, 11];
         frame = seq[Math.floor(f.walkCycle * 0.65) % seq.length];
@@ -4420,6 +4712,12 @@ export class FightScene extends Phaser.Scene {
     } else if (f.state === 'walk_back') {
       if (Math.abs(f.actualVx) < 12) {
         frame = Math.sin(f.breathePhase) > 0.2 ? 11 : 0;
+      } else if (walkCfg && this.textures.exists(walkCfg.backKey)) {
+        texKey = walkCfg.backKey;
+        frame = walkCfg.backRowOffset + (Math.floor(f.walkCycle * 0.5) % walkCfg.backFrames);
+        origX = WALK_ORIGIN_X;
+        origY = WALK_ORIGIN_Y;
+        activeScale = walkScale;
       } else {
         const seq = [11, 0, 2, 1];
         frame = seq[Math.floor(f.walkCycle * 0.65) % seq.length];
@@ -4433,7 +4731,7 @@ export class FightScene extends Phaser.Scene {
       angle = f.evadeDir * 10;
     } else if (f.state === 'kick') {
       if (f.activeKickCombo !== null && hasKick) {
-        const style = KICK_COMBO_STYLES[f.activeKickCombo] ?? KICK_COMBO_STYLES[0];
+        const style = getFighterComboStyle(f.def.id, f.activeKickCombo, f.kickComboStep);
         const stepDur = Math.max(0.01, f.kickStepDuration);
         const prog = Phaser.Math.Clamp((stepDur - f.stateTimer) / stepDur, 0, 0.999);
         const comboFrameTables: Record<number, readonly [readonly number[], readonly number[], readonly number[]]> = {
@@ -4443,14 +4741,13 @@ export class FightScene extends Phaser.Scene {
           3: [[0, 4, 5], [5, 6, 7], [6, 7, 9]],
         };
         const stepFrames = (comboFrameTables[style.index] ?? comboFrameTables[0])[Math.min(2, f.kickComboStep)];
-        texKey = 'keisha_kick';
+        texKey = kickKey;
         frame = stepFrames[Math.min(stepFrames.length - 1, Math.floor(prog * stepFrames.length))];
         const arc = Math.sin(prog * Math.PI);
         offsetX = f.facing * 14 * arc * this.unitScale;
         offsetY = -style.liftPx * 0.35 * arc * this.unitScale;
       } else if (hasKick) {
-        const sigKick = getSignatureKickConfig(f.def.id);
-        texKey = 'keisha_kick';
+        texKey = kickKey;
         if (sigKick) {
           const { step } = getSignatureKickStep(sigKick, f.sigKickElapsedMs);
           frame = step.frame;
@@ -4478,9 +4775,9 @@ export class FightScene extends Phaser.Scene {
     }
 
     f.sprite
-      .setOrigin(KEISHA_ORIGIN_X, KEISHA_ORIGIN_Y)
+      .setOrigin(origX, origY)
       .setFlipX(flipX)
-      .setScale(keishaScale, keishaScale)
+      .setScale(activeScale, activeScale)
       .setAngle(angle)
       .setPosition(sx + offsetX, sy + offsetY)
       .setAlpha(f.state === 'evade' ? 0.72 : 1);
@@ -4516,6 +4813,7 @@ export class FightScene extends Phaser.Scene {
     // 0: quick anticipation dip -> 1: deep low esquiva -> 2: low slip-glide recovery -> 3: spring back up
     const prog = Phaser.Math.Clamp((EVADE_DURATION - f.stateTimer) / EVADE_DURATION, 0, 0.999);
     const frame = prog < 0.16 ? 0 : prog < 0.56 ? 1 : prog < 0.84 ? 2 : 3;
+    const dodgeScale = isKeisha(f.def.id) ? baseSpriteScale * KEISHA_DODGE_SCALE : baseSpriteScale;
 
     if (f.sprite.texture.key !== dodgeKey) {
       f.sprite.setTexture(dodgeKey, frame);
@@ -4526,7 +4824,7 @@ export class FightScene extends Phaser.Scene {
     f.sprite
       .setOrigin(DODGE_ORIGIN_X, DODGE_ORIGIN_Y)
       .setFlipX(f.facing === -1)
-      .setScale(baseSpriteScale, baseSpriteScale)
+      .setScale(dodgeScale, dodgeScale)
       .setAngle(0)
       .setAlpha(0.9)
       .setPosition(sx, sy);
@@ -4553,8 +4851,8 @@ export class FightScene extends Phaser.Scene {
     }
     f.sprite.anims.timeScale = 1;
 
-    const style = KICK_COMBO_STYLES[f.activeKickCombo ?? 0] ?? KICK_COMBO_STYLES[0];
-    const row = Phaser.Math.Clamp(style.index, 0, 3);
+    const style = getFighterComboStyle(f.def.id, f.activeKickCombo ?? 0, f.kickComboStep);
+    const row = Phaser.Math.Clamp(style.rowByStep?.[f.kickComboStep] ?? style.index, 0, 3);
     const stepDur = Math.max(0.01, f.kickStepDuration);
     const prog = Phaser.Math.Clamp((stepDur - f.stateTimer) / stepDur, 0, 0.999);
 
@@ -4574,6 +4872,7 @@ export class FightScene extends Phaser.Scene {
     const liftPx = style.lowSweep ? 0 : style.index === 3 ? 18 : style.index === 0 ? 12 : 6;
     const offsetX = f.facing * lungePx * arc * this.unitScale;
     const offsetY = -liftPx * arc * this.unitScale;
+    const comboScale = isKeisha(f.def.id) ? baseSpriteScale * KEISHA_COMBO_SCALE : baseSpriteScale;
 
     if (f.sprite.texture.key !== comboKey) {
       f.sprite.setTexture(comboKey, frame);
@@ -4584,7 +4883,7 @@ export class FightScene extends Phaser.Scene {
     f.sprite
       .setOrigin(COMBO_ORIGIN_X, COMBO_ORIGIN_Y)
       .setFlipX(f.facing === -1)
-      .setScale(baseSpriteScale, baseSpriteScale)
+      .setScale(comboScale, comboScale)
       .setAngle(0)
       .setAlpha(1)
       .setPosition(sx + offsetX, sy + offsetY);
@@ -4597,7 +4896,6 @@ export class FightScene extends Phaser.Scene {
   }
 
   private lowGameFrame(f: FighterEntity): number {
-    if (f.def.id === SNOWMAN_FIGHTER_ID) return -1;
     if (this.openingTime > 0) return 5;
     if (f.state === 'evade' && f.role) {
       const fraction = 1 - f.stateTimer / EVADE_DURATION;
@@ -4621,7 +4919,7 @@ export class FightScene extends Phaser.Scene {
 
       const heightRatio = Phaser.Math.Clamp(1 + f.y / 360, 0.45, 1);
       const isLowComboSweep =
-        f.state === 'kick' && f.activeKickCombo !== null && KICK_COMBO_STYLES[f.activeKickCombo]?.lowSweep;
+        f.state === 'kick' && f.activeKickCombo !== null && getFighterComboStyle(f.def.id, f.activeKickCombo, f.kickComboStep).lowSweep;
       const shadowScaleX =
         f.state === 'knockdown' && f.knockdownTime >= 0.45
           ? 1.55
@@ -4651,67 +4949,35 @@ export class FightScene extends Phaser.Scene {
         f.sprite.setTexture(lowSheet, lowFrame).setOrigin(0.5, 240 / 256)
           .setScale(baseSpriteScale).setFlipX(f.facing === -1)
           .setPosition(sx, sy).setAngle(0).clearTint();
-      } else if (dodgeCfg && this.textures.exists(dodgeCfg.textureKey)) {
-        this.syncFighterDodgeSprite(f, dodgeCfg.textureKey, sx, sy, baseSpriteScale);
-      } else if (comboCfg && this.textures.exists(comboCfg.textureKey)) {
-        this.syncFighterComboSprite(f, comboCfg.textureKey, sx, sy, baseSpriteScale);
-      } else if (isKeisha(f.def.id)) {
-        this.syncKeishaSprite(f, sx, sy, baseSpriteScale);
-      } else if (isAnkhara(f.def.id)) {
-        this.syncAnkharaSprite(f, sx, sy, baseSpriteScale);
-      } else if (isWinterTwin(f.def.id)) {
-        this.syncHollySprite(f, sx, sy, baseSpriteScale, charHPx * 1.04);
-      } else if (f.def.id === SNOWMAN_FIGHTER_ID) {
-        const snowScale = baseSpriteScale * (212 / 252);
-        let texKey = 'snowman_fighter';
-        let frame = 0;
-        let offsetX = 0;
-        if (f.state === 'walk_fwd' || f.state === 'walk_back') {
-          frame = 1 + (Math.floor(f.walkCycle) % 3);
-        } else if (f.state === 'evade') {
-          frame = 3;
-        } else if (f.state === 'kick') {
-          const stepDur = Math.max(0.01, f.kickStepDuration);
-          const progress = Phaser.Math.Clamp((stepDur - f.stateTimer) / stepDur, 0, 0.999);
-          frame = progress < 0.34 ? 4 : progress < 0.8 ? 5 : 4;
-        } else if (f.state === 'electrocute') {
-          const strobe = Math.floor(this.time.now / 55) % 2;
-          if (this.textures.exists('snowman_xray')) {
-            texKey = 'snowman_xray';
-            frame = strobe;
-          } else {
-            frame = 6;
-          }
-          offsetX = (strobe === 0 ? -6 : 6) * this.unitScale;
-        } else if (f.state === 'hit') {
-          frame = 6;
-          offsetX = (Math.floor(this.time.now / 52) % 2 === 0 ? -5 : 5) * this.unitScale;
-        } else if (f.state === 'knockdown') {
-          frame = f.knockdownTime < 0.25 ? 6 : 7;
-        } else {
-          frame = Math.sin(f.breathePhase) > 0.2 ? 1 : 0;
-        }
-        if (f.sprite.texture.key !== texKey) {
-          f.sprite.setTexture(texKey, frame);
-        } else {
-          f.sprite.setFrame(frame);
-        }
-        f.sprite
-          .setOrigin(0.5, 0.985)
-          .setFlipX(f.facing === -1)
-          .setScale(snowScale, snowScale)
-          .setAngle(0)
-          .setAlpha(f.state === 'evade' ? 0.72 : 1)
-          .setPosition(sx + offsetX, sy);
-        if (f.state === 'evade') {
-          f.sprite.setTint(0x7dd3fc).setTintMode(Phaser.TintModes.MULTIPLY);
-        } else if (f.state === 'electrocute') {
-          f.sprite.clearTint().setTintMode(Phaser.TintModes.MULTIPLY);
-        } else if (f.flashTimer > 0) {
+      } else if (
+        this.roundPhase === 'fighting' && f.state === 'idle' && f.y >= 0 &&
+        this.textures.exists('ginga_' + f.def.id)
+      ) {
+        // Draw authored footwork frames at a fixed floor anchor. Only the
+        // pose changes during ginga, so the body and collision position stay put.
+        f.hollyBreathSprite?.setVisible(false);
+        f.hollySnowSprite?.setVisible(false);
+        if (f.sprite.anims.isPlaying) f.sprite.anims.stop();
+        f.sprite.anims.timeScale = 1;
+        const gingaFrame = Math.floor(this.gingaClock / 0.39) % 4;
+        f.sprite.setTexture('ginga_' + f.def.id, gingaFrame)
+          .setOrigin(0.5, 240 / 256).setScale(baseSpriteScale)
+          .setFlipX(f.facing === -1).setPosition(sx, sy).setAngle(0);
+        if (f.flashTimer > 0) {
           f.sprite.setTint(0xff6b6b).setTintMode(Phaser.TintModes.MULTIPLY);
         } else {
           f.sprite.clearTint().setTintMode(Phaser.TintModes.MULTIPLY);
         }
+      } else if (dodgeCfg && this.textures.exists(dodgeCfg.textureKey)) {
+        this.syncFighterDodgeSprite(f, dodgeCfg.textureKey, sx, sy, baseSpriteScale);
+      } else if (comboCfg && this.textures.exists(comboCfg.textureKey)) {
+        this.syncFighterComboSprite(f, comboCfg.textureKey, sx, sy, baseSpriteScale);
+      } else if (isKeisha(f.def.id) || isCustomMoveFighter(f.def.id)) {
+        this.syncCustomMoveSprite(f, sx, sy, baseSpriteScale);
+      } else if (isAnkhara(f.def.id)) {
+        this.syncAnkharaSprite(f, sx, sy, baseSpriteScale);
+      } else if (isWinterTwin(f.def.id)) {
+        this.syncHollySprite(f, sx, sy, baseSpriteScale, charHPx);
       } else if (
         f.state === 'kick' &&
         f.activeKickCombo === null &&
@@ -4769,11 +5035,15 @@ export class FightScene extends Phaser.Scene {
             frame = Math.floor(f.walkCycle * 0.5) % 4;
           }
         } else if (f.state === 'walk_back') {
+          const walkCfg = getWalkAtlasConfig(f.def.id);
           if (Math.abs(f.actualVx) < 12) {
             texKey = baseKey;
             const inhale = Math.sin(f.breathePhase) > 0.15;
             const blinking = f.blinkDuration > 0;
             frame = inhale ? (blinking ? 13 : 12) : blinking ? 11 : 0;
+          } else if (walkCfg && this.textures.exists(walkCfg.backKey)) {
+            texKey = walkCfg.backKey;
+            frame = walkCfg.backRowOffset + (Math.floor(f.walkCycle * 0.5) % walkCfg.backFrames);
           } else if (this.textures.exists(walkKey)) {
             texKey = walkKey;
             frame = 7 - (Math.floor(f.walkCycle) % 8);
@@ -4796,7 +5066,7 @@ export class FightScene extends Phaser.Scene {
           const stepDur = Math.max(0.01, f.kickStepDuration);
           const progress = Phaser.Math.Clamp((stepDur - f.stateTimer) / stepDur, 0, 0.999);
           const comboStyle =
-            f.activeKickCombo !== null ? KICK_COMBO_STYLES[f.activeKickCombo] : null;
+            f.activeKickCombo !== null ? getFighterComboStyle(f.def.id, f.activeKickCombo, f.kickComboStep) : null;
           if (comboStyle) {
             texKey = f.def.key;
             frame = Math.floor(progress * 9);
@@ -4881,7 +5151,7 @@ export class FightScene extends Phaser.Scene {
 
       if (f.state === 'kick' && (f.commentTimer <= 0 || f.commentDelay > 0)) {
         const comboStyle =
-          f.activeKickCombo !== null ? KICK_COMBO_STYLES[f.activeKickCombo] : null;
+          f.activeKickCombo !== null ? getFighterComboStyle(f.def.id, f.activeKickCombo, f.kickComboStep) : null;
         if (comboStyle) {
           f.styleBadge
             .setVisible(true)
@@ -5389,14 +5659,14 @@ export class FightScene extends Phaser.Scene {
   private syncWindowState(): void {
     if (!window.game) return;
     const p1Combo =
-      this.p1.activeKickCombo !== null ? KICK_COMBO_STYLES[this.p1.activeKickCombo]?.name ?? null : null;
+      this.p1.activeKickCombo !== null ? getFighterComboStyle(this.p1.def.id, this.p1.activeKickCombo, this.p1.kickComboStep).name : null;
     window.game.state = {
       screen: 'playing',
       score: this.run.wins * 1000 + this.run.totalKicksLanded * 50,
       lives: Math.max(1, this.roundsToWin - this.p2RoundsWon),
       fightNumber: this.run.fightIndex + 1,
-      totalFights: this.isEndlessSnowmen ? 999 : this.totalFights,
-      gameMode: this.isEndlessSnowmen ? 'endless_snowmen' : 'arcade',
+      totalFights: this.totalFights,
+      gameMode: 'arcade',
       wins: this.run.wins,
       losses: this.run.losses,
       difficulty: this.run.difficulty,

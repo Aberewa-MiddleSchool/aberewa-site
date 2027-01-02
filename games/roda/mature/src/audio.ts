@@ -49,25 +49,47 @@ export type SfxKey =
   | 'skull_endless_snowmen'
   | 'skull_win_snowman'
   | 'skull_win_01'
-  | 'skull_win_03'
   | 'skull_win_04'
   | 'skull_win_05'
   | 'skull_win_06'
   | 'skull_win_08'
   | 'skull_win_09'
   | 'skull_win_10'
+  | 'skull_win_11'
+  | 'skull_win_12'
   | 'skull_win_13'
   | 'skull_win_14'
+  | 'skull_win_16'
+  | 'skull_win_17'
+  | 'skull_win_18'
+  | 'skull_win_19'
+  | 'skull_win_20'
+  | 'skull_win_21'
+  | 'skull_win_22'
+  | 'skull_win_23'
+  | 'skull_win_24'
+  | 'skull_win_25'
+  | 'skull_win_26'
+  | 'skull_win_27'
   | 'ivory_chute_giratorio'
   | 'ivory_snow_wind'
   | 'scarab_curse'
   | 'scarab_revert';
 
+export type BgmTrackKey =
+  | 'bgm'
+  | 'bgm_frosted'
+  | 'bgm_heather'
+  | 'bgm_prisma'
+  | 'bgm_zelia'
+  | 'bgm_gothic'
+  | 'bgm_steampunk';
+
 const ENVELOPE_FPS = 30;
 
 class AudioController {
   private bgm: Phaser.Sound.BaseSound | null = null;
-  private currentBgmKey: 'bgm' | 'bgm_frosted' = 'bgm';
+  private currentBgmKey: BgmTrackKey = 'bgm';
   private unlocked = false;
   private kickVariantIdx = 0;
   public muted = false;
@@ -81,8 +103,11 @@ class AudioController {
   private skullVoiceRate = 1.06;
   private skullMouthSmoothed = 0;
 
-  public setBgmTrack(scene: Phaser.Scene, trackKey: 'bgm' | 'bgm_frosted'): void {
-    const resolvedKey = scene.cache.audio.exists(trackKey) ? trackKey : 'bgm';
+  // Active fighter voice clips (e.g. Ivory's Chute Giratório) tracked so stage transitions never cut them off
+  private activeVoiceSounds = new Set<Phaser.Sound.BaseSound>();
+
+  public setBgmTrack(scene: Phaser.Scene, trackKey: BgmTrackKey): void {
+    const resolvedKey: BgmTrackKey = scene.cache.audio.exists(trackKey) ? trackKey : 'bgm';
     if (this.currentBgmKey === resolvedKey && this.bgm) {
       if (this.unlocked && !this.bgm.isPlaying && !this.muted) {
         this.bgm.play();
@@ -101,7 +126,8 @@ class AudioController {
     }
     if (this.unlocked && scene.cache.audio.exists(resolvedKey)) {
       try {
-        this.bgm = scene.sound.add(resolvedKey, { loop: true, volume: resolvedKey === 'bgm_frosted' ? 0.34 : 0.28 });
+        const vol = resolvedKey === 'bgm' ? 0.28 : 0.34;
+        this.bgm = scene.sound.add(resolvedKey, { loop: true, volume: vol });
         if (!this.muted) {
           this.bgm.play();
         }
@@ -126,9 +152,10 @@ class AudioController {
       if (sm?.context && sm.context.state === 'suspended') {
         sm.context.resume().catch(() => {});
       }
-      const key = scene.cache.audio.exists(this.currentBgmKey) ? this.currentBgmKey : 'bgm';
+      const key: BgmTrackKey = scene.cache.audio.exists(this.currentBgmKey) ? this.currentBgmKey : 'bgm';
       if (!this.bgm && scene.cache.audio.exists(key)) {
-        this.bgm = scene.sound.add(key, { loop: true, volume: key === 'bgm_frosted' ? 0.34 : 0.28 });
+        const vol = key === 'bgm' ? 0.28 : 0.34;
+        this.bgm = scene.sound.add(key, { loop: true, volume: vol });
         if (!this.muted) {
           this.bgm.play();
         }
@@ -143,6 +170,31 @@ class AudioController {
     try {
       if (!scene.cache.audio.exists(key)) return;
       scene.sound.play(key, { volume, rate });
+    } catch {
+      // Ignore audio errors
+    }
+  }
+
+  /**
+   * Plays a tracked voice SFX clip (e.g. fighter callout) so stage transitions can wait until it completes.
+   */
+  public playVoiceSfx(scene: Phaser.Scene, key: SfxKey, volume = 1.0, rate = 1.0): void {
+    if (this.muted) return;
+    try {
+      if (!scene.cache.audio.exists(key)) return;
+      const snd = scene.sound.add(key, { volume, rate });
+      this.activeVoiceSounds.add(snd);
+      const cleanup = () => {
+        this.activeVoiceSounds.delete(snd);
+        try {
+          snd.destroy();
+        } catch {
+          // Ignore cleanup errors
+        }
+      };
+      snd.once('complete', cleanup);
+      snd.once('stop', cleanup);
+      snd.play();
     } catch {
       // Ignore audio errors
     }
@@ -191,12 +243,19 @@ class AudioController {
         if (scene.cache.audio.exists(key)) {
           const snd = scene.sound.add(key, { volume, rate });
           this.skullVoiceSound = snd;
-          snd.once('complete', () => {
+          const finish = () => {
             if (this.skullVoiceSound === snd) {
               this.skullVoiceSound = null;
+              this.skullVoiceElapsed = this.skullVoiceDuration;
             }
-            snd.destroy();
-          });
+            try {
+              snd.destroy();
+            } catch {
+              // Ignore cleanup errors
+            }
+          };
+          snd.once('complete', finish);
+          snd.once('stop', finish);
           snd.play();
         }
       } catch {
@@ -223,9 +282,60 @@ class AudioController {
     this.skullMouthSmoothed = 0;
   }
 
+  public pauseVoices(paused: boolean): void {
+    for (const snd of [this.skullVoiceSound, ...this.activeVoiceSounds]) {
+      if (paused && snd?.isPlaying) snd.pause();
+      if (!paused && snd?.isPaused) snd.resume();
+    }
+  }
+
+  public stopAllVoices(): void {
+    this.stopSkullVoice();
+    for (const snd of Array.from(this.activeVoiceSounds)) {
+      try {
+        snd.stop();
+        snd.destroy();
+      } catch {
+        // Ignore cleanup errors
+      }
+    }
+    this.activeVoiceSounds.clear();
+    if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+      try {
+        if (window.speechSynthesis.speaking || window.speechSynthesis.pending) {
+          window.speechSynthesis.cancel();
+        }
+      } catch {
+        // Ignore speech synthesis errors
+      }
+    }
+  }
+
   public isSkullSpeaking(): boolean {
     if (this.skullVoiceSound && this.skullVoiceSound.isPlaying) return true;
     return this.skullVoiceEnvelope !== null && this.skullVoiceElapsed < this.skullVoiceDuration;
+  }
+
+  /**
+   * Returns true while any Skull Announcer clip, tracked fighter voice SFX,
+   * or browser SpeechSynthesis utterance is still actively playing.
+   */
+  public isAnyVoicePlaying(): boolean {
+    if (this.isSkullSpeaking()) return true;
+    for (const snd of Array.from(this.activeVoiceSounds)) {
+      if (snd.isPlaying) return true;
+      this.activeVoiceSounds.delete(snd);
+    }
+    if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+      try {
+        if (window.speechSynthesis.speaking || window.speechSynthesis.pending) {
+          return true;
+        }
+      } catch {
+        // Ignore speech synthesis errors in restricted environments
+      }
+    }
+    return false;
   }
 
   /**

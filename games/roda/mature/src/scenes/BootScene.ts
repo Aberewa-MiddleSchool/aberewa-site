@@ -4,9 +4,11 @@ import {
   AMBER_CARTWHEEL_CELL_W,
   ANKHARA_CELL_SIZE,
   FIGHTERS,
+  getCustomMoveFolder,
   getWinterAtlasPrefix,
   HOLLY_CELL_SIZE,
   isAnkhara,
+  isCustomMoveFighter,
   isKeisha,
   isWinterTwin,
   KEISHA_CELL_SIZE,
@@ -59,15 +61,21 @@ export class BootScene extends Phaser.Scene {
       pctText.destroy();
     });
 
-    // Load all 10 fighter base spritesheets for MenuScene & FightScene.
+    // Load all fighter base spritesheets for MenuScene & FightScene.
     for (const f of FIGHTERS) {
-      this.load.spritesheet('angola_' + f.id, `assets/angola/${f.id}.webp`, {
-        frameWidth: 256, frameHeight: 256,
-      });
+      for (const name of ['angola','ginga']) {
+        this.load.spritesheet(name + '_' + f.id, 'assets/' + name + '/' + f.id + '.webp', {frameWidth:256, frameHeight:256});
+      }
       if (isKeisha(f.id)) {
         this.load.spritesheet(f.key, 'assets/sprites/keisha/keisha_move.webp', {
           frameWidth: KEISHA_CELL_SIZE,
           frameHeight: KEISHA_CELL_SIZE,
+        });
+      } else if (isCustomMoveFighter(f.id)) {
+        const folder = getCustomMoveFolder(f.id);
+        this.load.spritesheet(f.key, `assets/sprites/${folder}/${folder}_move.webp`, {
+          frameWidth: 256,
+          frameHeight: 256,
         });
       } else if (isWinterTwin(f.id)) {
         const prefix = getWinterAtlasPrefix(f.id);
@@ -161,6 +169,8 @@ export class BootScene extends Phaser.Scene {
     // Load BGM, kung-fu kick SFX, and Skull Announcer voiceovers
     this.load.audio('bgm', 'assets/audio/halloween_horror_bgm.mp3');
     this.load.audio('bgm_frosted', 'assets/audio/frosted_hiphop_bgm.mp3');
+    this.load.audio('bgm_gothic', 'assets/audio/gothic_hiphop_bgm.mp3');
+    this.load.audio('bgm_steampunk', 'assets/audio/steampunk_hiphop_bgm.mp3');
     this.load.audio('crunch_hit', 'assets/audio/crunch_hit.wav');
     this.load.audio('kungfu_kick_1', 'assets/audio/kungfu_kick_1.wav');
     this.load.audio('kungfu_kick_2', 'assets/audio/kungfu_kick_2.wav');
@@ -174,8 +184,6 @@ export class BootScene extends Phaser.Scene {
     this.load.audio('ko_gong', 'assets/audio/ko_gong.wav');
     this.load.audio('victory_fanfare', 'assets/audio/victory_fanfare.wav');
     this.load.audio('skull_intro', 'assets/audio/skull_intro.mp3');
-    this.load.audio('skull_endless_snowmen', 'assets/audio/skull_endless_snowmen.mp3');
-    this.load.audio('skull_win_snowman', 'assets/audio/skull_win_snowman.mp3');
     this.load.audio('ivory_chute_giratorio', 'assets/audio/ivory_chute_giratorio.mp3');
     this.load.audio('ivory_snow_wind', 'assets/audio/ivory_snow_wind.wav');
     for (const f of FIGHTERS) {
@@ -186,6 +194,6 @@ export class BootScene extends Phaser.Scene {
 
   public create(): void {
     inputManager.init();
-    this.scene.start('MenuScene');
+    this.scene.start('SplashScene');
   }
 }

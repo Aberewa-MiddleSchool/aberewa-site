@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { audio } from '../audio';
+import { audio, BgmTrackKey } from '../audio';
 import {
   AMBER_CARTWHEEL_ANCHOR_X,
   AMBER_CARTWHEEL_CELL_H,
@@ -14,6 +14,14 @@ import {
   ANKHARA_ORIGIN_Y,
   ANKHARA_SCALE_FACTOR,
   FIGHTERS,
+  FIGHTER_HOME_STAGE_ID,
+  STAGES,
+  isCustomMoveFighter,
+  isGothicNewFighter,
+  isHeather,
+  isPrisma,
+  isSteampunkFighter,
+  isZelia,
   getSignatureKickConfig,
   getSignatureKickStep,
   HOLLY_CELL_SIZE,
@@ -40,7 +48,11 @@ import { applyHiDpiCamera, getLogicalSize, getLogicalSizeFromResize } from '../d
 import { inputManager } from '../input';
 import { Difficulty, FighterDef, RunProgress, SeriesMode } from '../types';
 
-type FocusSection = 'roster' | 'difficulty' | 'series' | 'start' | 'snowmen';
+type FocusSection = 'roster' | 'difficulty' | 'series' | 'start';
+
+const GINGA_PERIOD = 1.56;
+const COLUMNS = 4;
+const PAGE_SIZE = COLUMNS * 2;
 
 const SERIES_OPTIONS: Array<{ mode: SeriesMode; label: string }> = [
   { mode: 'auto', label: 'AUTO 3-5-7-9' },
@@ -48,12 +60,13 @@ const SERIES_OPTIONS: Array<{ mode: SeriesMode; label: string }> = [
   { mode: 'bo5', label: 'BEST OF 5' },
   { mode: 'bo7', label: 'BEST OF 7' },
   { mode: 'bo9', label: 'BEST OF 9' },
+  { mode: 'bo31', label: 'BEST OF 31' },
 ];
 
 export class MenuScene extends Phaser.Scene {
-  private selectedFighterIdx = 0; // 0..9
+  private selectedFighterIdx = 0;
   private difficulty: Difficulty = 'normal';
-  private seriesIdx = 0; // 0..4
+  private seriesIdx = 0;
   private focusSection: FocusSection = 'roster';
   private starting = false;
 
@@ -64,6 +77,7 @@ export class MenuScene extends Phaser.Scene {
   private skullIcon!: Phaser.GameObjects.Image;
   private skullGlow!: Phaser.GameObjects.Arc;
   private titleText!: Phaser.GameObjects.Text;
+  private officialTitle!: Phaser.GameObjects.Text;
   private storyBox!: Phaser.GameObjects.Rectangle;
   private storyText!: Phaser.GameObjects.Text;
 
@@ -74,6 +88,9 @@ export class MenuScene extends Phaser.Scene {
   private previewSpriteBaseY = 0;
   private previewSpriteBaseScale = 1;
   private previewName!: Phaser.GameObjects.Text;
+  private previewSeal!: Phaser.GameObjects.Graphics;
+  private previewPower!: Phaser.GameObjects.Text;
+  private previewStage!: Phaser.GameObjects.Text;
   private previewTitle!: Phaser.GameObjects.Text;
   private previewBio!: Phaser.GameObjects.Text;
   private previewKickTimer = 0.35;
@@ -104,9 +121,12 @@ export class MenuScene extends Phaser.Scene {
 
   private startBtn!: Phaser.GameObjects.Rectangle;
   private startTxt!: Phaser.GameObjects.Text;
-  private snowmenBtn!: Phaser.GameObjects.Rectangle;
-  private snowmenTxt!: Phaser.GameObjects.Text;
+  private ageBadge!: Phaser.GameObjects.Text;
+  private ageNotice!: Phaser.GameObjects.Text;
+  private rosterPage!: Phaser.GameObjects.Text;
   private controlsBar!: Phaser.GameObjects.Rectangle;
+  private guideBadge!: Phaser.GameObjects.Text;
+  private guidePlate!: Phaser.GameObjects.Rectangle;
   private controlsTxt!: Phaser.GameObjects.Text;
   private gamepadBadge!: Phaser.GameObjects.Text;
 
@@ -118,6 +138,8 @@ export class MenuScene extends Phaser.Scene {
 
   public init(): void {
     this.starting = false;
+    this.focusSection = 'roster';
+    this.selectedFighterIdx = Math.min(this.selectedFighterIdx, FIGHTERS.length - 1);
     this.previewKickTimer = 0.35;
     this.rosterSlots = [];
     this.mistParticles = [];
@@ -207,11 +229,21 @@ export class MenuScene extends Phaser.Scene {
     tex.refresh();
   }
 
+  private getBgmTrackForFighter(fighterId: number): BgmTrackKey {
+    if (isWinterTwin(fighterId)) return 'bgm_frosted';
+    if (isHeather(fighterId)) return 'bgm_heather';
+    if (isPrisma(fighterId)) return 'bgm_prisma';
+    if (isZelia(fighterId)) return 'bgm_zelia';
+    if (isSteampunkFighter(fighterId)) return 'bgm_steampunk';
+    if (isGothicNewFighter(fighterId)) return 'bgm_gothic';
+    return 'bgm';
+  }
+
   public create(): void {
     inputManager.resetEdges();
     this.ensureSpotlightTexture();
-    const initFighter = FIGHTERS[this.selectedFighterIdx];
-    audio.setBgmTrack(this, initFighter && isWinterTwin(initFighter.id) ? 'bgm_frosted' : 'bgm');
+    audio.setBgmTrack(this, this.getBgmTrackForFighter(FIGHTERS[this.selectedFighterIdx].id));
+    this.events.on('resume', inputManager.resetEdges, inputManager);
     inputManager.onFirstGesture(() => audio.unlockAndStartBgm(this));
 
     if (window.game) {
@@ -221,7 +253,7 @@ export class MenuScene extends Phaser.Scene {
     }
 
     this.bgImg = this.add.image(0, 0, 'stage_12').setOrigin(0.5);
-    this.bgDarken = this.add.rectangle(0, 0, 100, 100, 0x07040e, 0.72);
+    this.bgDarken = this.add.rectangle(0, 0, 100, 100, 0x07040e, 0.61);
 
     applyHiDpiCamera(this);
     const { width: initW, height: initH } = getLogicalSize(this);
@@ -254,14 +286,18 @@ export class MenuScene extends Phaser.Scene {
       })
       .setOrigin(0.5);
 
+    this.officialTitle = this.add.text(0, 0, 'THE OFFICIAL RODA GAME', {
+      fontFamily: 'ChakraPetch, sans-serif', color: '#f3dfb0',
+    }).setOrigin(0.5);
+
     this.storyBox = this.add
-      .rectangle(0, 0, 800, 56, 0xfef3c7, 0.96)
+      .rectangle(0, 0, 800, 56, 0x120d1e, 0.95)
       .setStrokeStyle(3, 0x090611, 1);
     this.storyText = this.add
       .text(0, 0, PHANTOM_STORY_INTRO, {
         fontFamily: 'ChakraPetch, sans-serif',
         fontSize: '11.5px',
-        color: '#0f172a',
+        color: '#f7dfb2',
         align: 'center',
         wordWrap: { width: 760 },
       })
@@ -269,11 +305,18 @@ export class MenuScene extends Phaser.Scene {
 
     // Left: Fighter Preview
     this.previewPanel = this.add
-      .rectangle(0, 0, 280, 320, 0x241d42, 0.96)
+      .rectangle(0, 0, 280, 320, 0x171027, 0.93)
       .setStrokeStyle(3.5, 0x090611, 1);
     this.previewSpotlight = this.add.image(0, 0, 'menu_card_spotlight').setOrigin(0.5).setAlpha(0.95);
+    this.previewSeal = this.add.graphics();
     this.previewFloorShadow = this.add.ellipse(0, 0, 128, 20, 0x090611, 0.48);
     this.previewSprite = this.add.sprite(0, 0, FIGHTERS[this.selectedFighterIdx].key, 0).setOrigin(0.5, 1);
+    this.previewStage = this.add.text(0, 0, '', {
+      fontFamily: 'ChakraPetch, sans-serif', color: '#ffdfa0',
+    }).setOrigin(0.5);
+    this.previewPower = this.add.text(0, 0, '', {
+      fontFamily: 'ChakraPetch, sans-serif', color: '#ffe074',
+    }).setOrigin(0.5);
     this.previewName = this.add
       .text(0, 0, '', {
         fontFamily: 'Bangers, Georgia, serif',
@@ -300,7 +343,7 @@ export class MenuScene extends Phaser.Scene {
       })
       .setOrigin(0.5);
 
-    // Right: 10-Fighter Balanced 5 x 2 Roster Grid
+    // Keep the same card size when new fighters spill onto another page.
     for (let i = 0; i < FIGHTERS.length; i++) {
       const f = FIGHTERS[i];
       const bg = this.add
@@ -312,7 +355,7 @@ export class MenuScene extends Phaser.Scene {
       const spr = this.add.sprite(0, 0, f.key, 0).setOrigin(ox, oy);
       const nameBar = this.add.rectangle(0, 0, 110, 20, 0x0d091c, 0.88);
       const lbl = this.add
-        .text(0, 0, f.name.split(' ')[0], {
+        .text(0, 0, f.name, {
           fontFamily: 'Bangers, Georgia, serif',
           fontSize: '15px',
           color: '#f8fafc',
@@ -375,7 +418,7 @@ export class MenuScene extends Phaser.Scene {
       .rectangle(0, 0, 220, 56, 0x161028, 0.94)
       .setStrokeStyle(3, 0x090611);
     this.seriesLabel = this.add
-      .text(0, 0, `${TOTAL_FIGHTS} FIGHTS SERIES`, {
+      .text(0, 0, 'ROUNDS PER BOUT', {
         fontFamily: 'ChakraPetch, sans-serif',
         fontSize: '10.5px',
         color: '#fef3c7',
@@ -391,12 +434,12 @@ export class MenuScene extends Phaser.Scene {
       })
       .setOrigin(0.5);
 
-    // Primary Start CTA (27-Fight Arcade Journey)
+    // The entire roster enters the same castle story.
     this.startBtn = this.add
       .rectangle(0, 0, 260, 56, 0xfacc15)
       .setStrokeStyle(3.5, 0x090611);
     this.startTxt = this.add
-      .text(0, 0, `ENTER CASTLE (${TOTAL_FIGHTS})`, {
+      .text(0, 0, `ENTER THE CASTLE   •   ${TOTAL_FIGHTS} FIGHTS`, {
         fontFamily: 'Bangers, Georgia, serif',
         fontSize: '21px',
         color: '#090611',
@@ -404,20 +447,20 @@ export class MenuScene extends Phaser.Scene {
       .setOrigin(0.5);
 
 
-    // Optional Endless Snowmen Mode CTA
-    this.snowmenBtn = this.add
-      .rectangle(0, 0, 240, 56, 0x0284c7)
-      .setStrokeStyle(3.5, 0x090611);
-    this.snowmenTxt = this.add
-      .text(0, 0, 'ENDLESS SNOWMEN', {
-        fontFamily: 'Bangers, Georgia, serif',
-        fontSize: '19px',
-        color: '#e0f2fe',
-        stroke: '#090611',
-        strokeThickness: 4,
-      })
-      .setOrigin(0.5);
-
+    this.ageBadge = this.add.text(0, 0, '17+', {
+      fontFamily: 'Bangers, Georgia, serif',
+      color: '#ffd55a',
+      stroke: '#230914',
+      strokeThickness: 3,
+    }).setOrigin(0, 0.5);
+    this.ageNotice = this.add.text(0, 0, 'BLOODY VIOLENCE\nOCCULT HORROR', {
+      fontFamily: 'ChakraPetch, sans-serif',
+      color: '#ffddcd',
+    }).setOrigin(0, 0.5);
+    this.rosterPage = this.add.text(0, 0, '', {
+      fontFamily: 'ChakraPetch, sans-serif',
+      color: '#fde047',
+    }).setOrigin(1, 0.5);
 
     // Bottom Controls Bar
     this.controlsBar = this.add.rectangle(0, 0, 1000, 30, 0x090611, 0.92);
@@ -435,6 +478,11 @@ export class MenuScene extends Phaser.Scene {
       )
       .setOrigin(0.5);
 
+    this.guidePlate = this.add.rectangle(0, 0, 100, 32, 0x3a2960)
+      .setStrokeStyle(1.5, 0xab8beb);
+    this.guideBadge = this.add.text(0, 0, 'X    RODA GUIDE', {
+      fontFamily: 'ChakraPetch, sans-serif', color: '#fff4cf',
+    }).setOrigin(0.5);
     this.gamepadBadge = this.add
       .text(0, 0, '', {
         fontFamily: 'ChakraPetch, sans-serif',
@@ -444,7 +492,6 @@ export class MenuScene extends Phaser.Scene {
       .setOrigin(1, 0.5);
 
     this.layout(initW, initH);
-    this.refreshVisuals();
 
     this.onResizeBound = (size: Phaser.Structs.Size) => {
       applyHiDpiCamera(this);
@@ -453,6 +500,7 @@ export class MenuScene extends Phaser.Scene {
     };
     this.scale.on('resize', this.onResizeBound);
     this.events.once('shutdown', () => {
+      this.events.off('resume', inputManager.resetEdges, inputManager);
       if (this.onResizeBound) {
         this.scale.off('resize', this.onResizeBound);
       }
@@ -465,83 +513,77 @@ export class MenuScene extends Phaser.Scene {
     this.bgImg.setPosition(w / 2, h / 2).setScale(scaleBg);
     this.bgDarken.setPosition(w / 2, h / 2).setSize(w, h);
 
-    // Header
-    const headerY = compact ? 22 : 34;
-    const titleSize = compact ? 28 : Math.min(50, Math.round(w * 0.04));
-    this.titleText.setFontSize(titleSize).setPosition(Math.round(w / 2 + 20), headerY);
-    const skullScale = compact ? 0.15 : 0.22;
-    const skullX = Math.round(w / 2 - this.titleText.width / 2 - (compact ? 14 : 22));
-    this.skullIcon.setPosition(skullX, headerY).setScale(skullScale);
-    this.skullGlow.setPosition(skullX, headerY).setRadius(compact ? 15 : 24);
-
-    // Story Ribbon
-    const storyY = compact ? 52 : 78;
-    const storyW = Math.min(w - 28, 1080);
-    const storyH = compact ? 30 : 38;
-    this.storyBox.setPosition(Math.round(w / 2), storyY).setSize(storyW, storyH);
-    this.storyText
-      .setPosition(Math.round(w / 2), storyY)
-      .setFontSize(compact ? 9 : 11)
-      .setWordWrapWidth(storyW - 22);
-
-    const topBand = storyY + storyH / 2 + (compact ? 6 : 10);
-    const bottomReserve = compact ? 78 : 100;
-    const availH = Math.max(180, h - topBand - bottomReserve);
-    const contentW = Math.min(w - 24, 1180);
+    const unit = Phaser.Math.Clamp(Math.min(w / 1280, h / 720), 0.44, 1.7);
+    const contentW = Math.min(w - 32 * unit, 1390 * unit);
     const leftEdge = (w - contentW) / 2;
+    const headerY = 31 * unit;
+    this.titleText.setFontSize(41 * unit).setPosition(Math.round(w / 2 + 23 * unit), 23 * unit);
+    this.officialTitle.setFontSize(Math.max(9, 13 * unit)).setPosition(this.titleText.x, 50 * unit);
+    const skullX = Math.round(this.titleText.x - Math.max(this.titleText.width, this.officialTitle.width) / 2 - 31 * unit);
+    this.skullIcon.setPosition(skullX, headerY).setScale(0.19 * unit);
+    this.skullGlow.setPosition(skullX, headerY).setRadius(23 * unit);
 
-    // Left preview panel (~28% width)
-    const prevW = Math.max(180, Math.min(315, contentW * 0.28));
+    this.ageBadge.setPosition(leftEdge, headerY).setFontSize(33 * unit);
+    this.ageNotice.setPosition(this.ageBadge.x + this.ageBadge.width + 8 * unit, headerY)
+      .setFontSize(Math.max(8, 13 * unit));
+    this.rosterPage.setPosition(w - leftEdge, headerY + 10 * unit)
+      .setFontSize(Math.max(10, 16 * unit));
+    this.gamepadBadge.setPosition(w - leftEdge, headerY - 10 * unit)
+      .setFontSize(Math.max(9, 14 * unit));
+
+    const storyY = 83 * unit;
+    const storyH = 40 * unit;
+    this.storyBox.setPosition(Math.round(w / 2), storyY).setSize(contentW, storyH)
+      .setStrokeStyle(1.5 * unit, 0x9c7336);
+    this.storyText.setPosition(Math.round(w / 2), storyY).setFontSize(Math.max(10, 15 * unit))
+      .setWordWrapWidth(contentW - 26 * unit);
+    this.storyText.setScale(Math.min(1, (storyH - 4 * unit) / this.storyText.height));
+
+    const topBand = storyY + storyH / 2 + 13 * unit;
+    const availH = h - topBand - 130 * unit;
+    const prevW = Math.round(contentW * 0.335);
     const prevX = Math.round(leftEdge + prevW / 2);
     const prevY = Math.round(topBand + availH / 2);
     this.previewPanel.setPosition(prevX, prevY).setSize(prevW, availH);
+    const portraitH = availH - 164 * unit;
+    this.previewSpotlight.setPosition(prevX, topBand + portraitH * 0.52)
+      .setDisplaySize(prevW, portraitH * 1.04);
+    this.previewStage.setPosition(prevX, topBand + 17 * unit)
+      .setFontSize(Math.max(10, 14 * unit));
+    this.previewSpriteBaseY = Math.round(topBand + portraitH - 10 * unit);
+    this.previewFloorShadow.setPosition(prevX, this.previewSpriteBaseY - 2 * unit)
+      .setSize(Math.round(prevW * 0.42), 16 * unit);
+    this.previewSprite.setPosition(prevX, this.previewSpriteBaseY);
+    this.previewName.setPosition(prevX, topBand + portraitH + 18 * unit).setFontSize(34 * unit);
+    this.previewTitle.setPosition(prevX, topBand + portraitH + 51 * unit)
+      .setFontSize(Math.max(10, 15 * unit));
+    this.previewBio.setPosition(prevX, topBand + portraitH + 97 * unit)
+      .setFontSize(Math.max(10, 14 * unit)).setWordWrapWidth(prevW - 28 * unit);
+    this.previewPower.setPosition(prevX, topBand + availH - 20 * unit)
+      .setFontSize(Math.max(10, 15 * unit));
 
-    const prevStageCenterY = Math.round(prevY - availH * 0.12);
-    this.previewSpotlight
-      .setPosition(prevX, prevStageCenterY)
-      .setDisplaySize(prevW * 0.96, availH * 0.72);
-
-    const sprScale = Math.min((availH * 0.82) / 256, (prevW * 0.96) / 256);
-    const selFighter = FIGHTERS[this.selectedFighterIdx];
-    const selId = selFighter ? selFighter.id : 1;
-    const previewScale = sprScale * this.getScaleFactorFor(selId);
-    const [pox, poy] = this.getOriginFor(selId);
-    this.previewSpriteBaseScale = previewScale;
-    this.previewSpriteBaseY = Math.round(prevY + availH * 0.205);
-    this.previewFloorShadow
-      .setPosition(prevX, this.previewSpriteBaseY - 2)
-      .setSize(Math.round(prevW * 0.44), compact ? 12 : 18);
-    this.previewSprite
-      .setOrigin(pox, poy)
-      .setPosition(prevX, this.previewSpriteBaseY)
-      .setScale(previewScale);
-    this.previewName.setPosition(prevX, Math.round(prevY + availH * 0.265)).setFontSize(compact ? 18 : 25);
-    this.previewTitle.setPosition(prevX, Math.round(prevY + availH * 0.34)).setFontSize(compact ? 9.5 : 12);
-    this.previewBio
-      .setPosition(prevX, Math.round(prevY + availH * 0.43))
-      .setFontSize(compact ? 8.5 : 10.5)
-      .setWordWrapWidth(prevW - 20)
-      .setVisible(!compact);
-
-    // Right roster grid (10 fighters: balanced 5 x 2 centered grid)
-    const gridGap = compact ? 6 : 9;
-    const gridLeft = leftEdge + prevW + (compact ? 10 : 16);
-    const gridW = contentW - prevW - (compact ? 10 : 16);
-    const cols = 5;
-    const rows = Math.ceil(this.rosterSlots.length / cols);
+    // Position cards relative to their own page, including a partial last row.
+    const gridGap = Math.round(10 * unit);
+    const gridLeft = leftEdge + prevW + 16 * unit;
+    const gridW = contentW - prevW - 16 * unit;
+    const cols = COLUMNS;
+    const rows = Math.ceil(Math.min(PAGE_SIZE, this.rosterSlots.length) / cols);
     const cellW = (gridW - gridGap * (cols - 1)) / cols;
     const cellH = (availH - gridGap * (rows - 1)) / rows;
-    const nameBarH = compact ? 16 : 21;
-    const slotSprScale = Math.min(((cellH - nameBarH) * 1.03) / 256, (cellW * 0.9) / 256);
+    const nameBarH = 30 * unit;
+    const slotSprScale = Math.min((cellH - nameBarH - 10 * unit) / 248, (cellW * 0.94) / 256);
 
     for (let i = 0; i < this.rosterSlots.length; i++) {
-      const col = i % cols;
-      const row = Math.floor(i / cols);
-      const itemsInRow = Math.min(cols, this.rosterSlots.length - row * cols);
+      const localIdx = i % PAGE_SIZE;
+      const col = localIdx % cols;
+      const row = Math.floor(localIdx / cols);
+      const pageCount = Math.min(PAGE_SIZE, this.rosterSlots.length - i + localIdx);
+      const itemsInRow = Math.min(cols, pageCount - row * cols);
+      const rowOffsetY = pageCount <= cols && rows > 1 ? (cellH + gridGap) / 2 : 0;
       const rowW = itemsInRow * cellW + (itemsInRow - 1) * gridGap;
       const rowOffsetX = (gridW - rowW) / 2;
       const cx = Math.round(gridLeft + rowOffsetX + col * (cellW + gridGap) + cellW / 2);
-      const cy = Math.round(topBand + row * (cellH + gridGap) + cellH / 2);
+      const cy = Math.round(topBand + rowOffsetY + row * (cellH + gridGap) + cellH / 2);
       const slot = this.rosterSlots[i];
       const fId = FIGHTERS[i].id;
 
@@ -550,7 +592,7 @@ export class MenuScene extends Phaser.Scene {
         .setPosition(cx, Math.round(cy - nameBarH * 0.42))
         .setDisplaySize(cellW * 0.96, (cellH - nameBarH) * 1.05);
 
-      const feetY = Math.round(cy + cellH / 2 - nameBarH - 1);
+      const feetY = Math.round(cy + cellH / 2 - nameBarH - 2 * unit);
       slot.baseY = feetY;
       const slotScale = slotSprScale * this.getScaleFactorFor(fId);
       const [ox, oy] = this.getOriginFor(fId);
@@ -566,97 +608,110 @@ export class MenuScene extends Phaser.Scene {
 
       const barY = Math.round(cy + cellH / 2 - nameBarH / 2 - 1);
       slot.nameBar.setPosition(cx, barY).setSize(Math.max(10, cellW - 4), nameBarH);
-      slot.label.setPosition(cx, barY).setFontSize(compact ? 11.5 : 14.5);
+      slot.label.setPosition(cx, barY).setFontSize(Math.max(11, 19 * unit));
+      slot.label.setScale(Math.min(1, Math.max(1, cellW - 10) / slot.label.width));
     }
 
-    // Bottom action row: Difficulty | Series | ENTER CASTLE (27) | ENDLESS SNOWMEN
-    const actionY = h - (compact ? 46 : 62);
-    const panelH = compact ? 40 : 50;
-    const totalRowW = contentW;
-    const rowGap = totalRowW * 0.012;
-    const diffW = totalRowW * 0.21;
-    const seriesW = totalRowW * 0.21;
-    const startW = totalRowW * 0.30;
-    const snowW = totalRowW - diffW - seriesW - startW - rowGap * 3;
+    const actionY = h - 86 * unit;
+    const panelH = 58 * unit;
+    const rowGap = contentW * 0.012;
+    const diffW = contentW * 0.28;
+    const seriesW = contentW * 0.28;
+    const startW = contentW - diffW - seriesW - rowGap * 2;
 
     const diffX = leftEdge + diffW / 2;
     this.diffPanel.setPosition(diffX, actionY).setSize(diffW, panelH);
-    this.diffLabel.setPosition(diffX, actionY - panelH * 0.28).setFontSize(compact ? 7.5 : 9);
+    this.diffLabel.setPosition(diffX, actionY - panelH * 0.28).setFontSize(Math.max(9, 13 * unit));
     const subBtnW = Math.max(40, diffW * 0.44);
-    const subBtnH = compact ? 18 : 23;
+    const subBtnH = 27 * unit;
     this.diffEasyBtn.setPosition(diffX - subBtnW * 0.54, actionY + panelH * 0.14).setSize(subBtnW, subBtnH);
-    this.diffEasyTxt.setPosition(diffX - subBtnW * 0.54, actionY + panelH * 0.14).setFontSize(compact ? 8.5 : 10.5);
+    this.diffEasyTxt.setPosition(diffX - subBtnW * 0.54, actionY + panelH * 0.14).setFontSize(Math.max(9, 14 * unit));
     this.diffNormalBtn.setPosition(diffX + subBtnW * 0.54, actionY + panelH * 0.14).setSize(subBtnW, subBtnH);
-    this.diffNormalTxt.setPosition(diffX + subBtnW * 0.54, actionY + panelH * 0.14).setFontSize(compact ? 8.5 : 10.5);
+    this.diffNormalTxt.setPosition(diffX + subBtnW * 0.54, actionY + panelH * 0.14).setFontSize(Math.max(9, 14 * unit));
 
     const seriesX = leftEdge + diffW + rowGap + seriesW / 2;
     this.seriesPanel.setPosition(seriesX, actionY).setSize(seriesW, panelH);
-    this.seriesLabel.setPosition(seriesX, actionY - panelH * 0.26).setFontSize(compact ? 7.5 : 9);
-    this.seriesValueTxt.setPosition(seriesX, actionY + panelH * 0.15).setFontSize(compact ? 10.5 : 14);
+    this.seriesLabel.setPosition(seriesX, actionY - panelH * 0.26).setFontSize(Math.max(9, 13 * unit));
+    this.seriesValueTxt.setPosition(seriesX, actionY + panelH * 0.15).setFontSize(Math.max(12, 21 * unit));
 
     const startX = leftEdge + diffW + rowGap + seriesW + rowGap + startW / 2;
     this.startBtn.setPosition(startX, actionY).setSize(startW, panelH);
-    this.startTxt.setPosition(startX, actionY).setFontSize(compact ? 13 : 19);
+    this.startTxt.setPosition(startX, actionY).setFontSize(Math.max(14, 24 * unit));
 
-    const snowX = leftEdge + diffW + rowGap + seriesW + rowGap + startW + rowGap + snowW / 2;
-    this.snowmenBtn.setPosition(snowX, actionY).setSize(snowW, panelH);
-    this.snowmenTxt.setPosition(snowX, actionY).setFontSize(compact ? 12 : 17);
+    this.startTxt.setScale(Math.min(1, (startW - 20) / this.startTxt.width));
 
-    // Controls strip at very bottom
-    const barH = compact ? 22 : 26;
-    this.controlsBar.setPosition(w / 2, h - barH / 2).setSize(w, barH);
-    this.controlsTxt
-      .setPosition(w / 2, h - barH / 2)
-      .setFontSize(compact ? 8.5 : 10.5)
-      .setText(
-        'D-PAD / LEFT STICK   SELECT     DOWN   MATCH OPTIONS     A / START   CONFIRM'
-      );
-    this.gamepadBadge.setPosition(w - 14, headerY);
+    const barY = h - 24 * unit;
+    const guideW = 206 * unit;
+    this.controlsBar.setPosition(w / 2, barY).setSize(w, 48 * unit);
+    this.guidePlate.setPosition(w - leftEdge - guideW / 2, barY).setSize(guideW, 34 * unit);
+    this.guideBadge.setPosition(this.guidePlate.x, barY).setFontSize(Math.max(10, 16 * unit));
+    this.controlsTxt.setPosition(w / 2 - guideW / 2, barY).setFontSize(Math.max(10, 15 * unit));
+    this.refreshVisuals();
   }
 
   private refreshVisuals(): void {
     const f = FIGHTERS[this.selectedFighterIdx];
-    const { width: viewW, height: viewH } = getLogicalSize(this);
-    const compact = viewH < 500 || viewW < 860;
-    const storyY = compact ? 52 : 78;
-    const storyH = compact ? 30 : 38;
-    const topBand = storyY + storyH / 2 + (compact ? 6 : 10);
-    const bottomReserve = compact ? 78 : 100;
-    const availH = Math.max(180, viewH - topBand - bottomReserve);
-    const contentW = Math.min(viewW - 24, 1180);
-    const prevW = Math.max(180, Math.min(315, contentW * 0.28));
-    const sprScale = Math.min((availH * 0.82) / 256, (prevW * 0.96) / 256);
+    const { width, height } = getLogicalSize(this);
+    const unit = Phaser.Math.Clamp(Math.min(width / 1280, height / 720), 0.44, 1.7);
+    const prevW = this.previewPanel.width;
+    const portraitH = this.previewPanel.height - 164 * unit;
+    const sprScale = Math.min((portraitH - 42 * unit) / 248, (prevW * 0.91) / 256);
+    audio.setBgmTrack(this, this.getBgmTrackForFighter(f.id));
 
-    const previewScale = sprScale * this.getScaleFactorFor(f.id);
     const [pox, poy] = this.getOriginFor(f.id);
-    this.previewSpriteBaseScale = previewScale;
-    this.previewSprite
-      .setTexture(f.key, 0)
-      .setOrigin(pox, poy)
-      .setScale(previewScale);
-    this.previewName.setText(f.name).setColor(f.accentHex);
+    this.previewSpriteBaseScale = sprScale * this.getScaleFactorFor(f.id);
+    this.previewSprite.setTexture(f.key, 0).setOrigin(pox, poy).setScale(this.previewSpriteBaseScale);
+    this.previewName.setText(f.name).setColor('#ffe37a');
     this.previewTitle.setText(f.title);
     this.previewBio.setText(f.bio);
-    this.previewPanel.setStrokeStyle(3.5, f.accentColor, 1);
+    this.previewPower.setText('A    •    ' + f.kickName);
+    const stage = STAGES.find(s => s.id === FIGHTER_HOME_STAGE_ID[f.id]);
+    this.previewStage.setText(stage ? stage.name.toUpperCase() : 'DARK RODA');
+    for (const label of [this.previewName, this.previewStage, this.previewTitle, this.previewPower]) {
+      label.setScale(Math.min(1, (prevW - 16 * unit) / label.width));
+    }
+    this.previewBio.setScale(Math.min(1, 59 * unit / this.previewBio.height));
+    this.previewPanel.setStrokeStyle(2.5 * unit, f.accentColor);
+    this.previewSpotlight.setTint(f.accentColor).setAlpha(0.76);
+    const seal = this.previewSeal;
+    const px = this.previewPanel.x;
+    const py = this.previewSpriteBaseY;
+    const bottom = this.previewPanel.y + this.previewPanel.height / 2;
+    seal.clear().lineStyle(1.6 * unit, f.accentColor, 0.83);
+    seal.strokeEllipse(px, py - 3 * unit, prevW * 0.76, 29 * unit);
+    seal.lineStyle(1 * unit, 0xffdf83, 0.52).strokeEllipse(px, py - 3 * unit, prevW * 0.68, 22 * unit);
+    seal.lineBetween(px - prevW * 0.42, bottom - 39 * unit, px + prevW * 0.42, bottom - 39 * unit);
 
+    const page = Math.floor(this.selectedFighterIdx / PAGE_SIZE);
+    const pages = Math.ceil(FIGHTERS.length / PAGE_SIZE);
+    this.rosterPage.setText(pages > 1 ? `LB    ‹    PAGE ${page + 1} / ${pages}    ›    RB` : '');
+    this.controlsTxt.setText(this.focusSection === 'roster'
+      ? 'D-PAD / STICK    SELECT       LB / RB    PAGES       DOWN    OPTIONS       A / START    BEGIN'
+      : 'LEFT / RIGHT    CHANGE       UP / DOWN    OPTIONS       B    ROSTER       A / START    CONFIRM');
+    this.controlsTxt.setScale(Math.min(1, (width - 266 * unit) / this.controlsTxt.width));
     for (const slot of this.rosterSlots) {
+      const visible = Math.floor(slot.idx / PAGE_SIZE) === page;
+      for (const part of [slot.bg, slot.spotlight, slot.shadow, slot.sprite, slot.nameBar, slot.label]) {
+        part.setVisible(visible);
+      }
+      if (!visible) continue;
       const isSelected = slot.idx === this.selectedFighterIdx;
       const fighter = FIGHTERS[slot.idx];
       if (isSelected) {
-        slot.bg.setFillStyle(0x3a2c6b, 0.98);
+        slot.bg.setFillStyle(0x322444, 0.98);
         slot.bg.setStrokeStyle(
           this.focusSection === 'roster' ? 4 : 3,
           this.focusSection === 'roster' ? 0xfde047 : fighter.accentColor
         );
         slot.spotlight.setAlpha(1.0);
-        slot.nameBar.setFillStyle(0x160f2e, 0.94);
-        slot.label.setColor('#fde047');
+        slot.nameBar.setFillStyle(0xffd544, 1);
+        slot.label.setColor('#1b1026').setStroke('#ffdf6c', 1);
       } else {
-        slot.bg.setFillStyle(0x282048, 0.95);
+        slot.bg.setFillStyle(0x19132c, 0.89);
         slot.bg.setStrokeStyle(2, 0x5b4d8a);
         slot.spotlight.setAlpha(0.82);
         slot.nameBar.setFillStyle(0x0d091c, 0.88);
-        slot.label.setColor('#f8fafc');
+        slot.label.setColor('#fff2d1').setStroke('#090611', 3);
       }
     }
 
@@ -673,32 +728,23 @@ export class MenuScene extends Phaser.Scene {
       this.focusSection === 'series' ? 3.5 : 2.5,
       this.focusSection === 'series' ? 0xfde047 : 0x090611
     );
-    this.seriesLabel.setText(`${TOTAL_FIGHTS} FIGHTS SERIES`);
+    this.seriesLabel.setText('ROUNDS PER BOUT');
     this.seriesValueTxt.setText(`< ${SERIES_OPTIONS[this.seriesIdx].label} >`);
 
-    this.startTxt.setText(`ENTER CASTLE (${TOTAL_FIGHTS})`);
+    this.startTxt.setText(`ENTER THE CASTLE   •   ${TOTAL_FIGHTS} FIGHTS`);
     this.startBtn.setFillStyle(this.focusSection === 'start' ? 0xfef08a : 0xfacc15);
-    this.startBtn.setStrokeStyle(this.focusSection === 'start' ? 4 : 3, 0x090611);
+    this.startBtn.setStrokeStyle(this.focusSection === 'start' ? 4 : 3, this.focusSection === 'start' ? 0xffffff : 0x090611);
 
-    this.snowmenBtn.setFillStyle(this.focusSection === 'snowmen' ? 0x0ea5e9 : 0x0284c7);
-    this.snowmenBtn.setStrokeStyle(
-      this.focusSection === 'snowmen' ? 4 : 3,
-      this.focusSection === 'snowmen' ? 0xfde047 : 0x090611
-    );
   }
 
   private getPreviewKickTiming(fighterId: number, isSlot: boolean): { guardSec: number; kickSec: number } {
-    if (isRuby(fighterId)) {
-      return { guardSec: isSlot ? 0.75 : 0.65, kickSec: RUBY_KICK_TOTAL_MS / 1000 };
-    }
+    // Each idle section completes its four weight transfers before a power preview.
+    const guardSec = GINGA_PERIOD;
+    if (isRuby(fighterId)) return { guardSec, kickSec: RUBY_KICK_TOTAL_MS / 1000 };
     const sigKick = getSignatureKickConfig(fighterId);
-    if (sigKick) {
-      return { guardSec: isSlot ? 0.72 : 0.62, kickSec: sigKick.totalMs / 1000 };
-    }
-    if (isAmber(fighterId)) {
-      return { guardSec: isSlot ? 0.65 : 0.55, kickSec: AMBER_CARTWHEEL_TOTAL_MS / 1000 };
-    }
-    return { guardSec: isSlot ? 0.85 : 0.7, kickSec: isSlot ? 1.0 : 0.95 };
+    if (sigKick) return { guardSec, kickSec: sigKick.totalMs / 1000 };
+    if (isAmber(fighterId)) return { guardSec, kickSec: AMBER_CARTWHEEL_TOTAL_MS / 1000 };
+    return { guardSec, kickSec: isSlot ? 1.0 : 0.95 };
   }
 
   private getRubyTimelineStep(elapsedMs: number) {
@@ -740,8 +786,16 @@ export class MenuScene extends Phaser.Scene {
 
     const sigKick = getSignatureKickConfig(fighter.id);
 
+    const gingaKey = 'ginga_' + fighter.id;
     if (cycleTimer < guardSec) {
       sprite.y = baseY;
+      if (this.textures.exists(gingaKey)) {
+        const frame = Math.floor(cycleTimer * 4 / GINGA_PERIOD) % 4;
+        const scale = baseScale / this.getScaleFactorFor(fighter.id) * (212 / 188);
+        setTexFrame(gingaKey, frame);
+        sprite.setOrigin(0.5, 240 / 256).setScale(scale);
+        return;
+      }
       if (
         sprite.texture.key === 'fighter_08_cartwheel' ||
         (sigKick && sprite.texture.key === sigKick.textureKey)
@@ -754,7 +808,7 @@ export class MenuScene extends Phaser.Scene {
         setTexFrame(fighter.key, guardFrame);
       } else if (isAnkhara(fighter.id)) {
         setTexFrame(fighter.key, 0);
-      } else if (isKeisha(fighter.id)) {
+      } else if (isKeisha(fighter.id) || isCustomMoveFighter(fighter.id)) {
         const gingaFrame = Math.sin(realTimeMs * 0.0045) > 0.2 ? 11 : 0;
         setTexFrame(fighter.key, gingaFrame);
       } else {
@@ -766,6 +820,10 @@ export class MenuScene extends Phaser.Scene {
       return;
     }
 
+    if (sprite.texture.key === gingaKey) {
+      const [ox, oy] = this.getOriginFor(fighter.id);
+      sprite.setOrigin(ox, oy).setScale(baseScale);
+    }
     const kickElapsedMs = Math.max(0, (cycleTimer - guardSec) * 1000);
     const prog = Phaser.Math.Clamp((cycleTimer - guardSec) / kickSec, 0, 0.999);
 
@@ -848,28 +906,6 @@ export class MenuScene extends Phaser.Scene {
     this.scene.start('FightScene', { run });
   }
 
-  private launchEndlessSnowmen(): void {
-    if (this.starting) return;
-    this.starting = true;
-    audio.playSfx(this, 'menu_confirm', 0.85);
-
-    const selId = FIGHTERS[this.selectedFighterIdx]?.id ?? HOLLY_FIGHTER_ID;
-    const playerId = isWinterTwin(selId) || selId === ANKHARA_FIGHTER_ID || isKeisha(selId) ? selId : HOLLY_FIGHTER_ID;
-    const run: RunProgress = {
-      playerFighterId: playerId,
-      gameMode: 'endless_snowmen',
-      difficulty: this.difficulty,
-      seriesMode: 'auto',
-      fightIndex: 0,
-      wins: 0,
-      losses: 0,
-      totalKicksLanded: 0,
-      totalBlocks: 0,
-    };
-
-    this.scene.start('FightScene', { run });
-  }
-
   public update(_time: number, delta: number): void {
     const dt = delta / 1000;
 
@@ -905,6 +941,7 @@ export class MenuScene extends Phaser.Scene {
     }
 
     for (const slot of this.rosterSlots) {
+      if (!slot.bg.visible) continue;
       const f = FIGHTERS[slot.idx];
       if (!f) continue;
       const { guardSec: slotGuardSec, kickSec: slotKickSec } = this.getPreviewKickTiming(f.id, true);
@@ -924,35 +961,48 @@ export class MenuScene extends Phaser.Scene {
     }
 
     const inp = inputManager.poll();
-    this.gamepadBadge.setText(inp.gamepadConnected ? 'GAMEPAD READY' : '');
+    this.gamepadBadge.setText(inp.gamepadConnected ? FIGHTERS.length + ' FIGHTERS' : '');
 
     if (this.starting) return;
 
+    if (inp.comboJustPressed === 1 && inp.gamepadConnected) {
+      inputManager.resetEdges();
+      this.scene.launch('GuideScene', { fighterId: FIGHTERS[this.selectedFighterIdx].id });
+      this.scene.pause();
+      return;
+    }
+
     let changed = false;
     const prevSelected = this.selectedFighterIdx;
-    const gridCols = 5;
+    const localIdx = prevSelected % PAGE_SIZE;
+    const pageStart = prevSelected - localIdx;
+    const pageEnd = Math.min(pageStart + PAGE_SIZE, FIGHTERS.length);
+    const pages = Math.ceil(FIGHTERS.length / PAGE_SIZE);
 
-    if (this.focusSection === 'roster') {
-      if (inp.rightJustPressed) {
-        this.selectedFighterIdx = (this.selectedFighterIdx + 1) % FIGHTERS.length;
+    if (this.focusSection !== 'roster' && inp.backJustPressed) {
+      this.focusSection = 'roster';
+      changed = true;
+    } else if (this.focusSection === 'roster') {
+      if (pages > 1 && (inp.evadeJustPressed || inp.comboJustPressed === 3)) {
+        // LB / RB page directly. Keep the same cell if it exists on the new page.
+        const delta = inp.evadeJustPressed ? -1 : 1;
+        const page = (pageStart / PAGE_SIZE + delta + pages) % pages;
+        this.selectedFighterIdx = Math.min(FIGHTERS.length - 1, page * PAGE_SIZE + localIdx);
         changed = true;
-      } else if (inp.leftJustPressed) {
-        this.selectedFighterIdx = (this.selectedFighterIdx + FIGHTERS.length - 1) % FIGHTERS.length;
+      } else if (inp.rightJustPressed || inp.leftJustPressed) {
+        const delta = inp.rightJustPressed ? 1 : -1;
+        this.selectedFighterIdx = (prevSelected + delta + FIGHTERS.length) % FIGHTERS.length;
         changed = true;
       } else if (inp.downJustPressed) {
-        const row = Math.floor(this.selectedFighterIdx / gridCols);
-        const lastRow = Math.floor((FIGHTERS.length - 1) / gridCols);
-        if (row < lastRow) {
-          this.selectedFighterIdx = Math.min(FIGHTERS.length - 1, this.selectedFighterIdx + gridCols);
+        if (localIdx < COLUMNS && pageEnd > pageStart + COLUMNS) {
+          this.selectedFighterIdx = Math.min(pageEnd - 1, prevSelected + COLUMNS);
         } else {
           this.focusSection = 'difficulty';
         }
         changed = true;
-      } else if (inp.upJustPressed) {
-        if (this.selectedFighterIdx - gridCols >= 0) {
-          this.selectedFighterIdx -= gridCols;
-          changed = true;
-        }
+      } else if (inp.upJustPressed && localIdx >= COLUMNS) {
+        this.selectedFighterIdx -= COLUMNS;
+        changed = true;
       } else if (inp.confirmJustPressed) {
         audio.unlockAndStartBgm(this);
         this.launchArcade();
@@ -990,21 +1040,9 @@ export class MenuScene extends Phaser.Scene {
       if (inp.upJustPressed || inp.leftJustPressed) {
         this.focusSection = 'series';
         changed = true;
-      } else if (inp.rightJustPressed || inp.downJustPressed) {
-        this.focusSection = 'snowmen';
-        changed = true;
       } else if (inp.confirmJustPressed) {
         audio.unlockAndStartBgm(this);
         this.launchArcade();
-        return;
-      }
-    } else if (this.focusSection === 'snowmen') {
-      if (inp.leftJustPressed || inp.upJustPressed) {
-        this.focusSection = 'start';
-        changed = true;
-      } else if (inp.confirmJustPressed) {
-        audio.unlockAndStartBgm(this);
-        this.launchEndlessSnowmen();
         return;
       }
     }

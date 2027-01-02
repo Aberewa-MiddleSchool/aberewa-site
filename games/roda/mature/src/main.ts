@@ -1,6 +1,9 @@
+import { GuideScene } from './scenes/GuideScene';
+import { EndingComicScene } from './scenes/EndingComicScene';
 import Phaser from 'phaser';
 import { ANKHARA_FIGHTER_ID, HOLLY_FIGHTER_ID, TOTAL_FIGHTS } from './data';
 import { applyHiDpiCamera, installHiDpiTextPatch, updateActiveDpr } from './display';
+import { SplashScene } from './scenes/SplashScene';
 import { BootScene } from './scenes/BootScene';
 import { EndingScene } from './scenes/EndingScene';
 import { FightScene } from './scenes/FightScene';
@@ -67,7 +70,7 @@ function bootGame(): void {
     callbacks: {
       postBoot: enableTileSpriteHardwareRepeat,
     },
-    scene: [BootScene, MenuScene, FightScene, EndingScene],
+    scene: [BootScene, SplashScene, MenuScene, FightScene, EndingComicScene, EndingScene, GuideScene],
   };
 
   const game = new Phaser.Game(config);
@@ -141,6 +144,9 @@ function bootGame(): void {
       game.loop.wake();
     },
     startQuickMatch(fighterId = 1, difficulty: Difficulty = 'normal'): void {
+      game.scene.stop('SplashScene');
+      game.scene.stop('GuideScene');
+      game.scene.stop('EndingComicScene');
       game.scene.stop('MenuScene');
       game.scene.stop('EndingScene');
       const run = {
@@ -157,25 +163,11 @@ function bootGame(): void {
       };
       game.scene.start('FightScene', { run });
     },
-    startEndlessSnowmen(fighterId = 9, difficulty: Difficulty = 'normal'): void {
-      game.scene.stop('MenuScene');
-      game.scene.stop('EndingScene');
-      game.scene.start('FightScene', {
-        run: {
-          playerFighterId: fighterId,
-          gameMode: 'endless_snowmen',
-          difficulty,
-          seriesMode: 'auto',
-          fightIndex: 0,
-          wins: 0,
-          losses: 0,
-          totalKicksLanded: 0,
-          totalBlocks: 0,
-        },
-      });
-    },
     jumpToStage(stageId: number, fighterId = 1): void {
-      const idx = Math.max(0, Math.min(14, Math.floor(stageId) - 1));
+      const idx = Math.max(0, Math.min(25, Math.floor(stageId) - 1));
+      game.scene.stop('SplashScene');
+      game.scene.stop('GuideScene');
+      game.scene.stop('EndingComicScene');
       game.scene.stop('MenuScene');
       game.scene.stop('EndingScene');
       game.scene.start('FightScene', {
@@ -194,6 +186,9 @@ function bootGame(): void {
       });
     },
     jumpToFinalBoss(fighterId = 1): void {
+      game.scene.stop('SplashScene');
+      game.scene.stop('GuideScene');
+      game.scene.stop('EndingComicScene');
       game.scene.stop('MenuScene');
       game.scene.stop('EndingScene');
       game.scene.start('FightScene', {
@@ -212,6 +207,9 @@ function bootGame(): void {
       });
     },
     jumpToEnding(fighterId = 1, finalChallengerId?: number, wins?: number, losses?: number): void {
+      game.scene.stop('SplashScene');
+      game.scene.stop('GuideScene');
+      game.scene.stop('EndingComicScene');
       game.scene.stop('MenuScene');
       game.scene.stop('FightScene');
       game.scene.start('EndingScene', {

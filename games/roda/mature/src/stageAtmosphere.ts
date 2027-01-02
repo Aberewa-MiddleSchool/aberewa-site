@@ -1,5 +1,27 @@
 import Phaser from 'phaser';
+import type { HolidayTheme } from './holidays';
 import { StageDef } from './types';
+
+interface HolidayParticle {
+  x: number; // Normalized 0..1 across viewport
+  y: number; // Normalized 0..1 across upper hall / stage
+  vx: number;
+  vy: number;
+  size: number;
+  color: number;
+  phase: number;
+  rot: number;
+  vRot: number;
+  alpha: number;
+}
+
+interface HolidayBurst {
+  x: number;
+  y: number;
+  color: number;
+  age: number;
+  duration: number;
+}
 
 interface AnchoredAtlasProp {
   sprite: Phaser.GameObjects.Sprite;
@@ -54,6 +76,12 @@ export class StageAtmosphere {
   private mistSprites: DriftMistSprite[] = [];
   private wispSprites: FloatingWispSprite[] = [];
 
+  private holiday: HolidayTheme | null = null;
+  private holidayGfx: Phaser.GameObjects.Graphics | null = null;
+  private holidayParticles: HolidayParticle[] = [];
+  private holidayBursts: HolidayBurst[] = [];
+  private holidayBurstTimer = 0.6;
+
   private scrollX = 0;
   private elapsed = 0;
 
@@ -68,9 +96,11 @@ export class StageAtmosphere {
   constructor(scene: Phaser.Scene, stage: StageDef) {
     this.scene = scene;
     this.stage = stage;
+    this.holiday = null;
 
     this.ensureStageAtlasAnims();
     this.createStageAtlasSprites();
+    this.initHolidayOverlay();
   }
 
   private ensureStageAtlasAnims(): void {
@@ -429,8 +459,7 @@ export class StageAtmosphere {
         break;
       }
 
-      case 14:
-      default: {
+      case 14: {
         // EGYPTIAN TEMPLE HALL: dedicated stage_14_anim — golden scarab lotus-bowl braziers with emerald-gold sacred flames
         this.addAnchoredProp({ tex, anim, u: 0.21, v: 0.785, scale: 0.54, originY: 0.94, startFrame: 0 });
         this.addAnchoredProp({ tex, anim, u: 0.79, v: 0.785, scale: 0.54, originY: 0.94, flipX: true, startFrame: 4 });
@@ -439,6 +468,20 @@ export class StageAtmosphere {
           { u: 0.76, v: 0.38, scale: 0.44, alpha: 0.5 },
         ]);
         this.addMistLayer(0x2dd4bf, 0.26);
+        break;
+      }
+
+      default: {
+        // Stages 16..26 (steampunk, gothic, and mansion wings): tinted ambient wisps & rolling floor mist
+        const accent = this.stage.accentColor ?? 0x34d399;
+        this.addWisps(accent, [
+          { u: 0.22, v: 0.36, scale: 0.4, alpha: 0.38 },
+          { u: 0.5, v: 0.3, scale: 0.42, alpha: 0.34 },
+          { u: 0.78, v: 0.36, scale: 0.4, alpha: 0.38 },
+        ]);
+        if (id !== 22) {
+          this.addMistLayer(accent, 0.2);
+        }
         break;
       }
     }
@@ -542,12 +585,191 @@ export class StageAtmosphere {
     }
 
     this.positionAtlasSprites();
+    this.updateHolidayOverlay(dt);
+  }
+
+  private initHolidayOverlay(): void {
+    if (!this.holiday) return;
+    this.holidayGfx = this.scene.add.graphics().setDepth(4);
+    const palette = this.holiday.palette;
+    const isHalloween = this.holiday.id === 'halloween';
+    const count = this.holiday.id === 'winter_holidays' ? 34 : 26;
+
+    for (let i = 0; i < count; i++) {
+      const color = palette[i % palette.length];
+      this.holidayParticles.push({
+        x: Math.random(),
+        y: Math.random() * 0.82,
+        vx: isHalloween
+          ? Phaser.Math.FloatBetween(-0.015, 0.015)
+          : Phaser.Math.FloatBetween(-0.018, 0.018),
+        vy: isHalloween
+          ? Phaser.Math.FloatBetween(-0.085, -0.032) // Rising embers
+          : Phaser.Math.FloatBetween(0.035, 0.095), // Gently drifting downward
+        size: Phaser.Math.FloatBetween(2.6, 5.4),
+        color,
+        phase: Math.random() * Math.PI * 2,
+        rot: Math.random() * Math.PI * 2,
+        vRot: Phaser.Math.FloatBetween(-2.2, 2.2),
+        alpha: Phaser.Math.FloatBetween(0.32, 0.65),
+      });
+    }
+  }
+
+  private updateHolidayOverlay(dt: number): void {
+    if (!this.holiday || !this.holidayGfx) return;
+    const id = this.holiday.id;
+    const isHalloween = id === 'halloween';
+
+    for (const p of this.holidayParticles) {
+      p.x += (p.vx + Math.sin(this.elapsed * 1.4 + p.phase) * 0.012) * dt;
+      p.y += p.vy * dt;
+      p.rot += p.vRot * dt;
+      if (p.x < -0.04) p.x = 1.04;
+      if (p.x > 1.04) p.x = -0.04;
+      if (isHalloween) {
+        if (p.y < 0.08) {
+          p.y = 0.84;
+          p.x = Math.random();
+        }
+      } else if (p.y > 0.84) {
+        p.y = 0.06;
+        p.x = Math.random();
+      }
+    }
+
+    // Distant New Year's firework sparkles high in the rafters
+    if (id === 'new_years') {
+      this.holidayBurstTimer -= dt;
+      if (this.holidayBurstTimer <= 0 && this.holidayBursts.length < 3) {
+        const pal = this.holiday.palette;
+        this.holidayBursts.push({
+          x: Phaser.Math.FloatBetween(0.14, 0.86),
+          y: Phaser.Math.FloatBetween(0.18, 0.42),
+          color: pal[Math.floor(Math.random() * pal.length)],
+          age: 0,
+          duration: Phaser.Math.FloatBetween(1.1, 1.6),
+        });
+        this.holidayBurstTimer = Phaser.Math.FloatBetween(0.85, 1.65);
+      }
+      for (let i = this.holidayBursts.length - 1; i >= 0; i--) {
+        this.holidayBursts[i].age += dt;
+        if (this.holidayBursts[i].age >= this.holidayBursts[i].duration) {
+          this.holidayBursts.splice(i, 1);
+        }
+      }
+    }
+
+    this.renderHolidayOverlay();
+  }
+
+  private renderHolidayOverlay(): void {
+    if (!this.holiday || !this.holidayGfx) return;
+    const g = this.holidayGfx;
+    g.clear();
+
+    const w = this.viewW;
+    const h = this.viewH;
+    const u = Math.max(0.65, this.unitScale);
+    const id = this.holiday.id;
+    const t = this.elapsed;
+
+    // 1. Distant New Year's firework starbursts (high background, low alpha so HUD & fighters stay crisp)
+    if (id === 'new_years') {
+      for (const b of this.holidayBursts) {
+        const prog = Phaser.Math.Clamp(b.age / b.duration, 0, 1);
+        const fade = Math.sin(prog * Math.PI) * 0.58;
+        const bx = b.x * w;
+        const by = b.y * h;
+        const rad = (16 + prog * 46) * u;
+        const rays = 10;
+        g.lineStyle(1.8 * u, b.color, fade);
+        for (let r = 0; r < rays; r++) {
+          const ang = (r / rays) * Math.PI * 2 + prog * 0.35;
+          const inner = rad * 0.38;
+          g.lineBetween(
+            bx + Math.cos(ang) * inner,
+            by + Math.sin(ang) * inner,
+            bx + Math.cos(ang) * rad,
+            by + Math.sin(ang) * rad
+          );
+          g.fillStyle(0xfef3c7, fade * 0.9);
+          g.fillCircle(bx + Math.cos(ang) * rad, by + Math.sin(ang) * rad, 1.8 * u);
+        }
+      }
+    }
+
+    // 2. Distant silhouetted bats gliding high in the hall for Halloween
+    if (id === 'halloween') {
+      for (let i = 0; i < 4; i++) {
+        const bx = (((t * (0.045 + i * 0.012) + i * 0.27) % 1.16) - 0.08) * w;
+        const by = (0.2 + i * 0.055 + Math.sin(t * 2.4 + i * 1.7) * 0.025) * h;
+        const wing = Math.sin(t * 10 + i * 2.1) * 5 * u;
+        const span = (10 + (i % 2) * 3) * u;
+        g.lineStyle(2.2 * u, 0x090611, 0.55);
+        g.lineBetween(bx - span, by - wing, bx - span * 0.35, by - 2 * u);
+        g.lineBetween(bx - span * 0.35, by - 2 * u, bx, by + 1 * u);
+        g.lineBetween(bx, by + 1 * u, bx + span * 0.35, by - 2 * u);
+        g.lineBetween(bx + span * 0.35, by - 2 * u, bx + span, by - wing);
+      }
+    }
+
+    // 3. Holiday-themed drifting particles behind fighters
+    for (const p of this.holidayParticles) {
+      const px = p.x * w;
+      const py = p.y * h;
+      const s = p.size * u;
+      const twinkle = 0.72 + 0.28 * Math.sin(t * 3.1 + p.phase);
+      const a = p.alpha * twinkle;
+
+      if (id === 'new_years' || id === 'mardi_gras') {
+        if (id === 'mardi_gras' && p.phase > 3.2) {
+          // Shimmering Mardi Gras bead trio
+          g.fillStyle(p.color, a);
+          g.fillCircle(px - s * 0.7, py, s * 0.45);
+          g.fillCircle(px, py - s * 0.25, s * 0.52);
+          g.fillCircle(px + s * 0.7, py, s * 0.45);
+        } else {
+          // Tumbling festive confetti rectangle
+          const cw = s * (0.6 + 0.6 * Math.abs(Math.cos(p.rot)));
+          const ch = s * 0.65;
+          g.fillStyle(p.color, a);
+          g.fillRect(px - cw * 0.5, py - ch * 0.5, cw, ch);
+        }
+      } else if (id === 'valentines') {
+        // Soft falling rose petal / miniature glowing heart
+        g.fillStyle(p.color, a);
+        g.fillCircle(px - s * 0.32, py - s * 0.15, s * 0.42);
+        g.fillCircle(px + s * 0.32, py - s * 0.15, s * 0.42);
+        g.fillTriangle(px - s * 0.72, py - s * 0.05, px + s * 0.72, py - s * 0.05, px, py + s * 0.72);
+      } else if (id === 'st_patricks') {
+        // 3-leaf emerald shamrock clover
+        g.fillStyle(p.color, a);
+        g.fillCircle(px, py - s * 0.42, s * 0.42);
+        g.fillCircle(px - s * 0.4, py + s * 0.12, s * 0.42);
+        g.fillCircle(px + s * 0.4, py + s * 0.12, s * 0.42);
+      } else if (id === 'winter_holidays') {
+        // Gentle snow flurry & starlight glint
+        g.fillStyle(p.color, a);
+        g.fillCircle(px, py, s * 0.55);
+        g.fillStyle(0xffffff, a * 0.55);
+        g.fillCircle(px, py, s * 0.25);
+      } else {
+        // Halloween glowing pumpkin/emerald embers
+        g.fillStyle(p.color, a);
+        g.fillCircle(px, py, s * 0.52);
+      }
+    }
   }
 
   public destroy(): void {
     for (const p of this.anchoredProps) p.sprite.destroy();
     for (const m of this.mistSprites) m.sprite.destroy();
     for (const w of this.wispSprites) w.sprite.destroy();
+    this.holidayGfx?.destroy();
+    this.holidayGfx = null;
+    this.holidayParticles = [];
+    this.holidayBursts = [];
     this.anchoredProps = [];
     this.mistSprites = [];
     this.wispSprites = [];

@@ -34,8 +34,8 @@
     }
   });
 
-  // src/main.ts
-  var import_phaser8 = __toESM(require_phaser());
+  // src/scenes/GuideScene.ts
+  var import_phaser2 = __toESM(require_phaser());
 
   // src/data.ts
   var TOTAL_FIGHTS = 27;
@@ -43,12 +43,12 @@
   var KICK_HIT_DAMAGE = 5;
   var KICK_DAMAGE = KICK_HIT_DAMAGE * KICK_HIT_COUNT;
   var HAZARD_DAMAGE = 10;
-  var PHANTOM_STORY_INTRO = "RODA SOMBRIA: At midnight, Capoeira Roda Mestre Ankhara opens the Dark RODA\u2014summoning ten Angola Capoeiristas, including Keisha Ellis of Toledo, Ohio. Hands are forbidden: only ginga, Evade (LB), 3-Hit Combos (B/X/Y/RB), and Power Moves (A) can break the spell!";
+  var PHANTOM_STORY_INTRO = "MIDNIGHT. Twenty-three women are trapped in a living castle. Break its seals through ginga, mal\xEDcia and the final roda.";
   var KICK_COMBO_STYLES = [
     {
       index: 0,
       code: "B",
-      keyHint: "B",
+      keyHint: "K / Z",
       name: "MEIA-LUA SNAP",
       color: 3718648,
       hex: "#38bdf8",
@@ -61,7 +61,7 @@
     {
       index: 1,
       code: "X",
-      keyHint: "X",
+      keyHint: "L / X",
       name: "RASTEIRA SWEEP",
       color: 3462041,
       hex: "#34d399",
@@ -75,7 +75,7 @@
     {
       index: 2,
       code: "Y",
-      keyHint: "Y",
+      keyHint: "U / C",
       name: "CHIBATA WHIP",
       color: 16007006,
       hex: "#fb7185",
@@ -88,7 +88,7 @@
     {
       index: 3,
       code: "RB",
-      keyHint: "RB",
+      keyHint: "O / E",
       name: "MARTELO CRUSHER",
       color: 16436245,
       hex: "#fde047",
@@ -101,18 +101,89 @@
     }
   ];
   var JADE_FIGHTER_ID = 1;
-  var CRIMSON_FIGHTER_ID = 3;
   var FROST_FIGHTER_ID = 4;
   var TEAL_FIGHTER_ID = 5;
   var RUBY_FIGHTER_ID = 6;
   var AMBER_FIGHTER_ID = 8;
   var HOLLY_FIGHTER_ID = 9;
   var KEISHA_FIGHTER_ID = 10;
+  var HEATHER_FIGHTER_ID = 11;
+  var PRISMA_FIGHTER_ID = 12;
   var IVORY_FIGHTER_ID = 13;
   var ANKHARA_FIGHTER_ID = 14;
+  var ZELIA_FIGHTER_ID = 16;
+  var VELVET_FIGHTER_ID = 17;
+  var CORA_FIGHTER_ID = 18;
+  var MORRIGAN_FIGHTER_ID = 19;
+  var AURELIA_FIGHTER_ID = 20;
+  var LYLITH_FIGHTER_ID = 21;
+  var VESPERA_FIGHTER_ID = 22;
+  var CAMI_FIGHTER_ID = 23;
+  var SYLVIE_FIGHTER_ID = 24;
+  var BELLE_FIGHTER_ID = 25;
+  var ZARA_FIGHTER_ID = 26;
+  var SANAA_FIGHTER_ID = 27;
   var HOLLY_STAGE_ID = 13;
   var ANKHARA_STAGE_ID = 14;
   var KEISHA_STAGE_ID = 15;
+  var VELVET_STAGE_ID = 16;
+  var CORA_STAGE_ID = 17;
+  var MORRIGAN_STAGE_ID = 18;
+  var AURELIA_STAGE_ID = 19;
+  var LYLITH_STAGE_ID = 20;
+  var VESPERA_STAGE_ID = 21;
+  var CAMI_STAGE_ID = 22;
+  var SYLVIE_STAGE_ID = 23;
+  var BELLE_STAGE_ID = 24;
+  var ZARA_STAGE_ID = 25;
+  var SANAA_STAGE_ID = 26;
+  var CUSTOM_MOVE_FOLDER_BY_ID = {
+    [HEATHER_FIGHTER_ID]: "heather",
+    [PRISMA_FIGHTER_ID]: "prisma",
+    [ZELIA_FIGHTER_ID]: "zelia",
+    [VELVET_FIGHTER_ID]: "velvet",
+    [CORA_FIGHTER_ID]: "cora",
+    [MORRIGAN_FIGHTER_ID]: "morrigan",
+    [AURELIA_FIGHTER_ID]: "aurelia",
+    [LYLITH_FIGHTER_ID]: "lylith",
+    [VESPERA_FIGHTER_ID]: "vespera",
+    [CAMI_FIGHTER_ID]: "cami",
+    [SYLVIE_FIGHTER_ID]: "sylvie",
+    [BELLE_FIGHTER_ID]: "belle",
+    [ZARA_FIGHTER_ID]: "zara",
+    [SANAA_FIGHTER_ID]: "sanaa"
+  };
+  var FIGHTER_HOME_STAGE_ID = {
+    [JADE_FIGHTER_ID]: 9,
+    [FROST_FIGHTER_ID]: 4,
+    [TEAL_FIGHTER_ID]: 7,
+    [RUBY_FIGHTER_ID]: 6,
+    [AMBER_FIGHTER_ID]: 5,
+    [HEATHER_FIGHTER_ID]: 2,
+    [PRISMA_FIGHTER_ID]: 10,
+    [ZELIA_FIGHTER_ID]: 8,
+    [KEISHA_FIGHTER_ID]: KEISHA_STAGE_ID,
+    [HOLLY_FIGHTER_ID]: HOLLY_STAGE_ID,
+    [IVORY_FIGHTER_ID]: HOLLY_STAGE_ID,
+    [ANKHARA_FIGHTER_ID]: ANKHARA_STAGE_ID,
+    [VELVET_FIGHTER_ID]: VELVET_STAGE_ID,
+    [CORA_FIGHTER_ID]: CORA_STAGE_ID,
+    [MORRIGAN_FIGHTER_ID]: MORRIGAN_STAGE_ID,
+    [AURELIA_FIGHTER_ID]: AURELIA_STAGE_ID,
+    [LYLITH_FIGHTER_ID]: LYLITH_STAGE_ID,
+    [VESPERA_FIGHTER_ID]: VESPERA_STAGE_ID,
+    [CAMI_FIGHTER_ID]: CAMI_STAGE_ID,
+    [SYLVIE_FIGHTER_ID]: SYLVIE_STAGE_ID,
+    [BELLE_FIGHTER_ID]: BELLE_STAGE_ID,
+    [ZARA_FIGHTER_ID]: ZARA_STAGE_ID,
+    [SANAA_FIGHTER_ID]: SANAA_STAGE_ID
+  };
+  function isSteampunkFighter(fighterId) {
+    return fighterId === CORA_FIGHTER_ID || fighterId === AURELIA_FIGHTER_ID || fighterId === VESPERA_FIGHTER_ID;
+  }
+  function isGothicNewFighter(fighterId) {
+    return fighterId === VELVET_FIGHTER_ID || fighterId === MORRIGAN_FIGHTER_ID || fighterId === LYLITH_FIGHTER_ID || fighterId === CAMI_FIGHTER_ID || fighterId === SYLVIE_FIGHTER_ID || fighterId === BELLE_FIGHTER_ID || fighterId === ZARA_FIGHTER_ID || fighterId === SANAA_FIGHTER_ID;
+  }
   function isWinterTwin(fighterId) {
     return fighterId === HOLLY_FIGHTER_ID || fighterId === IVORY_FIGHTER_ID;
   }
@@ -121,6 +192,18 @@
   }
   function isKeisha(fighterId) {
     return fighterId === KEISHA_FIGHTER_ID;
+  }
+  function isHeather(fighterId) {
+    return fighterId === HEATHER_FIGHTER_ID;
+  }
+  function isPrisma(fighterId) {
+    return fighterId === PRISMA_FIGHTER_ID;
+  }
+  function isZelia(fighterId) {
+    return fighterId === ZELIA_FIGHTER_ID;
+  }
+  function isCustomMoveFighter(fighterId) {
+    return fighterId in CUSTOM_MOVE_FOLDER_BY_ID;
   }
   function isRuby(fighterId) {
     return fighterId === RUBY_FIGHTER_ID;
@@ -131,24 +214,43 @@
   function getWinterAtlasPrefix(fighterId) {
     return fighterId === IVORY_FIGHTER_ID ? "ivory" : "holly";
   }
+  function getCustomMoveFolder(fighterId) {
+    return CUSTOM_MOVE_FOLDER_BY_ID[fighterId] ?? "zelia";
+  }
   var KEISHA_CELL_SIZE = 384;
   var KEISHA_ORIGIN_X = 0.5;
   var KEISHA_ORIGIN_Y = 368 / 384;
-  var KEISHA_SCALE_FACTOR = 168 / 336;
+  var KEISHA_SCALE_FACTOR = 196 / 336;
+  var KEISHA_WALK_SCALE = 1;
+  var KEISHA_COMBO_SCALE = 1;
+  var KEISHA_DODGE_SCALE = 1;
   var DODGE_CELL_SIZE = 256;
   var DODGE_ORIGIN_X = 0.5;
   var DODGE_ORIGIN_Y = 248 / 256;
   var FIGHTER_DODGE_ATLASES = {
     [JADE_FIGHTER_ID]: { textureKey: "fighter_01_dodge", assetPath: "assets/sprites/dodge/fighter_01_dodge.webp" },
     [KEISHA_FIGHTER_ID]: { textureKey: "keisha_dodge", assetPath: "assets/sprites/dodge/keisha_dodge.webp" },
-    [CRIMSON_FIGHTER_ID]: { textureKey: "fighter_03_dodge", assetPath: "assets/sprites/dodge/fighter_03_dodge.webp" },
     [FROST_FIGHTER_ID]: { textureKey: "fighter_04_dodge", assetPath: "assets/sprites/dodge/fighter_04_dodge.webp" },
     [TEAL_FIGHTER_ID]: { textureKey: "fighter_05_dodge", assetPath: "assets/sprites/dodge/fighter_05_dodge.webp" },
     [RUBY_FIGHTER_ID]: { textureKey: "fighter_06_dodge", assetPath: "assets/sprites/dodge/fighter_06_dodge.webp" },
     [AMBER_FIGHTER_ID]: { textureKey: "fighter_08_dodge", assetPath: "assets/sprites/dodge/fighter_08_dodge.webp" },
     [HOLLY_FIGHTER_ID]: { textureKey: "holly_dodge", assetPath: "assets/sprites/dodge/holly_dodge.webp" },
     [IVORY_FIGHTER_ID]: { textureKey: "ivory_dodge", assetPath: "assets/sprites/dodge/ivory_dodge.webp" },
-    [ANKHARA_FIGHTER_ID]: { textureKey: "ankhara_dodge", assetPath: "assets/sprites/dodge/ankhara_dodge.webp" }
+    [ANKHARA_FIGHTER_ID]: { textureKey: "ankhara_dodge", assetPath: "assets/sprites/dodge/ankhara_dodge.webp" },
+    [HEATHER_FIGHTER_ID]: { textureKey: "heather_dodge", assetPath: "assets/sprites/dodge/heather_dodge.webp" },
+    [PRISMA_FIGHTER_ID]: { textureKey: "prisma_dodge", assetPath: "assets/sprites/dodge/prisma_dodge.webp" },
+    [ZELIA_FIGHTER_ID]: { textureKey: "zelia_dodge", assetPath: "assets/sprites/dodge/zelia_dodge.webp" },
+    [VELVET_FIGHTER_ID]: { textureKey: "velvet_dodge", assetPath: "assets/sprites/dodge/velvet_dodge.webp" },
+    [CORA_FIGHTER_ID]: { textureKey: "cora_dodge", assetPath: "assets/sprites/dodge/cora_dodge.webp" },
+    [MORRIGAN_FIGHTER_ID]: { textureKey: "morrigan_dodge", assetPath: "assets/sprites/dodge/morrigan_dodge.webp" },
+    [AURELIA_FIGHTER_ID]: { textureKey: "aurelia_dodge", assetPath: "assets/sprites/dodge/aurelia_dodge.webp" },
+    [LYLITH_FIGHTER_ID]: { textureKey: "lylith_dodge", assetPath: "assets/sprites/dodge/lylith_dodge.webp" },
+    [VESPERA_FIGHTER_ID]: { textureKey: "vespera_dodge", assetPath: "assets/sprites/dodge/vespera_dodge.webp" },
+    [CAMI_FIGHTER_ID]: { textureKey: "cami_dodge", assetPath: "assets/sprites/dodge/cami_dodge.webp" },
+    [SYLVIE_FIGHTER_ID]: { textureKey: "sylvie_dodge", assetPath: "assets/sprites/dodge/sylvie_dodge.webp" },
+    [BELLE_FIGHTER_ID]: { textureKey: "belle_dodge", assetPath: "assets/sprites/dodge/belle_dodge.webp" },
+    [ZARA_FIGHTER_ID]: { textureKey: "zara_dodge", assetPath: "assets/sprites/dodge/zara_dodge.webp" },
+    [SANAA_FIGHTER_ID]: { textureKey: "sanaa_dodge", assetPath: "assets/sprites/dodge/sanaa_dodge.webp" }
   };
   var FIGHTER_DODGE_ATLAS_LIST = Object.values(FIGHTER_DODGE_ATLASES);
   function getDodgeAtlasConfig(fighterId) {
@@ -160,18 +262,157 @@
   var FIGHTER_COMBO_ATLASES = {
     [JADE_FIGHTER_ID]: { textureKey: "fighter_01_combos", assetPath: "assets/sprites/combos/fighter_01_combos.webp" },
     [KEISHA_FIGHTER_ID]: { textureKey: "keisha_combos", assetPath: "assets/sprites/combos/keisha_combos.webp" },
-    [CRIMSON_FIGHTER_ID]: { textureKey: "fighter_03_combos", assetPath: "assets/sprites/combos/fighter_03_combos.webp" },
     [FROST_FIGHTER_ID]: { textureKey: "fighter_04_combos", assetPath: "assets/sprites/combos/fighter_04_combos.webp" },
     [TEAL_FIGHTER_ID]: { textureKey: "fighter_05_combos", assetPath: "assets/sprites/combos/fighter_05_combos.webp" },
     [RUBY_FIGHTER_ID]: { textureKey: "fighter_06_combos", assetPath: "assets/sprites/combos/fighter_06_combos.webp" },
     [AMBER_FIGHTER_ID]: { textureKey: "fighter_08_combos", assetPath: "assets/sprites/combos/fighter_08_combos.webp" },
     [HOLLY_FIGHTER_ID]: { textureKey: "holly_combos", assetPath: "assets/sprites/combos/holly_combos.webp" },
     [IVORY_FIGHTER_ID]: { textureKey: "ivory_combos", assetPath: "assets/sprites/combos/ivory_combos.webp" },
-    [ANKHARA_FIGHTER_ID]: { textureKey: "ankhara_combos", assetPath: "assets/sprites/combos/ankhara_combos.webp" }
+    [ANKHARA_FIGHTER_ID]: { textureKey: "ankhara_combos", assetPath: "assets/sprites/combos/ankhara_combos.webp" },
+    [HEATHER_FIGHTER_ID]: { textureKey: "heather_combos", assetPath: "assets/sprites/combos/heather_combos.webp" },
+    [PRISMA_FIGHTER_ID]: { textureKey: "prisma_combos", assetPath: "assets/sprites/combos/prisma_combos.webp" },
+    [ZELIA_FIGHTER_ID]: { textureKey: "zelia_combos", assetPath: "assets/sprites/combos/zelia_combos.webp" },
+    [VELVET_FIGHTER_ID]: { textureKey: "velvet_combos", assetPath: "assets/sprites/combos/velvet_combos.webp" },
+    [CORA_FIGHTER_ID]: { textureKey: "cora_combos", assetPath: "assets/sprites/combos/cora_combos.webp" },
+    [MORRIGAN_FIGHTER_ID]: { textureKey: "morrigan_combos", assetPath: "assets/sprites/combos/morrigan_combos.webp" },
+    [AURELIA_FIGHTER_ID]: { textureKey: "aurelia_combos", assetPath: "assets/sprites/combos/aurelia_combos.webp" },
+    [LYLITH_FIGHTER_ID]: { textureKey: "lylith_combos", assetPath: "assets/sprites/combos/lylith_combos.webp" },
+    [VESPERA_FIGHTER_ID]: { textureKey: "vespera_combos", assetPath: "assets/sprites/combos/vespera_combos.webp" },
+    [CAMI_FIGHTER_ID]: { textureKey: "cami_combos", assetPath: "assets/sprites/combos/cami_combos.webp" },
+    [SYLVIE_FIGHTER_ID]: { textureKey: "sylvie_combos", assetPath: "assets/sprites/combos/sylvie_combos.webp" },
+    [BELLE_FIGHTER_ID]: { textureKey: "belle_combos", assetPath: "assets/sprites/combos/belle_combos.webp" },
+    [ZARA_FIGHTER_ID]: { textureKey: "zara_combos", assetPath: "assets/sprites/combos/zara_combos.webp" },
+    [SANAA_FIGHTER_ID]: { textureKey: "sanaa_combos", assetPath: "assets/sprites/combos/sanaa_combos.webp" }
   };
   var FIGHTER_COMBO_ATLAS_LIST = Object.values(FIGHTER_COMBO_ATLASES);
   function getComboAtlasConfig(fighterId) {
     return FIGHTER_COMBO_ATLASES[fighterId] ?? null;
+  }
+  var WALK_CELL_SIZE = 256;
+  var WALK_ORIGIN_X = 0.5;
+  var WALK_ORIGIN_Y = 248 / 256;
+  var FIGHTER_WALK_ATLASES = {
+    [JADE_FIGHTER_ID]: {
+      fwdKey: "fighter_01_walk",
+      fwdPath: "assets/sprites/fighter_01_walk.webp",
+      fwdFrames: 8,
+      fwdRowOffset: 0,
+      backKey: "fighter_01_walk_back",
+      backPath: "assets/sprites/walk/fighter_01_walk_back.webp",
+      backFrames: 4,
+      backRowOffset: 0
+    },
+    [KEISHA_FIGHTER_ID]: {
+      fwdKey: "keisha_walk",
+      fwdPath: "assets/sprites/walk/keisha_walk.webp",
+      fwdFrames: 4,
+      fwdRowOffset: 0,
+      backKey: "keisha_walk",
+      backPath: "assets/sprites/walk/keisha_walk.webp",
+      backFrames: 4,
+      backRowOffset: 4
+    },
+    [FROST_FIGHTER_ID]: {
+      fwdKey: "fighter_04_walk",
+      fwdPath: "assets/sprites/fighter_04_walk.webp",
+      fwdFrames: 8,
+      fwdRowOffset: 0,
+      backKey: "fighter_04_walk_back",
+      backPath: "assets/sprites/walk/fighter_04_walk_back.webp",
+      backFrames: 4,
+      backRowOffset: 0
+    },
+    [TEAL_FIGHTER_ID]: {
+      fwdKey: "fighter_05_walk",
+      fwdPath: "assets/sprites/fighter_05_walk.webp",
+      fwdFrames: 8,
+      fwdRowOffset: 0,
+      backKey: "fighter_05_walk_back",
+      backPath: "assets/sprites/walk/fighter_05_walk_back.webp",
+      backFrames: 4,
+      backRowOffset: 0
+    },
+    [RUBY_FIGHTER_ID]: {
+      fwdKey: "fighter_06_walk",
+      fwdPath: "assets/sprites/fighter_06_walk.webp",
+      fwdFrames: 8,
+      fwdRowOffset: 0,
+      backKey: "fighter_06_walk_back",
+      backPath: "assets/sprites/walk/fighter_06_walk_back.webp",
+      backFrames: 4,
+      backRowOffset: 0
+    },
+    [AMBER_FIGHTER_ID]: {
+      fwdKey: "fighter_08_walk",
+      fwdPath: "assets/sprites/fighter_08_walk.webp",
+      fwdFrames: 8,
+      fwdRowOffset: 0,
+      backKey: "fighter_08_walk_back",
+      backPath: "assets/sprites/walk/fighter_08_walk_back.webp",
+      backFrames: 4,
+      backRowOffset: 0
+    },
+    [HEATHER_FIGHTER_ID]: {
+      fwdKey: "heather_walk",
+      fwdPath: "assets/sprites/walk/heather_walk.webp",
+      fwdFrames: 4,
+      fwdRowOffset: 0,
+      backKey: "heather_walk",
+      backPath: "assets/sprites/walk/heather_walk.webp",
+      backFrames: 4,
+      backRowOffset: 4
+    },
+    [PRISMA_FIGHTER_ID]: {
+      fwdKey: "prisma_walk",
+      fwdPath: "assets/sprites/walk/prisma_walk.webp",
+      fwdFrames: 4,
+      fwdRowOffset: 0,
+      backKey: "prisma_walk",
+      backPath: "assets/sprites/walk/prisma_walk.webp",
+      backFrames: 4,
+      backRowOffset: 4
+    },
+    [ZELIA_FIGHTER_ID]: {
+      fwdKey: "zelia_walk",
+      fwdPath: "assets/sprites/walk/zelia_walk.webp",
+      fwdFrames: 4,
+      fwdRowOffset: 0,
+      backKey: "zelia_walk",
+      backPath: "assets/sprites/walk/zelia_walk.webp",
+      backFrames: 4,
+      backRowOffset: 4
+    },
+    ...Object.fromEntries(
+      [
+        [VELVET_FIGHTER_ID, "velvet"],
+        [CORA_FIGHTER_ID, "cora"],
+        [MORRIGAN_FIGHTER_ID, "morrigan"],
+        [AURELIA_FIGHTER_ID, "aurelia"],
+        [LYLITH_FIGHTER_ID, "lylith"],
+        [VESPERA_FIGHTER_ID, "vespera"],
+        [CAMI_FIGHTER_ID, "cami"],
+        [SYLVIE_FIGHTER_ID, "sylvie"],
+        [BELLE_FIGHTER_ID, "belle"],
+        [ZARA_FIGHTER_ID, "zara"],
+        [SANAA_FIGHTER_ID, "sanaa"]
+      ].map(([id, slug]) => [
+        id,
+        {
+          fwdKey: `${slug}_walk`,
+          fwdPath: `assets/sprites/walk/${slug}_walk.webp`,
+          fwdFrames: 4,
+          fwdRowOffset: 0,
+          backKey: `${slug}_walk`,
+          backPath: `assets/sprites/walk/${slug}_walk.webp`,
+          backFrames: 4,
+          backRowOffset: 4
+        }
+      ])
+    )
+  };
+  var FIGHTER_WALK_ATLAS_LIST = Object.values(FIGHTER_WALK_ATLASES);
+  function getWalkAtlasConfig(fighterId) {
+    return FIGHTER_WALK_ATLASES[fighterId] ?? null;
   }
   var ANKHARA_CELL_SIZE = 512;
   var ANKHARA_ORIGIN_X = 0.5;
@@ -252,9 +493,9 @@
       originX: KEISHA_ORIGIN_X,
       originY: KEISHA_ORIGIN_Y,
       arcPeakLogical: 0,
-      reach: 264,
-      hitboxTopFrac: 1.12,
-      hitboxBottomFrac: 0.32,
+      reach: 248,
+      hitboxTopFrac: 1.04,
+      hitboxBottomFrac: 0.34,
       fxKind: "toledo_gold",
       fxColors: [16436245, 3900150, 16707722],
       timeline: [
@@ -272,41 +513,7 @@
         { frame: 11, durationMs: 30, strikeIndex: -1, airLift: 0, vx: 0 }
       ]
     }),
-    // 3. Crimson Fang — Crimson Propeller Kick (15 frames, 256x256)
-    [CRIMSON_FIGHTER_ID]: makeSigKick({
-      fighterId: CRIMSON_FIGHTER_ID,
-      textureKey: "fighter_03_kick",
-      assetPath: "assets/sprites/fighter_03_kick.webp",
-      cellWidth: 256,
-      cellHeight: 256,
-      originX: 0.5,
-      originY: 0.9844,
-      arcPeakLogical: 66,
-      reach: 266,
-      hitboxTopFrac: 1.08,
-      hitboxBottomFrac: 0.62,
-      fxKind: "crimson_tornado",
-      fxColors: [15680580, 16557477, 16638023],
-      timeline: [
-        { frame: 0, durationMs: 20, strikeIndex: -1, airLift: 0, vx: 130 },
-        { frame: 1, durationMs: 22, strikeIndex: -1, airLift: 0, vx: 180 },
-        { frame: 2, durationMs: 24, strikeIndex: -1, airLift: 0.12, vx: 230 },
-        { frame: 3, durationMs: 28, strikeIndex: -1, airLift: 0.58, vx: 285 },
-        { frame: 4, durationMs: 30, strikeIndex: -1, airLift: 0.9, vx: 315 },
-        { frame: 5, durationMs: 46, strikeIndex: 0, airLift: 1, vx: 335, whoosh: true, fxBurst: true },
-        { frame: 6, durationMs: 42, strikeIndex: 0, airLift: 1, vx: 340, fxBurst: true },
-        { frame: 7, durationMs: 48, strikeIndex: 1, airLift: 1, vx: 345, whoosh: true, fxBurst: true },
-        { frame: 8, durationMs: 46, strikeIndex: 1, airLift: 0.98, vx: 340, fxBurst: true },
-        { frame: 9, durationMs: 52, strikeIndex: 2, airLift: 0.94, vx: 325, whoosh: true, fxBurst: true },
-        { frame: 8, durationMs: 44, strikeIndex: 2, airLift: 0.84, vx: 270, fxBurst: true },
-        { frame: 10, durationMs: 36, strikeIndex: -1, airLift: 0.48, vx: 155 },
-        { frame: 11, durationMs: 34, strikeIndex: -1, airLift: 0.14, vx: 65 },
-        { frame: 12, durationMs: 30, strikeIndex: -1, airLift: 0, vx: 20 },
-        { frame: 13, durationMs: 26, strikeIndex: -1, airLift: 0, vx: 0 },
-        { frame: 14, durationMs: 22, strikeIndex: -1, airLift: 0, vx: 0 }
-      ]
-    }),
-    // 4. Frost Jacket — Glacial Handspring Kick (14 frames, 256x512)
+    // 3. Frost Jacket — Glacial Handspring Kick (14 frames, 256x512)
     [FROST_FIGHTER_ID]: makeSigKick({
       fighterId: FROST_FIGHTER_ID,
       textureKey: "fighter_04_kick",
@@ -338,7 +545,7 @@
         { frame: 13, durationMs: 26, strikeIndex: -1, airLift: 0, vx: 0 }
       ]
     }),
-    // 5. Teal Tempest — 360° Advancing Cyclone Hook Kick (14 frames, 256x256)
+    // 4. Teal Tempest — 360° Advancing Cyclone Hook Kick (14 frames, 256x256)
     [TEAL_FIGHTER_ID]: makeSigKick({
       fighterId: TEAL_FIGHTER_ID,
       textureKey: "fighter_05_kick",
@@ -369,7 +576,144 @@
         { frame: 12, durationMs: 30, strikeIndex: -1, airLift: 0, vx: 0 },
         { frame: 13, durationMs: 24, strikeIndex: -1, airLift: 0, vx: 0 }
       ]
-    })
+    }),
+    // 5. Heather (1998 Brasil) — Star-Spangled Aú Split (12 frames, 256x256)
+    [HEATHER_FIGHTER_ID]: makeSigKick({
+      fighterId: HEATHER_FIGHTER_ID,
+      textureKey: "heather_kick",
+      assetPath: "assets/sprites/heather/heather_kick.webp",
+      cellWidth: 256,
+      cellHeight: 256,
+      originX: COMBO_ORIGIN_X,
+      originY: COMBO_ORIGIN_Y,
+      arcPeakLogical: 0,
+      reach: 250,
+      hitboxTopFrac: 1.08,
+      hitboxBottomFrac: 0.34,
+      fxKind: "crimson_tornado",
+      fxColors: [15680580, 16777215, 3900150],
+      timeline: [
+        { frame: 0, durationMs: 26, strikeIndex: -1, airLift: 0, vx: 120 },
+        { frame: 1, durationMs: 30, strikeIndex: -1, airLift: 0, vx: 185 },
+        { frame: 2, durationMs: 36, strikeIndex: -1, airLift: 0, vx: 230 },
+        { frame: 3, durationMs: 48, strikeIndex: 0, airLift: 0, vx: 280, whoosh: true, fxBurst: true },
+        { frame: 4, durationMs: 46, strikeIndex: 0, airLift: 0, vx: 295, fxBurst: true },
+        { frame: 5, durationMs: 50, strikeIndex: 1, airLift: 0, vx: 305, whoosh: true, fxBurst: true },
+        { frame: 6, durationMs: 52, strikeIndex: 1, airLift: 0, vx: 290, fxBurst: true },
+        { frame: 7, durationMs: 56, strikeIndex: 2, airLift: 0, vx: 265, whoosh: true, fxBurst: true },
+        { frame: 8, durationMs: 42, strikeIndex: -1, airLift: 0, vx: 150 },
+        { frame: 9, durationMs: 36, strikeIndex: -1, airLift: 0, vx: 70 },
+        { frame: 10, durationMs: 32, strikeIndex: -1, airLift: 0, vx: 20 },
+        { frame: 11, durationMs: 28, strikeIndex: -1, airLift: 0, vx: 0 }
+      ]
+    }),
+    // 6. Prisma — Prism Aú Flash (12 frames, 256x256)
+    [PRISMA_FIGHTER_ID]: makeSigKick({
+      fighterId: PRISMA_FIGHTER_ID,
+      textureKey: "prisma_kick",
+      assetPath: "assets/sprites/prisma/prisma_kick.webp",
+      cellWidth: 256,
+      cellHeight: 256,
+      originX: COMBO_ORIGIN_X,
+      originY: COMBO_ORIGIN_Y,
+      arcPeakLogical: 10,
+      reach: 250,
+      hitboxTopFrac: 1.08,
+      hitboxBottomFrac: 0.36,
+      fxKind: "frost_glacial",
+      fxColors: [15235577, 3718648, 16638023],
+      timeline: [
+        { frame: 0, durationMs: 26, strikeIndex: -1, airLift: 0, vx: 125 },
+        { frame: 1, durationMs: 30, strikeIndex: -1, airLift: 0, vx: 190 },
+        { frame: 2, durationMs: 36, strikeIndex: -1, airLift: 0.2, vx: 235 },
+        { frame: 3, durationMs: 48, strikeIndex: 0, airLift: 0.5, vx: 285, whoosh: true, fxBurst: true },
+        { frame: 4, durationMs: 46, strikeIndex: 0, airLift: 0.6, vx: 295, fxBurst: true },
+        { frame: 5, durationMs: 50, strikeIndex: 1, airLift: 0.4, vx: 305, whoosh: true, fxBurst: true },
+        { frame: 6, durationMs: 52, strikeIndex: 1, airLift: 0.3, vx: 290, fxBurst: true },
+        { frame: 7, durationMs: 56, strikeIndex: 2, airLift: 0.2, vx: 260, whoosh: true, fxBurst: true },
+        { frame: 8, durationMs: 42, strikeIndex: -1, airLift: 0, vx: 145 },
+        { frame: 9, durationMs: 36, strikeIndex: -1, airLift: 0, vx: 65 },
+        { frame: 10, durationMs: 32, strikeIndex: -1, airLift: 0, vx: 20 },
+        { frame: 11, durationMs: 28, strikeIndex: -1, airLift: 0, vx: 0 }
+      ]
+    }),
+    // 7. Zelia Brass (Steampunk) — Clockwork Aú Steam-Kick (12 frames, 256x256)
+    [ZELIA_FIGHTER_ID]: makeSigKick({
+      fighterId: ZELIA_FIGHTER_ID,
+      textureKey: "zelia_kick",
+      assetPath: "assets/sprites/zelia/zelia_kick.webp",
+      cellWidth: 256,
+      cellHeight: 256,
+      originX: COMBO_ORIGIN_X,
+      originY: COMBO_ORIGIN_Y,
+      arcPeakLogical: 8,
+      reach: 250,
+      hitboxTopFrac: 1.08,
+      hitboxBottomFrac: 0.34,
+      fxKind: "teal_cyclone",
+      fxColors: [14251782, 16498468, 16708551],
+      timeline: [
+        { frame: 0, durationMs: 26, strikeIndex: -1, airLift: 0, vx: 120 },
+        { frame: 1, durationMs: 30, strikeIndex: -1, airLift: 0, vx: 185 },
+        { frame: 2, durationMs: 36, strikeIndex: -1, airLift: 0.15, vx: 230 },
+        { frame: 3, durationMs: 48, strikeIndex: 0, airLift: 0.35, vx: 285, whoosh: true, fxBurst: true },
+        { frame: 4, durationMs: 46, strikeIndex: 0, airLift: 0.4, vx: 295, fxBurst: true },
+        { frame: 5, durationMs: 50, strikeIndex: 1, airLift: 0.25, vx: 305, whoosh: true, fxBurst: true },
+        { frame: 6, durationMs: 52, strikeIndex: 1, airLift: 0.2, vx: 295, fxBurst: true },
+        { frame: 7, durationMs: 56, strikeIndex: 2, airLift: 0.1, vx: 270, whoosh: true, fxBurst: true },
+        { frame: 8, durationMs: 42, strikeIndex: -1, airLift: 0, vx: 150 },
+        { frame: 9, durationMs: 36, strikeIndex: -1, airLift: 0, vx: 70 },
+        { frame: 10, durationMs: 32, strikeIndex: -1, airLift: 0, vx: 25 },
+        { frame: 11, durationMs: 28, strikeIndex: -1, airLift: 0, vx: 0 }
+      ]
+    }),
+    // 8-18. 11 New Playable Fighters (6 Steampunk/Gothic + 4 Street/Manor + Sanaa)
+    ...Object.fromEntries(
+      [
+        [VELVET_FIGHTER_ID, "velvet", 22, 254, "crimson_tornado", [12456508, 16007006, 14870768]],
+        [CORA_FIGHTER_ID, "cora", 14, 258, "toledo_gold", [15357964, 16096779, 16708551]],
+        [MORRIGAN_FIGHTER_ID, "morrigan", 32, 256, "frost_glacial", [8490232, 13095678, 3223169]],
+        [AURELIA_FIGHTER_ID, "aurelia", 36, 254, "teal_cyclone", [440020, 16436245, 15531775]],
+        [LYLITH_FIGHTER_ID, "lylith", 16, 256, "emerald_crescent", [1096065, 3462041, 413243]],
+        [VESPERA_FIGHTER_ID, "vespera", 24, 254, "crimson_tornado", [12616956, 16436245, 16109822]],
+        [CAMI_FIGHTER_ID, "cami", 20, 252, "emerald_crescent", [5078031, 8702998, 15531211]],
+        [SYLVIE_FIGHTER_ID, "sylvie", 28, 252, "frost_glacial", [9741240, 14870768, 3718648]],
+        [BELLE_FIGHTER_ID, "belle", 30, 250, "frost_glacial", [3718648, 16777215, 12248829]],
+        [ZARA_FIGHTER_ID, "zara", 26, 256, "toledo_gold", [16096779, 16638023, 7877903]],
+        [SANAA_FIGHTER_ID, "sanaa", 34, 256, "teal_cyclone", [2282478, 11032055, 14870768]]
+      ].map(([fighterId, slug, arcPeakLogical, reach, fxKind, fxColors]) => [
+        fighterId,
+        makeSigKick({
+          fighterId,
+          textureKey: `${slug}_kick`,
+          assetPath: `assets/sprites/${slug}/${slug}_kick.webp`,
+          cellWidth: 256,
+          cellHeight: 256,
+          originX: COMBO_ORIGIN_X,
+          originY: COMBO_ORIGIN_Y,
+          arcPeakLogical,
+          reach,
+          hitboxTopFrac: 1.1,
+          hitboxBottomFrac: 0.34,
+          fxKind,
+          fxColors,
+          timeline: [
+            { frame: 0, durationMs: 25, strikeIndex: -1, airLift: 0, vx: 120 },
+            { frame: 1, durationMs: 29, strikeIndex: -1, airLift: 0.12, vx: 190 },
+            { frame: 2, durationMs: 34, strikeIndex: -1, airLift: 0.35, vx: 240 },
+            { frame: 3, durationMs: 46, strikeIndex: 0, airLift: 0.72, vx: 285, whoosh: true, fxBurst: true },
+            { frame: 4, durationMs: 46, strikeIndex: 0, airLift: 0.92, vx: 300, fxBurst: true },
+            { frame: 5, durationMs: 50, strikeIndex: 1, airLift: 1, vx: 310, whoosh: true, fxBurst: true },
+            { frame: 6, durationMs: 50, strikeIndex: 1, airLift: 0.86, vx: 290, fxBurst: true },
+            { frame: 7, durationMs: 54, strikeIndex: 2, airLift: 0.56, vx: 260, whoosh: true, fxBurst: true },
+            { frame: 8, durationMs: 42, strikeIndex: -1, airLift: 0.22, vx: 140 },
+            { frame: 9, durationMs: 36, strikeIndex: -1, airLift: 0, vx: 65 },
+            { frame: 10, durationMs: 32, strikeIndex: -1, airLift: 0, vx: 20 },
+            { frame: 11, durationMs: 28, strikeIndex: -1, airLift: 0, vx: 0 }
+          ]
+        })
+      ])
+    )
   };
   var SIGNATURE_KICK_LIST = Object.values(SIGNATURE_KICKS);
   function getSignatureKickConfig(fighterId) {
@@ -507,7 +851,7 @@
   var HOLLY_CELL_SIZE = 627;
   var HOLLY_ORIGIN_X = 400 / 800;
   var HOLLY_ORIGIN_Y = 656 / 672;
-  var HOLLY_SCALE_FACTOR = 213.82 * 1.04 / 607;
+  var HOLLY_SCALE_FACTOR = 212 / 607;
   var HOLLY_SPEED_MULT = 1.03;
   var HOLLY_KICK_HIT_DAMAGE = 3;
   var HOLLY_SPIN_HIT_COUNT = 6;
@@ -608,17 +952,6 @@
       kickLunge: 84
     },
     {
-      id: CRIMSON_FIGHTER_ID,
-      key: "fighter_03",
-      name: "CRIMSON FANG",
-      title: "Scarlet Angola Capoeirista",
-      accentColor: 15680580,
-      accentHex: "#ef4444",
-      bio: "Seasoned Angola Capoeirista veteran who weaves pure mal\xEDcia into an airborne 3-hit Crimson Propeller Power Move.",
-      kickName: "CRIMSON PROPELLER!",
-      kickLunge: 98
-    },
-    {
       id: FROST_FIGHTER_ID,
       key: "fighter_04",
       name: "FROST JACKET",
@@ -694,20 +1027,162 @@
       bio: "Capoeira Roda Mestre of Dark RODA\u2014hovering inverted at eye level for relentless spinning split-kick Power Moves.",
       kickName: "RODA HELICOPTER!",
       kickLunge: 72
+    },
+    {
+      id: HEATHER_FIGHTER_ID,
+      key: "heather_move",
+      name: "HEATHER",
+      title: "1998 Brasil Angola Capoeirista",
+      accentColor: 15680580,
+      accentHex: "#f87171",
+      bio: "1998 Brasil Angola Capoeirista bringing late-90s roda fire into Dark RODA\u2014vaulting into a 3-hit Star-Spangled A\xFA split-kick Power Move!",
+      kickName: "STAR-SPANGLED A\xDA!",
+      kickLunge: 84
+    },
+    {
+      id: PRISMA_FIGHTER_ID,
+      key: "prisma_move",
+      name: "PRISMA",
+      title: "Iridescent Angola Capoeirista",
+      accentColor: 15235577,
+      accentHex: "#f0abfc",
+      bio: "Dazzling Angola Capoeirista who refracts every tempo change into a blistering 3-hit Prism A\xFA Flash Power Move!",
+      kickName: "PRISM A\xDA FLASH!",
+      kickLunge: 86
+    },
+    {
+      id: ZELIA_FIGHTER_ID,
+      key: "zelia_move",
+      name: "ZELIA BRASS",
+      title: "Steampunk Angola Capoeirista",
+      accentColor: 14251782,
+      accentHex: "#fbbf24",
+      bio: "Goggle-wearing steampunk Angola Capoeirista whose brass-geared boots ignite a pressurized 3-hit Clockwork A\xFA Steam-Kick Power Move!",
+      kickName: "CLOCKWORK A\xDA STEAM!",
+      kickLunge: 85
+    },
+    {
+      id: VELVET_FIGHTER_ID,
+      key: "velvet_move",
+      name: "VELVET VEX",
+      title: "Victorian Gothic Capoeirista",
+      accentColor: 12456508,
+      accentHex: "#fb7185",
+      bio: "Crimson-corseted Victorian gothic aristocrat whose inverted Velvet Bat-Wing A\xFA tears across the parlor floor!",
+      kickName: "VELVET BAT-WING A\xDA!",
+      kickLunge: 86
+    },
+    {
+      id: CORA_FIGHTER_ID,
+      key: "cora_move",
+      name: "COGWHEEL CORA",
+      title: "Steampunk Boiler Capoeirista",
+      accentColor: 15357964,
+      accentHex: "#fb923c",
+      bio: "Copper-riveted steampunk engineer who drives pressurized Boilermaker Piston Kicks through every haunted hall!",
+      kickName: "BOILERMAKER PISTON!",
+      kickLunge: 88
+    },
+    {
+      id: MORRIGAN_FIGHTER_ID,
+      key: "morrigan_move",
+      name: "MORRIGAN NOIR",
+      title: "Cathedral Goth Capoeirista",
+      accentColor: 8490232,
+      accentHex: "#a5b4fc",
+      bio: "Raven-mantled cathedral goth whose soaring Ravenwing Meia-Lua slices through midnight shadows!",
+      kickName: "RAVENWING MEIA-LUA!",
+      kickLunge: 84
+    },
+    {
+      id: AURELIA_FIGHTER_ID,
+      key: "aurelia_move",
+      name: "AURELIA AETHER",
+      title: "Celestial Steampunk Aviator",
+      accentColor: 440020,
+      accentHex: "#22d3ee",
+      bio: "Astrolabe-crowned steampunk aviator who rides the stars in a 360\xB0 Aether Compass Spin!",
+      kickName: "AETHER COMPASS SPIN!",
+      kickLunge: 85
+    },
+    {
+      id: LYLITH_FIGHTER_ID,
+      key: "lylith_move",
+      name: "LYLITH THORN",
+      title: "Botanical Goth Capoeirista",
+      accentColor: 1096065,
+      accentHex: "#34d399",
+      bio: "Black-rose gothic sorceress whose serpentine Thorned Rasteira Whip sweeps rivals straight off their feet!",
+      kickName: "THORNED RASTEIRA!",
+      kickLunge: 86
+    },
+    {
+      id: VESPERA_FIGHTER_ID,
+      key: "vespera_move",
+      name: "VESPERA VOLT",
+      title: "Electro-Baroque Capoeirista",
+      accentColor: 12616956,
+      accentHex: "#e879f9",
+      bio: "Tesla-cuffed gothic-steampunk countess discharging crackling 3-hit Baroque Volt Flash split-kicks!",
+      kickName: "BAROQUE VOLT FLASH!",
+      kickLunge: 86
+    },
+    {
+      id: CAMI_FIGHTER_ID,
+      key: "cami_move",
+      name: "CAMI CAMO",
+      title: "Tactical Angola Capoeirista",
+      accentColor: 6660877,
+      accentHex: "#a3e635",
+      bio: "Camo-clad street Capoeirista defending the Gargoyle Ochre Parlor with rapid Camo Cyclone Snap combos!",
+      kickName: "CAMO CYCLONE SNAP!",
+      kickLunge: 84
+    },
+    {
+      id: SYLVIE_FIGHTER_ID,
+      key: "sylvie_move",
+      name: "SYLVIE SLATE",
+      title: "Gymnast Angola Capoeirista",
+      accentColor: 9741240,
+      accentHex: "#cbd5e1",
+      bio: "Razor-conditioned acrobat who vaults from the Shadow Gymnasium into a blistering Slate Handspring Flash!",
+      kickName: "SLATE HANDSPRING!",
+      kickLunge: 86
+    },
+    {
+      id: BELLE_FIGHTER_ID,
+      key: "belle_move",
+      name: "BELLE AZURE",
+      title: "Porcelain Goth Capoeirista",
+      accentColor: 3718648,
+      accentHex: "#7dd3fc",
+      bio: "Blue-and-white ruffled hurricane whose deceivingly fierce Azure Ruffle Tornado sweeps the gallery clean!",
+      kickName: "AZURE RUFFLE TORNADO!",
+      kickLunge: 84
+    },
+    {
+      id: ZARA_FIGHTER_ID,
+      key: "zara_move",
+      name: "ZARA LEOPARD",
+      title: "Feral Angola Capoeirista",
+      accentColor: 16096779,
+      accentHex: "#fbbf24",
+      bio: "Leopard-clad predator of the Jungle Trophy Lounge who unleashes explosive Leopard Pounce A\xFA split-kicks!",
+      kickName: "LEOPARD POUNCE A\xDA!",
+      kickLunge: 88
+    },
+    {
+      id: SANAA_FIGHTER_ID,
+      key: "sanaa_move",
+      name: "SANAA",
+      title: "Amethyst Cyan Capoeirista",
+      accentColor: 2282478,
+      accentHex: "#67e8f9",
+      bio: "Silver-booted Angola Capoeirista with cyan-and-purple braids whose Amethyst Cyan Spin shatters the haunted atrium!",
+      kickName: "AMETHYST CYAN SPIN!",
+      kickLunge: 86
     }
   ];
-  var SNOWMAN_FIGHTER_ID = 99;
-  var SNOWMAN_FIGHTER_DEF = {
-    id: SNOWMAN_FIGHTER_ID,
-    key: "snowman_fighter",
-    name: "FROST SNOWMAN",
-    title: "Endless Ice Golem",
-    accentColor: 3718648,
-    accentHex: "#7dd3fc",
-    bio: "An enchanted gothic snowman animated by Dark RODA\u2019s frozen ballroom curse.",
-    kickName: "BLIZZARD BOOT!",
-    kickLunge: 68
-  };
   var STAGES = [
     {
       id: 1,
@@ -738,7 +1213,7 @@
       paletteHex: "#fbbf24",
       accentColor: 16498468,
       hazardColor: 3718648,
-      phantomWhisper: "Ancient tomes foretold ten Angola Capoeiristas bound by the Dark RODA.",
+      phantomWhisper: "Ancient tomes foretold twenty-three Angola Capoeiristas bound by Dark RODA.",
       hazardIntervalMs: 7100,
       wallSeamFrac: 0.75
     },
@@ -873,13 +1348,131 @@
       phantomWhisper: "Golden sunset over Toledo! Berimbaus line the wall\u2014step into Keisha\u2019s roda!",
       hazardIntervalMs: 6500,
       wallSeamFrac: 0.69
+    },
+    {
+      id: VELVET_STAGE_ID,
+      key: "stage_16",
+      name: "CRIMSON VELVET PARLOR",
+      paletteHex: "#fb7185",
+      accentColor: 12456508,
+      hazardColor: 16007006,
+      phantomWhisper: "Candlelight flickers over velvet drapes\u2014Velvet Vex owns this Victorian floor!",
+      hazardIntervalMs: 6400,
+      wallSeamFrac: 0.76
+    },
+    {
+      id: CORA_STAGE_ID,
+      key: "stage_17",
+      name: "COPPER BOILER CONSERVATORY",
+      paletteHex: "#fb923c",
+      accentColor: 15357964,
+      hazardColor: 16498468,
+      phantomWhisper: "Steam hisses from copper valves\u2014watch out for Cogwheel Cora\u2019s piston kicks!",
+      hazardIntervalMs: 6200,
+      wallSeamFrac: 0.76
+    },
+    {
+      id: MORRIGAN_STAGE_ID,
+      key: "stage_18",
+      name: "RAVEN BELFRY GALLERY",
+      paletteHex: "#a5b4fc",
+      accentColor: 8490232,
+      hazardColor: 13095678,
+      phantomWhisper: "Stone ravens perch under the rose window\u2014Morrigan Noir strikes from shadow!",
+      hazardIntervalMs: 6200,
+      wallSeamFrac: 0.76
+    },
+    {
+      id: AURELIA_STAGE_ID,
+      key: "stage_19",
+      name: "AETHERIUM ORRERY HALL",
+      paletteHex: "#22d3ee",
+      accentColor: 440020,
+      hazardColor: 16436245,
+      phantomWhisper: "Celestial brass rings spin overhead\u2014Aurelia Aether\u2019s compass never misses!",
+      hazardIntervalMs: 6100,
+      wallSeamFrac: 0.76
+    },
+    {
+      id: LYLITH_STAGE_ID,
+      key: "stage_20",
+      name: "OBSIDIAN ROSE SOLARIUM",
+      paletteHex: "#34d399",
+      accentColor: 1096065,
+      hazardColor: 4906624,
+      phantomWhisper: "Black roses coil around emerald lanterns\u2014mind Lylith Thorn\u2019s low sweep!",
+      hazardIntervalMs: 6100,
+      wallSeamFrac: 0.76
+    },
+    {
+      id: VESPERA_STAGE_ID,
+      key: "stage_21",
+      name: "TESLA BAROQUE BALLROOM",
+      paletteHex: "#e879f9",
+      accentColor: 12616956,
+      hazardColor: 16436245,
+      phantomWhisper: "Violet arcs dance between gilded pillars\u2014Vespera Volt commands the storm!",
+      hazardIntervalMs: 5900,
+      wallSeamFrac: 0.76
+    },
+    {
+      id: CAMI_STAGE_ID,
+      key: "stage_22",
+      name: "GARGOYLE PARLOR \xB7 OCHRE ROOM",
+      paletteHex: "#a3e635",
+      accentColor: 6660877,
+      hazardColor: 4906624,
+      phantomWhisper: "A glowing stone gargoyle watches over the berimbaus and pride flag\u2014step up!",
+      hazardIntervalMs: 6400,
+      wallSeamFrac: 0.75
+    },
+    {
+      id: SYLVIE_STAGE_ID,
+      key: "stage_23",
+      name: "SHADOW GYMNASIUM",
+      paletteHex: "#cbd5e1",
+      accentColor: 9741240,
+      hazardColor: 4906624,
+      phantomWhisper: "Iron rings sway in emerald torchlight\u2014Sylvie Slate\u2019s handsprings never tire!",
+      hazardIntervalMs: 6200,
+      wallSeamFrac: 0.76
+    },
+    {
+      id: BELLE_STAGE_ID,
+      key: "stage_24",
+      name: "PORCELAIN GALLERY",
+      paletteHex: "#7dd3fc",
+      accentColor: 3718648,
+      hazardColor: 12248829,
+      phantomWhisper: "Chandeliers chime over checkerboard marble\u2014Belle Azure\u2019s tornado spins fast!",
+      hazardIntervalMs: 6300,
+      wallSeamFrac: 0.76
+    },
+    {
+      id: ZARA_STAGE_ID,
+      key: "stage_25",
+      name: "JUNGLE TROPHY LOUNGE",
+      paletteHex: "#fbbf24",
+      accentColor: 16096779,
+      hazardColor: 16638023,
+      phantomWhisper: "Stone panthers guard the hearth\u2014Zara Leopard pounces without warning!",
+      hazardIntervalMs: 6100,
+      wallSeamFrac: 0.76
+    },
+    {
+      id: SANAA_STAGE_ID,
+      key: "stage_26",
+      name: "AMETHYST CYAN ATRIUM",
+      paletteHex: "#67e8f9",
+      accentColor: 2282478,
+      hazardColor: 11032055,
+      phantomWhisper: "Cyan crystals blaze beneath amethyst glass\u2014Sanaa\u2019s silver boots rule the floor!",
+      hazardIntervalMs: 6e3,
+      wallSeamFrac: 0.76
     }
   ];
-  function getTotalFightsForMode(_playerFighterId, _gameMode) {
-    return TOTAL_FIGHTS;
-  }
-  function getBestOfForFight(fightIndex, mode, isEndlessMode = false) {
-    if (isEndlessMode) return 1;
+  function getBestOfForFight(fightIndex, mode) {
+    if (mode === "bo31") return 31;
     if (mode === "bo3") return 3;
     if (mode === "bo5") return 5;
     if (mode === "bo7") return 7;
@@ -890,7 +1483,6 @@
     return 9;
   }
   function getFighterDefById(fighterId) {
-    if (fighterId === SNOWMAN_FIGHTER_ID) return SNOWMAN_FIGHTER_DEF;
     return FIGHTERS.find((f) => f.id === fighterId) ?? FIGHTERS[0];
   }
   function getOpponentForFight(fightIndex, playerFighterId, finalChallengerId) {
@@ -898,343 +1490,290 @@
       const bossId = finalChallengerId && finalChallengerId !== playerFighterId ? finalChallengerId : playerFighterId === ANKHARA_FIGHTER_ID ? HOLLY_FIGHTER_ID : ANKHARA_FIGHTER_ID;
       return getFighterDefById(bossId);
     }
-    const rivals = FIGHTERS.filter((f) => f.id !== playerFighterId);
-    const offset = (playerFighterId + fightIndex) % rivals.length;
-    return rivals[offset];
+    const boss = finalChallengerId && finalChallengerId !== playerFighterId ? finalChallengerId : playerFighterId === ANKHARA_FIGHTER_ID ? HOLLY_FIGHTER_ID : ANKHARA_FIGHTER_ID;
+    const rivals = FIGHTERS.filter((f) => f.id !== playerFighterId && f.id !== boss).sort((a, b) => FIGHTER_HOME_STAGE_ID[a.id] - FIGHTER_HOME_STAGE_ID[b.id] || a.id - b.id);
+    return rivals[fightIndex % rivals.length];
   }
-  function getStageForFight(fightIndex, _playerFighterId, opponentFighterId) {
-    if (fightIndex === TOTAL_FIGHTS - 1) {
-      return STAGES.find((s) => s.id === 12) ?? STAGES[11];
+  function getStageForFight(i, _player, _opponent) {
+    return i === TOTAL_FIGHTS - 1 ? STAGES.find((s) => s.id === 12) : STAGES[i % STAGES.length];
+  }
+  var CONFESSIONS = {
+    1: "It promised me perfect technique. I nearly gave it my shadow.",
+    4: "For a while, I thought that terrible stillness was peace.",
+    5: "I answered the call first. I heard two bows playing in the dark.",
+    6: "I broke that floor on my first escape. Stay low with me.",
+    8: "I tore down a gate. I let something out with us.",
+    9: "A mirror promised me Ivory. I followed it straight into the glass.",
+    10: "The first crack opened under my Rockets pennants in Toledo.",
+    11: "I\u2019ve lived this midnight before. In Brazil it was 1998.",
+    12: "One of my reflections has been whispering orders for the skull.",
+    13: "I promised the glass I\u2019d guard it forever. I lied.",
+    14: "I wanted our roda to outlive us. I made it a prison.",
+    16: "Somebody broke the latch once. I was the one who fixed it.",
+    17: "I knew a passage out. I was afraid to share it.",
+    18: "Those traps run on steam from my boilers.",
+    19: "My name is fading from the book. Say it back to me.",
+    20: "Ankhara found the ritual on my first chart.",
+    21: "One of those roses holds the night I accepted the invitation.",
+    22: "My cuffs feed the current that seals these doors.",
+    23: "I mapped a way out for one. I\u2019ll redraw it for all of us.",
+    24: "It offered to give me back the night my injury cost me.",
+    25: "I know that face. They cast the first mask from mine.",
+    26: "The thing in the walls has been hunting through my memories.",
+    27: "I sang one note and the crystals locked us in."
+  };
+  var HALL_LINES = [
+    "The doors just vanished. Who else heard the bow?",
+    "The women in those portraits are still breathing.",
+    "Someone tore the last verse out of every book.",
+    "Blood on the floor. The ice stops just short of it.",
+    "Put the blades down. Let\u2019s see what our feet can do.",
+    "A rasteira rattles the bars. Give me room.",
+    "Listen between the organ notes. There\u2019s a voice down there.",
+    "Twenty-three hands on that clock, all pointing to midnight.",
+    "The briars draw blood each time we repeat a step.",
+    "There\u2019s a place set for each of us. The food turned to ash.",
+    "Our names are carved on the bones. They\u2019re still wet.",
+    "The throne is empty. Who gave the skull its orders?",
+    "Two sets of prints in the ice. One leads into the mirror.",
+    "Here\u2019s the pact. The Mestre asked for a roda without end.",
+    "That clock is ticking. Toledo still has a tomorrow.",
+    "The bats found a gap in the seal behind the velvet.",
+    "The pressure drops each time we answer one another.",
+    "The ravens are calling our names. Answer while we still can.",
+    "A star just moved. The spell can lose its grip.",
+    "Those roses have our memories. Don\u2019t give them more blood.",
+    "The copper runs to the throne. We can ground the current.",
+    "Keep the circle moving. The stone eyes can\u2019t follow us all.",
+    "Test the floor with your toes before you commit.",
+    "The masks have learned our faces. Change the rhythm.",
+    "Something in the walls wants us to run. Slow your ginga.",
+    "One shared note will carry through to the throne."
+  ];
+  function getStageComment(fighterId, stageId) {
+    return HALL_LINES[stageId - 1] ?? FIGHTER_STORIES[fighterId].clue;
+  }
+  function getCastleStoryIntroLines(p1, p2, stageId, fightIndex) {
+    const chapter = getStageComment(p1.id, stageId);
+    const answer = fightIndex >= FIGHTERS.length - 2 ? CONFESSIONS[p2.id] : FIGHTER_STORIES[p2.id].clue;
+    if (fightIndex === 0) {
+      return { p1Line: CONFESSIONS[p1.id], p2Line: "Twenty-three of us inside. The gate vanished at midnight." };
     }
-    if (opponentFighterId !== void 0 && isKeisha(opponentFighterId)) {
-      return STAGES.find((s) => s.id === KEISHA_STAGE_ID) ?? STAGES[STAGES.length - 1];
+    if (stageId === KEISHA_STAGE_ID) {
+      const keisha = "That\u2019s my floor in Toledo. I can hold the doorway open.";
+      const visitor = "Keisha\u2019s clock is ticking. This room can get us home.";
+      return {
+        p1Line: isKeisha(p1.id) ? keisha : visitor,
+        p2Line: isKeisha(p2.id) ? keisha : "Mark the way back. We\u2019re bringing everybody."
+      };
     }
-    if (opponentFighterId !== void 0 && isWinterTwin(opponentFighterId)) {
-      return STAGES.find((s) => s.id === HOLLY_STAGE_ID) ?? STAGES[STAGES.length - 1];
+    if (stageId === ANKHARA_STAGE_ID) {
+      return {
+        p1Line: isAnkhara(p1.id) ? CONFESSIONS[p1.id] : chapter,
+        p2Line: "We never agreed to this. The Mestre must give up her claim."
+      };
     }
-    if (opponentFighterId !== void 0 && isAnkhara(opponentFighterId)) {
-      return STAGES.find((s) => s.id === ANKHARA_STAGE_ID) ?? STAGES[STAGES.length - 1];
-    }
-    return STAGES[fightIndex % STAGES.length];
+    return { p1Line: chapter, p2Line: answer };
   }
   function getFinalBossIntroLines(player, opponent) {
     if (isAnkhara(player.id)) {
       return {
-        playerLine: `I am the Capoeira Roda Mestre of Dark RODA! Show me your sharpest Angola rhythm, ${opponent.name}!`,
-        opponentLine: `Every hall led to this roda, Mestre Ankhara! My kicking combos will shatter the castle curse!`
+        playerLine: "I bound you to my roda. I\u2019m ready to let you choose.",
+        opponentLine: "Then listen, Ankhara. This time the answer belongs to us."
       };
     }
-    if (isKeisha(player.id)) {
-      return {
-        playerLine: `Toledo pride at the top of Dark RODA, Mestre Ankhara! Let\u2019s see if the Roda Mestre can handle my split-kick!`,
-        opponentLine: `Welcome to the final roda, Keisha Ellis! Your Toledo ginga brought you here\u2014now answer the Capoeira Roda Mestre!`
-      };
-    }
-    const heroLine = isWinterTwin(player.id) ? `At the top of Dark RODA at last, Mestre Ankhara! One spinning Angola heel breaks this castle spell!` : `We danced through every haunted roda with pure kicks, Mestre Ankhara! Now let\u2019s shatter the curse!`;
     return {
-      playerLine: heroLine,
-      opponentLine: `I am Ankhara, Capoeira Roda Mestre! Ten Angola Capoeiristas entered Dark RODA\u2014prove your ginga and walk free!`
+      playerLine: isKeisha(player.id) ? "My door is open in Toledo. Let them choose to walk through it." : "We came back for every woman you bound here. Give us our choice.",
+      opponentLine: isAnkhara(opponent.id) ? "One last game. I swear to accept the answer you give me." : "Then let the circle answer together. No one stays behind."
+    };
+  }
+  var EXCHANGES = {
+    hit_landed: ["That shook the seal.", "Your shoulder gave you away.", "A little closer.", "Look at the floor. Another crack."],
+    hit_taken: ["Clever. I watched the wrong foot.", "Still with you.", "I felt that one.", "You changed the rhythm."],
+    evade: ["Saw the weight shift.", "Down here.", "Let the kick pass.", "I left that opening for you."]
+  };
+  function getStoryMidFightLine(speakerId, opponentId, trigger, seed) {
+    const lines = EXCHANGES[trigger];
+    return lines[Math.abs(seed + speakerId + opponentId) % lines.length];
+  }
+  var RESPONSES = [
+    "The door moved.",
+    "Stay with me.",
+    "That was close.",
+    "Hear the lock turn?",
+    "One more step.",
+    "Your answer broke the seal.",
+    "I\u2019ll help you up.",
+    "The walls are giving way."
+  ];
+  function getStoryPostMatchLines(p1Id, p2Id, p1Won, seed) {
+    const winner = p1Won ? p1Id : p2Id;
+    const loser = p1Won ? p2Id : p1Id;
+    const replies = ["Go on. I\u2019ll follow.", "I\u2019m coming with you.", "I can walk.", "Give me your hand."];
+    return {
+      winnerLine: RESPONSES[Math.abs(seed + winner) % RESPONSES.length],
+      loserLine: replies[Math.abs(seed + loser) % replies.length]
     };
   }
   function getEndingDialogue(hero, finalOpponent, _wins = 0, _losses = 0) {
-    if (isKeisha(hero.id)) {
-      return {
-        title: "DARK RODA CURSE SHATTERED!",
-        rivalLine: `Magnificent ginga, Keisha Ellis! You answered the Capoeira Roda Mestre\u2014Toledo\u2019s rhythm broke the curse!`,
-        heroLine: `That\u2019s how we set the stage in Toledo! The Dark RODA curse is broken\u2014time to celebrate back in my living room!`,
-        summary: `KEISHA ELLIS conquered all ${TOTAL_FIGHTS} fights of Dark RODA with her Toledo Angola kicking combos and bested ${finalOpponent.name} in the final roda!`
-      };
-    }
-    if (isAnkhara(hero.id)) {
-      return {
-        title: "THE RODA MESTRE TRIUMPHS!",
-        rivalLine: `Unbelievable footwork, Mestre Ankhara! No one in Dark RODA can match the Capoeira Roda Mestre!`,
-        heroLine: `The sacred roda is complete and the curse lifts at sunrise. Every Angola Capoeirista walks free!`,
-        summary: `Capoeira Roda Mestre ANKHARA proved her mastery across all ${TOTAL_FIGHTS} fights of Dark RODA and unsealed the castle at dawn!`
-      };
-    }
     return {
-      title: "DARK RODA CURSE SHATTERED!",
-      rivalLine: `Well played in the roda, ${hero.name}! You matched the Capoeira Roda Mestre\u2014the curse is broken!`,
-      heroLine: isWinterTwin(hero.id) ? `The Dark RODA curse is shattered! Pure Angola kicks and rhythm opened the gates to a winter dawn!` : `The Dark RODA curse is shattered! Ten Angola Capoeiristas stand free as dawn breaks over the castle!`,
-      summary: `${hero.name} conquered Dark RODA\u2019s haunted halls with pure Angola kicking combos and defeated ${finalOpponent.name} in Fight ${TOTAL_FIGHTS}!`
+      title: "THE CIRCLE WALKS FREE",
+      rivalLine: isAnkhara(finalOpponent.id) ? "I had no right to keep you. I\u2019ll ask before I enter your roda." : "You let us answer freely. Now let us decide whether to return.",
+      heroLine: isAnkhara(hero.id) ? "I\u2019ll wait at the foot of the bow until you invite me." : isKeisha(hero.id) ? "My door stays open. Come to Toledo when you\u2019re ready." : "When we meet again, we\u2019ll choose the place and the hour.",
+      summary: FIGHTER_STORIES[hero.id].ending + " All twenty-three women leave through the doorway in Toledo."
     };
   }
-  var STAGE_COMMENTS_SERIOUS = {
-    1: [
-      "Carved pumpkins and locked oak doors? Let the berimbau start the roda!",
-      "Jack-o-lanterns grinning at us... keep your ginga sharp!",
-      "Nice foyer. Shame I have to kick my way through it."
-    ],
-    2: [
-      "Those portraits are watching our ginga. Focus on the roda!",
-      "Creepy paintings everywhere\u2014don\u2019t blink!",
-      "Haunted gallery? Let\u2019s show those eyes true Capoeira Angola!"
-    ],
-    3: [
-      "Dusty spellbooks and cobwebs... my Angola kicks need no magic.",
-      "Quiet in the library? Not once this 3-hit combo lands!",
-      "Cursed tomes can\u2019t dodge a clean meia-lua."
-    ],
-    4: [
-      "Watch those bubbling coils\u2014evade before the floor sparks!",
-      "Smells like ozone and trouble. Time your jumps and evades!",
-      "Alchemy sparks? I\u2019ll roll right past them!"
-    ],
-    5: [
-      "Empty armor lining the walls... stay low in the ginga!",
-      "Cold steel in the dark. Pure kicks and footwork settle this!",
-      "Even hollow knights respect a clean martelo."
-    ],
-    6: [
-      "Iron bars and chains\u2014nobody\u2019s trapping an Angola Capoeirista!",
-      "This dungeon chills the bone. Let\u2019s end this fast!",
-      "No continues in the cellblock. Bring your best combo!"
-    ],
-    7: [
-      "That haunted organ is rattling the floor\u2014match its beat!",
-      "Spooky melody... let\u2019s answer its rhythm with kicks!",
-      "Echoes in the organ hall\u2014keep your ginga flowing!"
-    ],
-    8: [
-      "Giant gears turning with no clock... eerie!",
-      "No timer here\u2014just that glowing skull watching our roda.",
-      "Clockwork tower? I\u2019ll knock your rhythm off-beat!"
-    ],
-    9: [
-      "Thorns and mossy stone everywhere\u2014watch your footwork!",
-      "This haunted briar vault reeks of Dark RODA mist.",
-      "Vines can\u2019t tangle an Angola Capoeirista!"
-    ],
-    10: [
-      "Blue flames at a ghost banquet? Count me out!",
-      "Set the table\u2014I\u2019m serving a 3-hit kicking combo!",
-      "Cold feast, hotter roda. Let\u2019s go!"
-    ],
-    11: [
-      "Glowing runes and stacked skulls... the Roda Mestre is close!",
-      "Catacombs don\u2019t scare me. Step into the circle!",
-      "One Power Move to rattle every bone in this crypt!"
-    ],
-    12: [
-      "The Cursed Throne Hall! One final roda breaks Dark RODA!",
-      "So this is the castle\u2019s heart. Finish it with style!",
-      "All the way to the top\u2014no turning back now!"
-    ],
-    13: [
-      "A frozen ballroom inside Dark RODA? Mind the ice during your ginga!",
-      "Chandelier icicles and roaring hearth\u2014watch for Holly\u2019s spinning heel!",
-      "Cold air, sharp Angola kicks. Step onto the frosted stone!"
-    ],
-    14: [
-      "Emerald marble and sacred drums\u2014this is Mestre Ankhara\u2019s temple!",
-      "The Capoeira Roda Mestre\u2019s sanctum! Keep your eyes level!",
-      "Anubis statues watching our roda? Let\u2019s give them a show!"
-    ],
-    15: [
-      "Berimbaus on the wall and a Toledo sunset\u2014now THIS is a real roda floor!",
-      "Hardwood floor and Rockets banners! Watch out for Keisha\u2019s split-kick!",
-      "Warm sunset over Toledo, Ohio\u2014time to trade 3-hit kicking combos!"
-    ]
-  };
-  var STAGE_COMMENTS_KEISHA = {
-    1: "From Toledo straight into Dark RODA\u2014let\u2019s set the stage with kicking combos!",
-    2: "Let those spooky portraits watch my ginga\u2014they\u2019ve never seen Toledo rhythm!",
-    3: "Dusty books? I\u2019m writing a new chapter with my handstand split-kick!",
-    4: "Sparks on the floor? One clean evade and I\u2019m back in the pocket!",
-    5: "Cold armor can\u2019t keep up with Capoeira Angola footwork!",
-    6: "No chains hold Toledo pride. Step into my kicking combo!",
-    7: "Hear that organ? Sounds like a berimbau call to me\u2014let\u2019s dance!",
-    8: "No timer needed\u2014my 3-hit combos keep their own tempo!",
-    9: "Thorns on the stone? Watch my a\xFA float right past them!",
-    10: "Blue flames won\u2019t cool down this Toledo heat!",
-    11: "Almost at the Roda Mestre\u2019s hall\u2014time to turn up the ginga!",
-    12: "The top of Dark RODA! Let\u2019s show the castle how Toledo finishes a roda!",
-    13: "Icy ballroom? Good thing my gold sneakers grip any floor!",
-    14: "Mestre Ankhara\u2019s temple! Honor to the Capoeira Roda Mestre\u2014now let\u2019s clash!",
-    15: "Welcome to my living room in Toledo, Ohio! Berimbaus are tuned\u2014watch my split-kick!"
-  };
-  var STAGE_COMMENTS_HOLLY = {
-    1: "Cold castle air in the foyer\u2014perfect weather for Angola spinning heels.",
-    2: "Let the portraits watch. They won\u2019t blink fast enough to see the pivot.",
-    3: "Quiet halls and dusty books... my ginga is planted and ready.",
-    4: "Sparks on the floor? I\u2019ll evade the arc and spin right back in.",
-    5: "Cold iron matches my winter breath. Step into the roda.",
-    6: "No chains hold a winter Angola Capoeirista. Let\u2019s trade kicks.",
-    7: "Let the organ roar\u2014my footwork keeps its own tempo.",
-    8: "No timer needed. Three crisp combos end this fast.",
-    9: "Frost bites sharper than any briar in this vault.",
-    10: "Blue flames and icy air\u2014feels almost like home.",
-    11: "Chilly crypt. Good thing I brought fur-trimmed boots.",
-    12: "The throne hall at last. Time to shatter Dark RODA!",
-    13: "Welcome to my Frosted Ballroom. Mind the ice\u2014and my Crimson Heel.",
-    14: "Warm candlelight and emerald marble... let\u2019s test the Capoeira Roda Mestre.",
-    15: "Hardwood floor and Toledo sunset\u2014Keisha, let\u2019s see your Angola rhythm!"
-  };
-  var STAGE_COMMENTS_ANKHARA = {
-    1: "Step into the circle! The Capoeira Roda Mestre opens the game!",
-    2: "Every painted eye in this hall will witness true Capoeira Angola.",
-    3: "Ancient tomes? My temple holds roda traditions far older than this castle.",
-    4: "Crude lightning coils\u2014I\u2019ll invert right over them!",
-    5: "Hollow armor cannot match a Roda Mestre\u2019s inverted heel.",
-    6: "No iron cage holds the Capoeira Roda Mestre.",
-    7: "Let the pipes wail\u2014my spinning kicks keep the berimbau rhythm.",
-    8: "Time means nothing inside the sacred roda.",
-    9: "Thorns bow before the flow of Capoeira Angola.",
-    10: "Spectral flames flicker before the teal glow of my temple.",
-    11: "Crypts and bones? Show me your mal\xEDcia and footwork!",
-    12: "The throne hall at last. Answer the Capoeira Roda Mestre!",
-    13: "A frozen ballroom? My spinning kicks will melt this frost!",
-    14: "Welcome to my Egyptian Temple Hall\u2014the sanctum of the Capoeira Roda Mestre!",
-    15: "Berimbaus on the wall in Toledo? Well done, Keisha\u2014now test your Mestre!"
-  };
-  function getStageComment(fighterId, stageId) {
-    if (fighterId === SNOWMAN_FIGHTER_ID) {
-      return "Brrr-ahaha! One frosty boot sends you sliding across the ice!";
-    }
-    if (isKeisha(fighterId) && STAGE_COMMENTS_KEISHA[stageId]) {
-      return STAGE_COMMENTS_KEISHA[stageId];
-    }
-    if (isAnkhara(fighterId) && STAGE_COMMENTS_ANKHARA[stageId]) {
-      return STAGE_COMMENTS_ANKHARA[stageId];
-    }
-    if (isWinterTwin(fighterId) && STAGE_COMMENTS_HOLLY[stageId]) {
-      if (fighterId === IVORY_FIGHTER_ID && stageId === HOLLY_STAGE_ID) {
-        return "Welcome to our Frosted Ballroom. Mind the ice\u2014and my Chute Girat\xF3rio!";
+  function getEndingComicPanels(hero, rival) {
+    const mestre = isAnkhara(hero.id) ? hero : rival;
+    return [
+      {
+        textureKey: "ending_comic_1",
+        assetPath: "assets/comic/ending_panel_1.webp",
+        chapterTitle: "I   THE LAST ANSWER",
+        caption: "THE MESTRE ACCEPTS THE ANSWER. THE PACT SPLITS ACROSS THE EMERALD SKULL.",
+        speaker: mestre.name,
+        speech: "I release my claim. Every woman here may walk away.",
+        sfxWord: "KRAAAK!",
+        accentColor: 2278750
+      },
+      {
+        textureKey: "ending_comic_2",
+        assetPath: "assets/comic/ending_panel_2.webp",
+        chapterTitle: "II   THE OPEN GATE",
+        caption: "THE CLOCK STRIKES ONE. ALL TWENTY-THREE WOMEN CROSS THE THRESHOLD.",
+        speaker: hero.name,
+        speech: isKeisha(hero.id) ? "There\u2019s daylight on my living room floor. Follow me!" : "I see the Rockets pennants. Keisha held the way open!",
+        sfxWord: "FWOOSH!",
+        accentColor: 16096779
+      },
+      {
+        textureKey: "ending_comic_3",
+        assetPath: "assets/comic/ending_panel_3.webp",
+        chapterTitle: "III   A FREE RODA",
+        caption: "AT DAWN IN THE COURTYARD, ANKHARA WAITS AT THE FOOT OF THE BERIMBAU.",
+        speaker: isAnkhara(hero.id) ? rival.name : hero.name,
+        speech: "Come play, Ankhara. We have questions for you.",
+        sfxWord: "GINGA!",
+        accentColor: 1357990
+      },
+      {
+        textureKey: "ending_comic_4",
+        assetPath: "assets/comic/ending_panel_4.webp",
+        chapterTitle: "IV   TOLEDO, OHIO",
+        caption: "DAYS LATER, THE WOMEN GATHER IN KEISHA\u2019S LIVING ROOM. THIS TIME EACH ONE CAME BY CHOICE.",
+        speaker: "KEISHA ELLIS",
+        speech: "I left the floor clear. Who\u2019s playing first?",
+        sfxWord: "THE END!",
+        accentColor: 16436245
       }
-      return STAGE_COMMENTS_HOLLY[stageId];
-    }
-    const pool = STAGE_COMMENTS_SERIOUS[stageId] ?? STAGE_COMMENTS_SERIOUS[1];
-    return pool[(fighterId - 1) % pool.length];
+    ];
   }
-  function getCastleStoryIntroLines(p1, p2, stageId, fightIndex) {
-    if (fightIndex === 0) {
-      return {
-        p1Line: isKeisha(p1.id) ? `Dark RODA summoned ten Angola Capoeiristas! Toledo sets the stage\u2014ready for my kicking combos, ${p2.name}?` : `Summoned into Dark RODA with no blocking allowed! Pure Angola kicks and evades\u2014let\u2019s dance, ${p2.name}!`,
-        p2Line: `All ten of us are locked in this roda! Only the sharpest kicking combos reach Mestre Ankhara at the top!`
-      };
-    }
-    if (fightIndex === 1) {
-      return {
-        p1Line: `Every hall opens only to clean footwork and 3-hit combos. Step into the circle!`,
-        p2Line: `Capoeira Roda Mestre Ankhara waits at the top of Dark RODA\u2014I\u2019m claiming that final match!`
-      };
-    }
-    if (fightIndex >= TOTAL_FIGHTS - 4) {
-      return {
-        p1Line: `Almost at the throne hall! Mestre Ankhara\u2019s final roda is right ahead\u2014stand aside, ${p2.name}!`,
-        p2Line: `We\u2019ve both danced through Dark RODA on pure Angola kicks\u2014only one of us faces the Mestre next!`
-      };
-    }
-    return {
-      p1Line: getStageComment(p1.id, stageId),
-      p2Line: getStageComment(p2.id, stageId)
-    };
-  }
-  var CASTLE_STORY_MIDFIGHT_LINES = {
-    hit_landed: [
-      "Pure Angola rhythm\u2014feel that 3-hit combo!",
-      "One step closer to breaking Dark RODA!",
-      "Mal\xEDcia and clean kicks win the roda!",
-      "Feel that?! I\u2019m reaching the Roda Mestre!"
-    ],
-    hit_taken: [
-      "Oof\u2014sharp Angola heel!",
-      "I\u2019m not falling in this roda!",
-      "Nice rhythm\u2014now watch my counter-combo!",
-      "My turn\u2014don\u2019t blink!"
-    ],
-    evade: [
-      "Clean evade! Too slow for my ginga!",
-      "Slipped right past that kick!",
-      "Pure Angola footwork\u2014missed me!"
-    ]
+  var SKULL_INTRO_LINE = "Welcome to Dark RODA! Hands forbidden\u2014ginga, evade, 3-hit combos & Power Moves to break Mestre Ankhara's curse!";
+  var SKULL_WIN_LINES = {
+    [JADE_FIGHTER_ID]: "JADE VIPER WINS! Emerald Crescent Axe slices through the Roda Sombria!",
+    [FROST_FIGHTER_ID]: "FROST JACKET WINS! Glacial Handspring freezes the midnight roda!",
+    [TEAL_FIGHTER_ID]: "TEAL TEMPEST WINS! Riding the berimbau with a 360\xB0 Cyclone Hook!",
+    [RUBY_FIGHTER_ID]: "RUBY SWEEP WINS! Low negativa & Crimson Sweep claim the Dark RODA!",
+    [AMBER_FIGHTER_ID]: "AMBER BRAWLER WINS! A\xFA Cartwheel Crush shakes Mestre Ankhara's hall!",
+    [HOLLY_FIGHTER_ID]: "HOLLY WINS! Six-hit Crimson Spin Heel tears through the cursed roda!",
+    [KEISHA_FIGHTER_ID]: "KEISHA ELLIS WINS! Toledo Angola rhythm & Split-Kick shake the spell!",
+    [HEATHER_FIGHTER_ID]: "HEATHER WINS! 1998 Brasil fire & Star-Spangled A\xFA own the roda!",
+    [PRISMA_FIGHTER_ID]: "PRISMA WINS! Prism A\xFA Flash blinds the shadows of Dark RODA!",
+    [IVORY_FIGHTER_ID]: "IVORY WINS! Frost Angola Chute Girat\xF3rio chills the midnight roda!",
+    [ANKHARA_FIGHTER_ID]: "MESTRE ANKHARA WINS! The Capoeira Roda Mestre's midnight curse holds strong!",
+    [ZELIA_FIGHTER_ID]: "ZELIA BRASS WINS! Clockwork A\xFA Steam-Kick rattles the cursed castle!",
+    [VELVET_FIGHTER_ID]: "VELVET VEX WINS! Velvet Bat-Wing A\xFA tears through the crimson parlor!",
+    [CORA_FIGHTER_ID]: "COGWHEEL CORA WINS! Boilermaker Piston Kick shakes the haunted mansion!",
+    [MORRIGAN_FIGHTER_ID]: "MORRIGAN NOIR WINS! Ravenwing Meia-Lua claims the cursed roda!",
+    [AURELIA_FIGHTER_ID]: "AURELIA AETHER WINS! Aether Compass Spin rules the midnight observatory!",
+    [LYLITH_FIGHTER_ID]: "LYLITH THORN WINS! Thorned Rasteira Whip ensnares the Dark RODA!",
+    [VESPERA_FIGHTER_ID]: "VESPERA VOLT WINS! Baroque Volt Flash lights up the haunted ballroom!",
+    [CAMI_FIGHTER_ID]: "CAMI CAMO WINS! Camo Cyclone Snap rules the gargoyle parlor!",
+    [SYLVIE_FIGHTER_ID]: "SYLVIE SLATE WINS! Slate Handspring Flash dominates the shadow roda!",
+    [BELLE_FIGHTER_ID]: "BELLE AZURE WINS! Azure Ruffle Tornado sweeps the haunted gallery!",
+    [ZARA_FIGHTER_ID]: "ZARA LEOPARD WINS! Leopard Pounce A\xFA tears through the Dark RODA!",
+    [SANAA_FIGHTER_ID]: "SANAA WINS! Amethyst Cyan Spin shatters the haunted atrium!"
   };
-  var KEISHA_MIDFIGHT_LINES = {
-    hit_landed: [
-      "Toledo rhythm\u2014eat that kicking combo!",
-      "Setting the stage one kick at a time!",
-      "That\u2019s how we play Capoeira Angola in Ohio!"
-    ],
-    hit_taken: [
-      "Whoa\u2014good kick! Watch my comeback!",
-      "Not bad\u2014now feel Toledo\u2019s split-kick!"
-    ],
-    evade: [
-      "Smooth roll! Can\u2019t touch this ginga!",
-      "Evaded clean\u2014my turn!"
-    ]
+  function getSkullWinLine(fighterId, fallbackName) {
+    return SKULL_WIN_LINES[fighterId] ?? `${fallbackName ?? "CAPOEIRISTA"} WINS THE RODA!`;
+  }
+  var STORY_DETAILS = {
+    1: [29, "Jade reads the living portraits and their shadows.", "She once accepted the promise of perfect technique.", "Recover her rhythm and expose the false doors.", "A true exit casts no second shadow.", "Jade returns the stolen shadows to their owners."],
+    4: [28, "Frost follows frozen footprints through the alchemy wing.", "She mistook the castle\u2019s stillness for peace.", "Thaw the passages before the circle freezes.", "The ice preserves the steps of the first failed escape.", "Frost opens the frozen passages so no one is left behind."],
+    5: [27, "Teal hears a second pulse beneath the castle\u2019s organ.", "She heard and answered the summons first.", "Separate the living rhythm from the skull\u2019s command.", "The organ repeats a borrowed note after each roda.", "Teal silences the false note."],
+    6: [30, "Ruby tests the prison floors for a safe passage.", "Her first escape attempt weakened the floor.", "Find a low route through the cellblock.", "The floor answers grounded movement.", "Ruby leads the group beneath the collapsing bars."],
+    8: [31, "Amber guards the wounded at the armory gate.", "She broke a gate that contained part of the curse.", "Hold the circle together and repair her mistake.", "The chain slackens when rivals move in answer.", "Amber holds the gate while every woman crosses."],
+    9: [27, "Holly searches the mirrors for her twin, Ivory.", "She trusted a reflection that promised to reveal her sister.", "Bring Ivory through the gate alive.", "A false reflection moves before its owner.", "Holly follows Ivory\u2019s real voice into morning."],
+    10: [26, "Keisha Ellis, an Angola student and former cheerleader from Toledo, Ohio, recognizes the rhythm connecting the halls.", "The first crack in the pact appeared in her empty, Rockets-filled living room.", "Bring all twenty-three women through the one room the castle cannot claim.", "The Toledo room keeps real time and can anchor the exit.", "Keisha opens her living room for a freely chosen roda."],
+    11: [25, "Heather was summoned from a roda in Brazil in 1998.", "She has lived the same midnight more than once.", "Recover the missing response in the old song.", "The forgotten verse names the pact\u2019s release.", "Heather carries the recovered verse into her own new day."],
+    12: [28, "Prisma reveals false doors in the stained-glass library.", "One reflection has been speaking for the skull.", "Expose her double and reveal the true route.", "The genuine exit holds one clear beam.", "Prisma lights the path toward Toledo."],
+    13: [27, "Ivory sends her voice through the ballroom mirrors to guide Holly.", "She pretended she would guard the glass forever.", "Free her sister and the others.", "Glass cannot hold a voice answered by another woman.", "Ivory answers Holly and steps through the final mirror."],
+    14: [38, "Mestre Ankhara made a pact to preserve a roda beyond time. It became captivity.", "The pact requires her willing authority, and most of the women resent her methods.", "Accept an answer she cannot command and surrender control.", "The binding fails when the Mestre freely accepts the circle\u2019s answer.", "Ankhara releases her claim and joins the circle as an equal."],
+    16: [32, "Zelia Brass built the latch that measures the impossible midnight.", "She repaired it after an earlier prisoner tried to stop it.", "Make her mechanism count toward freedom.", "A completed roda supplies the missing tooth\u2019s beat.", "Zelia lets the clock pass midnight and leaves the key behind."],
+    17: [29, "Velvet follows the bats through hidden passages.", "She once concealed an escape route to protect herself.", "Earn the women\u2019s trust by sharing her route.", "Bats fall silent near an opening seal.", "Velvet waits until the final woman leaves the passage."],
+    18: [34, "Cora knows the boilers powering the castle\u2019s movement.", "Her engines also power the traps.", "Stop the traps while keeping the exit working.", "Each answered roda drops the binding gear\u2019s pressure.", "Cora spends the final pressure on opening the gate."],
+    19: [33, "Morrigan hears the ravens repeat names erased from the records.", "The pact has begun erasing her name too.", "Keep every woman\u2019s identity intact.", "Saying a lost name in the circle restores its voice.", "Morrigan calls every name at the gate and hears every answer."],
+    20: [35, "Aurelia charts stars fixed since the pact began.", "Her first chart guided Ankhara to the binding ritual.", "Find a route beyond the fixed sky.", "The stars move when a woman freely changes the expected answer.", "Aurelia charts the castle\u2019s first real sunrise."],
+    21: [30, "Lylith tends roses rooted in stolen memories.", "One rose holds her memory of accepting the invitation.", "Restore the memories without feeding the thorns blood.", "A rose releases its memory when its owner speaks freely.", "Lylith plants the freed roses outside the gate."],
+    22: [31, "Vespera traces the current between the ballroom and the skull\u2019s seal.", "Her cuffs conduct the current sealing the doors.", "Ground the binding without harming the women.", "The current weakens when the circle answers together.", "Vespera grounds the final arc through an empty copper line."],
+    23: [28, "Cami maps the gargoyles\u2019 patrols between the wings.", "She marked a private route out on the first night.", "Turn her solitary route into an exit for everyone.", "The gargoyles lose track of a moving circle.", "Cami burns her private map after guiding everyone home."],
+    24: [26, "Sylvie tests landings where the floor disappears.", "The skull promised to restore a performance lost to injury.", "Trust her present body and find safe ground.", "The floor returns beneath a controlled landing.", "Sylvie lands on real ground and chooses her own future."],
+    25: [29, "Belle identifies masks holding pieces of the captives\u2019 faces.", "The oldest mask was made from her likeness.", "Return each woman\u2019s face before it is replaced.", "A mask cracks when its owner rejects the assigned role.", "Belle leaves her porcelain double on the floor."],
+    26: [28, "Zara tracks a hunter moving inside the trophy-room walls.", "It has been following her memories.", "Lead it away from the women approaching the gate.", "The hunter follows panic and loses a measured ginga.", "Zara leads the hunt into an empty wing and returns calmly."],
+    27: [24, "Sanaa hears the crystals amplifying the skull\u2019s voice.", "Her first answer completed their binding resonance.", "Break the false harmony and return the women\u2019s voices.", "One clear, shared note cracks the atrium\u2019s resonance.", "Sanaa gives a clear note and the women answer around her."]
   };
-  function getStoryMidFightLine(speakerId, _opponentId, trigger, seed) {
-    const pool = isKeisha(speakerId) ? KEISHA_MIDFIGHT_LINES[trigger] : CASTLE_STORY_MIDFIGHT_LINES[trigger];
-    return pool[Math.abs(seed) % pool.length];
-  }
-  var CASTLE_STORY_VICTORY_LINES = [
-    "Roda cleared\u2014one hall closer to Mestre Ankhara at the top!",
-    "No blocking needed\u2014pure Angola kicks and evades!",
-    "The door unseals! I\u2019m climbing straight to break Dark RODA!"
-  ];
-  var CASTLE_STORY_DEFEAT_LINES = [
-    "Ugh... go on ahead and answer Mestre Ankhara\u2019s roda...",
-    "Clean kicking combos... don\u2019t lose your rhythm at the top...",
-    "Catch your breath\u2014the next hall hits even harder..."
-  ];
-  function getStoryPostMatchLines(p1Id, p2Id, p1Won, seed) {
-    const winnerId = p1Won ? p1Id : p2Id;
-    const idx = Math.abs(seed);
+  var FIGHTER_STORIES = Object.fromEntries(FIGHTERS.map((f) => {
+    const [age, role, secret, goal, clue, ending] = STORY_DETAILS[f.id];
+    return [f.id, { age, role, secret, goal, clue, ending }];
+  }));
+  var COMBO_WORDS = {
+    1: ["Emerald Question", "Viper Thread", "Jade Double Answer", "Shadow Axe Return"],
+    4: ["Glacial Step", "Ice Vein Sweep", "Frost False Entry", "Cobalt Breaker"],
+    5: ["Tide Question", "Undertow Circle", "Teal Crosswind", "Cyclone Answer"],
+    6: ["Ruby Short Game", "Red Earth Thread", "Cellblock Turn", "Ruby Heel Return"],
+    8: ["Amber Gatekeeper", "Low Brass Thread", "Armory Feint", "Cartwheel Answer"],
+    9: ["Holly Glass Step", "Winter Thread", "Mirror Side Game", "Sixth Bell Return"],
+    10: ["Toledo Call", "Rockets Floor Game", "Living Room Feint", "Ellis Split Return"],
+    11: ["Ninety-Eight Call", "Brasil Low Thread", "Missing Verse", "Star-Spangled Reply"],
+    12: ["Prism Question", "Spectrum Sweep", "False Reflection", "White Light Return"],
+    13: ["Ivory Echo", "Frosted Floor Thread", "Twin Mirror Game", "Giratorio Answer"],
+    14: ["Mestre Question", "Temple Root Sweep", "Midnight Authority", "Unbound Circle"],
+    16: ["Brass Escapement", "Clockwork Thread", "Missing Tooth Feint", "Steam Heel Reply"],
+    17: ["Velvet Question", "Batwing Low Game", "Hidden Passage", "Night Wing Return"],
+    18: ["Piston Entry", "Boiler Floor Thread", "Pressure Release", "Cogwheel Breaker"],
+    19: ["Raven Call", "Belfry Low Thread", "Nameless Shadow", "Noir Wing Answer"],
+    20: ["Aether Question", "Orbit Floor Game", "False Constellation", "Compass Reply"],
+    21: ["Black Rose Entry", "Thorn Root Sweep", "Memory Vine Feint", "Lylith Return"],
+    22: ["Volt Question", "Copper Ground Game", "Blue Arc Feint", "Baroque Discharge"],
+    23: ["Camo Entry", "Gargoyle Low Thread", "Hidden Route", "Ochre Heel Return"],
+    24: ["Slate First Step", "Shadow Floor Thread", "False Landing", "Gymnasium Reply"],
+    25: ["Azure Question", "Porcelain Sweep", "Mask Exchange", "Ruffle Heel Return"],
+    26: ["Leopard Stalk", "Trophy Floor Game", "Hunter Feint", "Pounce Return"],
+    27: ["Cyan Clear Note", "Amethyst Thread", "Crystal False Answer", "Sanaa Resonance"]
+  };
+  function getFighterComboStyle(fighterId, buttonIndex, step = 0) {
+    const n = Math.max(0, FIGHTERS.findIndex((f) => f.id === fighterId));
+    const fighter = FIGHTERS[n];
+    const b = Math.max(0, Math.min(3, Math.floor(buttonIndex)));
+    const rowByStep = [(n + b) % 4, (Math.floor(n / 4) + b + 1) % 4, (Math.floor(n / 8) + b + 2) % 4];
+    const base = KICK_COMBO_STYLES[rowByStep[Math.max(0, Math.min(2, Math.floor(step)))]];
+    const speed = 0.91 + n % 7 * 0.027 + b * 9e-3;
+    const force = 0.96 + n % 5 * 0.012;
+    const stepDurations = rowByStep.map((r, i) => Number((KICK_COMBO_STYLES[r].stepDurations[i] * speed).toFixed(3)));
+    const stepDamages = rowByStep.map((r, i) => Number((KICK_COMBO_STYLES[r].stepDamages[i] * force).toFixed(1)));
     return {
-      winnerLine: isKeisha(winnerId) ? "Toledo takes the roda! Who\u2019s next for my kicking combos?" : CASTLE_STORY_VICTORY_LINES[idx % CASTLE_STORY_VICTORY_LINES.length],
-      loserLine: CASTLE_STORY_DEFEAT_LINES[idx % CASTLE_STORY_DEFEAT_LINES.length]
+      ...base,
+      index: b,
+      code: KICK_COMBO_STYLES[b].code,
+      keyHint: KICK_COMBO_STYLES[b].code,
+      name: COMBO_WORDS[fighter.id][b],
+      color: fighter.accentColor,
+      hex: fighter.accentHex,
+      stepDurations,
+      stepDamages,
+      rowByStep
     };
   }
-
-  // src/display.ts
-  var import_phaser = __toESM(require_phaser());
-  var activeDpr = computeDpr();
-  var textPatchInstalled = false;
-  function computeDpr() {
-    const raw = typeof window !== "undefined" ? window.devicePixelRatio || 1 : 1;
-    return Math.min(Math.max(raw, 1), 2);
-  }
-  function updateActiveDpr() {
-    activeDpr = computeDpr();
-    return activeDpr;
-  }
-  function getLogicalSize(scene) {
-    const dpr = activeDpr;
-    return {
-      width: scene.scale.width / dpr,
-      height: scene.scale.height / dpr,
-      dpr
-    };
-  }
-  function getLogicalSizeFromResize(size) {
-    const dpr = activeDpr;
-    return {
-      width: size.width / dpr,
-      height: size.height / dpr
-    };
-  }
-  function applyHiDpiCamera(scene) {
-    const cam = scene.cameras?.main;
-    if (!cam) return;
-    cam.setOrigin(0, 0);
-    cam.setZoom(activeDpr);
-  }
-  function installHiDpiTextPatch() {
-    if (textPatchInstalled) return;
-    textPatchInstalled = true;
-    const proto = import_phaser.default.GameObjects.GameObjectFactory.prototype;
-    const origText = proto.text;
-    proto.text = function(x, y, text, style) {
-      const res = Math.max(activeDpr, 2);
-      const mergedStyle = style ? style.resolution !== void 0 ? style : { ...style, resolution: res } : { resolution: res };
-      return origText.call(this, x, y, text, mergedStyle);
-    };
-  }
-
-  // src/scenes/BootScene.ts
-  var import_phaser2 = __toESM(require_phaser());
 
   // src/input.ts
   var UnifiedInputManager = class {
@@ -1458,160 +1997,381 @@
   };
   var inputManager = new UnifiedInputManager();
 
-  // src/scenes/BootScene.ts
-  var BootScene = class extends import_phaser2.default.Scene {
+  // src/display.ts
+  var import_phaser = __toESM(require_phaser());
+  var activeDpr = computeDpr();
+  var textPatchInstalled = false;
+  function computeDpr() {
+    const raw = typeof window !== "undefined" ? window.devicePixelRatio || 1 : 1;
+    return Math.min(Math.max(raw, 1), 2);
+  }
+  function updateActiveDpr() {
+    activeDpr = computeDpr();
+    return activeDpr;
+  }
+  function getLogicalSize(scene) {
+    const dpr = activeDpr;
+    return {
+      width: scene.scale.width / dpr,
+      height: scene.scale.height / dpr,
+      dpr
+    };
+  }
+  function getLogicalSizeFromResize(size) {
+    const dpr = activeDpr;
+    return {
+      width: size.width / dpr,
+      height: size.height / dpr
+    };
+  }
+  function applyHiDpiCamera(scene) {
+    const cam = scene.cameras?.main;
+    if (!cam) return;
+    cam.setOrigin(0, 0);
+    cam.setZoom(activeDpr);
+  }
+  function installHiDpiTextPatch() {
+    if (textPatchInstalled) return;
+    textPatchInstalled = true;
+    const proto = import_phaser.default.GameObjects.GameObjectFactory.prototype;
+    const origText = proto.text;
+    proto.text = function(x, y, text, style) {
+      const res = Math.max(activeDpr, 2);
+      const mergedStyle = style ? style.resolution !== void 0 ? style : { ...style, resolution: res } : { resolution: res };
+      return origText.call(this, x, y, text, mergedStyle);
+    };
+  }
+
+  // src/scenes/GuideScene.ts
+  var TABS = ["THE STORY", "FIGHTERS", "MOVES", "CONTROLS", "THE CASTLE", "OPTIONS"];
+  var TECHNIQUES = ["Meia-lua", "Rasteira", "Chibata", "Martelo"];
+  var GuideScene = class extends import_phaser2.default.Scene {
     constructor() {
-      super({ key: "BootScene" });
+      super({ key: "GuideScene" });
+      __publicField(this, "tab", 0);
+      __publicField(this, "fighterIndex", 0);
+      __publicField(this, "scrollY", 0);
+      __publicField(this, "maxScroll", 0);
+      __publicField(this, "artwork");
+      __publicField(this, "title");
+      __publicField(this, "tabs");
+      __publicField(this, "sectionTitle");
+      __publicField(this, "body");
+      __publicField(this, "footer");
+      __publicField(this, "scrollHint");
+      __publicField(this, "portrait");
+      __publicField(this, "portraitCaption");
+      __publicField(this, "portraitName");
+      __publicField(this, "maskShape");
+      __publicField(this, "contentTop", 0);
+      __publicField(this, "contentHeight", 0);
+      __publicField(this, "closing", false);
     }
-    preload() {
-      applyHiDpiCamera(this);
-      const { width: w, height: h } = getLogicalSize(this);
-      const bg = this.add.rectangle(w / 2, h / 2, w, h, 591377);
-      const title = this.add.text(w / 2, h / 2 - 48, "DARK RODA", {
-        fontFamily: "Bangers, Georgia, serif",
-        fontSize: "56px",
-        color: "#fde047",
-        stroke: "#090611",
-        strokeThickness: 8
-      }).setOrigin(0.5);
-      const barW = Math.min(420, w * 0.7);
-      const barBg = this.add.rectangle(w / 2, h / 2 + 16, barW, 20, 1973038).setStrokeStyle(3, 591377);
-      const barFill = this.add.rectangle(w / 2 - barW / 2 + 3, h / 2 + 16, 4, 14, 16638023).setOrigin(0, 0.5);
-      const pctText = this.add.text(w / 2, h / 2 + 48, "INKING ISSUES... 0%", {
-        fontFamily: "ChakraPetch, sans-serif",
-        fontSize: "14px",
-        color: "#fef3c7"
-      }).setOrigin(0.5);
-      this.load.on("progress", (val) => {
-        barFill.width = Math.max(4, (barW - 6) * val);
-        pctText.setText(`INKING ISSUES... ${Math.round(val * 100)}%`);
-      });
-      this.load.on("complete", () => {
-        bg.destroy();
-        title.destroy();
-        barBg.destroy();
-        barFill.destroy();
-        pctText.destroy();
-      });
-      for (const f of FIGHTERS) {
-        this.load.spritesheet("angola_" + f.id, `assets/angola/${f.id}.webp`, {
-          frameWidth: 256,
-          frameHeight: 256
-        });
-        if (isKeisha(f.id)) {
-          this.load.spritesheet(f.key, "assets/sprites/keisha/keisha_move.webp", {
-            frameWidth: KEISHA_CELL_SIZE,
-            frameHeight: KEISHA_CELL_SIZE
-          });
-        } else if (isWinterTwin(f.id)) {
-          const prefix = getWinterAtlasPrefix(f.id);
-          this.load.spritesheet(f.key, `assets/sprites/${prefix}/${prefix}_guard.webp`, {
-            frameWidth: HOLLY_CELL_SIZE,
-            frameHeight: HOLLY_CELL_SIZE
-          });
-        } else if (isAnkhara(f.id)) {
-          this.load.spritesheet(f.key, "assets/sprites/ankhara/ankhara_guard.webp", {
-            frameWidth: ANKHARA_CELL_SIZE,
-            frameHeight: ANKHARA_CELL_SIZE
-          });
-        } else {
-          this.load.spritesheet(f.key, `assets/sprites/${f.key}.webp`, {
-            frameWidth: 256,
-            frameHeight: 256
-          });
-        }
-      }
-      this.load.spritesheet("ankhara_kick", "assets/sprites/ankhara/ankhara_kick.webp", {
-        frameWidth: ANKHARA_CELL_SIZE,
-        frameHeight: ANKHARA_CELL_SIZE
-      });
-      this.load.spritesheet("fighter_06_kick", "assets/sprites/fighter_06_kick.webp", {
-        frameWidth: 256,
-        frameHeight: 256
-      });
-      for (const sig of SIGNATURE_KICK_LIST) {
-        this.load.spritesheet(sig.textureKey, sig.assetPath, {
-          frameWidth: sig.cellWidth,
-          frameHeight: sig.cellHeight
-        });
-      }
-      this.load.spritesheet("fighter_08_cartwheel", "assets/sprites/fighter_08_cartwheel.webp", {
-        frameWidth: AMBER_CARTWHEEL_CELL_W,
-        frameHeight: AMBER_CARTWHEEL_CELL_H
-      });
-      for (const key of ["holly_spin_a", "holly_spin_b"]) {
-        this.load.spritesheet(key, `assets/sprites/holly/${key}.webp`, {
-          frameWidth: HOLLY_CELL_SIZE,
-          frameHeight: HOLLY_CELL_SIZE
-        });
-      }
-      for (const key of ["ivory_spin_a", "ivory_spin_b"]) {
-        this.load.spritesheet(key, `assets/sprites/ivory/${key}.webp`, {
-          frameWidth: HOLLY_CELL_SIZE,
-          frameHeight: HOLLY_CELL_SIZE
-        });
-      }
-      this.load.spritesheet("fighter_01_actions", "assets/sprites/fighter_01_actions.webp", {
-        frameWidth: 256,
-        frameHeight: 256
-      });
-      this.load.spritesheet("fighter_01_walk", "assets/sprites/fighter_01_walk.webp", {
-        frameWidth: 256,
-        frameHeight: 256
-      });
-      this.load.spritesheet("blood_splatter", "assets/sprites/blood_splatter.webp", {
-        frameWidth: 256,
-        frameHeight: 256
-      });
-      this.load.image("stage_01", "assets/backgrounds/stage_01.webp");
-      this.load.image("stage_12", "assets/backgrounds/stage_12.webp");
-      this.load.image("castle_wall_tile", "assets/backgrounds/castle_wall_tile.webp");
-      this.load.image("castle_floor_tile", "assets/backgrounds/castle_floor_tile.webp");
-      this.load.image("hud_skull", "assets/sprites/hud_skull.webp");
-      this.load.image("spooky_rug", "assets/sprites/spooky_rug.webp");
-      this.load.spritesheet("stage_01_anim", "assets/sprites/stage_atlas/stage_01_anim.webp", {
-        frameWidth: 512,
-        frameHeight: 512
-      });
-      this.load.spritesheet("atlas_mist_real", "assets/sprites/stage_atlas/mist_realistic_4x2.webp", {
-        frameWidth: 512,
-        frameHeight: 512
-      });
-      this.load.spritesheet("atlas_wisp_real", "assets/sprites/stage_atlas/snow_wisp_realistic_4x2.webp", {
-        frameWidth: 512,
-        frameHeight: 512
-      });
-      this.load.audio("bgm", "assets/audio/halloween_horror_bgm.mp3");
-      this.load.audio("bgm_frosted", "assets/audio/frosted_hiphop_bgm.mp3");
-      this.load.audio("crunch_hit", "assets/audio/crunch_hit.wav");
-      this.load.audio("kungfu_kick_1", "assets/audio/kungfu_kick_1.wav");
-      this.load.audio("kungfu_kick_2", "assets/audio/kungfu_kick_2.wav");
-      this.load.audio("kungfu_kick_3", "assets/audio/kungfu_kick_3.wav");
-      this.load.audio("kick_whoosh", "assets/audio/kick_whoosh.wav");
-      this.load.audio("electric_zap", "assets/audio/electric_zap.wav");
-      this.load.audio("knockdown_thud", "assets/audio/knockdown_thud.wav");
-      this.load.audio("jump", "assets/audio/jump.wav");
-      this.load.audio("menu_move", "assets/audio/menu_move.wav");
-      this.load.audio("menu_confirm", "assets/audio/menu_confirm.wav");
-      this.load.audio("ko_gong", "assets/audio/ko_gong.wav");
-      this.load.audio("victory_fanfare", "assets/audio/victory_fanfare.wav");
-      this.load.audio("skull_intro", "assets/audio/skull_intro.mp3");
-      this.load.audio("skull_endless_snowmen", "assets/audio/skull_endless_snowmen.mp3");
-      this.load.audio("skull_win_snowman", "assets/audio/skull_win_snowman.mp3");
-      this.load.audio("ivory_chute_giratorio", "assets/audio/ivory_chute_giratorio.mp3");
-      this.load.audio("ivory_snow_wind", "assets/audio/ivory_snow_wind.wav");
-      for (const f of FIGHTERS) {
-        const num = String(f.id).padStart(2, "0");
-        this.load.audio(`skull_win_${num}`, `assets/audio/skull_win_${num}.mp3`);
-      }
+    init(data) {
+      this.fighterIndex = Math.max(0, FIGHTERS.findIndex((f) => f.id === data?.fighterId));
+      this.tab = 0;
+      this.scrollY = 0;
+      this.closing = false;
     }
     create() {
-      inputManager.init();
-      this.scene.start("MenuScene");
+      this.cameras.main.setBackgroundColor("#0c0913");
+      this.artwork = this.add.graphics();
+      this.title = this.add.text(0, 0, "THE RODA FIELD GUIDE", {
+        fontFamily: "Bangers, Impact, sans-serif",
+        fontSize: "34px",
+        color: "#ffd663"
+      });
+      this.tabs = TABS.map((label) => this.add.text(0, 0, label, {
+        fontFamily: "ChakraPetch, sans-serif",
+        fontSize: "14px",
+        color: "#d5cbdc"
+      }).setOrigin(0.5));
+      this.sectionTitle = this.add.text(0, 0, "", {
+        fontFamily: "Bangers, Impact, sans-serif",
+        fontSize: "30px",
+        color: "#ffdc78"
+      });
+      this.body = this.add.text(0, 0, "", {
+        fontFamily: "ChakraPetch, sans-serif",
+        fontSize: "18px",
+        color: "#f2e9e2",
+        lineSpacing: 8,
+        padding: { right: 8, bottom: 18 }
+      });
+      this.maskShape = this.add.graphics().setVisible(false);
+      this.body.setMask(this.maskShape.createGeometryMask());
+      const fighter = FIGHTERS[this.fighterIndex];
+      this.portrait = this.add.sprite(0, 0, "ginga_" + fighter.id, 0).setOrigin(0.5, 240 / 256);
+      this.portraitName = this.add.text(0, 0, "", {
+        fontFamily: "Bangers, Impact, sans-serif",
+        fontSize: "30px",
+        color: "#ffffff",
+        align: "center"
+      }).setOrigin(0.5, 0);
+      this.portraitCaption = this.add.text(0, 0, "", {
+        fontFamily: "ChakraPetch, sans-serif",
+        fontSize: "14px",
+        color: "#d8c9de",
+        align: "center",
+        lineSpacing: 4
+      }).setOrigin(0.5, 0);
+      this.footer = this.add.text(0, 0, "", {
+        fontFamily: "ChakraPetch, sans-serif",
+        fontSize: "13px",
+        color: "#f3dfa7",
+        align: "center"
+      }).setOrigin(0.5);
+      this.scrollHint = this.add.text(0, 0, "", {
+        fontFamily: "ChakraPetch, sans-serif",
+        fontSize: "12px",
+        color: "#d5b9e5",
+        align: "right"
+      }).setOrigin(1, 0.5);
+      inputManager.resetEdges();
+      this.scale.on("resize", this.layout, this);
+      this.events.once("shutdown", () => this.scale.off("resize", this.layout, this));
+      this.layout();
+    }
+    voicesEnabled() {
+      try {
+        return localStorage.getItem("roda_fighter_voices") !== "off";
+      } catch {
+        return true;
+      }
+    }
+    toggleVoices() {
+      try {
+        localStorage.setItem("roda_fighter_voices", this.voicesEnabled() ? "off" : "on");
+      } catch {
+      }
+      this.layout();
+    }
+    bodyCopy() {
+      const f = FIGHTERS[this.fighterIndex];
+      const story = FIGHTER_STORIES[f.id];
+      const home = STAGES.find((s) => s.id === FIGHTER_HOME_STAGE_ID[f.id]);
+      if (this.tab === 0) return {
+        heading: "MIDNIGHT. ONE CASTLE. ONE RODA.",
+        text: `Mestre Ankhara's summons pulls ${FIGHTERS.length} women from different places and eras into a castle caught at midnight. Its doors open to a game of questions, feints and answers. Every rival has a piece of the truth.
+
+Keisha Ellis follows the broken rhythm from Toledo, Ohio. The castle's memory has reached her living room. She has to bring the women together before the spell makes them permanent inhabitants.
+
+Choose any fighter and carry her story through the same ${TOTAL_FIGHTS}-bout journey. Her identity, techniques and reasons for entering the roda follow her into the confrontation with the Mestre.
+
+THE ANGOLA FOUNDATION
+Ginga keeps the body in motion. Negativa brings the game close to the floor. Rol\xEA carries a low escape into a new angle. Finta invites a false answer, opening the way for a counter.
+
+This supernatural fighting game pairs those foundations with fantasy powers. Pay attention to distance, rhythm and the other woman's intention. The circle is a conversation.`
+      };
+      if (this.tab === 1) return {
+        heading: f.name + "  /  " + String(this.fighterIndex + 1).padStart(2, "0") + " OF " + FIGHTERS.length,
+        text: `${f.title}
+${story?.age ? "Age " + story.age + "  \u2022  " : ""}${home?.name ?? "The castle roda"}
+
+${f.bio}
+
+HER PLACE IN THE STORY
+${story?.role ?? "A summoned capoeirista seeking a way through the haunted castle."}
+
+WHAT SHE WANTS
+${story?.goal ?? "Free the women trapped inside the castle."}
+
+WHAT SHE KNOWS
+${story?.clue ?? "The curse responds to the rhythm of the roda."}
+
+WHAT SHE HIDES
+${story?.secret ?? "The castle has found something from her past."}
+
+HER SIGNATURE
+${f.kickName}
+
+LB / RB opens the previous or next fighter's dossier.`
+      };
+      if (this.tab === 2) {
+        const buttons = ["B", "X", "Y", "RB"];
+        const combos = buttons.map((button, index) => {
+          const style = getFighterComboStyle(f.id, index);
+          const route = style.rowByStep?.map((row) => TECHNIQUES[row] ?? "Kick").join(" \u2192 ");
+          const duration = style.stepDurations.reduce((sum, seconds) => sum + seconds, 0).toFixed(2);
+          const damage = style.stepDamages.reduce((sum, value) => sum + value, 0);
+          return `${button}  ${style.name}
+${route ?? "Three linked strikes"}
+${duration}s sequence  \u2022  up to ${damage}% damage before stage effects`;
+        }).join("\n\n");
+        return {
+          heading: f.name + "  /  MOVE LIST",
+          text: `A  ${f.kickName}
+Her individual signature power move.
+
+${combos}
+
+DEFENSE INTO ATTACK
+DOWN lowers you into negativa. LB performs an esquiva. DOWN + LB flows into a low rol\xEA. LT makes a finta.
+
+A clean dodge of an incoming strike opens a short counter opportunity. Press A or a combo button promptly to answer before it closes. You still have to be close enough to hit.
+
+High attacks can pass over low positions. A low sweep still threatens a crouching opponent. Use distance and esquiva to vary your answer.
+
+LB / RB changes the fighter whose moves you are reading.`
+        };
+      }
+      if (this.tab === 3) return {
+        heading: "XBOX & LOGITECH CONTROLLERS",
+        text: `D-PAD / LEFT STICK
+Left and right move through the ginga. Up jumps. Down enters the low negativa.
+
+A
+Confirm a selection or perform the selected fighter's signature power move.
+
+B / X / Y / RB
+Four fighter-specific three-strike combinations. See MOVES for the selected fighter's exact list.
+
+LB
+Esquiva. Combine with DOWN for a grounded rol\xEA. Hold left or right as you press LB to choose your travel direction.
+
+LT
+Finta. Draw a reaction with a short false entry. Follow up with movement or an attack.
+
+START
+Pause during any fight. Resume, change fighter, or return to character select. Changing fighter preserves health, position, round score and castle progress.
+
+CHARACTER SELECT
+D-pad chooses fighters and settings. LB / RB turns roster pages. A / Start begins the campaign. X opens this guide.
+
+CONNECTION
+The game pauses if the controller disconnects. Reconnect an Xbox or Logitech pad, then confirm Resume. Logitech XInput and DirectInput mappings are supported.`
+      };
+      if (this.tab === 4) return {
+        heading: `${TOTAL_FIGHTS} BOUTS THROUGH THE CASTLE`,
+        text: `ONE MAIN CAMPAIGN
+All ${FIGHTERS.length} fighters can enter the same castle journey. Choose your difficulty and round format in character select.
+
+ROUND FORMATS
+Auto increases from Best of 3 to Best of 5, 7 and 9 as you climb. Fixed Best of 3, 5, 7, 9 and 31 options keep the same format throughout the campaign. Best of 31 requires 16 round wins.
+
+THE CASTLE HALLS
+${STAGES.map((s, i) => String(i + 1).padStart(2, "0") + "  " + s.name).join("\n")}
+
+Every hall belongs to the same haunted castle journey. The final roda settles the curse and leads into a comic epilogue.
+
+CHANGING FIGHTER
+Open Pause at any point in a bout and choose Change Fighter. Your new fighter inherits the current health and position. The opponent and story progress continue.`
+      };
+      return {
+        heading: "THE OFFICIAL RODA GAME",
+        text: `DARK RODA
+${FIGHTERS.length} adult women. One supernatural Capoeira Angola campaign.
+
+17+
+Bloody violence, occult horror, supernatural peril and unsettling imagery. This age guidance is supplied by the creator.
+
+FIGHTER VOICES  ${this.voicesEnabled() ? "ON" : "OFF"}
+Press A to turn the fighter dialogue on or off. This preference is saved in this browser. The skull announcer, music and game effects retain their own behavior.
+
+ART & AUDIO
+Character art, stages, music and effects come from the creator's Dark RODA game materials. Additional movement art and dialogue support the official edition.
+
+GAME ENGINE
+Phaser. Engine and asset license notices are supplied with the game package.
+
+OFFLINE PLAY
+Use the official launch page's Download offline ZIP button. Extract the complete package and open Play RODA.html. Connect your controller before entering the castle.`
+      };
+    }
+    layout() {
+      if (!this.body) return;
+      applyHiDpiCamera(this);
+      const { width: w, height: h } = getLogicalSize(this);
+      const compact = w < 900 || h < 620;
+      const margin = Math.max(16, Math.min(34, w * 0.035));
+      const top = compact ? 98 : 122;
+      const bottom = h - (compact ? 45 : 54);
+      const showPortrait = (this.tab === 1 || this.tab === 2) && w >= 680;
+      const portraitWidth = showPortrait ? Math.min(275, w * 0.27) : 0;
+      const contentX = margin + 24 + portraitWidth;
+      const contentW = w - contentX - margin - 24;
+      this.artwork.clear();
+      this.artwork.fillStyle(1248542).fillRect(0, 0, w, h);
+      this.artwork.lineStyle(1, 6637130).lineBetween(margin, compact ? 83 : 100, w - margin, compact ? 83 : 100);
+      this.artwork.fillStyle(1774375).fillRoundedRect(margin, top, w - margin * 2, bottom - top, 9);
+      this.artwork.lineStyle(1, 6175843).strokeRoundedRect(margin, top, w - margin * 2, bottom - top, 9);
+      this.title.setPosition(margin, 15).setFontSize(compact ? 26 : 34);
+      const tabY = compact ? 65 : 78;
+      const tabW = (w - margin * 2) / TABS.length;
+      for (let i = 0; i < this.tabs.length; i++) {
+        const cx = margin + tabW * (i + 0.5);
+        this.tabs[i].setPosition(cx, tabY).setFontSize(compact ? 11 : 14).setColor(i === this.tab ? "#ffe08a" : "#bbacc9");
+        if (i === this.tab) this.artwork.fillStyle(15249980).fillRoundedRect(cx - tabW * 0.43, tabY + 13, tabW * 0.86, 3, 1);
+      }
+      const copy = this.bodyCopy();
+      this.sectionTitle.setText(copy.heading).setFontSize(compact ? 23 : 29).setPosition(contentX, top + 17);
+      this.sectionTitle.setScale(Math.min(1, contentW / Math.max(1, this.sectionTitle.width)));
+      this.contentTop = top + (compact ? 58 : 66);
+      this.contentHeight = Math.max(60, bottom - this.contentTop - 18);
+      this.body.setFontSize(compact ? 15 : 18).setLineSpacing(compact ? 6 : 8).setWordWrapWidth(contentW).setText(copy.text);
+      this.maxScroll = Math.max(0, this.body.height - this.contentHeight);
+      this.scrollY = import_phaser2.default.Math.Clamp(this.scrollY, 0, this.maxScroll);
+      this.body.setPosition(contentX, this.contentTop - this.scrollY);
+      this.maskShape.clear().fillStyle(16777215).fillRect(contentX - 1, this.contentTop, contentW + 2, this.contentHeight);
+      const f = FIGHTERS[this.fighterIndex];
+      this.portrait.setVisible(showPortrait);
+      this.portraitName.setVisible(showPortrait);
+      this.portraitCaption.setVisible(showPortrait);
+      if (showPortrait) {
+        const cx = margin + portraitWidth * 0.5 + 10;
+        const lowHeight = Math.min(255, Math.max(130, (bottom - top) * 0.57));
+        this.portrait.setPosition(cx, top + 30 + lowHeight).setScale(lowHeight / 185);
+        this.portraitName.setText(f.name).setPosition(cx, top + 48 + lowHeight).setFontSize(compact ? 22 : 28);
+        this.portraitName.setScale(Math.min(1, (portraitWidth - 18) / Math.max(1, this.portraitName.width)));
+        this.portraitCaption.setText(`${f.title}
+
+LB / RB  CHANGE FIGHTER`).setPosition(cx, top + 84 + lowHeight).setFontSize(compact ? 12 : 14).setWordWrapWidth(portraitWidth - 16);
+        this.artwork.lineStyle(1, 5978204).lineBetween(contentX - 15, top + 18, contentX - 15, bottom - 18);
+      }
+      const footer = "LEFT / RIGHT  TABS     UP / DOWN  SCROLL     B  RETURN" + (this.tab === 5 ? "     A  VOICES" : "");
+      this.footer.setText(footer).setFontSize(compact ? 11 : 13).setPosition(w / 2, h - 23);
+      this.footer.setScale(Math.min(1, (w - 24) / Math.max(1, this.footer.width)));
+      this.scrollHint.setPosition(w - margin - 15, bottom - 9).setText(this.maxScroll > 0 ? this.scrollY < this.maxScroll ? "\u25BC MORE" : "\u25B2 TOP" : "");
+    }
+    close() {
+      if (this.closing) return;
+      this.closing = true;
+      inputManager.resetEdges();
+      this.scene.resume("MenuScene");
+      this.scene.stop();
+    }
+    update(time, delta) {
+      const input = inputManager.poll();
+      if (this.closing || !input.gamepadConnected) return;
+      if (input.backJustPressed || input.pauseJustPressed) {
+        this.close();
+        return;
+      }
+      if (input.leftJustPressed || input.rightJustPressed) {
+        this.tab = (this.tab + (input.rightJustPressed ? 1 : -1) + TABS.length) % TABS.length;
+        this.scrollY = 0;
+        this.layout();
+      }
+      if ((this.tab === 1 || this.tab === 2) && (input.evadeJustPressed || input.comboJustPressed === 3)) {
+        this.fighterIndex = (this.fighterIndex + (input.evadeJustPressed ? -1 : 1) + FIGHTERS.length) % FIGHTERS.length;
+        this.scrollY = 0;
+        this.layout();
+      }
+      if (this.tab === 5 && input.kickJustPressed) this.toggleVoices();
+      if (input.up || input.down) {
+        this.scrollY = import_phaser2.default.Math.Clamp(this.scrollY + (input.down ? 1 : -1) * Math.min(delta, 40) * 0.42, 0, this.maxScroll);
+        this.body.y = this.contentTop - this.scrollY;
+        this.scrollHint.setText(this.maxScroll > 0 ? this.scrollY < this.maxScroll ? "\u25BC MORE" : "\u25B2 TOP" : "");
+      }
+      const f = FIGHTERS[this.fighterIndex];
+      const key = "ginga_" + f.id;
+      if (this.portrait.visible && this.textures.exists(key)) {
+        this.portrait.setTexture(key, Math.floor(time / 390) % 4);
+      }
     }
   };
 
-  // src/scenes/EndingScene.ts
+  // src/scenes/EndingComicScene.ts
   var import_phaser4 = __toESM(require_phaser());
 
   // src/audio.ts
@@ -1654,6 +2414,8 @@
       __publicField(this, "skullVoiceDuration", 0);
       __publicField(this, "skullVoiceRate", 1.06);
       __publicField(this, "skullMouthSmoothed", 0);
+      // Active fighter voice clips (e.g. Ivory's Chute Giratório) tracked so stage transitions never cut them off
+      __publicField(this, "activeVoiceSounds", /* @__PURE__ */ new Set());
     }
     setBgmTrack(scene, trackKey) {
       const resolvedKey = scene.cache.audio.exists(trackKey) ? trackKey : "bgm";
@@ -1674,7 +2436,8 @@
       }
       if (this.unlocked && scene.cache.audio.exists(resolvedKey)) {
         try {
-          this.bgm = scene.sound.add(resolvedKey, { loop: true, volume: resolvedKey === "bgm_frosted" ? 0.34 : 0.28 });
+          const vol = resolvedKey === "bgm" ? 0.28 : 0.34;
+          this.bgm = scene.sound.add(resolvedKey, { loop: true, volume: vol });
           if (!this.muted) {
             this.bgm.play();
           }
@@ -1700,7 +2463,8 @@
         }
         const key = scene.cache.audio.exists(this.currentBgmKey) ? this.currentBgmKey : "bgm";
         if (!this.bgm && scene.cache.audio.exists(key)) {
-          this.bgm = scene.sound.add(key, { loop: true, volume: key === "bgm_frosted" ? 0.34 : 0.28 });
+          const vol = key === "bgm" ? 0.28 : 0.34;
+          this.bgm = scene.sound.add(key, { loop: true, volume: vol });
           if (!this.muted) {
             this.bgm.play();
           }
@@ -1713,6 +2477,28 @@
       try {
         if (!scene.cache.audio.exists(key)) return;
         scene.sound.play(key, { volume, rate });
+      } catch {
+      }
+    }
+    /**
+     * Plays a tracked voice SFX clip (e.g. fighter callout) so stage transitions can wait until it completes.
+     */
+    playVoiceSfx(scene, key, volume = 1, rate = 1) {
+      if (this.muted) return;
+      try {
+        if (!scene.cache.audio.exists(key)) return;
+        const snd = scene.sound.add(key, { volume, rate });
+        this.activeVoiceSounds.add(snd);
+        const cleanup = () => {
+          this.activeVoiceSounds.delete(snd);
+          try {
+            snd.destroy();
+          } catch {
+          }
+        };
+        snd.once("complete", cleanup);
+        snd.once("stop", cleanup);
+        snd.play();
       } catch {
       }
     }
@@ -1747,12 +2533,18 @@
           if (scene.cache.audio.exists(key)) {
             const snd = scene.sound.add(key, { volume, rate });
             this.skullVoiceSound = snd;
-            snd.once("complete", () => {
+            const finish = () => {
               if (this.skullVoiceSound === snd) {
                 this.skullVoiceSound = null;
+                this.skullVoiceElapsed = this.skullVoiceDuration;
               }
-              snd.destroy();
-            });
+              try {
+                snd.destroy();
+              } catch {
+              }
+            };
+            snd.once("complete", finish);
+            snd.once("stop", finish);
             snd.play();
           }
         } catch {
@@ -1774,9 +2566,54 @@
       this.skullVoiceDuration = 0;
       this.skullMouthSmoothed = 0;
     }
+    pauseVoices(paused) {
+      for (const snd of [this.skullVoiceSound, ...this.activeVoiceSounds]) {
+        if (paused && snd?.isPlaying) snd.pause();
+        if (!paused && snd?.isPaused) snd.resume();
+      }
+    }
+    stopAllVoices() {
+      this.stopSkullVoice();
+      for (const snd of Array.from(this.activeVoiceSounds)) {
+        try {
+          snd.stop();
+          snd.destroy();
+        } catch {
+        }
+      }
+      this.activeVoiceSounds.clear();
+      if (typeof window !== "undefined" && "speechSynthesis" in window) {
+        try {
+          if (window.speechSynthesis.speaking || window.speechSynthesis.pending) {
+            window.speechSynthesis.cancel();
+          }
+        } catch {
+        }
+      }
+    }
     isSkullSpeaking() {
       if (this.skullVoiceSound && this.skullVoiceSound.isPlaying) return true;
       return this.skullVoiceEnvelope !== null && this.skullVoiceElapsed < this.skullVoiceDuration;
+    }
+    /**
+     * Returns true while any Skull Announcer clip, tracked fighter voice SFX,
+     * or browser SpeechSynthesis utterance is still actively playing.
+     */
+    isAnyVoicePlaying() {
+      if (this.isSkullSpeaking()) return true;
+      for (const snd of Array.from(this.activeVoiceSounds)) {
+        if (snd.isPlaying) return true;
+        this.activeVoiceSounds.delete(snd);
+      }
+      if (typeof window !== "undefined" && "speechSynthesis" in window) {
+        try {
+          if (window.speechSynthesis.speaking || window.speechSynthesis.pending) {
+            return true;
+          }
+        } catch {
+        }
+      }
+      return false;
     }
     /**
      * Samples the real-time voice loudness envelope (0..1) for the skull's jaw open/close animation.
@@ -2143,8 +2980,723 @@
   };
   var audio = new AudioController();
 
+  // src/scenes/EndingComicScene.ts
+  var EndingComicScene = class extends import_phaser4.default.Scene {
+    constructor() {
+      super({ key: "EndingComicScene" });
+      __publicField(this, "run");
+      __publicField(this, "heroDef");
+      __publicField(this, "rivalDef");
+      __publicField(this, "panels", []);
+      __publicField(this, "panelIdx", 0);
+      __publicField(this, "transitionLock", false);
+      // Display objects
+      __publicField(this, "bgPaper");
+      __publicField(this, "headerBar");
+      __publicField(this, "issueTitleTxt");
+      __publicField(this, "pageCounterTxt");
+      __publicField(this, "panelShadow");
+      __publicField(this, "panelFrame");
+      __publicField(this, "panelImage");
+      __publicField(this, "captionGfx");
+      __publicField(this, "captionTxt");
+      __publicField(this, "speechGfx");
+      __publicField(this, "speechSpeakerTxt");
+      __publicField(this, "speechBodyTxt");
+      __publicField(this, "sfxBurstGfx");
+      __publicField(this, "sfxBurstTxt");
+      __publicField(this, "prevBtn");
+      __publicField(this, "prevBtnTxt");
+      __publicField(this, "nextBtn");
+      __publicField(this, "nextBtnTxt");
+      __publicField(this, "skipBtn");
+      __publicField(this, "skipBtnTxt");
+      __publicField(this, "hintTxt");
+      __publicField(this, "dotIndicators", []);
+      __publicField(this, "onResizeBound");
+    }
+    init(data) {
+      this.run = data?.run ? { ...data.run } : {
+        playerFighterId: 10,
+        difficulty: "normal",
+        seriesMode: "auto",
+        fightIndex: TOTAL_FIGHTS,
+        wins: TOTAL_FIGHTS,
+        losses: 0,
+        totalKicksLanded: TOTAL_FIGHTS * 10,
+        totalBlocks: 0,
+        finalChallengerId: ANKHARA_FIGHTER_ID
+      };
+      this.heroDef = getFighterDefById(this.run.playerFighterId);
+      const defaultRivalId = this.heroDef.id === ANKHARA_FIGHTER_ID ? HOLLY_FIGHTER_ID : ANKHARA_FIGHTER_ID;
+      const rivalId = this.run.finalChallengerId && this.run.finalChallengerId !== this.heroDef.id ? this.run.finalChallengerId : defaultRivalId;
+      this.rivalDef = getFighterDefById(rivalId);
+      this.panels = getEndingComicPanels(this.heroDef, this.rivalDef);
+      this.panelIdx = 0;
+      this.transitionLock = false;
+      this.dotIndicators = [];
+    }
+    preload() {
+      let queued = 0;
+      for (const p of this.panels) {
+        if (!this.textures.exists(p.textureKey)) {
+          this.load.image(p.textureKey, p.assetPath);
+          queued++;
+        }
+      }
+      if (queued > 0) {
+        applyHiDpiCamera(this);
+        const { width: w, height: h } = getLogicalSize(this);
+        const bg = this.add.rectangle(w / 2, h / 2, w, h, 591377);
+        const txt = this.add.text(w / 2, h / 2, "INKING FINAL ISSUE...", {
+          fontFamily: "Bangers, Georgia, serif",
+          fontSize: "38px",
+          color: "#fde047",
+          stroke: "#090611",
+          strokeThickness: 7
+        }).setOrigin(0.5);
+        this.load.once("complete", () => {
+          bg.destroy();
+          txt.destroy();
+        });
+      }
+    }
+    create() {
+      inputManager.init();
+      inputManager.resetEdges();
+      audio.playSfx(this, "victory_fanfare", 0.72);
+      if (window.game) {
+        window.game.state.screen = "gameover";
+        window.game.state.wins = this.run.wins;
+        window.game.state.losses = this.run.losses;
+      }
+      this.bgPaper = this.add.rectangle(0, 0, 1280, 720, 1445924).setDepth(0);
+      this.headerBar = this.add.rectangle(0, 0, 1280, 52, 591377, 0.96).setDepth(10);
+      this.issueTitleTxt = this.add.text(0, 0, "DARK RODA \u2022 FINAL ISSUE #27 \u2014 EPILOGUE", {
+        fontFamily: "Bangers, Georgia, serif",
+        fontSize: "28px",
+        color: "#fde047",
+        stroke: "#090611",
+        strokeThickness: 6
+      }).setOrigin(0, 0.5).setDepth(12);
+      this.pageCounterTxt = this.add.text(0, 0, "", {
+        fontFamily: "ChakraPetch, sans-serif",
+        fontSize: "14px",
+        color: "#fef3c7"
+      }).setOrigin(1, 0.5).setDepth(12);
+      this.panelShadow = this.add.rectangle(0, 0, 960, 480, 262664, 0.95).setDepth(2);
+      this.panelFrame = this.add.rectangle(0, 0, 960, 480, 16708551, 1).setStrokeStyle(6, 591377, 1).setDepth(3);
+      const firstKey = this.panels[0]?.textureKey ?? "stage_12";
+      this.panelImage = this.add.image(0, 0, this.textures.exists(firstKey) ? firstKey : "stage_12").setOrigin(0.5).setDepth(5);
+      this.captionGfx = this.add.graphics().setDepth(18);
+      this.captionTxt = this.add.text(0, 0, "", {
+        fontFamily: "ChakraPetch, sans-serif",
+        fontSize: "13.5px",
+        color: "#090611",
+        align: "left",
+        wordWrap: { width: 520 }
+      }).setOrigin(0, 0).setDepth(19);
+      this.speechGfx = this.add.graphics().setDepth(20);
+      this.speechSpeakerTxt = this.add.text(0, 0, "", {
+        fontFamily: "Bangers, Georgia, serif",
+        fontSize: "16px",
+        color: "#090611"
+      }).setOrigin(0.5).setDepth(21);
+      this.speechBodyTxt = this.add.text(0, 0, "", {
+        fontFamily: "ChakraPetch, sans-serif",
+        fontSize: "12.5px",
+        color: "#0f172a",
+        align: "center",
+        wordWrap: { width: 420 }
+      }).setOrigin(0.5).setDepth(21);
+      this.sfxBurstGfx = this.add.graphics().setDepth(22);
+      this.sfxBurstTxt = this.add.text(0, 0, "", {
+        fontFamily: "Bangers, Georgia, serif",
+        fontSize: "26px",
+        color: "#090611",
+        stroke: "#fef08a",
+        strokeThickness: 4
+      }).setOrigin(0.5).setAngle(-8).setDepth(23);
+      for (let i = 0; i < this.panels.length; i++) {
+        const dot = this.add.circle(0, 0, 6, 4674921).setStrokeStyle(2, 591377).setDepth(25);
+        this.dotIndicators.push(dot);
+      }
+      this.prevBtn = this.add.rectangle(0, 0, 150, 44, 3359061).setStrokeStyle(3, 591377).setDepth(24);
+      this.prevBtnTxt = this.add.text(0, 0, "< PREV", {
+        fontFamily: "Bangers, Georgia, serif",
+        fontSize: "20px",
+        color: "#f8fafc"
+      }).setOrigin(0.5).setDepth(25);
+      this.nextBtn = this.add.rectangle(0, 0, 240, 44, 16436245).setStrokeStyle(3.5, 591377).setDepth(24);
+      this.nextBtnTxt = this.add.text(0, 0, "NEXT PANEL >", {
+        fontFamily: "Bangers, Georgia, serif",
+        fontSize: "21px",
+        color: "#090611"
+      }).setOrigin(0.5).setDepth(25);
+      this.skipBtn = this.add.rectangle(0, 0, 150, 44, 1976635).setStrokeStyle(3, 591377).setDepth(24);
+      this.skipBtnTxt = this.add.text(0, 0, "Y   SUMMARY", {
+        fontFamily: "Bangers, Georgia, serif",
+        fontSize: "18px",
+        color: "#cbd5e1"
+      }).setOrigin(0.5).setDepth(25);
+      this.hintTxt = this.add.text(0, 0, "", {
+        fontFamily: "ChakraPetch, sans-serif",
+        fontSize: "10.5px",
+        color: "#cbd5e1",
+        align: "center"
+      }).setOrigin(0.5).setDepth(25);
+      applyHiDpiCamera(this);
+      const { width: initW, height: initH } = getLogicalSize(this);
+      this.renderPanel(initW, initH);
+      this.onResizeBound = (size) => {
+        applyHiDpiCamera(this);
+        const { width, height } = getLogicalSizeFromResize(size);
+        this.renderPanel(width, height);
+      };
+      this.scale.on("resize", this.onResizeBound);
+      this.events.once("shutdown", () => {
+        if (this.onResizeBound) {
+          this.scale.off("resize", this.onResizeBound);
+        }
+      });
+    }
+    previousPanel() {
+      if (this.transitionLock || this.panelIdx <= 0) return;
+      this.panelIdx--;
+      audio.playSfx(this, "menu_move", 0.65);
+      const { width, height } = getLogicalSize(this);
+      this.renderPanel(width, height);
+    }
+    advancePanel() {
+      if (this.transitionLock) return;
+      if (this.panelIdx < this.panels.length - 1) {
+        this.panelIdx++;
+        audio.playSfx(this, "menu_confirm", 0.65);
+        const { width, height } = getLogicalSize(this);
+        this.renderPanel(width, height);
+      } else {
+        this.proceedToSummary();
+      }
+    }
+    proceedToSummary() {
+      if (this.transitionLock) return;
+      this.transitionLock = true;
+      audio.playSfx(this, "menu_confirm", 0.78);
+      this.scene.start("EndingScene", { run: this.run });
+    }
+    renderPanel(w, h) {
+      const compact = h < 500 || w < 860;
+      const panel = this.panels[this.panelIdx] ?? this.panels[0];
+      if (!panel) return;
+      this.bgPaper.setPosition(w / 2, h / 2).setSize(w, h);
+      const headerH = compact ? 38 : 48;
+      this.headerBar.setPosition(w / 2, headerH / 2).setSize(w, headerH);
+      this.issueTitleTxt.setPosition(compact ? 14 : 24, headerH / 2).setFontSize(compact ? 17 : 25).setText(`DARK RODA \u2022 FINAL ISSUE #27 \u2014 ${panel.chapterTitle}`);
+      this.pageCounterTxt.setPosition(w - (compact ? 14 : 24), headerH / 2).setFontSize(compact ? 11 : 13.5).setText(`PANEL ${this.panelIdx + 1} / ${this.panels.length}`);
+      const bottomReserve = compact ? 74 : 92;
+      const availW = Math.min(w - (compact ? 24 : 56), 1120);
+      const availH = Math.max(160, h - headerH - bottomReserve - (compact ? 16 : 26));
+      const aspect = 16 / 9;
+      let frameW = availW;
+      let frameH = frameW / aspect;
+      if (frameH > availH) {
+        frameH = availH;
+        frameW = frameH * aspect;
+      }
+      const panelCx = Math.round(w / 2);
+      const panelCy = Math.round(headerH + (compact ? 10 : 14) + availH / 2);
+      const borderPad = compact ? 6 : 10;
+      this.panelShadow.setPosition(panelCx + 7, panelCy + 7).setSize(frameW + borderPad * 2, frameH + borderPad * 2);
+      this.panelFrame.setPosition(panelCx, panelCy).setSize(frameW + borderPad * 2, frameH + borderPad * 2);
+      const texKey = this.textures.exists(panel.textureKey) ? panel.textureKey : "stage_12";
+      this.panelImage.setTexture(texKey).setPosition(panelCx, panelCy).setDisplaySize(frameW, frameH);
+      const capWrapW = Math.min(frameW * 0.56, compact ? 290 : 480);
+      this.captionTxt.setText(panel.caption).setFontSize(compact ? 10 : 13).setWordWrapWidth(capWrapW);
+      const capPadX = compact ? 10 : 14;
+      const capPadY = compact ? 6 : 9;
+      const capW = this.captionTxt.width + capPadX * 2;
+      const capH = this.captionTxt.height + capPadY * 2;
+      const capX = Math.round(panelCx - frameW / 2 + (compact ? 10 : 16));
+      const capY = Math.round(panelCy - frameH / 2 + (compact ? 10 : 16));
+      this.captionTxt.setPosition(capX + capPadX, capY + capPadY);
+      this.captionGfx.clear();
+      this.captionGfx.fillStyle(591377, 0.92);
+      this.captionGfx.fillRect(capX + 4, capY + 4, capW, capH);
+      this.captionGfx.fillStyle(16707722, 0.98);
+      this.captionGfx.lineStyle(3, 591377, 1);
+      this.captionGfx.fillRect(capX, capY, capW, capH);
+      this.captionGfx.strokeRect(capX, capY, capW, capH);
+      const sfxCx = Math.round(panelCx + frameW / 2 - (compact ? 64 : 96));
+      const sfxCy = Math.round(panelCy - frameH / 2 + (compact ? 38 : 54));
+      this.sfxBurstTxt.setText(panel.sfxWord).setFontSize(compact ? 18 : 26).setPosition(sfxCx, sfxCy);
+      this.sfxBurstGfx.clear();
+      const spikes = 12;
+      const outerRx = Math.max(compact ? 42 : 62, this.sfxBurstTxt.width * 0.68);
+      const outerRy = compact ? 24 : 34;
+      this.sfxBurstGfx.fillStyle(panel.accentColor, 0.96);
+      this.sfxBurstGfx.lineStyle(3, 591377, 1);
+      this.sfxBurstGfx.beginPath();
+      for (let i = 0; i < spikes * 2; i++) {
+        const a = i / (spikes * 2) * Math.PI * 2;
+        const mult = i % 2 === 0 ? 1 : 0.72;
+        const px = sfxCx + Math.cos(a) * outerRx * mult;
+        const py = sfxCy + Math.sin(a) * outerRy * mult;
+        if (i === 0) this.sfxBurstGfx.moveTo(px, py);
+        else this.sfxBurstGfx.lineTo(px, py);
+      }
+      this.sfxBurstGfx.closePath();
+      this.sfxBurstGfx.fillPath();
+      this.sfxBurstGfx.strokePath();
+      const spWrapW = Math.min(frameW * 0.54, compact ? 260 : 440);
+      this.speechSpeakerTxt.setText(panel.speaker).setFontSize(compact ? 12 : 15);
+      this.speechBodyTxt.setText(panel.speech).setFontSize(compact ? 10 : 12.5).setWordWrapWidth(spWrapW);
+      const spPadX = compact ? 12 : 16;
+      const spPadY = compact ? 7 : 10;
+      const nameGap = compact ? 16 : 20;
+      const spW = Math.max(this.speechSpeakerTxt.width, this.speechBodyTxt.width) + spPadX * 2;
+      const spH = nameGap + this.speechBodyTxt.height + spPadY * 2;
+      const spCx = Math.round(panelCx + frameW / 2 - spW / 2 - (compact ? 12 : 18));
+      const spCy = Math.round(panelCy + frameH / 2 - spH / 2 - (compact ? 10 : 16));
+      this.speechSpeakerTxt.setPosition(spCx, spCy - spH / 2 + spPadY + 6);
+      this.speechBodyTxt.setPosition(spCx, spCy + nameGap * 0.45);
+      this.speechGfx.clear();
+      this.speechGfx.fillStyle(591377, 0.9);
+      this.speechGfx.fillRoundedRect(spCx - spW / 2 + 4, spCy - spH / 2 + 4, spW, spH, 14);
+      this.speechGfx.fillStyle(16776171, 0.98);
+      this.speechGfx.lineStyle(3, 591377, 1);
+      this.speechGfx.fillRoundedRect(spCx - spW / 2, spCy - spH / 2, spW, spH, 14);
+      this.speechGfx.strokeRoundedRect(spCx - spW / 2, spCy - spH / 2, spW, spH, 14);
+      this.speechGfx.fillStyle(panel.accentColor, 0.24);
+      this.speechGfx.fillRoundedRect(spCx - spW / 2 + 4, spCy - spH / 2 + 3, spW - 8, nameGap + 2, 10);
+      const navY = h - (compact ? 42 : 52);
+      const btnH = compact ? 38 : 44;
+      const prevW = compact ? 105 : 140;
+      const nextW = compact ? 185 : 245;
+      const skipW = compact ? 110 : 145;
+      const gap = compact ? 12 : 18;
+      this.prevBtn.setPosition(w / 2 - nextW / 2 - gap - prevW / 2, navY).setSize(prevW, btnH).setAlpha(this.panelIdx > 0 ? 1 : 0.4);
+      this.prevBtnTxt.setPosition(this.prevBtn.x, navY).setFontSize(compact ? 15 : 19).setAlpha(this.panelIdx > 0 ? 1 : 0.45);
+      const isLast = this.panelIdx >= this.panels.length - 1;
+      this.nextBtn.setPosition(w / 2, navY).setSize(nextW, btnH).setFillStyle(isLast ? 2278750 : 16436245);
+      this.nextBtnTxt.setPosition(w / 2, navY).setFontSize(compact ? 16 : 20).setText(isLast ? "ENDING SUMMARY (A)" : "NEXT PANEL (A) >");
+      this.skipBtn.setPosition(w / 2 + nextW / 2 + gap + skipW / 2, navY).setSize(skipW, btnH);
+      this.skipBtnTxt.setPosition(this.skipBtn.x, navY).setFontSize(compact ? 14 : 17);
+      const dotY = navY - btnH / 2 - (compact ? 10 : 12);
+      const dotSpacing = 20;
+      const startDotX = w / 2 - (this.dotIndicators.length - 1) * dotSpacing / 2;
+      for (let i = 0; i < this.dotIndicators.length; i++) {
+        this.dotIndicators[i].setPosition(startDotX + i * dotSpacing, dotY).setRadius(i === this.panelIdx ? 6.5 : 4.5).setFillStyle(i === this.panelIdx ? 16638023 : 4674921);
+      }
+      this.hintTxt.setPosition(w / 2, h - (compact ? 11 : 14)).setFontSize(compact ? 8.5 : 10.5).setText(
+        "A / RIGHT   NEXT PAGE      B / LEFT   PREVIOUS PAGE      Y   SUMMARY"
+      );
+    }
+    update() {
+      const inp = inputManager.poll();
+      if (this.transitionLock || !inp.gamepadConnected) return;
+      if (inp.comboJustPressed === 2) {
+        this.proceedToSummary();
+        return;
+      }
+      if (inp.confirmJustPressed || inp.rightJustPressed) {
+        this.advancePanel();
+      } else if (inp.leftJustPressed) {
+        this.previousPanel();
+      } else if (inp.backJustPressed) {
+        if (this.panelIdx > 0) {
+          this.previousPanel();
+        }
+      }
+    }
+  };
+
+  // src/main.ts
+  var import_phaser11 = __toESM(require_phaser());
+
+  // src/scenes/SplashScene.ts
+  var import_phaser5 = __toESM(require_phaser());
+  var ART = "castle_threshold";
+  var TRACK = "threshold";
+  var INK = "splash_masthead";
+  var HAZE = "splash_haze";
+  var SplashScene = class extends import_phaser5.default.Scene {
+    constructor() {
+      super({ key: "SplashScene" });
+      __publicField(this, "backdrop");
+      __publicField(this, "foreground");
+      __publicField(this, "prompt");
+      __publicField(this, "music");
+      __publicField(this, "entering", false);
+    }
+    preload() {
+      if (!this.textures.exists(ART)) this.load.image(ART, "assets/splash.webp");
+    }
+    create() {
+      this.entering = false;
+      inputManager.resetEdges();
+      if (window.game) window.game.state.screen = "title";
+      const gate = document.getElementById("controller");
+      gate?.style.setProperty("display", "none", "important");
+      this.cameras.main.setBackgroundColor("#080710");
+      this.backdrop = this.add.image(0, 0, this.textures.exists(ART) ? ART : "stage_12");
+      this.foreground = this.add.container(0, 0);
+      this.createAtmosphere();
+      this.drawTitle();
+      const masthead = this.add.image(315, 301, INK).setScale(0.5);
+      const official = this.add.text(315, 69, "THE OFFICIAL RODA GAME", {
+        fontFamily: "ChakraPetch, sans-serif",
+        fontSize: "21px",
+        color: "#fff0bf",
+        stroke: "#0e0713",
+        strokeThickness: 5
+      }).setOrigin(0.5).setLetterSpacing(2.2);
+      const trim = this.add.graphics();
+      trim.lineStyle(2, 15711065, 0.92);
+      for (const sign of [-1, 1]) {
+        const x = 315 + sign * 187;
+        trim.lineBetween(x, 69, x + 41 * sign, 69);
+        trim.fillStyle(16764505).fillTriangle(x, 64, x, 74, x - sign * 10, 69);
+      }
+      trim.fillStyle(328972, 0.95);
+      trim.fillPoints([{ x: 70, y: 534 }, { x: 564, y: 521 }, { x: 552, y: 593 }, { x: 56, y: 606 }], true);
+      trim.fillStyle(9377062);
+      trim.fillPoints([{ x: 75, y: 532 }, { x: 561, y: 516 }, { x: 548, y: 585 }, { x: 63, y: 600 }], true);
+      trim.fillStyle(16764740);
+      trim.fillPoints([{ x: 71, y: 525 }, { x: 558, y: 512 }, { x: 540, y: 577 }, { x: 61, y: 591 }], true);
+      this.prompt = this.add.text(310, 551, "", {
+        fontFamily: "Bangers, Impact, sans-serif",
+        fontSize: "38px",
+        color: "#180d1e"
+      }).setOrigin(0.5).setAngle(-1.6).setLetterSpacing(1.3);
+      this.tweens.add({ targets: this.prompt, alpha: 0.76, duration: 840, yoyo: true, repeat: -1, ease: "Sine.InOut" });
+      const rating = this.add.text(155, 651, "17+", {
+        fontFamily: "Bangers, Impact, sans-serif",
+        fontSize: "36px",
+        color: "#fff0c0",
+        stroke: "#090611",
+        strokeThickness: 4
+      }).setOrigin(0.5);
+      trim.lineStyle(2, 16768928, 0.85).strokeRect(122, 629, 66, 44);
+      const notice = this.add.text(204, 651, "BLOODY VIOLENCE  \u2022  OCCULT HORROR", {
+        fontFamily: "ChakraPetch, sans-serif",
+        fontSize: "16px",
+        color: "#fff0d5",
+        stroke: "#090611",
+        strokeThickness: 5
+      }).setOrigin(0, 0.5);
+      this.foreground.add([masthead, trim, official, this.prompt, rating, notice]);
+      this.layout();
+      this.scale.on("resize", this.layout, this);
+      this.events.once("shutdown", () => {
+        this.entering = true;
+        this.stopTrack();
+        gate?.style.removeProperty("display");
+        this.scale.off("resize", this.layout, this);
+      });
+      this.startTrack();
+      inputManager.onFirstGesture(() => {
+        if (this.entering) return;
+        const context = this.sound.context;
+        if (context?.state === "suspended") void context.resume().catch(() => {
+        });
+        this.startTrack();
+      });
+    }
+    startTrack() {
+      if (this.entering || audio.muted || this.music?.isPlaying || !this.cache.audio.exists(TRACK)) return;
+      this.music ?? (this.music = this.sound.add(TRACK, { loop: true, volume: 0.34 }));
+      this.music.play();
+    }
+    stopTrack() {
+      this.music?.stop();
+      this.music?.destroy();
+      this.music = void 0;
+    }
+    layout() {
+      applyHiDpiCamera(this);
+      const { width, height } = getLogicalSize(this);
+      const scale = Math.min(width / 1280, height / 720);
+      this.foreground.setPosition((width - 1280 * scale) / 2, (height - 720 * scale) / 2).setScale(scale);
+      this.backdrop.setPosition(width / 2, height / 2).setScale(Math.max(width / this.backdrop.width, height / this.backdrop.height));
+    }
+    createAtmosphere() {
+      if (!this.textures.exists(HAZE)) {
+        const texture = this.textures.createCanvas(HAZE, 192, 192);
+        if (texture) {
+          const c = texture.getContext();
+          const fade = c.createRadialGradient(96, 96, 0, 96, 96, 96);
+          fade.addColorStop(0, "#ffffff");
+          fade.addColorStop(0.55, "rgba(255,255,255,0.24)");
+          fade.addColorStop(1, "rgba(255,255,255,0)");
+          c.fillStyle = fade;
+          c.fillRect(0, 0, 192, 192);
+          texture.refresh();
+        }
+      }
+      for (let i = 0; i < 6; i++) {
+        const fog = this.add.image(140 + i * 200, 645 - i % 3 * 41, HAZE).setDisplaySize(600, 112 + i * 9).setTint(i % 2 ? 7203265 : 11770333).setAlpha(0.105);
+        this.foreground.add(fog);
+        this.tweens.add({
+          targets: fog,
+          x: fog.x + (i % 2 ? 99 : -95),
+          y: fog.y - 20,
+          alpha: 0.04,
+          duration: 7200 + i * 620,
+          yoyo: true,
+          repeat: -1,
+          ease: "Sine.InOut"
+        });
+      }
+      for (let i = 0; i < 34; i++) {
+        const x = import_phaser5.default.Math.Between(20, 1260);
+        const y = import_phaser5.default.Math.Between(60, 700);
+        const tint = i % 3 ? 16762444 : 7798718;
+        const glow = this.add.image(0, 0, HAZE).setDisplaySize(23, 23).setTint(tint).setAlpha(0.6);
+        const point = this.add.circle(0, 0, 1.4 + i % 3 * 0.25, tint);
+        const spark = this.add.container(x, y, [glow, point]).setAlpha(0.21);
+        this.foreground.add(spark);
+        this.tweens.add({
+          targets: spark,
+          x: x + (i % 2 ? 18 : -16),
+          y: y - 26 - i,
+          alpha: 0.88,
+          duration: 1650 + i * 337 % 2460,
+          repeat: -1,
+          yoyo: true,
+          ease: "Sine.InOut"
+        });
+      }
+    }
+    drawTitle() {
+      if (this.textures.exists(INK)) return;
+      const texture = this.textures.createCanvas(INK, 1240, 856);
+      if (!texture) return;
+      const ctx = texture.getContext();
+      ctx.scale(2, 2);
+      ctx.translate(308, 204);
+      ctx.rotate(-0.088);
+      ctx.font = "224px Bangers, Impact, sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "alphabetic";
+      ctx.lineJoin = "round";
+      const letter = (word, y, width, height) => {
+        ctx.save();
+        ctx.translate(0, y);
+        const metrics = ctx.measureText(word);
+        ctx.scale(width / metrics.width, height / metrics.actualBoundingBoxAscent);
+        const gold = ctx.createLinearGradient(0, -metrics.actualBoundingBoxAscent, 0, 0);
+        gold.addColorStop(0, "#fff0a0");
+        gold.addColorStop(0.22, "#ffd93c");
+        gold.addColorStop(0.65, "#ffbb1a");
+        gold.addColorStop(1, "#f07e10");
+        ctx.lineWidth = 23;
+        ctx.strokeStyle = "#0c0510";
+        ctx.strokeText(word, 4, 18);
+        ctx.lineWidth = 11;
+        ctx.strokeStyle = "#d42525";
+        ctx.strokeText(word, 4, 15);
+        ctx.fillStyle = "#ba1326";
+        ctx.fillText(word, 4, 14);
+        ctx.lineWidth = 10;
+        ctx.strokeStyle = "#160818";
+        ctx.strokeText(word, 0, 0);
+        ctx.fillStyle = gold;
+        ctx.fillText(word, 0, 0);
+        ctx.restore();
+      };
+      letter("DARK", -9, 446, 153);
+      letter("RODA", 160, 515, 168);
+      ctx.globalCompositeOperation = "source-atop";
+      ctx.fillStyle = "rgba(37, 8, 14, 0.45)";
+      let seed = 1943;
+      const random = () => {
+        seed = seed * 16807 % 2147483647;
+        return seed / 2147483647;
+      };
+      ctx.transform(1, -0.32, 0, 1, 0, 0);
+      for (let i = 0; i < 1420; i++) {
+        ctx.fillRect(random() * 550 - 275, random() * 510 - 255, 0.75 + random() ** 8 * 13, 0.45 + random());
+      }
+      texture.refresh();
+    }
+    update() {
+      if (this.entering) return;
+      const pad = inputManager.poll();
+      const prompt = pad.gamepadConnected ? "PRESS A OR START" : "CONNECT AN XBOX OR LOGITECH CONTROLLER";
+      if (this.prompt.text !== prompt) {
+        this.prompt.setText(prompt).setScale(Math.min(1, 430 / this.prompt.width));
+      }
+      if (pad.gamepadConnected && pad.confirmJustPressed) {
+        this.entering = true;
+        this.stopTrack();
+        inputManager.resetEdges();
+        this.scene.start("MenuScene");
+      }
+    }
+  };
+
+  // src/scenes/BootScene.ts
+  var import_phaser6 = __toESM(require_phaser());
+  var BootScene = class extends import_phaser6.default.Scene {
+    constructor() {
+      super({ key: "BootScene" });
+    }
+    preload() {
+      applyHiDpiCamera(this);
+      const { width: w, height: h } = getLogicalSize(this);
+      const bg = this.add.rectangle(w / 2, h / 2, w, h, 591377);
+      const title = this.add.text(w / 2, h / 2 - 48, "DARK RODA", {
+        fontFamily: "Bangers, Georgia, serif",
+        fontSize: "56px",
+        color: "#fde047",
+        stroke: "#090611",
+        strokeThickness: 8
+      }).setOrigin(0.5);
+      const barW = Math.min(420, w * 0.7);
+      const barBg = this.add.rectangle(w / 2, h / 2 + 16, barW, 20, 1973038).setStrokeStyle(3, 591377);
+      const barFill = this.add.rectangle(w / 2 - barW / 2 + 3, h / 2 + 16, 4, 14, 16638023).setOrigin(0, 0.5);
+      const pctText = this.add.text(w / 2, h / 2 + 48, "INKING ISSUES... 0%", {
+        fontFamily: "ChakraPetch, sans-serif",
+        fontSize: "14px",
+        color: "#fef3c7"
+      }).setOrigin(0.5);
+      this.load.on("progress", (val) => {
+        barFill.width = Math.max(4, (barW - 6) * val);
+        pctText.setText(`INKING ISSUES... ${Math.round(val * 100)}%`);
+      });
+      this.load.on("complete", () => {
+        bg.destroy();
+        title.destroy();
+        barBg.destroy();
+        barFill.destroy();
+        pctText.destroy();
+      });
+      for (const f of FIGHTERS) {
+        for (const name of ["angola", "ginga"]) {
+          this.load.spritesheet(name + "_" + f.id, "assets/" + name + "/" + f.id + ".webp", { frameWidth: 256, frameHeight: 256 });
+        }
+        if (isKeisha(f.id)) {
+          this.load.spritesheet(f.key, "assets/sprites/keisha/keisha_move.webp", {
+            frameWidth: KEISHA_CELL_SIZE,
+            frameHeight: KEISHA_CELL_SIZE
+          });
+        } else if (isCustomMoveFighter(f.id)) {
+          const folder = getCustomMoveFolder(f.id);
+          this.load.spritesheet(f.key, `assets/sprites/${folder}/${folder}_move.webp`, {
+            frameWidth: 256,
+            frameHeight: 256
+          });
+        } else if (isWinterTwin(f.id)) {
+          const prefix = getWinterAtlasPrefix(f.id);
+          this.load.spritesheet(f.key, `assets/sprites/${prefix}/${prefix}_guard.webp`, {
+            frameWidth: HOLLY_CELL_SIZE,
+            frameHeight: HOLLY_CELL_SIZE
+          });
+        } else if (isAnkhara(f.id)) {
+          this.load.spritesheet(f.key, "assets/sprites/ankhara/ankhara_guard.webp", {
+            frameWidth: ANKHARA_CELL_SIZE,
+            frameHeight: ANKHARA_CELL_SIZE
+          });
+        } else {
+          this.load.spritesheet(f.key, `assets/sprites/${f.key}.webp`, {
+            frameWidth: 256,
+            frameHeight: 256
+          });
+        }
+      }
+      this.load.spritesheet("ankhara_kick", "assets/sprites/ankhara/ankhara_kick.webp", {
+        frameWidth: ANKHARA_CELL_SIZE,
+        frameHeight: ANKHARA_CELL_SIZE
+      });
+      this.load.spritesheet("fighter_06_kick", "assets/sprites/fighter_06_kick.webp", {
+        frameWidth: 256,
+        frameHeight: 256
+      });
+      for (const sig of SIGNATURE_KICK_LIST) {
+        this.load.spritesheet(sig.textureKey, sig.assetPath, {
+          frameWidth: sig.cellWidth,
+          frameHeight: sig.cellHeight
+        });
+      }
+      this.load.spritesheet("fighter_08_cartwheel", "assets/sprites/fighter_08_cartwheel.webp", {
+        frameWidth: AMBER_CARTWHEEL_CELL_W,
+        frameHeight: AMBER_CARTWHEEL_CELL_H
+      });
+      for (const key of ["holly_spin_a", "holly_spin_b"]) {
+        this.load.spritesheet(key, `assets/sprites/holly/${key}.webp`, {
+          frameWidth: HOLLY_CELL_SIZE,
+          frameHeight: HOLLY_CELL_SIZE
+        });
+      }
+      for (const key of ["ivory_spin_a", "ivory_spin_b"]) {
+        this.load.spritesheet(key, `assets/sprites/ivory/${key}.webp`, {
+          frameWidth: HOLLY_CELL_SIZE,
+          frameHeight: HOLLY_CELL_SIZE
+        });
+      }
+      this.load.spritesheet("fighter_01_actions", "assets/sprites/fighter_01_actions.webp", {
+        frameWidth: 256,
+        frameHeight: 256
+      });
+      this.load.spritesheet("fighter_01_walk", "assets/sprites/fighter_01_walk.webp", {
+        frameWidth: 256,
+        frameHeight: 256
+      });
+      this.load.spritesheet("blood_splatter", "assets/sprites/blood_splatter.webp", {
+        frameWidth: 256,
+        frameHeight: 256
+      });
+      this.load.image("stage_01", "assets/backgrounds/stage_01.webp");
+      this.load.image("stage_12", "assets/backgrounds/stage_12.webp");
+      this.load.image("castle_wall_tile", "assets/backgrounds/castle_wall_tile.webp");
+      this.load.image("castle_floor_tile", "assets/backgrounds/castle_floor_tile.webp");
+      this.load.image("hud_skull", "assets/sprites/hud_skull.webp");
+      this.load.image("spooky_rug", "assets/sprites/spooky_rug.webp");
+      this.load.spritesheet("stage_01_anim", "assets/sprites/stage_atlas/stage_01_anim.webp", {
+        frameWidth: 512,
+        frameHeight: 512
+      });
+      this.load.spritesheet("atlas_mist_real", "assets/sprites/stage_atlas/mist_realistic_4x2.webp", {
+        frameWidth: 512,
+        frameHeight: 512
+      });
+      this.load.spritesheet("atlas_wisp_real", "assets/sprites/stage_atlas/snow_wisp_realistic_4x2.webp", {
+        frameWidth: 512,
+        frameHeight: 512
+      });
+      this.load.audio("bgm", "assets/audio/halloween_horror_bgm.mp3");
+      this.load.audio("bgm_frosted", "assets/audio/frosted_hiphop_bgm.mp3");
+      this.load.audio("bgm_gothic", "assets/audio/gothic_hiphop_bgm.mp3");
+      this.load.audio("bgm_steampunk", "assets/audio/steampunk_hiphop_bgm.mp3");
+      this.load.audio("crunch_hit", "assets/audio/crunch_hit.wav");
+      this.load.audio("kungfu_kick_1", "assets/audio/kungfu_kick_1.wav");
+      this.load.audio("kungfu_kick_2", "assets/audio/kungfu_kick_2.wav");
+      this.load.audio("kungfu_kick_3", "assets/audio/kungfu_kick_3.wav");
+      this.load.audio("kick_whoosh", "assets/audio/kick_whoosh.wav");
+      this.load.audio("electric_zap", "assets/audio/electric_zap.wav");
+      this.load.audio("knockdown_thud", "assets/audio/knockdown_thud.wav");
+      this.load.audio("jump", "assets/audio/jump.wav");
+      this.load.audio("menu_move", "assets/audio/menu_move.wav");
+      this.load.audio("menu_confirm", "assets/audio/menu_confirm.wav");
+      this.load.audio("ko_gong", "assets/audio/ko_gong.wav");
+      this.load.audio("victory_fanfare", "assets/audio/victory_fanfare.wav");
+      this.load.audio("skull_intro", "assets/audio/skull_intro.mp3");
+      this.load.audio("ivory_chute_giratorio", "assets/audio/ivory_chute_giratorio.mp3");
+      this.load.audio("ivory_snow_wind", "assets/audio/ivory_snow_wind.wav");
+      for (const f of FIGHTERS) {
+        const num = String(f.id).padStart(2, "0");
+        this.load.audio(`skull_win_${num}`, `assets/audio/skull_win_${num}.mp3`);
+      }
+    }
+    create() {
+      inputManager.init();
+      this.scene.start("SplashScene");
+    }
+  };
+
   // src/scenes/EndingScene.ts
-  var EndingScene = class extends import_phaser4.default.Scene {
+  var import_phaser7 = __toESM(require_phaser());
+  var EndingScene = class extends import_phaser7.default.Scene {
     constructor() {
       super({ key: "EndingScene" });
       __publicField(this, "run");
@@ -2194,6 +3746,13 @@
       this.animTimer = 0;
     }
     preload() {
+      const kick = getSignatureKickConfig(this.heroDef.id);
+      if (kick && !this.textures.exists(kick.textureKey)) {
+        this.load.spritesheet(kick.textureKey, kick.assetPath, {
+          frameWidth: kick.cellWidth,
+          frameHeight: kick.cellHeight
+        });
+      }
       if (this.heroDef.id === IVORY_FIGHTER_ID && !this.textures.exists("ivory_victory")) {
         this.load.spritesheet("ivory_victory", "assets/sprites/ivory/ivory_victory.webp", {
           frameWidth: HOLLY_CELL_SIZE,
@@ -2226,10 +3785,9 @@
       this.moodOverlay = this.add.rectangle(0, 0, 100, 100, 16707722, 0.16).setDepth(2);
       this.skullEmblem = this.add.image(0, 0, "hud_skull").setOrigin(0.5).setAlpha(0.24).setTint(16707722).setDepth(4);
       const others = FIGHTERS.filter((f) => f.id !== this.heroDef.id && f.id !== this.rivalDef.id);
-      const half = Math.floor(others.length / 2);
       for (let i = 0; i < others.length; i++) {
         const [ox, oy] = this.getOriginFor(others[i].id);
-        const spr = this.add.sprite(0, 0, others[i].key, 0).setOrigin(ox, oy).setFlipX(i >= half).setAlpha(0.95).setDepth(8 + i % 3);
+        const spr = this.add.sprite(0, 0, others[i].key, 0).setOrigin(ox, oy).setFlipX(i % 2 === 1).setAlpha(0.95).setDepth(8);
         this.allySprites.push(spr);
         this.allyDefs.push(others[i]);
       }
@@ -2333,7 +3891,7 @@
       gfx.strokeRoundedRect(cx - bw / 2, cy - bh / 2, bw, bh, 14);
       gfx.fillStyle(accentColor, 0.22);
       gfx.fillRoundedRect(cx - bw / 2 + 4, cy - bh / 2 + 3, bw - 8, nameGap + 2, 10);
-      const tailX = import_phaser4.default.Math.Clamp(tailTargetX, cx - bw / 2 + 18, cx + bw / 2 - 18);
+      const tailX = import_phaser7.default.Math.Clamp(tailTargetX, cx - bw / 2 + 18, cx + bw / 2 - 18);
       gfx.fillStyle(16776171, 1);
       gfx.fillTriangle(
         tailX - 8,
@@ -2353,36 +3911,43 @@
       const bgScale = Math.max(w / 2048, h / 1024);
       this.bgImg.setPosition(w / 2, h / 2).setScale(bgScale);
       this.moodOverlay.setPosition(w / 2, h / 2).setSize(w, h);
-      this.titleTxt.setPosition(w / 2, h * 0.085).setFontSize(compact ? 24 : 40);
-      this.summaryTxt.setPosition(w / 2, h * 0.165).setFontSize(compact ? 9 : 11.5).setWordWrapWidth(Math.min(w - 40, 860));
+      this.titleTxt.setPosition(w / 2, h * 0.064).setFontSize(48 * unit);
+      this.titleTxt.setScale(Math.min(1, (w - 40) / this.titleTxt.width));
+      this.summaryTxt.setPosition(w / 2, h * 0.14).setFontSize(Math.max(10, 15 * unit)).setWordWrapWidth(Math.min(w - 40, 1120 * unit));
+      this.summaryTxt.setScale(Math.min(1, 46 * unit / this.summaryTxt.height));
       const floorY = h * 0.8;
       this.skullEmblem.setPosition(w / 2, floorY - 190 * unit).setScale(0.65 * unit);
-      const allyScale = unit * 0.82;
-      const span = Math.min(w * 0.88, 1120);
+      const columns = 4;
+      const rows = Math.ceil(this.allySprites.length / (2 * columns));
+      const rowHeight = h * 0.41 / Math.max(1, rows);
+      const wingW = 0.27 * w;
+      const allyScale = Math.min(rowHeight * 0.93 / 212, wingW / columns / 176);
       for (let i = 0; i < this.allySprites.length; i++) {
-        const t = this.allySprites.length > 1 ? i / (this.allySprites.length - 1) : 0.5;
-        const xOff = (t - 0.5) * span;
-        const pushOut = xOff >= 0 ? 78 * unit : -78 * unit;
-        const ax = w / 2 + xOff * 0.82 + pushOut;
-        const arcY = floorY - Math.abs(t - 0.5) * 26 * unit - 32 * unit;
-        const mult = this.allyDefs[i] ? this.getScaleMultFor(this.allyDefs[i].id) : 1;
-        this.allySprites[i].setPosition(ax, arcY).setScale(allyScale * mult);
+        const side = i % 2;
+        const seat = Math.floor(i / 2);
+        const row = Math.floor(seat / columns);
+        const seats = Math.ceil((this.allySprites.length - side) / 2);
+        const count = Math.min(columns, seats - row * columns);
+        const inset = (seat % columns + 0.5 + (columns - count) / 2) * wingW / columns + w * 0.012;
+        const x = side === 0 ? inset : w - inset;
+        const y = floorY - (rows - row - 1) * rowHeight - 11 * unit * Math.sin(inset * Math.PI / wingW);
+        this.allySprites[i].setPosition(x, y).setDepth(8 + row).setScale(allyScale * this.getScaleMultFor(this.allyDefs[i].id));
       }
-      const heroX = w * 0.38;
-      const rivalX = w * 0.62;
-      const centerScale = unit * 1.24;
+      const heroX = w * 0.395;
+      const rivalX = w * 0.605;
+      const centerScale = unit * 1.08;
       this.heroShadow.setPosition(heroX, floorY + 4).setScale(unit * 0.9, unit * 0.8);
       this.rivalShadow.setPosition(rivalX, floorY + 4).setScale(unit * 0.9, unit * 0.8);
       this.heroSprite.setPosition(heroX, floorY + 4).setScale(centerScale * this.getScaleMultFor(this.heroDef.id));
       this.rivalSprite.setPosition(rivalX, floorY + 4).setScale(centerScale * this.getScaleMultFor(this.rivalDef.id));
-      const wrapW = compact ? Math.min(185, w * 0.42) : Math.min(340, w * 0.36);
-      this.heroBubbleName.setFontSize(compact ? 9 : 11);
-      this.heroBubbleTxt.setFontSize(compact ? 9 : 11).setWordWrapWidth(wrapW);
-      this.rivalBubbleName.setFontSize(compact ? 9 : 11);
-      this.rivalBubbleTxt.setFontSize(compact ? 9 : 11).setWordWrapWidth(wrapW);
-      const bubbleY = Math.max(h * 0.285, floorY - 345 * unit);
-      const heroBubbleX = import_phaser4.default.Math.Clamp(heroX - 40 * unit, wrapW * 0.5 + 16, w * 0.48 - wrapW * 0.5);
-      const rivalBubbleX = import_phaser4.default.Math.Clamp(rivalX + 40 * unit, w * 0.52 + wrapW * 0.5, w - wrapW * 0.5 - 16);
+      const wrapW = Math.min(424 * unit, w * 0.39);
+      this.heroBubbleName.setFontSize(Math.max(10, 17 * unit));
+      this.heroBubbleTxt.setFontSize(Math.max(9, 14 * unit)).setWordWrapWidth(wrapW);
+      this.rivalBubbleName.setFontSize(Math.max(10, 17 * unit));
+      this.rivalBubbleTxt.setFontSize(Math.max(9, 14 * unit)).setWordWrapWidth(wrapW);
+      const bubbleY = h * 0.284;
+      const heroBubbleX = import_phaser7.default.Math.Clamp(heroX - 40 * unit, wrapW * 0.5 + 16, w * 0.48 - wrapW * 0.5);
+      const rivalBubbleX = import_phaser7.default.Math.Clamp(rivalX + 40 * unit, w * 0.52 + wrapW * 0.5, w - wrapW * 0.5 - 16);
       this.drawSpeechBubble(
         this.heroBubbleGfx,
         this.heroBubbleName,
@@ -2405,7 +3970,7 @@
       );
       this.recordTxt.setPosition(w / 2, h * 0.865).setFontSize(compact ? 11 : 14);
       this.replayBtn.setPosition(w / 2, h * 0.935).setSize(compact ? 240 : 320, compact ? 36 : 46);
-      this.replayTxt.setPosition(w / 2, h * 0.935).setFontSize(compact ? 12 : 15);
+      this.replayTxt.setPosition(w / 2, h * 0.935).setFontSize(compact ? 15 : 19);
     }
     update(time, delta) {
       this.animTimer += delta / 1e3;
@@ -2427,20 +3992,16 @@
           }
           this.heroSprite.setFrame(0);
         }
-      } else if (isKeisha(this.heroDef.id)) {
+      } else if (isKeisha(this.heroDef.id) || isCustomMoveFighter(this.heroDef.id)) {
         const cycle = this.animTimer % 2.8;
-        if (cycle > 1.9 && this.textures.exists("keisha_kick")) {
-          const idx = Math.min(11, Math.floor((cycle - 1.9) / 0.9 * 12));
-          if (this.heroSprite.texture.key !== "keisha_kick") {
-            this.heroSprite.setTexture("keisha_kick", idx);
-          } else {
-            this.heroSprite.setFrame(idx);
-          }
+        const kick = getSignatureKickConfig(this.heroDef.id);
+        if (cycle > 1.9 && kick && this.textures.exists(kick.textureKey)) {
+          const { step } = getSignatureKickStep(kick, kick.totalMs * (cycle - 1.9) / 0.9);
+          this.heroSprite.setTexture(kick.textureKey, step.frame).setOrigin(kick.originX, kick.originY);
         } else {
-          if (this.heroSprite.texture.key !== this.heroDef.key) {
-            this.heroSprite.setTexture(this.heroDef.key, 0);
-          }
-          this.heroSprite.setFrame(Math.sin(time * 45e-4) > 0.2 ? 11 : 0);
+          const frame = Math.sin(time * 45e-4) > 0.2 ? 11 : 0;
+          const [ox, oy] = this.getOriginFor(this.heroDef.id);
+          this.heroSprite.setTexture(this.heroDef.key, frame).setOrigin(ox, oy);
         }
       } else {
         const cycle = this.animTimer % 2.8;
@@ -2456,7 +4017,7 @@
         this.rivalSprite.setFrame(Math.floor(time / 220) % 4);
       } else if (isAnkhara(this.rivalDef.id)) {
         this.rivalSprite.setFrame(0);
-      } else if (isKeisha(this.rivalDef.id)) {
+      } else if (isKeisha(this.rivalDef.id) || isCustomMoveFighter(this.rivalDef.id)) {
         this.rivalSprite.setFrame(Math.sin(time * 38e-4 + 1.2) > 0.2 ? 11 : 0);
       } else {
         const rivalInhale = Math.sin(time * 38e-4 + 1.2) > 0.2;
@@ -2468,10 +4029,10 @@
           this.allySprites[i].setFrame(Math.floor((time + i * 190) / 220) % 4);
         } else if (def && isAnkhara(def.id)) {
           this.allySprites[i].setFrame(0);
-        } else if (def && isKeisha(def.id)) {
+        } else if (def && (isKeisha(def.id) || isCustomMoveFighter(def.id))) {
           this.allySprites[i].setFrame(Math.floor((time + i * 190) / 380) % 2 === 0 ? 0 : 11);
         } else {
-          const f = Math.floor((time + i * 190) / 380) % 2 === 0 ? 0 : 2;
+          const f = Math.floor((time + i * 190) / 380) % 2 === 0 ? 0 : 12;
           this.allySprites[i].setFrame(f);
         }
       }
@@ -2484,10 +4045,13 @@
   };
 
   // src/scenes/FightScene.ts
-  var import_phaser6 = __toESM(require_phaser());
+  var import_phaser9 = __toESM(require_phaser());
+
+  // assets/voices/manifest.json
+  var manifest_default = { "1": { file: "assets/voices/1.mp3", text: "Even my shadow knows when to duck.", duration: 5.424 }, "4": { file: "assets/voices/4.mp3", text: "Look down. The ice remembers every step.", duration: 5.4 }, "5": { file: "assets/voices/5.mp3", text: "Hear that? Something is answering us.", duration: 4.344 }, "6": { file: "assets/voices/6.mp3", text: "Keep your eyes on my feet. I dare you.", duration: 5.376 }, "8": { file: "assets/voices/8.mp3", text: "Hold the gate. I'll get us through.", duration: 5.112 }, "9": { file: "assets/voices/9.mp3", text: "My sister's still in there. I'm going back.", duration: 2.184 }, "10": { file: "assets/voices/10.mp3", text: "In Toledo, nobody leaves the circle alone.", duration: 5.28 }, "11": { file: "assets/voices/11.mp3", text: "I heard that song in Brazil, back in ninety-eight.", duration: 5.4 }, "12": { file: "assets/voices/12.mp3", text: "Watch the light. Only one shadow is real.", duration: 5.304 }, "13": { file: "assets/voices/13.mp3", text: "Holly, follow my voice through the glass.", duration: 5.352 }, "14": { file: "assets/voices/14.mp3", text: "I sealed these doors. Now help me break the spell.", duration: 5.376 }, "16": { file: "assets/voices/16.mp3", text: "I built that lock. I know its weakness.", duration: 5.376 }, "17": { file: "assets/voices/17.mp3", text: "The bats go silent when the skull is listening.", duration: 5.424 }, "18": { file: "assets/voices/18.mp3", text: "One wrong step and those gears take a leg.", duration: 5.328 }, "19": { file: "assets/voices/19.mp3", text: "The ravens know our names. Listen.", duration: 4.272 }, "20": { file: "assets/voices/20.mp3", text: "Those stars haven't moved since midnight.", duration: 5.4 }, "21": { file: "assets/voices/21.mp3", text: "These roses bloom where blood was spilled.", duration: 5.304 }, "22": { file: "assets/voices/22.mp3", text: "When I raise my hand, get low.", duration: 5.328 }, "23": { file: "assets/voices/23.mp3", text: "The stone angels move when we blink.", duration: 5.4 }, "24": { file: "assets/voices/24.mp3", text: "The floor is gone. Trust your landing.", duration: 5.328 }, "25": { file: "assets/voices/25.mp3", text: "That porcelain face used to be mine.", duration: 5.304 }, "26": { file: "assets/voices/26.mp3", text: "Quiet. There's a hunter in the walls.", duration: 5.04 }, "27": { file: "assets/voices/27.mp3", text: "Give me one clear note. I'll crack the crystal.", duration: 5.304 } };
 
   // src/stageAtmosphere.ts
-  var import_phaser5 = __toESM(require_phaser());
+  var import_phaser8 = __toESM(require_phaser());
   var StageAtmosphere = class {
     constructor(scene, stage) {
       __publicField(this, "scene");
@@ -2495,6 +4059,11 @@
       __publicField(this, "anchoredProps", []);
       __publicField(this, "mistSprites", []);
       __publicField(this, "wispSprites", []);
+      __publicField(this, "holiday", null);
+      __publicField(this, "holidayGfx", null);
+      __publicField(this, "holidayParticles", []);
+      __publicField(this, "holidayBursts", []);
+      __publicField(this, "holidayBurstTimer", 0.6);
       __publicField(this, "scrollX", 0);
       __publicField(this, "elapsed", 0);
       __publicField(this, "viewW", 1280);
@@ -2506,8 +4075,10 @@
       __publicField(this, "unitScale", 1);
       this.scene = scene;
       this.stage = stage;
+      this.holiday = null;
       this.ensureStageAtlasAnims();
       this.createStageAtlasSprites();
+      this.initHolidayOverlay();
     }
     ensureStageAtlasAnims() {
       const stageTex = `${this.stage.key}_anim`;
@@ -2556,7 +4127,7 @@
       const sp = this.scene.add.sprite(0, 0, opts.tex, opts.startFrame ?? 0).setOrigin(opts.originX ?? 0.5, opts.originY ?? 0.9).setDepth(opts.depth ?? 4.8).setAlpha(opts.alpha ?? 0.95);
       if (opts.flipX) sp.setFlipX(true);
       if (opts.tint !== void 0) sp.setTint(opts.tint);
-      if (opts.additive) sp.setBlendMode(import_phaser5.default.BlendModes.ADD);
+      if (opts.additive) sp.setBlendMode(import_phaser8.default.BlendModes.ADD);
       if (this.scene.anims.exists(opts.anim)) {
         sp.play({ key: opts.anim, startFrame: opts.startFrame ?? 0 });
       }
@@ -2584,7 +4155,7 @@
       ];
       for (let i = 0; i < configs.length; i++) {
         const c = configs[i];
-        const sp = this.scene.add.sprite(0, 0, "atlas_mist_real", i * 2 % 8).setOrigin(0.5, 0.82).setDepth(6).setBlendMode(import_phaser5.default.BlendModes.ADD).setTint(tint).setAlpha(c.alpha);
+        const sp = this.scene.add.sprite(0, 0, "atlas_mist_real", i * 2 % 8).setOrigin(0.5, 0.82).setDepth(6).setBlendMode(import_phaser8.default.BlendModes.ADD).setTint(tint).setAlpha(c.alpha);
         if (this.scene.anims.exists("real_mist_roll")) {
           sp.play({ key: "real_mist_roll", startFrame: i * 2 % 8 });
         }
@@ -2604,7 +4175,7 @@
       if (!this.scene.textures.exists("atlas_wisp_real")) return;
       for (let i = 0; i < spots.length; i++) {
         const s = spots[i];
-        const sp = this.scene.add.sprite(0, 0, "atlas_wisp_real", i * 2 % 8).setOrigin(0.5, 0.5).setDepth(5.6).setBlendMode(import_phaser5.default.BlendModes.ADD).setTint(tint).setAlpha(s.alpha);
+        const sp = this.scene.add.sprite(0, 0, "atlas_wisp_real", i * 2 % 8).setOrigin(0.5, 0.5).setDepth(5.6).setBlendMode(import_phaser8.default.BlendModes.ADD).setTint(tint).setAlpha(s.alpha);
         if (this.scene.anims.exists("real_wisp_drift")) {
           sp.play({ key: "real_wisp_drift", startFrame: i * 2 % 8 });
         }
@@ -2791,8 +4362,7 @@
           ]);
           break;
         }
-        case 14:
-        default: {
+        case 14: {
           this.addAnchoredProp({ tex, anim, u: 0.21, v: 0.785, scale: 0.54, originY: 0.94, startFrame: 0 });
           this.addAnchoredProp({ tex, anim, u: 0.79, v: 0.785, scale: 0.54, originY: 0.94, flipX: true, startFrame: 4 });
           this.addWisps(16639626, [
@@ -2800,6 +4370,18 @@
             { u: 0.76, v: 0.38, scale: 0.44, alpha: 0.5 }
           ]);
           this.addMistLayer(3003583, 0.26);
+          break;
+        }
+        default: {
+          const accent = this.stage.accentColor ?? 3462041;
+          this.addWisps(accent, [
+            { u: 0.22, v: 0.36, scale: 0.4, alpha: 0.38 },
+            { u: 0.5, v: 0.3, scale: 0.42, alpha: 0.34 },
+            { u: 0.78, v: 0.36, scale: 0.4, alpha: 0.38 }
+          ]);
+          if (id !== 22) {
+            this.addMistLayer(accent, 0.2);
+          }
           break;
         }
       }
@@ -2841,7 +4423,7 @@
         p.sprite.setPosition(pos.x + sway, pos.y + bob);
         p.sprite.setScale(p.scale * s, (p.scaleY ?? p.scale) * s);
         if (p.pulseAmp && p.pulseFreq) {
-          p.sprite.setAlpha(import_phaser5.default.Math.Clamp(p.baseAlpha + Math.sin(t * p.pulseFreq + p.phase) * p.pulseAmp, 0.15, 1));
+          p.sprite.setAlpha(import_phaser8.default.Math.Clamp(p.baseAlpha + Math.sin(t * p.pulseFreq + p.phase) * p.pulseAmp, 0.15, 1));
         }
         if (p.spinRate) {
           p.sprite.setRotation(t * p.spinRate + p.phase);
@@ -2876,11 +4458,165 @@
         }
       }
       this.positionAtlasSprites();
+      this.updateHolidayOverlay(dt);
+    }
+    initHolidayOverlay() {
+      if (!this.holiday) return;
+      this.holidayGfx = this.scene.add.graphics().setDepth(4);
+      const palette = this.holiday.palette;
+      const isHalloween = this.holiday.id === "halloween";
+      const count = this.holiday.id === "winter_holidays" ? 34 : 26;
+      for (let i = 0; i < count; i++) {
+        const color = palette[i % palette.length];
+        this.holidayParticles.push({
+          x: Math.random(),
+          y: Math.random() * 0.82,
+          vx: isHalloween ? import_phaser8.default.Math.FloatBetween(-0.015, 0.015) : import_phaser8.default.Math.FloatBetween(-0.018, 0.018),
+          vy: isHalloween ? import_phaser8.default.Math.FloatBetween(-0.085, -0.032) : import_phaser8.default.Math.FloatBetween(0.035, 0.095),
+          // Gently drifting downward
+          size: import_phaser8.default.Math.FloatBetween(2.6, 5.4),
+          color,
+          phase: Math.random() * Math.PI * 2,
+          rot: Math.random() * Math.PI * 2,
+          vRot: import_phaser8.default.Math.FloatBetween(-2.2, 2.2),
+          alpha: import_phaser8.default.Math.FloatBetween(0.32, 0.65)
+        });
+      }
+    }
+    updateHolidayOverlay(dt) {
+      if (!this.holiday || !this.holidayGfx) return;
+      const id = this.holiday.id;
+      const isHalloween = id === "halloween";
+      for (const p of this.holidayParticles) {
+        p.x += (p.vx + Math.sin(this.elapsed * 1.4 + p.phase) * 0.012) * dt;
+        p.y += p.vy * dt;
+        p.rot += p.vRot * dt;
+        if (p.x < -0.04) p.x = 1.04;
+        if (p.x > 1.04) p.x = -0.04;
+        if (isHalloween) {
+          if (p.y < 0.08) {
+            p.y = 0.84;
+            p.x = Math.random();
+          }
+        } else if (p.y > 0.84) {
+          p.y = 0.06;
+          p.x = Math.random();
+        }
+      }
+      if (id === "new_years") {
+        this.holidayBurstTimer -= dt;
+        if (this.holidayBurstTimer <= 0 && this.holidayBursts.length < 3) {
+          const pal = this.holiday.palette;
+          this.holidayBursts.push({
+            x: import_phaser8.default.Math.FloatBetween(0.14, 0.86),
+            y: import_phaser8.default.Math.FloatBetween(0.18, 0.42),
+            color: pal[Math.floor(Math.random() * pal.length)],
+            age: 0,
+            duration: import_phaser8.default.Math.FloatBetween(1.1, 1.6)
+          });
+          this.holidayBurstTimer = import_phaser8.default.Math.FloatBetween(0.85, 1.65);
+        }
+        for (let i = this.holidayBursts.length - 1; i >= 0; i--) {
+          this.holidayBursts[i].age += dt;
+          if (this.holidayBursts[i].age >= this.holidayBursts[i].duration) {
+            this.holidayBursts.splice(i, 1);
+          }
+        }
+      }
+      this.renderHolidayOverlay();
+    }
+    renderHolidayOverlay() {
+      if (!this.holiday || !this.holidayGfx) return;
+      const g = this.holidayGfx;
+      g.clear();
+      const w = this.viewW;
+      const h = this.viewH;
+      const u = Math.max(0.65, this.unitScale);
+      const id = this.holiday.id;
+      const t = this.elapsed;
+      if (id === "new_years") {
+        for (const b of this.holidayBursts) {
+          const prog = import_phaser8.default.Math.Clamp(b.age / b.duration, 0, 1);
+          const fade = Math.sin(prog * Math.PI) * 0.58;
+          const bx = b.x * w;
+          const by = b.y * h;
+          const rad = (16 + prog * 46) * u;
+          const rays = 10;
+          g.lineStyle(1.8 * u, b.color, fade);
+          for (let r = 0; r < rays; r++) {
+            const ang = r / rays * Math.PI * 2 + prog * 0.35;
+            const inner = rad * 0.38;
+            g.lineBetween(
+              bx + Math.cos(ang) * inner,
+              by + Math.sin(ang) * inner,
+              bx + Math.cos(ang) * rad,
+              by + Math.sin(ang) * rad
+            );
+            g.fillStyle(16708551, fade * 0.9);
+            g.fillCircle(bx + Math.cos(ang) * rad, by + Math.sin(ang) * rad, 1.8 * u);
+          }
+        }
+      }
+      if (id === "halloween") {
+        for (let i = 0; i < 4; i++) {
+          const bx = ((t * (0.045 + i * 0.012) + i * 0.27) % 1.16 - 0.08) * w;
+          const by = (0.2 + i * 0.055 + Math.sin(t * 2.4 + i * 1.7) * 0.025) * h;
+          const wing = Math.sin(t * 10 + i * 2.1) * 5 * u;
+          const span = (10 + i % 2 * 3) * u;
+          g.lineStyle(2.2 * u, 591377, 0.55);
+          g.lineBetween(bx - span, by - wing, bx - span * 0.35, by - 2 * u);
+          g.lineBetween(bx - span * 0.35, by - 2 * u, bx, by + 1 * u);
+          g.lineBetween(bx, by + 1 * u, bx + span * 0.35, by - 2 * u);
+          g.lineBetween(bx + span * 0.35, by - 2 * u, bx + span, by - wing);
+        }
+      }
+      for (const p of this.holidayParticles) {
+        const px = p.x * w;
+        const py = p.y * h;
+        const s = p.size * u;
+        const twinkle = 0.72 + 0.28 * Math.sin(t * 3.1 + p.phase);
+        const a = p.alpha * twinkle;
+        if (id === "new_years" || id === "mardi_gras") {
+          if (id === "mardi_gras" && p.phase > 3.2) {
+            g.fillStyle(p.color, a);
+            g.fillCircle(px - s * 0.7, py, s * 0.45);
+            g.fillCircle(px, py - s * 0.25, s * 0.52);
+            g.fillCircle(px + s * 0.7, py, s * 0.45);
+          } else {
+            const cw = s * (0.6 + 0.6 * Math.abs(Math.cos(p.rot)));
+            const ch = s * 0.65;
+            g.fillStyle(p.color, a);
+            g.fillRect(px - cw * 0.5, py - ch * 0.5, cw, ch);
+          }
+        } else if (id === "valentines") {
+          g.fillStyle(p.color, a);
+          g.fillCircle(px - s * 0.32, py - s * 0.15, s * 0.42);
+          g.fillCircle(px + s * 0.32, py - s * 0.15, s * 0.42);
+          g.fillTriangle(px - s * 0.72, py - s * 0.05, px + s * 0.72, py - s * 0.05, px, py + s * 0.72);
+        } else if (id === "st_patricks") {
+          g.fillStyle(p.color, a);
+          g.fillCircle(px, py - s * 0.42, s * 0.42);
+          g.fillCircle(px - s * 0.4, py + s * 0.12, s * 0.42);
+          g.fillCircle(px + s * 0.4, py + s * 0.12, s * 0.42);
+        } else if (id === "winter_holidays") {
+          g.fillStyle(p.color, a);
+          g.fillCircle(px, py, s * 0.55);
+          g.fillStyle(16777215, a * 0.55);
+          g.fillCircle(px, py, s * 0.25);
+        } else {
+          g.fillStyle(p.color, a);
+          g.fillCircle(px, py, s * 0.52);
+        }
+      }
     }
     destroy() {
       for (const p of this.anchoredProps) p.sprite.destroy();
       for (const m of this.mistSprites) m.sprite.destroy();
       for (const w of this.wispSprites) w.sprite.destroy();
+      this.holidayGfx?.destroy();
+      this.holidayGfx = null;
+      this.holidayParticles = [];
+      this.holidayBursts = [];
       this.anchoredProps = [];
       this.mistSprites = [];
       this.wispSprites = [];
@@ -2905,12 +4641,11 @@
   var EVADE_DURATION = 0.34;
   var EVADE_COOLDOWN = 0.72;
   var EVADE_SPEED = 560;
-  var WALK_STRIDE_LOGICAL = 245;
-  var _FightScene = class _FightScene extends import_phaser6.default.Scene {
+  var WALK_STRIDE_LOGICAL = 210;
+  var _FightScene = class _FightScene extends import_phaser9.default.Scene {
     constructor() {
       super({ key: "FightScene" });
       __publicField(this, "run");
-      __publicField(this, "isEndlessSnowmen", false);
       __publicField(this, "totalFights", TOTAL_FIGHTS);
       __publicField(this, "stageDef");
       __publicField(this, "p1Def");
@@ -2931,6 +4666,8 @@
       __publicField(this, "roundPhase", "fighting");
       __publicField(this, "roundWinnerIsPlayer", null);
       __publicField(this, "roundEndTimer", 0);
+      __publicField(this, "voiceWaitElapsed", 0);
+      __publicField(this, "pendingWinVoice", null);
       __publicField(this, "hitStopTimer", 0);
       __publicField(this, "aiDecisionTimer", 0);
       __publicField(this, "aiIntent", "idle");
@@ -2939,6 +4676,8 @@
       __publicField(this, "bgImg");
       __publicField(this, "floorDeckTile");
       __publicField(this, "floorDeckTrimGfx");
+      __publicField(this, "floorEtchImg");
+      __publicField(this, "floorEtchBaseX", 640);
       __publicField(this, "atmosphere");
       __publicField(this, "hazardGfx");
       __publicField(this, "iceOverlayGfx");
@@ -2971,6 +4710,10 @@
       __publicField(this, "skullSpeechGfx");
       __publicField(this, "skullSpeechTxt");
       __publicField(this, "skullTalkTimer", 0);
+      __publicField(this, "dialogueQueue", []);
+      __publicField(this, "dialogueClip");
+      __publicField(this, "dialogueSpeaker");
+      __publicField(this, "dialogueEnabled", true);
       __publicField(this, "skullBaseScale", 0.25);
       __publicField(this, "fightCounterTxt");
       __publicField(this, "p1Pips", []);
@@ -3014,20 +4757,12 @@
         totalKicksLanded: 0,
         totalBlocks: 0
       };
-      this.isEndlessSnowmen = this.run.gameMode === "endless_snowmen";
-      if (this.isEndlessSnowmen && !isWinterTwin(this.run.playerFighterId) && !isAnkhara(this.run.playerFighterId) && !isKeisha(this.run.playerFighterId)) {
-        this.run.playerFighterId = HOLLY_FIGHTER_ID;
-      }
-      this.totalFights = getTotalFightsForMode(this.run.playerFighterId, this.run.gameMode);
+      this.run.gameMode = "arcade";
       this.run.finalChallengerId = this.run.playerFighterId === ANKHARA_FIGHTER_ID ? HOLLY_FIGHTER_ID : ANKHARA_FIGHTER_ID;
       this.p1Def = getFighterDefById(this.run.playerFighterId);
-      this.p2Def = this.isEndlessSnowmen ? SNOWMAN_FIGHTER_DEF : getOpponentForFight(this.run.fightIndex, this.run.playerFighterId, this.run.finalChallengerId);
-      this.stageDef = this.isEndlessSnowmen ? STAGES.find((s) => s.id === HOLLY_STAGE_ID) ?? STAGES[STAGES.length - 1] : getStageForFight(this.run.fightIndex, this.p1Def.id, this.p2Def.id);
-      this.bestOf = getBestOfForFight(
-        this.run.fightIndex,
-        this.run.seriesMode,
-        this.isEndlessSnowmen
-      );
+      this.p2Def = getOpponentForFight(this.run.fightIndex, this.run.playerFighterId, this.run.finalChallengerId);
+      this.stageDef = getStageForFight(this.run.fightIndex, this.p1Def.id, this.p2Def.id);
+      this.bestOf = getBestOfForFight(this.run.fightIndex, this.run.seriesMode);
       this.roundsToWin = Math.ceil(this.bestOf / 2);
       this.p1RoundsWon = 0;
       this.p2RoundsWon = 0;
@@ -3035,10 +4770,18 @@
       this.roundPhase = "fighting";
       this.roundWinnerIsPlayer = null;
       this.roundEndTimer = 0;
+      this.voiceWaitElapsed = 0;
+      this.pendingWinVoice = null;
       this.hitStopTimer = 0;
       this.aiDecisionTimer = 0;
       this.aiIntent = "idle";
       this.skullTalkTimer = 0;
+      try {
+        this.dialogueEnabled = localStorage.getItem("roda_fighter_voices") !== "off";
+      } catch {
+        this.dialogueEnabled = true;
+      }
+      this.dialogueQueue = this.dialogueEnabled ? [this.p1Def, this.p2Def] : [];
       this.ivoryCaptionTimer = 0;
       this.paused = false;
       this.pauseSelection = 0;
@@ -3056,6 +4799,26 @@
     preload() {
       this.cleanupUnusedFightTextures();
       let queued = 0;
+      if (this.dialogueEnabled) {
+        for (const [id, line] of Object.entries(manifest_default)) {
+          const key = "fighter_voice_" + id;
+          if (!this.cache.audio.exists(key)) {
+            this.load.audio(key, line.file);
+            queued++;
+          }
+        }
+      }
+      const bgmTrack = this.pickFightBgmTrack();
+      const bgmUrlMap = {
+        bgm_heather: "assets/audio/heather_hiphop_bgm.mp3",
+        bgm_prisma: "assets/audio/prisma_hiphop_bgm.mp3",
+        bgm_zelia: "assets/audio/zelia_hiphop_bgm.mp3"
+      };
+      const bgmUrl = bgmUrlMap[bgmTrack];
+      if (bgmUrl && !this.cache.audio.exists(bgmTrack)) {
+        this.load.audio(bgmTrack, bgmUrl);
+        queued++;
+      }
       if (!this.textures.exists(this.stageDef.key)) {
         this.load.image(this.stageDef.key, `assets/backgrounds/${this.stageDef.key}.webp`);
         queued++;
@@ -3069,22 +4832,6 @@
         queued++;
       }
       const activeFighters = [this.p1Def, this.p2Def];
-      if (this.isEndlessSnowmen) {
-        if (!this.textures.exists("snowman_fighter")) {
-          this.load.spritesheet("snowman_fighter", "assets/sprites/snowman_fighter_4x2.webp", {
-            frameWidth: 512,
-            frameHeight: 512
-          });
-          queued++;
-        }
-        if (!this.textures.exists("snowman_xray")) {
-          this.load.spritesheet("snowman_xray", "assets/sprites/snowman_xray.webp", {
-            frameWidth: 512,
-            frameHeight: 512
-          });
-          queued++;
-        }
-      }
       queued += this.queueFighterTextures(activeFighters);
       if (queued > 0) {
         applyHiDpiCamera(this);
@@ -3113,7 +4860,6 @@
       let queued = 0;
       let anyTwin = false;
       for (const def of activeFighters) {
-        if (def.id === SNOWMAN_FIGHTER_ID) continue;
         const dodgeCfg = getDodgeAtlasConfig(def.id);
         if (dodgeCfg && !this.textures.exists(dodgeCfg.textureKey)) {
           this.load.spritesheet(dodgeCfg.textureKey, dodgeCfg.assetPath, {
@@ -3130,7 +4876,24 @@
           });
           queued++;
         }
-        if (isKeisha(def.id)) {
+        const walkCfg = getWalkAtlasConfig(def.id);
+        if (walkCfg) {
+          if (!this.textures.exists(walkCfg.fwdKey)) {
+            this.load.spritesheet(walkCfg.fwdKey, walkCfg.fwdPath, {
+              frameWidth: WALK_CELL_SIZE,
+              frameHeight: WALK_CELL_SIZE
+            });
+            queued++;
+          }
+          if (walkCfg.backKey !== walkCfg.fwdKey && !this.textures.exists(walkCfg.backKey)) {
+            this.load.spritesheet(walkCfg.backKey, walkCfg.backPath, {
+              frameWidth: WALK_CELL_SIZE,
+              frameHeight: WALK_CELL_SIZE
+            });
+            queued++;
+          }
+        }
+        if (isKeisha(def.id) || isCustomMoveFighter(def.id)) {
           const sigKick2 = getSignatureKickConfig(def.id);
           if (sigKick2 && !this.textures.exists(sigKick2.textureKey)) {
             this.load.spritesheet(sigKick2.textureKey, sigKick2.assetPath, {
@@ -3206,7 +4969,7 @@
           queued++;
         }
         const walkKey = `${def.key}_walk`;
-        if (!this.textures.exists(walkKey)) {
+        if (!walkCfg && !this.textures.exists(walkKey)) {
           this.load.spritesheet(walkKey, `assets/sprites/${walkKey}.webp`, {
             frameWidth: 256,
             frameHeight: 256
@@ -3291,21 +5054,21 @@
           this.textures.remove(comboCfg.textureKey);
         }
       }
+      for (const fighter of [this.p1Def, this.p2Def]) {
+        const cfg = getWalkAtlasConfig(fighter.id);
+        if (!cfg) continue;
+        keepKeys.add(cfg.fwdKey);
+        keepKeys.add(cfg.backKey);
+      }
+      for (const cfg of FIGHTER_WALK_ATLAS_LIST) {
+        for (const key of [cfg.fwdKey, cfg.backKey]) {
+          if (!keepKeys.has(key) && this.textures.exists(key)) this.textures.remove(key);
+        }
+      }
       if (isAmber(this.p1Def.id) || isAmber(this.p2Def.id)) {
         keepKeys.add("fighter_08_cartwheel");
       } else if (this.textures.exists("fighter_08_cartwheel")) {
         this.textures.remove("fighter_08_cartwheel");
-      }
-      if (this.isEndlessSnowmen) {
-        keepKeys.add("snowman_fighter");
-        keepKeys.add("snowman_xray");
-      } else {
-        if (this.textures.exists("snowman_fighter")) {
-          this.textures.remove("snowman_fighter");
-        }
-        if (this.textures.exists("snowman_xray")) {
-          this.textures.remove("snowman_xray");
-        }
       }
       let anyTwin = false;
       for (const def of [this.p1Def, this.p2Def]) {
@@ -3336,7 +5099,7 @@
         for (const fxKey of _FightScene.WINTER_FX_ATLASES) keepKeys.add(fxKey);
       }
       for (const f of FIGHTERS) {
-        if (isWinterTwin(f.id) || isAnkhara(f.id) || isKeisha(f.id)) continue;
+        if (isWinterTwin(f.id) || isAnkhara(f.id) || isKeisha(f.id) || isCustomMoveFighter(f.id)) continue;
         for (const suffix of ["_actions", "_walk"]) {
           const key = `${f.key}${suffix}`;
           if (!keepKeys.has(key) && this.textures.exists(key)) {
@@ -3373,9 +5136,8 @@
           this.textures.remove(fxKey);
         }
       }
-      for (let i = 2; i <= 15; i++) {
-        const key = `stage_${String(i).padStart(2, "0")}`;
-        if (i !== 12 && !keepKeys.has(key) && this.textures.exists(key)) {
+      for (const { key } of STAGES) {
+        if (!keepKeys.has(key) && this.textures.exists(key)) {
           this.textures.remove(key);
         }
         const animTexKey = `${key}_anim`;
@@ -3405,13 +5167,23 @@
         });
       }
     }
+    pickFightBgmTrack() {
+      if (isHeather(this.p1Def.id) || isHeather(this.p2Def.id)) return "bgm_heather";
+      if (isPrisma(this.p1Def.id) || isPrisma(this.p2Def.id)) return "bgm_prisma";
+      if (isZelia(this.p1Def.id) || isZelia(this.p2Def.id)) return "bgm_zelia";
+      if (isSteampunkFighter(this.p1Def.id) || isSteampunkFighter(this.p2Def.id)) return "bgm_steampunk";
+      if (isGothicNewFighter(this.p1Def.id) || isGothicNewFighter(this.p2Def.id)) return "bgm_gothic";
+      if (this.stageDef.id === HOLLY_STAGE_ID || isWinterTwin(this.p1Def.id) || isWinterTwin(this.p2Def.id)) {
+        return "bgm_frosted";
+      }
+      return "bgm";
+    }
     create() {
       this.openingTime = 0.9;
       this.gingaClock = 0;
       inputManager.init();
       inputManager.resetEdges();
-      const useFrostedBeat = this.stageDef.id === HOLLY_STAGE_ID || this.isEndlessSnowmen || isWinterTwin(this.p1Def.id) || isWinterTwin(this.p2Def.id);
-      audio.setBgmTrack(this, useFrostedBeat ? "bgm_frosted" : "bgm");
+      audio.setBgmTrack(this, this.pickFightBgmTrack());
       inputManager.onFirstGesture(() => audio.unlockAndStartBgm(this));
       this.ensureBloodAnimations();
       this.bgImg = this.add.image(0, 0, this.stageDef.key).setOrigin(0.5, 1).setDepth(1);
@@ -3419,6 +5191,7 @@
         this.floorDeckTile = this.add.tileSprite(0, 0, 1280, 180, "castle_floor_tile").setOrigin(0.5, 0).setDepth(3.5).setAlpha(0.86);
       }
       this.floorDeckTrimGfx = this.add.graphics().setDepth(3.8);
+      this.floorEtchImg = this.createFloorDisclaimerEtching();
       this.atmosphere = new StageAtmosphere(this, this.stageDef);
       this.hazardGfx = this.add.graphics().setDepth(12);
       this.iceOverlayGfx = this.add.graphics().setDepth(26);
@@ -3440,18 +5213,14 @@
       this.layout(initW, initH);
       this.triggerStageComments();
       this.syncFighterSprites();
-      const isFinalBossFight = !this.isEndlessSnowmen && this.run.fightIndex === this.totalFights - 1;
-      const startBanner = this.isEndlessSnowmen ? `ENDLESS SNOWMEN \u2022 WAVE ${this.run.fightIndex + 1}!` : isFinalBossFight ? `FINAL RODA \u2022 ${this.p2Def.name}!` : `FIGHT ${this.run.fightIndex + 1} \u2022 ROUND 1!`;
+      const isFinalBossFight = this.run.fightIndex === this.totalFights - 1;
+      const startBanner = isFinalBossFight ? `FINAL RODA \u2022 ${this.p2Def.name}!` : `FIGHT ${this.run.fightIndex + 1} \u2022 ROUND 1!`;
       this.showBanner(
         startBanner,
-        this.isEndlessSnowmen ? "#7dd3fc" : isFinalBossFight ? "#f43f5e" : "#fde047",
+        isFinalBossFight ? "#f43f5e" : "#fde047",
         isFinalBossFight ? 1.75 : 1.35
       );
-      this.triggerSkullAnnouncement(
-        this.isEndlessSnowmen ? `Wave ${this.run.fightIndex + 1}! Shatter the Endless Snowmen!` : "Dark RODA begins! Angola Capoeiristas\u2014kick your way out!",
-        3,
-        this.isEndlessSnowmen ? "skull_endless_snowmen" : "skull_intro"
-      );
+      this.triggerSkullAnnouncement(SKULL_INTRO_LINE, 3.5, "skull_intro");
       this.onResizeBound = (size) => {
         applyHiDpiCamera(this);
         const { width, height } = getLogicalSizeFromResize(size);
@@ -3463,14 +5232,156 @@
         if (this.onResizeBound) {
           this.scale.off("resize", this.onResizeBound);
         }
-        audio.stopSkullVoice();
+        this.dialogueQueue = [];
+        this.stopDialogue();
+        audio.stopAllVoices();
         this.atmosphere?.destroy();
         this.atmosphere = void 0;
       });
       this.syncWindowState();
     }
+    /**
+     * Generates a weathered, perspective-foreshortened "17+ MATURE CONTENT" etching
+     * chiseled directly into each stage's floor material (stone, ice, marble, or hardwood).
+     */
+    createFloorDisclaimerEtching() {
+      const material = this.stageDef.id === HOLLY_STAGE_ID ? "ice" : this.stageDef.id === ANKHARA_STAGE_ID ? "marble" : this.stageDef.id === KEISHA_STAGE_ID || this.stageDef.id === CAMI_STAGE_ID ? "wood" : "stone";
+      const texKey = `floor_etch_${material}`;
+      if (!this.textures.exists(texKey)) {
+        const palette = {
+          stone: {
+            groove: "rgba(8, 6, 14, 0.92)",
+            core: "rgba(18, 16, 26, 0.68)",
+            bevel: "rgba(203, 213, 225, 0.44)"
+          },
+          ice: {
+            groove: "rgba(12, 42, 74, 0.85)",
+            core: "rgba(24, 68, 108, 0.56)",
+            bevel: "rgba(224, 242, 254, 0.62)"
+          },
+          marble: {
+            groove: "rgba(4, 28, 26, 0.9)",
+            core: "rgba(10, 44, 40, 0.64)",
+            bevel: "rgba(153, 246, 228, 0.48)"
+          },
+          wood: {
+            groove: "rgba(28, 13, 5, 0.88)",
+            core: "rgba(54, 26, 10, 0.62)",
+            bevel: "rgba(245, 198, 128, 0.36)"
+          }
+        }[material];
+        const srcW = 880;
+        const srcH = 150;
+        const srcCanvas = document.createElement("canvas");
+        srcCanvas.width = srcW;
+        srcCanvas.height = srcH;
+        const ctx = srcCanvas.getContext("2d");
+        if (ctx) {
+          const cx = srcW * 0.5;
+          const drawChiseled = (drawFn) => {
+            ctx.save();
+            ctx.translate(1.8, 2);
+            ctx.fillStyle = palette.bevel;
+            ctx.strokeStyle = palette.bevel;
+            drawFn(ctx);
+            ctx.restore();
+            ctx.save();
+            ctx.translate(-1.5, -1.6);
+            ctx.fillStyle = palette.groove;
+            ctx.strokeStyle = palette.groove;
+            drawFn(ctx);
+            ctx.restore();
+            ctx.save();
+            ctx.fillStyle = palette.core;
+            ctx.strokeStyle = palette.core;
+            drawFn(ctx);
+            ctx.restore();
+          };
+          drawChiseled((c) => {
+            c.lineWidth = 2.6;
+            c.beginPath();
+            c.moveTo(76, 24);
+            c.lineTo(310, 24);
+            c.moveTo(334, 24);
+            c.lineTo(546, 24);
+            c.moveTo(570, 24);
+            c.lineTo(804, 24);
+            c.moveTo(64, 130);
+            c.lineTo(372, 130);
+            c.moveTo(508, 130);
+            c.lineTo(816, 130);
+            c.stroke();
+            for (const dx of [58, 822]) {
+              c.beginPath();
+              c.moveTo(dx, 68);
+              c.lineTo(dx + 9, 77);
+              c.lineTo(dx, 86);
+              c.lineTo(dx - 9, 77);
+              c.closePath();
+              c.fill();
+            }
+            c.textAlign = "center";
+            c.textBaseline = "middle";
+            c.font = '700 44px Georgia, "Times New Roman", serif';
+            c.fillText("17+  MATURE  CONTENT", cx, 67);
+            c.font = "700 18px ChakraPetch, Georgia, sans-serif";
+            c.fillText("STRONG LANGUAGE  \xB7  ARCADE COMBAT VIOLENCE", cx, 108);
+          });
+          ctx.save();
+          ctx.globalCompositeOperation = "destination-out";
+          let seed = material === "stone" ? 1337 : material === "ice" ? 2027 : material === "marble" ? 4099 : 7717;
+          const rand = () => {
+            seed = seed * 1664525 + 1013904223 >>> 0;
+            return seed / 4294967296;
+          };
+          ctx.strokeStyle = "rgba(0, 0, 0, 0.72)";
+          for (let i = 0; i < 9; i++) {
+            let x = 70 + rand() * (srcW - 140);
+            let y = 12 + rand() * (srcH - 24);
+            ctx.lineWidth = 1.2 + rand() * 1.6;
+            ctx.beginPath();
+            ctx.moveTo(x, y);
+            const segs = 3 + Math.floor(rand() * 3);
+            for (let s = 0; s < segs; s++) {
+              x += (rand() - 0.5) * 44;
+              y += (rand() - 0.35) * 26;
+              ctx.lineTo(x, y);
+            }
+            ctx.stroke();
+          }
+          for (let i = 0; i < 220; i++) {
+            const px = 48 + rand() * (srcW - 96);
+            const py = 14 + rand() * (srcH - 28);
+            const rx = 1 + rand() * 3.8;
+            const ry = 0.8 + rand() * 2.2;
+            ctx.fillStyle = `rgba(0, 0, 0, ${0.22 + rand() * 0.45})`;
+            ctx.beginPath();
+            ctx.ellipse(px, py, rx, ry, rand() * Math.PI, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.restore();
+        }
+        const dstW = srcW;
+        const dstH = 108;
+        const tex = this.textures.createCanvas(texKey, dstW, dstH);
+        if (tex) {
+          const dCtx = tex.getContext();
+          const topWidthFrac = 0.76;
+          for (let y = 0; y < dstH; y++) {
+            const t = y / Math.max(1, dstH - 1);
+            const srcY = Math.min(srcH - 1, Math.floor(Math.pow(t, 1.14) * (srcH - 1)));
+            const rowW = dstW * (topWidthFrac + (1 - topWidthFrac) * t);
+            const rowX = (dstW - rowW) * 0.5;
+            dCtx.drawImage(srcCanvas, 0, srcY, srcW, 1, rowX, y, rowW, 1);
+          }
+          tex.refresh();
+        }
+      }
+      const baseAlpha = material === "wood" ? 0.52 : material === "ice" ? 0.56 : 0.62;
+      return this.add.image(0, 0, texKey).setOrigin(0.5, 0.5).setDepth(3.9).setAlpha(baseAlpha);
+    }
     triggerStageComments() {
-      if (!this.isEndlessSnowmen && this.run.fightIndex === this.totalFights - 1) {
+      if (this.run.fightIndex === this.totalFights - 1) {
         const lines = getFinalBossIntroLines(this.p1.def, this.p2.def);
         this.p1.commentTxt.setText(lines.playerLine);
         this.p1.commentDelay = 0;
@@ -3480,30 +5391,20 @@
         this.p2.commentTimer = 4.6;
         return;
       }
-      if (!this.isEndlessSnowmen) {
-        const storyLines = getCastleStoryIntroLines(
-          this.p1.def,
-          this.p2.def,
-          this.stageDef.id,
-          this.run.fightIndex
-        );
-        this.p1.commentTxt.setText(storyLines.p1Line);
-        this.p1.commentDelay = 0;
-        this.p1.commentTimer = this.run.fightIndex < 2 ? 4.2 : 3.5;
-        this.p2.commentTxt.setText(storyLines.p2Line);
-        this.p2.commentDelay = 0.25;
-        this.p2.commentTimer = this.run.fightIndex < 2 ? 4.2 : 3.5;
-        return;
-      }
-      this.p1.commentTxt.setText(getStageComment(this.p1.def.id, this.stageDef.id));
+      const storyLines = getCastleStoryIntroLines(
+        this.p1.def,
+        this.p2.def,
+        this.stageDef.id,
+        this.run.fightIndex
+      );
+      this.p1.commentTxt.setText(storyLines.p1Line);
       this.p1.commentDelay = 0;
-      this.p1.commentTimer = 3.4;
-      this.p2.commentTxt.setText(getStageComment(this.p2.def.id, this.stageDef.id));
+      this.p1.commentTimer = this.run.fightIndex < 2 ? 4.2 : 3.5;
+      this.p2.commentTxt.setText(storyLines.p2Line);
       this.p2.commentDelay = 0.25;
-      this.p2.commentTimer = 3.4;
+      this.p2.commentTimer = this.run.fightIndex < 2 ? 4.2 : 3.5;
     }
     triggerStoryCallout(speaker, trigger, force = false) {
-      if (this.isEndlessSnowmen) return;
       if (!force && (speaker.rivalryCalloutCooldown > 0 || speaker.commentTimer > 0.2)) return;
       const opponent = speaker === this.p1 ? this.p2 : this.p1;
       const seed = Math.floor(this.time.now * 0.01) + this.run.fightIndex * 7 + this.currentRound * 13 + speaker.def.id;
@@ -3568,7 +5469,7 @@
         walkCycle: 0,
         lastWalkStepInt: 0,
         breathePhase: isPlayer ? 0 : 1.7,
-        blinkTimer: import_phaser6.default.Math.FloatBetween(1.4, 3.2),
+        blinkTimer: import_phaser9.default.Math.FloatBetween(1.4, 3.2),
         blinkDuration: 0,
         role: false,
         feintTimer: 0,
@@ -3674,7 +5575,7 @@
       f.vx = 0;
       f.vy = 0;
       f.y = 0;
-      audio.playSfx(this, "kick_whoosh", 0.68, import_phaser6.default.Math.FloatBetween(0.98, 1.06));
+      audio.playSfx(this, "kick_whoosh", 0.68, import_phaser9.default.Math.FloatBetween(0.98, 1.06));
     }
     createHud() {
       this.hudTopBg = this.add.rectangle(0, 0, 100, 96, 591377, 0.72).setDepth(40);
@@ -3730,11 +5631,11 @@
       this.fightCounterTxt = this.add.text(
         0,
         0,
-        this.isEndlessSnowmen ? `ENDLESS SNOWMEN \u2022 WAVE ${this.run.fightIndex + 1} \u2022 1-RD` : `FIGHT ${this.run.fightIndex + 1}/${TOTAL_FIGHTS} \u2022 BO${this.bestOf}`,
+        `FIGHT ${this.run.fightIndex + 1}/${TOTAL_FIGHTS} \u2022 BO${this.bestOf}`,
         {
           fontFamily: "ChakraPetch, sans-serif",
           fontSize: "11.5px",
-          color: this.isEndlessSnowmen ? "#7dd3fc" : "#fde047",
+          color: "#fde047",
           stroke: "#090611",
           strokeThickness: 4
         }
@@ -3835,7 +5736,7 @@
       const bgBottomY = Math.min(desiredBottomY, drawnBgH);
       const seamScreenY = bgBottomY - floorBandFrac * drawnBgH;
       this.bgImg.setPosition(w / 2, bgBottomY).setScale(bgScale);
-      const isHardwoodStage = this.stageDef.id === KEISHA_STAGE_ID;
+      const isHardwoodStage = this.stageDef.id === KEISHA_STAGE_ID || this.stageDef.id === CAMI_STAGE_ID;
       if (this.floorDeckTile) {
         this.floorDeckTile.setVisible(!isHardwoodStage);
         if (!isHardwoodStage) {
@@ -3869,6 +5770,14 @@
           this.floorDeckTrimGfx.fillRect(0, h - footerH - Math.round(14 * this.unitScale), w, Math.round(16 * this.unitScale));
         }
       }
+      if (this.floorEtchImg) {
+        this.floorEtchBaseX = w * 0.5;
+        const floorWalkBandH = Math.max(32, h - footerH - floorDeckTopY);
+        const etchCenterY = floorDeckTopY + floorWalkBandH * 0.58;
+        const targetW = Math.min(w * 0.64, 620 * this.unitScale);
+        const targetH = Math.min(floorWalkBandH * 0.58, targetW * (108 / 880));
+        this.floorEtchImg.setPosition(this.floorEtchBaseX, etchCenterY).setDisplaySize(targetW, targetH);
+      }
       this.atmosphere?.layout(w, h, this.floorScreenY, this.unitScale, seamScreenY, bgBottomY, bgScale);
       const hudH = compact ? 84 : 108;
       this.hudTopBg.setPosition(w / 2, hudH / 2).setSize(w, hudH);
@@ -3896,11 +5805,17 @@
       this.skullGlow.setPosition(w / 2, skullY).setRadius(compact ? 22 : 30);
       this.fightCounterTxt.setPosition(w / 2, skullY + (compact ? 28 : 38)).setFontSize(compact ? 9 : 11);
       this.skullSpeechTxt.setPosition(w / 2, hudH + (compact ? 16 : 22)).setFontSize(compact ? 9.5 : 12.5).setWordWrapWidth(Math.min(w - 40, 560));
+      const longSeries = this.roundsToWin > 8;
+      const insideBar = longSeries && (w < 840 || compact);
+      const pipR = insideBar ? Math.min(3, barW / 45) : longSeries ? compact ? 3.25 : 4 : compact ? 4.5 : 5.5;
       const pipY = barY + barH / 2 + (compact ? 12 : 14);
-      const pipR = compact ? 4.5 : 5.5;
+      const spacing = pipR * 2.8;
       for (let i = 0; i < this.p1Pips.length; i++) {
-        this.p1Pips[i].setPosition(w / 2 - (compact ? 42 : 58) - i * (pipR * 2.8), pipY).setRadius(pipR);
-        this.p2Pips[i].setPosition(w / 2 + (compact ? 42 : 58) + i * (pipR * 2.8), pipY).setRadius(pipR);
+        const x = insideBar ? leftPad + barW - (i + 0.5) * barW / this.roundsToWin : w / 2 - (compact ? 42 : 58) - i % 8 * spacing;
+        const y = insideBar ? barY : pipY + Math.floor(i / 8) * spacing;
+        const border = longSeries ? 1.5 : 2.5;
+        this.p1Pips[i].setPosition(x, y).setRadius(pipR).setStrokeStyle(border, 591377);
+        this.p2Pips[i].setPosition(w - x, y).setRadius(pipR).setStrokeStyle(border, 591377);
       }
       const bannerY = compact ? Math.max(h * 0.28, hudH + 36) : h * 0.215;
       this.bannerTxt.setPosition(w / 2, bannerY).setFontSize(compact ? 26 : 44);
@@ -3918,13 +5833,47 @@
       }
       this.refreshHudBars();
     }
+    // A spoken line uses the stage-caption slot until its actual sound ends.
+    // Chat bubbles cannot erase it and hit stop cannot desynchronise it.
+    stopDialogue() {
+      const clip = this.dialogueClip;
+      if (!clip) return;
+      this.dialogueClip = void 0;
+      this.dialogueSpeaker = void 0;
+      clip.destroy();
+      if (this.whisperTxt?.scene) this.whisperTxt.setText(this.stageDef.phantomWhisper);
+    }
+    updateDialogue() {
+      if (!this.dialogueQueue.length || this.dialogueClip || this.roundPhase !== "fighting" || this.skullTalkTimer > 0 || audio.muted || audio.isAnyVoicePlaying()) return;
+      const speaker = this.dialogueQueue.shift();
+      const key = "fighter_voice_" + speaker.id;
+      const line = manifest_default[speaker.id];
+      if (!line || !this.cache.audio.exists(key)) return;
+      try {
+        const clip = this.sound.add(key, { volume: 0.91 });
+        this.dialogueClip = clip;
+        this.dialogueSpeaker = speaker.id;
+        const finish = () => {
+          if (this.dialogueClip === clip) this.stopDialogue();
+        };
+        clip.once("complete", finish);
+        clip.once("stop", finish);
+        if (!clip.play()) {
+          this.stopDialogue();
+          return;
+        }
+        this.whisperTxt.setText(speaker.name + "   \u2022   " + line.text);
+      } catch {
+        this.stopDialogue();
+      }
+    }
     triggerIvoryChuteVoiceAndCaption() {
       if (!audio.muted) {
         audio.playSfx(this, "ivory_snow_wind", 0.42, 1.08);
-        if (this.cache.audio.exists("ivory_chute_giratorio")) {
+        if (!this.dialogueClip && !audio.isAnyVoicePlaying() && this.cache.audio.exists("ivory_chute_giratorio")) {
           const isWebAudio = "context" in this.sound;
-          audio.playSfx(this, "ivory_chute_giratorio", isWebAudio ? 1.18 : 1, 1.02);
-        } else if (typeof window !== "undefined" && "speechSynthesis" in window) {
+          audio.playVoiceSfx(this, "ivory_chute_giratorio", isWebAudio ? 1.18 : 1, 1.02);
+        } else if (!this.dialogueClip && !audio.isAnyVoicePlaying() && typeof window !== "undefined" && "speechSynthesis" in window) {
           try {
             window.speechSynthesis.cancel();
             const u = new SpeechSynthesisUtterance("Chute girat\xF3rio!");
@@ -3974,20 +5923,18 @@
       }).setOrigin(0.5).setDepth(50);
       const margin = txt.width * 0.5 + 14;
       if (this.viewW > margin * 2) {
-        txt.x = import_phaser6.default.Math.Clamp(txt.x, margin, this.viewW - margin);
+        txt.x = import_phaser9.default.Math.Clamp(txt.x, margin, this.viewW - margin);
       }
       this.popups.push({ txt, vy: -75, life: 0.68 });
     }
     refreshHudBars() {
       const p1MaxW = Math.max(10, this.p1HpBg.width - 4);
       const p2MaxW = Math.max(10, this.p2HpBg.width - 4);
-      this.p1HpFill.width = p1MaxW * (import_phaser6.default.Math.Clamp(this.p1.hp, 0, 100) / 100);
-      this.p1HpTrail.width = p1MaxW * (import_phaser6.default.Math.Clamp(this.p1.displayHp, 0, 100) / 100);
-      this.p2HpFill.width = p2MaxW * (import_phaser6.default.Math.Clamp(this.p2.hp, 0, 100) / 100);
-      this.p2HpTrail.width = p2MaxW * (import_phaser6.default.Math.Clamp(this.p2.displayHp, 0, 100) / 100);
-      this.p1RecordTxt.setText(
-        this.isEndlessSnowmen ? `SNOWMEN: ${this.run.wins}   L: ${this.run.losses}` : `W: ${this.run.wins}   L: ${this.run.losses}`
-      );
+      this.p1HpFill.width = p1MaxW * (import_phaser9.default.Math.Clamp(this.p1.hp, 0, 100) / 100);
+      this.p1HpTrail.width = p1MaxW * (import_phaser9.default.Math.Clamp(this.p1.displayHp, 0, 100) / 100);
+      this.p2HpFill.width = p2MaxW * (import_phaser9.default.Math.Clamp(this.p2.hp, 0, 100) / 100);
+      this.p2HpTrail.width = p2MaxW * (import_phaser9.default.Math.Clamp(this.p2.displayHp, 0, 100) / 100);
+      this.p1RecordTxt.setText(`W: ${this.run.wins}   L: ${this.run.losses}`);
       for (let i = 0; i < this.p1Pips.length; i++) {
         this.p1Pips[i].setFillStyle(i < this.p1RoundsWon ? 2278750 : 1976635);
         this.p2Pips[i].setFillStyle(i < this.p2RoundsWon ? 15680580 : 1976635);
@@ -3995,6 +5942,9 @@
     }
     togglePause(force) {
       this.paused = force !== void 0 ? force : !this.paused;
+      if (this.paused && this.dialogueClip?.isPlaying) this.dialogueClip.pause();
+      if (!this.paused && this.dialogueClip?.isPaused) this.dialogueClip.resume();
+      audio.pauseVoices(this.paused);
       this.pauseSelection = 0;
       this.switchChoice = null;
       this.switchFailed = false;
@@ -4012,7 +5962,7 @@
       );
     }
     browseFighters(step) {
-      const choices = FIGHTERS.filter(({ id }) => id !== this.p2Def.id && (!this.isEndlessSnowmen || isWinterTwin(id) || isAnkhara(id) || isKeisha(id)));
+      const choices = FIGHTERS.filter(({ id }) => id !== this.p2Def.id);
       const current = choices.indexOf(this.switchChoice ?? this.p1Def);
       this.switchChoice = choices[(current + step + choices.length) % choices.length];
       this.switchFailed = false;
@@ -4045,6 +5995,10 @@
     installFighter(choice) {
       const old = this.p1;
       const next = this.createFighter(true, choice, old.x, old.facing);
+      if (this.dialogueEnabled) {
+        if (this.dialogueSpeaker === old.def.id) this.stopDialogue();
+        this.dialogueQueue = [choice, ...this.dialogueQueue.filter((f) => f.id === this.p2Def.id)];
+      }
       next.y = old.y;
       next.vy = old.vy;
       next.vx = old.vx;
@@ -4144,7 +6098,7 @@
       }
       this.skullSpeechGfx.clear();
       if (this.skullTalkTimer > 0) {
-        const fade = import_phaser6.default.Math.Clamp(this.skullTalkTimer / 0.35, 0, 1);
+        const fade = import_phaser9.default.Math.Clamp(this.skullTalkTimer / 0.35, 0, 1);
         this.skullSpeechTxt.setVisible(true).setAlpha(fade);
         const padX = 16;
         const padY = 6;
@@ -4228,6 +6182,7 @@
         }
         return;
       }
+      this.updateDialogue();
       this.stepSimulation(dt, inp);
     }
     stepSimulation(dt, inp = inputManager.poll()) {
@@ -4236,13 +6191,13 @@
         this.hitStopTimer -= dt;
         return;
       }
-      this.p1.displayHp = import_phaser6.default.Math.Linear(this.p1.displayHp, this.p1.hp, Math.min(1, dt * 8));
-      this.p2.displayHp = import_phaser6.default.Math.Linear(this.p2.displayHp, this.p2.hp, Math.min(1, dt * 8));
+      this.p1.displayHp = import_phaser9.default.Math.Linear(this.p1.displayHp, this.p1.hp, Math.min(1, dt * 8));
+      this.p2.displayHp = import_phaser9.default.Math.Linear(this.p2.displayHp, this.p2.hp, Math.min(1, dt * 8));
       for (let i = this.popups.length - 1; i >= 0; i--) {
         const p = this.popups[i];
         p.life -= dt;
         p.txt.y += p.vy * dt;
-        p.txt.setAlpha(import_phaser6.default.Math.Clamp(p.life / 0.35, 0, 1));
+        p.txt.setAlpha(import_phaser9.default.Math.Clamp(p.life / 0.35, 0, 1));
         if (p.life <= 0) {
           p.txt.destroy();
           this.popups.splice(i, 1);
@@ -4250,12 +6205,12 @@
       }
       if (this.ivoryCaptionTimer > 0) {
         this.ivoryCaptionTimer = Math.max(0, this.ivoryCaptionTimer - dt);
-        const a = import_phaser6.default.Math.Clamp(this.ivoryCaptionTimer / 0.3, 0, 1);
+        const a = import_phaser9.default.Math.Clamp(this.ivoryCaptionTimer / 0.3, 0, 1);
         this.ivoryCaptionBg?.setVisible(this.ivoryCaptionTimer > 0).setAlpha(0.88 * a);
         this.ivoryCaptionTxt?.setVisible(this.ivoryCaptionTimer > 0).setAlpha(a);
       }
       if (this.roundPhase === "round_end") {
-        this.roundEndTimer -= dt;
+        this.roundEndTimer = Math.max(0, this.roundEndTimer - dt);
         for (const f of [this.p1, this.p2]) {
           if (f.state === "walk_fwd" || f.state === "walk_back" || f.state === "crouch" || f.state === "evade") {
             f.state = "idle";
@@ -4279,7 +6234,25 @@
         this.updateAndDrawIceAndShockEffects(dt);
         this.refreshHudBars();
         this.syncWindowState();
+        if (this.pendingWinVoice) {
+          const prevSpeaking = audio.isAnyVoicePlaying();
+          if (prevSpeaking && this.voiceWaitElapsed < 3.5) {
+            this.voiceWaitElapsed += dt;
+            return;
+          }
+          const pending = this.pendingWinVoice;
+          this.pendingWinVoice = null;
+          this.voiceWaitElapsed = 0;
+          const talkDur = this.triggerSkullAnnouncement(pending.line, pending.minWait, pending.voiceKey);
+          this.roundEndTimer = Math.max(pending.minWait, talkDur);
+          return;
+        }
         if (this.roundEndTimer <= 0) {
+          const voiceStillPlaying = audio.isAnyVoicePlaying();
+          if (voiceStillPlaying && this.voiceWaitElapsed < 5.5) {
+            this.voiceWaitElapsed += dt;
+            return;
+          }
           this.advanceAfterRound();
         }
         return;
@@ -4342,6 +6315,10 @@
       if (this.floorDeckTile) {
         this.floorDeckTile.tilePositionX = corridorScroll * 0.95;
       }
+      if (this.floorEtchImg) {
+        const etchScrollFactor = this.stageDef.id === KEISHA_STAGE_ID || this.stageDef.id === CAMI_STAGE_ID ? 0.42 : 0.95;
+        this.floorEtchImg.x = this.floorEtchBaseX - corridorScroll * etchScrollFactor;
+      }
       this.syncFighterSprites();
       this.updateAndDrawIceAndShockEffects(dt);
       this.drawStageHazard();
@@ -4349,9 +6326,9 @@
       this.syncWindowState();
     }
     getFighterPushHalfWidth(f) {
-      const bodyHalfPx = isAnkhara(f.def.id) ? 66 : f.def.id === SNOWMAN_FIGHTER_ID ? 65 : isWinterTwin(f.def.id) ? 64 : 62;
+      const bodyHalfPx = isAnkhara(f.def.id) ? 66 : isWinterTwin(f.def.id) ? 64 : 62;
       const visualHalfLogical = bodyHalfPx * this.getFighterScale() * (ARENA_W / Math.max(1, this.viewW));
-      const baseHalf = import_phaser6.default.Math.Clamp(visualHalfLogical, 94, 108);
+      const baseHalf = import_phaser9.default.Math.Clamp(visualHalfLogical, 94, 108);
       return f.state === "knockdown" ? baseHalf + 36 : baseHalf;
     }
     resolveFighterPushbox(prevDx, wasVertOverlap) {
@@ -4374,8 +6351,8 @@
         const dir2 = isAnkhara(spinner.def.id) ? spinner.ankharaAttackFacing : isAmber(spinner.def.id) ? spinner.amberKickFacing : spinner.hollyAttackFacing;
         const relX = (other.x - spinner.x) * dir2;
         if (relX < minSep && relX > -110) {
-          other.x = import_phaser6.default.Math.Clamp(spinner.x + dir2 * minSep, otherMinX, otherMaxX);
-          spinner.x = import_phaser6.default.Math.Clamp(other.x - dir2 * minSep, spinnerMinX, spinnerMaxX);
+          other.x = import_phaser9.default.Math.Clamp(spinner.x + dir2 * minSep, otherMinX, otherMaxX);
+          spinner.x = import_phaser9.default.Math.Clamp(other.x - dir2 * minSep, spinnerMinX, spinnerMaxX);
           return;
         }
       }
@@ -4396,27 +6373,27 @@
       const p1Immobile = this.p1.state === "knockdown";
       const p2Immobile = this.p2.state === "knockdown";
       if (p1Immobile && !p2Immobile) {
-        this.p2.x = import_phaser6.default.Math.Clamp(this.p2.x + dir * overlap, p2MinX, p2MaxX);
+        this.p2.x = import_phaser9.default.Math.Clamp(this.p2.x + dir * overlap, p2MinX, p2MaxX);
       } else if (p2Immobile && !p1Immobile) {
-        this.p1.x = import_phaser6.default.Math.Clamp(this.p1.x - dir * overlap, p1MinX, p1MaxX);
+        this.p1.x = import_phaser9.default.Math.Clamp(this.p1.x - dir * overlap, p1MinX, p1MaxX);
       } else {
         const half = overlap * 0.5;
-        this.p1.x = import_phaser6.default.Math.Clamp(this.p1.x - dir * half, p1MinX, p1MaxX);
-        this.p2.x = import_phaser6.default.Math.Clamp(this.p2.x + dir * half, p2MinX, p2MaxX);
+        this.p1.x = import_phaser9.default.Math.Clamp(this.p1.x - dir * half, p1MinX, p1MaxX);
+        this.p2.x = import_phaser9.default.Math.Clamp(this.p2.x + dir * half, p2MinX, p2MaxX);
       }
       const rem = minSep - (this.p2.x - this.p1.x) * dir;
       if (rem > 0.01) {
         const p2AtWall = dir === 1 && this.p2.x >= p2MaxX - 0.5 || dir === -1 && this.p2.x <= p2MinX + 0.5;
         const p1AtWall = dir === 1 && this.p1.x <= p1MinX + 0.5 || dir === -1 && this.p1.x >= p1MaxX - 0.5;
         if (p2AtWall && !p1AtWall) {
-          this.p1.x = import_phaser6.default.Math.Clamp(this.p1.x - dir * rem, p1MinX, p1MaxX);
+          this.p1.x = import_phaser9.default.Math.Clamp(this.p1.x - dir * rem, p1MinX, p1MaxX);
           if (this.p1.vx * dir > 0) this.p1.vx = 0;
         } else if (p1AtWall && !p2AtWall) {
-          this.p2.x = import_phaser6.default.Math.Clamp(this.p2.x + dir * rem, p2MinX, p2MaxX);
+          this.p2.x = import_phaser9.default.Math.Clamp(this.p2.x + dir * rem, p2MinX, p2MaxX);
           if (this.p2.vx * dir < 0) this.p2.vx = 0;
         } else {
-          this.p1.x = import_phaser6.default.Math.Clamp(this.p1.x - dir * rem * 0.5, p1MinX, p1MaxX);
-          this.p2.x = import_phaser6.default.Math.Clamp(this.p2.x + dir * rem * 0.5, p2MinX, p2MaxX);
+          this.p1.x = import_phaser9.default.Math.Clamp(this.p1.x - dir * rem * 0.5, p1MinX, p1MaxX);
+          this.p2.x = import_phaser9.default.Math.Clamp(this.p2.x + dir * rem * 0.5, p2MinX, p2MaxX);
         }
       }
     }
@@ -4448,7 +6425,7 @@
       const onIce = this.stageDef.id === HOLLY_STAGE_ID && !isWinterTwin(f.def.id);
       if (onIce) {
         const rate = targetVx === 0 ? 5.5 : 8.5;
-        f.vx = import_phaser6.default.Math.Linear(f.vx, targetVx, Math.min(1, dt * rate));
+        f.vx = import_phaser9.default.Math.Linear(f.vx, targetVx, Math.min(1, dt * rate));
         if (targetVx === 0 && Math.abs(f.vx) < 6) {
           f.vx = 0;
         }
@@ -4478,15 +6455,15 @@
         if (this.cyberSparks.length >= 90) {
           this.cyberSparks.shift();
         }
-        const baseAngle = dir === 0 ? import_phaser6.default.Math.FloatBetween(-Math.PI, 0) : dir === 1 ? import_phaser6.default.Math.FloatBetween(-Math.PI * 0.45, Math.PI * 0.25) : import_phaser6.default.Math.FloatBetween(Math.PI * 0.75, Math.PI * 1.45);
-        const spd = import_phaser6.default.Math.FloatBetween(180, 520);
-        const maxLife = import_phaser6.default.Math.FloatBetween(0.14, 0.34);
+        const baseAngle = dir === 0 ? import_phaser9.default.Math.FloatBetween(-Math.PI, 0) : dir === 1 ? import_phaser9.default.Math.FloatBetween(-Math.PI * 0.45, Math.PI * 0.25) : import_phaser9.default.Math.FloatBetween(Math.PI * 0.75, Math.PI * 1.45);
+        const spd = import_phaser9.default.Math.FloatBetween(180, 520);
+        const maxLife = import_phaser9.default.Math.FloatBetween(0.14, 0.34);
         this.cyberSparks.push({
-          x: x + import_phaser6.default.Math.FloatBetween(-16, 16),
-          y: y + import_phaser6.default.Math.FloatBetween(-16, 16),
+          x: x + import_phaser9.default.Math.FloatBetween(-16, 16),
+          y: y + import_phaser9.default.Math.FloatBetween(-16, 16),
           vx: Math.cos(baseAngle) * spd,
-          vy: Math.sin(baseAngle) * spd - import_phaser6.default.Math.FloatBetween(40, 140),
-          len: import_phaser6.default.Math.FloatBetween(8, 22),
+          vy: Math.sin(baseAngle) * spd - import_phaser9.default.Math.FloatBetween(40, 140),
+          len: import_phaser9.default.Math.FloatBetween(8, 22),
           life: maxLife,
           maxLife,
           color: palette[i % palette.length]
@@ -4494,7 +6471,7 @@
       }
     }
     startKickCombo(f, comboIdx) {
-      const style = KICK_COMBO_STYLES[comboIdx] ?? KICK_COMBO_STYLES[0];
+      const style = getFighterComboStyle(f.def.id, comboIdx, 0);
       f.state = "kick";
       f.activeKickCombo = style.index;
       f.kickComboStep = 0;
@@ -4573,7 +6550,7 @@
       if (cmd.evadeJustPressed && f.evadeCooldown <= 0 && f.y >= 0 && f.state !== "knockdown" && f.state !== "electrocute" && f.state !== "evade" && f.state !== "kick") {
         const evadeDir = cmd.left && !cmd.right ? -1 : cmd.right && !cmd.left ? 1 : -f.facing;
         f.feintTimer = f.counterWindow = 0;
-        f.role = cmd.down && f.def.id !== SNOWMAN_FIGHTER_ID;
+        f.role = cmd.down;
         this.startEvade(f, evadeDir);
         return;
       }
@@ -4669,7 +6646,7 @@
           f.stateTimer = f.kickStepDuration;
           f.vx = f.facing * 100;
           this.spawnRubyKickGlitter(f, 12, false);
-          audio.playSfx(this, "kick_whoosh", 0.65, import_phaser6.default.Math.FloatBetween(0.98, 1.08));
+          audio.playSfx(this, "kick_whoosh", 0.65, import_phaser9.default.Math.FloatBetween(0.98, 1.08));
           return;
         }
         const sigKick = getSignatureKickConfig(f.def.id);
@@ -4682,13 +6659,13 @@
           f.stateTimer = f.kickStepDuration;
           f.vx = f.facing * (sigKick.timeline[0]?.vx ?? 120);
           this.spawnSignatureKickFx(f, sigKick, false);
-          audio.playSfx(this, "kick_whoosh", 0.66, import_phaser6.default.Math.FloatBetween(0.96, 1.08));
+          audio.playSfx(this, "kick_whoosh", 0.66, import_phaser9.default.Math.FloatBetween(0.96, 1.08));
           return;
         }
         f.kickStepDuration = KICK_STEP_DURATION;
         f.stateTimer = KICK_STEP_DURATION;
         f.vx = f.facing * Math.round(f.def.kickLunge * 1.45);
-        audio.playSfx(this, "kick_whoosh", 0.65, import_phaser6.default.Math.FloatBetween(0.96, 1.04));
+        audio.playSfx(this, "kick_whoosh", 0.65, import_phaser9.default.Math.FloatBetween(0.96, 1.04));
         return;
       }
       if (cmd.jumpJustPressed) {
@@ -4706,7 +6683,7 @@
         this.applyGroundedVx(f, 0, dt);
         return;
       }
-      const pulse = f.def.id === SNOWMAN_FIGHTER_ID ? 0 : 0.24 * this.gingaBeat;
+      const pulse = 0.24 * this.gingaBeat;
       const advance = moveSpd * (1 + pulse);
       const withdraw = backSpd * (1 - pulse);
       if (cmd.left && !cmd.right) {
@@ -4744,10 +6721,10 @@
       const dist = Math.abs(this.p2.x - this.p1.x);
       this.aiDecisionTimer -= dt;
       if (this.aiDecisionTimer <= 0) {
-        this.aiDecisionTimer = import_phaser6.default.Math.FloatBetween(reactionWindow, reactionWindow + 0.28);
+        this.aiDecisionTimer = import_phaser9.default.Math.FloatBetween(reactionWindow, reactionWindow + 0.28);
         const r = Math.random();
         if ((this.p1.state === "kick" || this.p1.feintTimer > 0) && dist < KICK_REACH + 35) {
-          const evadeChance = isEasy ? 0.16 : 0.34 + stageFactor * 0.12;
+          const evadeChance = isEasy ? 0.08 : 0.18 + stageFactor * 0.12;
           if (r < evadeChance && this.p2.evadeCooldown <= 0) {
             this.aiIntent = "evade";
           } else {
@@ -4761,7 +6738,7 @@
             this.aiIntent = "kick";
           } else if (r < attackChance) {
             this.aiIntent = "combo";
-            this.aiComboChoice = import_phaser6.default.Math.Between(0, KICK_COMBO_STYLES.length - 1);
+            this.aiComboChoice = import_phaser9.default.Math.Between(0, KICK_COMBO_STYLES.length - 1);
           } else if (r < attackChance + 0.16 && this.p2.evadeCooldown <= 0) {
             this.aiIntent = "evade";
           } else if (r < attackChance + 0.3) {
@@ -4800,7 +6777,7 @@
         jumpJustPressed = true;
         this.aiIntent = "approach";
       }
-      const down = evadeJustPressed && this.gingaBeat < 0 && this.p2Def.id !== SNOWMAN_FIGHTER_ID;
+      const down = evadeJustPressed && this.gingaBeat < 0;
       return { left, right, down, jumpJustPressed, kickJustPressed, comboJustPressed, evadeJustPressed };
     }
     updateFighterPhysics(f, dt) {
@@ -4808,7 +6785,7 @@
       f.feintCooldown = Math.max(0, f.feintCooldown - dt);
       f.counterWindow = Math.max(0, f.counterWindow - dt);
       const walking = f.state === "walk_fwd" || f.state === "walk_back";
-      const low = walking && f.def.id !== SNOWMAN_FIGHTER_ID && (f.state === "walk_fwd" ? this.gingaBeat < -0.72 : this.gingaBeat > 0.72);
+      const low = walking && (f.state === "walk_fwd" ? this.gingaBeat < -0.72 : this.gingaBeat > 0.72);
       f.weightShift = low ? f.weightShift + dt : 0;
       if (f.kickCooldown > 0) f.kickCooldown = Math.max(0, f.kickCooldown - dt);
       if (f.flashTimer > 0) f.flashTimer = Math.max(0, f.flashTimer - dt);
@@ -4834,7 +6811,7 @@
         f.blinkTimer -= dt;
         if (f.blinkTimer <= 0) {
           f.blinkDuration = 0.14;
-          f.blinkTimer = import_phaser6.default.Math.FloatBetween(2.3, 4.4);
+          f.blinkTimer = import_phaser9.default.Math.FloatBetween(2.3, 4.4);
         }
       }
       const isHolly = isWinterTwin(f.def.id);
@@ -4910,7 +6887,7 @@
       const minX = f.state === "knockdown" ? ARENA_LEFT + 40 : ARENA_LEFT;
       const maxX = f.state === "knockdown" ? ARENA_RIGHT - 40 : ARENA_RIGHT;
       if (!isAmberKicking) {
-        f.x = import_phaser6.default.Math.Clamp(f.x + f.vx * dt, minX, maxX);
+        f.x = import_phaser9.default.Math.Clamp(f.x + f.vx * dt, minX, maxX);
       }
       if (!isTwinSpinKicking && !isAnkharaKicking && !isRubyKicking && !isSigKicking && !isAmberKicking && f.state === "kick" || f.state === "evade" || f.state === "hit" || f.state === "knockdown") {
         const decay = f.state === "evade" ? 0.16 : f.state === "knockdown" && f.y >= 0 ? 0.015 : 0.06;
@@ -4921,13 +6898,13 @@
       }
       if (isAnkharaKicking) {
         if (f.ankharaAttackPhase === "launch") {
-          const t = import_phaser6.default.Math.Clamp(f.ankharaPhaseElapsedMs / ANKHARA_LAUNCH_MS, 0, 1);
+          const t = import_phaser9.default.Math.Clamp(f.ankharaPhaseElapsedMs / ANKHARA_LAUNCH_MS, 0, 1);
           f.y = -Math.sin(t * Math.PI * 0.5) * ANKHARA_AIR_EYE_LEVEL;
         } else if (f.ankharaAttackPhase === "spin") {
           const bob = Math.sin(f.ankharaPhaseElapsedMs / ANKHARA_SPIN_MS * Math.PI * 2) * 5;
           f.y = -ANKHARA_AIR_EYE_LEVEL + bob;
         } else {
-          const t = import_phaser6.default.Math.Clamp(f.ankharaPhaseElapsedMs / ANKHARA_LAND_MS, 0, 1);
+          const t = import_phaser9.default.Math.Clamp(f.ankharaPhaseElapsedMs / ANKHARA_LAND_MS, 0, 1);
           f.y = -(1 - t) * ANKHARA_AIR_EYE_LEVEL;
         }
         f.vy = 0;
@@ -5030,7 +7007,7 @@
           if (index !== f.hollyLastStepIdx) {
             f.hollyLastStepIdx = index;
             if (step.whoosh) {
-              const rate = step.strikeIndex % 3 === 1 ? import_phaser6.default.Math.FloatBetween(1.08, 1.16) : step.strikeIndex % 3 === 2 ? import_phaser6.default.Math.FloatBetween(0.92, 0.99) : import_phaser6.default.Math.FloatBetween(0.98, 1.05);
+              const rate = step.strikeIndex % 3 === 1 ? import_phaser9.default.Math.FloatBetween(1.08, 1.16) : step.strikeIndex % 3 === 2 ? import_phaser9.default.Math.FloatBetween(0.92, 0.99) : import_phaser9.default.Math.FloatBetween(0.98, 1.05);
               audio.playSfx(this, "ivory_snow_wind", 0.74, rate);
             }
           }
@@ -5056,7 +7033,7 @@
               this.spawnRubyKickGlitter(f, 6, true);
             }
             if (step.whoosh) {
-              const rate = step.strikeIndex === 1 ? import_phaser6.default.Math.FloatBetween(1.1, 1.18) : step.strikeIndex === 2 ? import_phaser6.default.Math.FloatBetween(0.92, 1) : import_phaser6.default.Math.FloatBetween(1.02, 1.1);
+              const rate = step.strikeIndex === 1 ? import_phaser9.default.Math.FloatBetween(1.1, 1.18) : step.strikeIndex === 2 ? import_phaser9.default.Math.FloatBetween(0.92, 1) : import_phaser9.default.Math.FloatBetween(1.02, 1.1);
               audio.playSfx(this, "kick_whoosh", 0.68, rate);
             }
           }
@@ -5078,7 +7055,7 @@
               this.spawnSignatureKickFx(f, sigKickCfg, true);
             }
             if (step.whoosh) {
-              const rate = step.strikeIndex === 1 ? import_phaser6.default.Math.FloatBetween(1.08, 1.16) : step.strikeIndex === 2 ? import_phaser6.default.Math.FloatBetween(0.92, 1) : import_phaser6.default.Math.FloatBetween(1, 1.08);
+              const rate = step.strikeIndex === 1 ? import_phaser9.default.Math.FloatBetween(1.08, 1.16) : step.strikeIndex === 2 ? import_phaser9.default.Math.FloatBetween(0.92, 1) : import_phaser9.default.Math.FloatBetween(1, 1.08);
               audio.playSfx(this, "kick_whoosh", 0.68, rate);
             }
           }
@@ -5095,7 +7072,7 @@
           f.amberKickElapsedMs += dt * 1e3;
           const logicalPerPxX = this.getAmberLogicalPerPxX();
           if (f.amberKickElapsedMs >= AMBER_CARTWHEEL_TOTAL_MS) {
-            f.x = import_phaser6.default.Math.Clamp(
+            f.x = import_phaser9.default.Math.Clamp(
               f.amberKickAnchorX + f.amberKickFacing * AMBER_CARTWHEEL_END_OFFSET * logicalPerPxX,
               ARENA_LEFT,
               ARENA_RIGHT
@@ -5129,11 +7106,11 @@
             if (index !== f.amberLastStepIdx) {
               f.amberLastStepIdx = index;
               if (step.whoosh) {
-                const rate = step.strikeIndex === 1 ? import_phaser6.default.Math.FloatBetween(1.08, 1.16) : step.strikeIndex === 2 ? import_phaser6.default.Math.FloatBetween(0.92, 1) : import_phaser6.default.Math.FloatBetween(1, 1.08);
+                const rate = step.strikeIndex === 1 ? import_phaser9.default.Math.FloatBetween(1.08, 1.16) : step.strikeIndex === 2 ? import_phaser9.default.Math.FloatBetween(0.92, 1) : import_phaser9.default.Math.FloatBetween(1, 1.08);
                 audio.playSfx(this, "kick_whoosh", 0.68, rate);
               }
             }
-            f.x = import_phaser6.default.Math.Clamp(
+            f.x = import_phaser9.default.Math.Clamp(
               f.amberKickAnchorX + f.amberKickFacing * step.offsetPx * logicalPerPxX,
               ARENA_LEFT,
               ARENA_RIGHT
@@ -5143,15 +7120,18 @@
         } else {
           f.stateTimer -= dt;
           if (f.stateTimer <= 0) {
-            const comboStyle = f.activeKickCombo !== null ? KICK_COMBO_STYLES[f.activeKickCombo] : null;
+            let comboStyle = f.activeKickCombo !== null ? getFighterComboStyle(f.def.id, f.activeKickCombo, f.kickComboStep) : null;
             if (f.kickComboStep < KICK_HIT_COUNT - 1 && this.roundPhase === "fighting") {
               f.kickComboStep++;
+              if (f.activeKickCombo !== null) {
+                comboStyle = getFighterComboStyle(f.def.id, f.activeKickCombo, f.kickComboStep);
+              }
               f.kickStepDuration = comboStyle ? comboStyle.stepDurations[f.kickComboStep] : f.kickComboStep === KICK_HIT_COUNT - 1 ? KICK_FINAL_STEP_DURATION : KICK_STEP_DURATION;
               f.stateTimer = f.kickStepDuration;
               f.kickStepHasHit = false;
               const lungeBase = comboStyle ? Math.round(Math.max(78, f.def.kickLunge) * comboStyle.lungeMult * (f.kickComboStep === 2 ? 1.15 : 0.92)) : f.kickComboStep === KICK_HIT_COUNT - 1 ? 130 : 112;
               f.vx = f.facing * lungeBase;
-              const whooshRate = f.kickComboStep === 1 ? import_phaser6.default.Math.FloatBetween(1.08, 1.16) : import_phaser6.default.Math.FloatBetween(0.88, 0.96);
+              const whooshRate = f.kickComboStep === 1 ? import_phaser9.default.Math.FloatBetween(1.08, 1.16) : import_phaser9.default.Math.FloatBetween(0.88, 0.96);
               audio.playSfx(this, "kick_whoosh", 0.65, whooshRate);
               if (comboStyle) {
                 this.spawnCyberSparks(f.x + f.facing * 26, f.y - 105, 5, comboStyle.color, f.facing);
@@ -5189,7 +7169,7 @@
     checkKickHit(attacker, defender) {
       if (attacker.state !== "kick") return;
       if (defender.state === "knockdown") return;
-      const comboStyle = attacker.activeKickCombo !== null ? KICK_COMBO_STYLES[attacker.activeKickCombo] : null;
+      const comboStyle = attacker.activeKickCombo !== null ? getFighterComboStyle(attacker.def.id, attacker.activeKickCombo, attacker.kickComboStep) : null;
       const isPowerMove = comboStyle === null;
       const isHollyAttacker = isPowerMove && isWinterTwin(attacker.def.id);
       const isIvoryAttacker = isPowerMove && attacker.def.id === IVORY_FIGHTER_ID;
@@ -5283,7 +7263,7 @@
       } else {
         const attackReach = comboStyle ? KICK_REACH + comboStyle.reachBonus : isHollyAttacker || isAnkharaAttacker ? IVORY_SPIN_KICK_REACH : isRubyAttacker ? RUBY_KICK_REACH : sigKickAttacker ? sigKickAttacker.reach : KICK_REACH;
         const dx = (defender.x - attacker.x) * atkFacing;
-        if (dx < 10 || dx > attackReach) return;
+        if (dx < 8 || dx > attackReach) return;
         let kickTopY;
         let kickBottomY;
         if (comboStyle) {
@@ -5389,7 +7369,7 @@
       const burstScale = hitNum > 3 ? 1.38 : hitNum >= 3 ? 1.28 : hitNum === 2 ? 1.02 : 0.86;
       {
         this.drawImpactBurst(
-          import_phaser6.default.Math.Linear(attacker.x, defender.x, 0.74),
+          import_phaser9.default.Math.Linear(attacker.x, defender.x, 0.74),
           defender.y - charHLogical * (0.8 + stepIdx * 0.03),
           burstColor,
           burstScale
@@ -5479,17 +7459,17 @@
         if (this.iceShards.length >= 90) {
           this.iceShards.shift();
         }
-        const ang = isShatter ? import_phaser6.default.Math.FloatBetween(-Math.PI, 0) : import_phaser6.default.Math.FloatBetween(-Math.PI * 0.9, -Math.PI * 0.1);
-        const spd = (isShatter ? import_phaser6.default.Math.FloatBetween(130, 320) : import_phaser6.default.Math.FloatBetween(70, 170)) * u;
+        const ang = isShatter ? import_phaser9.default.Math.FloatBetween(-Math.PI, 0) : import_phaser9.default.Math.FloatBetween(-Math.PI * 0.9, -Math.PI * 0.1);
+        const spd = (isShatter ? import_phaser9.default.Math.FloatBetween(130, 320) : import_phaser9.default.Math.FloatBetween(70, 170)) * u;
         this.iceShards.push({
-          x: sx + import_phaser6.default.Math.FloatBetween(-42, 42) * u,
-          y: sy - import_phaser6.default.Math.FloatBetween(0.15, 0.92) * charHPx,
+          x: sx + import_phaser9.default.Math.FloatBetween(-42, 42) * u,
+          y: sy - import_phaser9.default.Math.FloatBetween(0.15, 0.92) * charHPx,
           vx: Math.cos(ang) * spd,
           vy: Math.sin(ang) * spd - (isShatter ? 80 : 30) * u,
-          size: import_phaser6.default.Math.FloatBetween(isShatter ? 7 : 5, isShatter ? 16 : 11) * u,
-          angle: import_phaser6.default.Math.FloatBetween(0, Math.PI * 2),
-          vAngle: import_phaser6.default.Math.FloatBetween(-9, 9),
-          life: isShatter ? import_phaser6.default.Math.FloatBetween(0.38, 0.62) : import_phaser6.default.Math.FloatBetween(0.24, 0.42),
+          size: import_phaser9.default.Math.FloatBetween(isShatter ? 7 : 5, isShatter ? 16 : 11) * u,
+          angle: import_phaser9.default.Math.FloatBetween(0, Math.PI * 2),
+          vAngle: import_phaser9.default.Math.FloatBetween(-9, 9),
+          life: isShatter ? import_phaser9.default.Math.FloatBetween(0.38, 0.62) : import_phaser9.default.Math.FloatBetween(0.24, 0.42),
           maxLife: isShatter ? 0.62 : 0.42,
           color: palette[i % palette.length]
         });
@@ -5502,12 +7482,12 @@
       const charHPx = 212 * fighterScale;
       const defSx = this.toScreenX(defender.x);
       const defSy = this.toScreenY(defender.y);
-      const hitSx = this.toScreenX(import_phaser6.default.Math.Linear(attacker.x, defender.x, 0.74));
+      const hitSx = this.toScreenX(import_phaser9.default.Math.Linear(attacker.x, defender.x, 0.74));
       const dir = isWinterTwin(attacker.def.id) ? attacker.hollyAttackFacing : attacker.facing;
       const scaleBoost = hitNumber >= 3 ? 1.18 : hitNumber === 2 ? 1 : 0.86;
       const heightBias = hitNumber >= 3 ? 0.86 : hitNumber === 2 ? 0.83 : 0.8;
       if (!isWinterTwin(defender.def.id)) {
-        const spit = this.add.sprite(defSx + dir * 24 * fighterScale, defSy - charHPx * 0.82, "blood_splatter", 0).setOrigin(0.25, 0.5).setDepth(34).setScale(fighterScale * 0.62 * scaleBoost).setFlipX(dir === -1).setAngle(dir * import_phaser6.default.Math.FloatBetween(-12, 10));
+        const spit = this.add.sprite(defSx + dir * 24 * fighterScale, defSy - charHPx * 0.82, "blood_splatter", 0).setOrigin(0.25, 0.5).setDepth(34).setScale(fighterScale * 0.62 * scaleBoost).setFlipX(dir === -1).setAngle(dir * import_phaser9.default.Math.FloatBetween(-12, 10));
         spit.play("blood_spit");
         this.tweens.add({
           targets: spit,
@@ -5516,13 +7496,13 @@
           duration: 260,
           ease: "Cubic.Out"
         });
-        spit.once(import_phaser6.default.Animations.Events.ANIMATION_COMPLETE, () => {
+        spit.once(import_phaser9.default.Animations.Events.ANIMATION_COMPLETE, () => {
           if (spit && spit.active) spit.destroy();
         });
       }
-      const burst = this.add.sprite(hitSx + dir * 10 * fighterScale, defSy - charHPx * heightBias, "blood_splatter", 4).setOrigin(0.5, 0.5).setDepth(33).setScale(fighterScale * 0.58 * scaleBoost).setAngle(import_phaser6.default.Math.Between(-30, 30));
+      const burst = this.add.sprite(hitSx + dir * 10 * fighterScale, defSy - charHPx * heightBias, "blood_splatter", 4).setOrigin(0.5, 0.5).setDepth(33).setScale(fighterScale * 0.58 * scaleBoost).setAngle(import_phaser9.default.Math.Between(-30, 30));
       burst.play("blood_burst");
-      burst.once(import_phaser6.default.Animations.Events.ANIMATION_COMPLETE, () => {
+      burst.once(import_phaser9.default.Animations.Events.ANIMATION_COMPLETE, () => {
         if (burst && burst.active) burst.destroy();
       });
     }
@@ -5541,7 +7521,7 @@
       if (hz.phase === "idle" && hz.timer <= 0) {
         hz.phase = "telegraph";
         hz.timer = 1.15;
-        hz.x = import_phaser6.default.Math.Between(300, 980);
+        hz.x = import_phaser9.default.Math.Between(300, 980);
         hz.hitPlayer = false;
         hz.hitEnemy = false;
       } else if (hz.phase === "telegraph" && hz.timer <= 0) {
@@ -5560,7 +7540,7 @@
         }
         if (hz.timer <= 0) {
           hz.phase = "idle";
-          hz.timer = this.stageDef.hazardIntervalMs / 1e3 * import_phaser6.default.Math.FloatBetween(0.85, 1.15);
+          hz.timer = this.stageDef.hazardIntervalMs / 1e3 * import_phaser9.default.Math.FloatBetween(0.85, 1.15);
         }
       }
     }
@@ -5584,6 +7564,7 @@
     }
     handleRoundKO(playerWonRound) {
       if (this.roundPhase === "round_end") return;
+      this.stopDialogue();
       this.roundPhase = "round_end";
       this.roundWinnerIsPlayer = playerWonRound;
       const winner = playerWonRound ? this.p1 : this.p2;
@@ -5600,11 +7581,7 @@
         if (this.p1RoundsWon >= this.roundsToWin) {
           seriesConcluded = true;
           this.run.wins++;
-          this.showBanner(
-            this.isEndlessSnowmen ? "SNOWMAN SHATTERED!" : "VICTORY!",
-            this.isEndlessSnowmen ? "#7dd3fc" : "#fde047",
-            1.45
-          );
+          this.showBanner("VICTORY!", "#fde047", 1.45);
         } else {
           this.showBanner(`ROUND ${this.currentRound} WON!`, "#86efac", 1.05);
         }
@@ -5613,48 +7590,50 @@
         if (this.p2RoundsWon >= this.roundsToWin) {
           seriesConcluded = true;
           this.run.losses++;
-          this.showBanner(
-            this.isEndlessSnowmen ? "FROZEN \u2022 NEXT WAVE!" : "DEFEATED \u2022 NEXT HALL!",
-            "#f87171",
-            1.45
-          );
+          this.showBanner(this.run.fightIndex + 1 === this.totalFights ? "DEFEATED!" : "DEFEATED \u2022 NEXT HALL!", "#f87171", 1.45);
         } else {
           this.showBanner(`ROUND ${this.currentRound} LOST`, "#fca5a5", 1.05);
         }
       }
+      this.voiceWaitElapsed = 0;
+      this.pendingWinVoice = null;
       if (seriesConcluded) {
         const winnerDef = playerWonRound ? this.p1Def : this.p2Def;
-        const winVoiceKey = winnerDef.id === SNOWMAN_FIGHTER_ID ? "skull_win_snowman" : `skull_win_${String(winnerDef.id).padStart(2, "0")}`;
-        const baseWait = this.isEndlessSnowmen ? 1.85 : 2.35;
-        const talkDur = this.triggerSkullAnnouncement(`${winnerDef.name} WINS!`, baseWait, winVoiceKey);
-        this.roundEndTimer = Math.min(3.8, Math.max(baseWait, talkDur));
+        const winVoiceKey = `skull_win_${String(winnerDef.id).padStart(2, "0")}`;
+        const baseWait = 2.5;
+        const winLine = getSkullWinLine(winnerDef.id, winnerDef.name);
+        if (audio.isAnyVoicePlaying()) {
+          this.pendingWinVoice = { line: winLine, minWait: baseWait, voiceKey: winVoiceKey };
+          this.roundEndTimer = 0.25;
+        } else {
+          const talkDur = this.triggerSkullAnnouncement(winLine, baseWait, winVoiceKey);
+          this.roundEndTimer = Math.max(baseWait, talkDur);
+        }
       } else {
         this.roundEndTimer = 1.45;
       }
-      if (!this.isEndlessSnowmen) {
-        const loser = playerWonRound ? this.p2 : this.p1;
-        const postLines = getStoryPostMatchLines(
-          this.p1Def.id,
-          this.p2Def.id,
-          playerWonRound,
-          this.run.fightIndex + this.currentRound
-        );
-        winner.commentTxt.setText(postLines.winnerLine);
-        winner.commentDelay = 0;
-        winner.commentTimer = seriesConcluded ? 3.2 : 1.35;
-        if (seriesConcluded) {
-          loser.commentTxt.setText(postLines.loserLine);
-          loser.commentDelay = 0.25;
-          loser.commentTimer = 2.9;
-        }
+      const loser = playerWonRound ? this.p2 : this.p1;
+      const postLines = getStoryPostMatchLines(
+        this.p1Def.id,
+        this.p2Def.id,
+        playerWonRound,
+        this.run.fightIndex + this.currentRound
+      );
+      winner.commentTxt.setText(postLines.winnerLine);
+      winner.commentDelay = 0;
+      winner.commentTimer = seriesConcluded ? 4.4 : 1.5;
+      if (seriesConcluded) {
+        loser.commentTxt.setText(postLines.loserLine);
+        loser.commentDelay = 0.25;
+        loser.commentTimer = 3.2;
       }
       this.refreshHudBars();
     }
     advanceAfterRound() {
       if (this.p1RoundsWon >= this.roundsToWin || this.p2RoundsWon >= this.roundsToWin) {
         const nextFight = this.run.fightIndex + 1;
-        if (!this.isEndlessSnowmen && nextFight >= this.totalFights) {
-          this.scene.start("EndingScene", {
+        if (nextFight >= this.totalFights) {
+          this.scene.start("EndingComicScene", {
             run: {
               ...this.run,
               fightIndex: this.totalFights,
@@ -5733,7 +7712,7 @@
         f.amberComboWindowTimer = 0;
         f.hollyBreathSprite?.setVisible(false);
         f.hollySnowSprite?.setVisible(false);
-        f.sprite.setVisible(true).setTexture(f.def.key, 0).clearTint().setTintMode(import_phaser6.default.TintModes.MULTIPLY).setAngle(0);
+        f.sprite.setVisible(true).setTexture(f.def.key, 0).clearTint().setTintMode(import_phaser9.default.TintModes.MULTIPLY).setAngle(0);
       };
       resetOne(this.p1, P1_START_X, 1);
       resetOne(this.p2, P2_START_X, -1);
@@ -5775,9 +7754,9 @@
         frame = 2;
         angle = f.evadeDir * 12;
       } else if (f.state === "kick" && f.activeKickCombo !== null) {
-        const style = KICK_COMBO_STYLES[f.activeKickCombo] ?? KICK_COMBO_STYLES[0];
+        const style = getFighterComboStyle(f.def.id, f.activeKickCombo, f.kickComboStep);
         const stepDur = Math.max(0.01, f.kickStepDuration);
-        const prog = import_phaser6.default.Math.Clamp((stepDur - f.stateTimer) / stepDur, 0, 0.999);
+        const prog = import_phaser9.default.Math.Clamp((stepDur - f.stateTimer) / stepDur, 0, 0.999);
         const spinA = `${prefix}_spin_a`;
         const useSpin = style.index >= 2 && hasTex(spinA);
         texKey = useSpin ? spinA : hasTex(kickKey) ? kickKey : f.def.key;
@@ -5825,7 +7804,7 @@
         texKey = hasTex(crouchKey) ? crouchKey : f.def.key;
         frame = Math.min(3, Math.floor(f.hollyCrouchLevel));
       } else if (f.state === "jump") {
-        const arcProg = import_phaser6.default.Math.Clamp((f.vy - JUMP_VEL) / (-2 * JUMP_VEL), 0, 0.999);
+        const arcProg = import_phaser9.default.Math.Clamp((f.vy - JUMP_VEL) / (-2 * JUMP_VEL), 0, 0.999);
         const jumpPhase = [0, 1, 2, 1, 3][Math.min(4, Math.floor(arcProg * 5))];
         if (jumpPhase === 0) {
           texKey = hasTex(crouchKey) ? crouchKey : f.def.key;
@@ -5843,7 +7822,7 @@
       } else if (f.state === "hit") {
         texKey = hasTex(hitKey) ? hitKey : f.def.key;
         const dur = Math.max(0.05, f.hollyHitDuration);
-        const prog = import_phaser6.default.Math.Clamp((dur - f.stateTimer) / dur, 0, 0.999);
+        const prog = import_phaser9.default.Math.Clamp((dur - f.stateTimer) / dur, 0, 0.999);
         frame = Math.min(3, Math.floor(prog * 4));
         if (f.stateTimer > dur * 0.5) {
           offsetX = -f.facing * 6 * this.unitScale;
@@ -5894,7 +7873,7 @@
             if (breathCycle < 1.35) {
               const bFrame = Math.min(3, Math.floor(breathCycle / 1.35 * 4));
               const bAlpha = breathCycle < 0.2 ? breathCycle / 0.2 : breathCycle > 1 ? (1.35 - breathCycle) / 0.35 : 0.82;
-              f.hollyBreathSprite.setTexture("holly_breath", bFrame).setOrigin(f.facing === 1 ? 0.18 : 0.82, 0.52).setFlipX(f.facing === -1).setScale(hollyScale * 0.42).setAlpha(import_phaser6.default.Math.Clamp(bAlpha, 0, 0.85)).setPosition(
+              f.hollyBreathSprite.setTexture("holly_breath", bFrame).setOrigin(f.facing === 1 ? 0.18 : 0.82, 0.52).setFlipX(f.facing === -1).setScale(hollyScale * 0.42).setAlpha(import_phaser9.default.Math.Clamp(bAlpha, 0, 0.85)).setPosition(
                 sx + f.facing * 18 * this.unitScale,
                 sy - charHPx * 0.83
               ).setVisible(true);
@@ -5909,11 +7888,11 @@
       }
       f.sprite.setOrigin(HOLLY_ORIGIN_X, HOLLY_ORIGIN_Y).setFlipX(flipX).setScale(hollyScale, hollyScale).setAngle(angle).setPosition(sx + offsetX, sy + offsetY);
       if (f.state === "electrocute") {
-        f.sprite.clearTint().setTintMode(import_phaser6.default.TintModes.MULTIPLY);
+        f.sprite.clearTint().setTintMode(import_phaser9.default.TintModes.MULTIPLY);
       } else if (f.flashTimer > 0) {
-        f.sprite.setTint(16739179).setTintMode(import_phaser6.default.TintModes.MULTIPLY);
+        f.sprite.setTint(16739179).setTintMode(import_phaser9.default.TintModes.MULTIPLY);
       } else {
-        f.sprite.clearTint().setTintMode(import_phaser6.default.TintModes.MULTIPLY);
+        f.sprite.clearTint().setTintMode(import_phaser9.default.TintModes.MULTIPLY);
       }
     }
     syncAnkharaSprite(f, sx, sy, baseSpriteScale) {
@@ -5940,7 +7919,7 @@
           const strideHeights = meta?.strideHeights ?? 0.72;
           const onScreenHeight = 212 * baseSpriteScale;
           const speedPx = Math.abs(f.actualVx) * (this.viewW / ARENA_W);
-          const gaitRate = import_phaser6.default.Math.Clamp(
+          const gaitRate = import_phaser9.default.Math.Clamp(
             speedPx * cycleSeconds / (strideHeights * Math.max(1, onScreenHeight)),
             0.55,
             2.2
@@ -5952,9 +7931,9 @@
           const walkScale = ankharaScale * 0.91;
           f.sprite.setOrigin(originX, originY).setFlipX(flipX).setScale(walkScale, walkScale).setAngle(0).setPosition(sx, sy);
           if (f.flashTimer > 0) {
-            f.sprite.setTint(16739179).setTintMode(import_phaser6.default.TintModes.MULTIPLY);
+            f.sprite.setTint(16739179).setTintMode(import_phaser9.default.TintModes.MULTIPLY);
           } else {
-            f.sprite.clearTint().setTintMode(import_phaser6.default.TintModes.MULTIPLY);
+            f.sprite.clearTint().setTintMode(import_phaser9.default.TintModes.MULTIPLY);
           }
           return;
         }
@@ -5968,9 +7947,9 @@
         frame = 2;
         angle = f.evadeDir * 14;
       } else if (f.state === "kick" && f.activeKickCombo !== null) {
-        const style = KICK_COMBO_STYLES[f.activeKickCombo] ?? KICK_COMBO_STYLES[0];
+        const style = getFighterComboStyle(f.def.id, f.activeKickCombo, f.kickComboStep);
         const stepDur = Math.max(0.01, f.kickStepDuration);
-        const prog = import_phaser6.default.Math.Clamp((stepDur - f.stateTimer) / stepDur, 0, 0.999);
+        const prog = import_phaser9.default.Math.Clamp((stepDur - f.stateTimer) / stepDur, 0, 0.999);
         texKey = hasTex("ankhara_kick") ? "ankhara_kick" : f.def.key;
         frame = (f.kickComboStep + Math.floor(prog * 4)) % 4;
         const arc = Math.sin(prog * Math.PI);
@@ -5980,11 +7959,11 @@
         flipX = f.ankharaAttackFacing === -1;
         if (f.ankharaAttackPhase === "launch") {
           texKey = hasTex("ankhara_move") ? "ankhara_move" : f.def.key;
-          const p = import_phaser6.default.Math.Clamp(f.ankharaPhaseElapsedMs / ANKHARA_LAUNCH_MS, 0, 0.999);
+          const p = import_phaser9.default.Math.Clamp(f.ankharaPhaseElapsedMs / ANKHARA_LAUNCH_MS, 0, 0.999);
           frame = p < 0.3 ? 0 : p < 0.65 ? 1 : 3;
         } else if (f.ankharaAttackPhase === "spin") {
           texKey = hasTex("ankhara_kick") ? "ankhara_kick" : f.def.key;
-          const p = import_phaser6.default.Math.Clamp(f.ankharaPhaseElapsedMs / ANKHARA_SPIN_MS, 0, 0.999);
+          const p = import_phaser9.default.Math.Clamp(f.ankharaPhaseElapsedMs / ANKHARA_SPIN_MS, 0, 0.999);
           frame = Math.min(3, Math.floor(p * 4));
         } else {
           texKey = hasTex("ankhara_move") ? "ankhara_move" : f.def.key;
@@ -6028,7 +8007,7 @@
       } else if (f.state === "hit") {
         texKey = hasTex("ankhara_hit") ? "ankhara_hit" : f.def.key;
         const dur = Math.max(0.05, f.hollyHitDuration);
-        const prog = import_phaser6.default.Math.Clamp((dur - f.stateTimer) / dur, 0, 0.999);
+        const prog = import_phaser9.default.Math.Clamp((dur - f.stateTimer) / dur, 0, 0.999);
         const base = f.ankharaHitVariant === 0 ? 0 : 3;
         frame = base + Math.min(2, Math.floor(prog * 3));
         if (f.stateTimer > dur * 0.5) {
@@ -6070,18 +8049,26 @@
       }
       f.sprite.setOrigin(ANKHARA_ORIGIN_X, ANKHARA_ORIGIN_Y).setFlipX(flipX).setScale(ankharaScale, ankharaScale * scaleYMult).setAngle(angle).setPosition(sx + offsetX, sy + offsetY);
       if (f.state === "electrocute") {
-        f.sprite.clearTint().setTintMode(import_phaser6.default.TintModes.MULTIPLY);
+        f.sprite.clearTint().setTintMode(import_phaser9.default.TintModes.MULTIPLY);
       } else if (f.flashTimer > 0) {
-        f.sprite.setTint(16739179).setTintMode(import_phaser6.default.TintModes.MULTIPLY);
+        f.sprite.setTint(16739179).setTintMode(import_phaser9.default.TintModes.MULTIPLY);
       } else if (f.state === "evade") {
-        f.sprite.setTint(8246268).setTintMode(import_phaser6.default.TintModes.MULTIPLY);
+        f.sprite.setTint(8246268).setTintMode(import_phaser9.default.TintModes.MULTIPLY);
       } else {
-        f.sprite.clearTint().setTintMode(import_phaser6.default.TintModes.MULTIPLY);
+        f.sprite.clearTint().setTintMode(import_phaser9.default.TintModes.MULTIPLY);
       }
     }
-    syncKeishaSprite(f, sx, sy, baseSpriteScale) {
-      const keishaScale = baseSpriteScale * KEISHA_SCALE_FACTOR;
-      const hasKick = this.textures.exists("keisha_kick");
+    syncCustomMoveSprite(f, sx, sy, baseSpriteScale) {
+      const isKei = isKeisha(f.def.id);
+      const moveScale = isKei ? baseSpriteScale * KEISHA_SCALE_FACTOR : baseSpriteScale;
+      const walkScale = isKei ? baseSpriteScale * KEISHA_WALK_SCALE : baseSpriteScale;
+      let origX = isKei ? KEISHA_ORIGIN_X : COMBO_ORIGIN_X;
+      let origY = isKei ? KEISHA_ORIGIN_Y : COMBO_ORIGIN_Y;
+      let activeScale = moveScale;
+      const sigKick = getSignatureKickConfig(f.def.id);
+      const walkCfg = getWalkAtlasConfig(f.def.id);
+      const kickKey = sigKick?.textureKey ?? "";
+      const hasKick = this.textures.exists(kickKey);
       let texKey = f.def.key;
       let frame = 0;
       let flipX = f.facing === -1;
@@ -6093,6 +8080,12 @@
       } else if (f.state === "walk_fwd") {
         if (Math.abs(f.actualVx) < 12) {
           frame = Math.sin(f.breathePhase) > 0.2 ? 11 : 0;
+        } else if (walkCfg && this.textures.exists(walkCfg.fwdKey)) {
+          texKey = walkCfg.fwdKey;
+          frame = walkCfg.fwdRowOffset + Math.floor(f.walkCycle * 0.5) % walkCfg.fwdFrames;
+          origX = WALK_ORIGIN_X;
+          origY = WALK_ORIGIN_Y;
+          activeScale = walkScale;
         } else {
           const seq = [1, 2, 0, 11];
           frame = seq[Math.floor(f.walkCycle * 0.65) % seq.length];
@@ -6100,6 +8093,12 @@
       } else if (f.state === "walk_back") {
         if (Math.abs(f.actualVx) < 12) {
           frame = Math.sin(f.breathePhase) > 0.2 ? 11 : 0;
+        } else if (walkCfg && this.textures.exists(walkCfg.backKey)) {
+          texKey = walkCfg.backKey;
+          frame = walkCfg.backRowOffset + Math.floor(f.walkCycle * 0.5) % walkCfg.backFrames;
+          origX = WALK_ORIGIN_X;
+          origY = WALK_ORIGIN_Y;
+          activeScale = walkScale;
         } else {
           const seq = [11, 0, 2, 1];
           frame = seq[Math.floor(f.walkCycle * 0.65) % seq.length];
@@ -6113,9 +8112,9 @@
         angle = f.evadeDir * 10;
       } else if (f.state === "kick") {
         if (f.activeKickCombo !== null && hasKick) {
-          const style = KICK_COMBO_STYLES[f.activeKickCombo] ?? KICK_COMBO_STYLES[0];
+          const style = getFighterComboStyle(f.def.id, f.activeKickCombo, f.kickComboStep);
           const stepDur = Math.max(0.01, f.kickStepDuration);
-          const prog = import_phaser6.default.Math.Clamp((stepDur - f.stateTimer) / stepDur, 0, 0.999);
+          const prog = import_phaser9.default.Math.Clamp((stepDur - f.stateTimer) / stepDur, 0, 0.999);
           const comboFrameTables = {
             0: [[1, 2, 3], [4, 5, 6], [6, 7, 11]],
             1: [[2, 3, 8], [3, 4, 9], [7, 8, 11]],
@@ -6123,14 +8122,13 @@
             3: [[0, 4, 5], [5, 6, 7], [6, 7, 9]]
           };
           const stepFrames = (comboFrameTables[style.index] ?? comboFrameTables[0])[Math.min(2, f.kickComboStep)];
-          texKey = "keisha_kick";
+          texKey = kickKey;
           frame = stepFrames[Math.min(stepFrames.length - 1, Math.floor(prog * stepFrames.length))];
           const arc = Math.sin(prog * Math.PI);
           offsetX = f.facing * 14 * arc * this.unitScale;
           offsetY = -style.liftPx * 0.35 * arc * this.unitScale;
         } else if (hasKick) {
-          const sigKick = getSignatureKickConfig(f.def.id);
-          texKey = "keisha_kick";
+          texKey = kickKey;
           if (sigKick) {
             const { step } = getSignatureKickStep(sigKick, f.sigKickElapsedMs);
             frame = step.frame;
@@ -6155,16 +8153,16 @@
       } else {
         f.sprite.setFrame(frame);
       }
-      f.sprite.setOrigin(KEISHA_ORIGIN_X, KEISHA_ORIGIN_Y).setFlipX(flipX).setScale(keishaScale, keishaScale).setAngle(angle).setPosition(sx + offsetX, sy + offsetY).setAlpha(f.state === "evade" ? 0.72 : 1);
+      f.sprite.setOrigin(origX, origY).setFlipX(flipX).setScale(activeScale, activeScale).setAngle(angle).setPosition(sx + offsetX, sy + offsetY).setAlpha(f.state === "evade" ? 0.72 : 1);
       if (f.state === "evade") {
-        f.sprite.setTint(8246268).setTintMode(import_phaser6.default.TintModes.MULTIPLY);
+        f.sprite.setTint(8246268).setTintMode(import_phaser9.default.TintModes.MULTIPLY);
       } else if (f.state === "electrocute") {
         const strobe = Math.floor(this.time.now / 52) % 2;
-        f.sprite.setTint(strobe === 0 ? 6809849 : 14742270).setTintMode(import_phaser6.default.TintModes.MULTIPLY);
+        f.sprite.setTint(strobe === 0 ? 6809849 : 14742270).setTintMode(import_phaser9.default.TintModes.MULTIPLY);
       } else if (f.flashTimer > 0) {
-        f.sprite.setTint(16739179).setTintMode(import_phaser6.default.TintModes.MULTIPLY);
+        f.sprite.setTint(16739179).setTintMode(import_phaser9.default.TintModes.MULTIPLY);
       } else {
-        f.sprite.clearTint().setTintMode(import_phaser6.default.TintModes.MULTIPLY);
+        f.sprite.clearTint().setTintMode(import_phaser9.default.TintModes.MULTIPLY);
       }
     }
     syncFighterDodgeSprite(f, dodgeKey, sx, sy, baseSpriteScale) {
@@ -6174,18 +8172,19 @@
         f.sprite.anims.stop();
       }
       f.sprite.anims.timeScale = 1;
-      const prog = import_phaser6.default.Math.Clamp((EVADE_DURATION - f.stateTimer) / EVADE_DURATION, 0, 0.999);
+      const prog = import_phaser9.default.Math.Clamp((EVADE_DURATION - f.stateTimer) / EVADE_DURATION, 0, 0.999);
       const frame = prog < 0.16 ? 0 : prog < 0.56 ? 1 : prog < 0.84 ? 2 : 3;
+      const dodgeScale = isKeisha(f.def.id) ? baseSpriteScale * KEISHA_DODGE_SCALE : baseSpriteScale;
       if (f.sprite.texture.key !== dodgeKey) {
         f.sprite.setTexture(dodgeKey, frame);
       } else {
         f.sprite.setFrame(frame);
       }
-      f.sprite.setOrigin(DODGE_ORIGIN_X, DODGE_ORIGIN_Y).setFlipX(f.facing === -1).setScale(baseSpriteScale, baseSpriteScale).setAngle(0).setAlpha(0.9).setPosition(sx, sy);
+      f.sprite.setOrigin(DODGE_ORIGIN_X, DODGE_ORIGIN_Y).setFlipX(f.facing === -1).setScale(dodgeScale, dodgeScale).setAngle(0).setAlpha(0.9).setPosition(sx, sy);
       if (f.flashTimer > 0) {
-        f.sprite.setTint(16739179).setTintMode(import_phaser6.default.TintModes.MULTIPLY);
+        f.sprite.setTint(16739179).setTintMode(import_phaser9.default.TintModes.MULTIPLY);
       } else {
-        f.sprite.setTint(14742270).setTintMode(import_phaser6.default.TintModes.MULTIPLY);
+        f.sprite.setTint(14742270).setTintMode(import_phaser9.default.TintModes.MULTIPLY);
       }
     }
     syncFighterComboSprite(f, comboKey, sx, sy, baseSpriteScale) {
@@ -6195,10 +8194,10 @@
         f.sprite.anims.stop();
       }
       f.sprite.anims.timeScale = 1;
-      const style = KICK_COMBO_STYLES[f.activeKickCombo ?? 0] ?? KICK_COMBO_STYLES[0];
-      const row = import_phaser6.default.Math.Clamp(style.index, 0, 3);
+      const style = getFighterComboStyle(f.def.id, f.activeKickCombo ?? 0, f.kickComboStep);
+      const row = import_phaser9.default.Math.Clamp(style.rowByStep?.[f.kickComboStep] ?? style.index, 0, 3);
       const stepDur = Math.max(0.01, f.kickStepDuration);
-      const prog = import_phaser6.default.Math.Clamp((stepDur - f.stateTimer) / stepDur, 0, 0.999);
+      const prog = import_phaser9.default.Math.Clamp((stepDur - f.stateTimer) / stepDur, 0, 0.999);
       const stepSeqs = [
         [0, 1, 2, 1],
         [1, 2, 2, 1],
@@ -6212,24 +8211,24 @@
       const liftPx = style.lowSweep ? 0 : style.index === 3 ? 18 : style.index === 0 ? 12 : 6;
       const offsetX = f.facing * lungePx * arc * this.unitScale;
       const offsetY = -liftPx * arc * this.unitScale;
+      const comboScale = isKeisha(f.def.id) ? baseSpriteScale * KEISHA_COMBO_SCALE : baseSpriteScale;
       if (f.sprite.texture.key !== comboKey) {
         f.sprite.setTexture(comboKey, frame);
       } else {
         f.sprite.setFrame(frame);
       }
-      f.sprite.setOrigin(COMBO_ORIGIN_X, COMBO_ORIGIN_Y).setFlipX(f.facing === -1).setScale(baseSpriteScale, baseSpriteScale).setAngle(0).setAlpha(1).setPosition(sx + offsetX, sy + offsetY);
+      f.sprite.setOrigin(COMBO_ORIGIN_X, COMBO_ORIGIN_Y).setFlipX(f.facing === -1).setScale(comboScale, comboScale).setAngle(0).setAlpha(1).setPosition(sx + offsetX, sy + offsetY);
       if (f.flashTimer > 0) {
-        f.sprite.setTint(16739179).setTintMode(import_phaser6.default.TintModes.MULTIPLY);
+        f.sprite.setTint(16739179).setTintMode(import_phaser9.default.TintModes.MULTIPLY);
       } else {
-        f.sprite.clearTint().setTintMode(import_phaser6.default.TintModes.MULTIPLY);
+        f.sprite.clearTint().setTintMode(import_phaser9.default.TintModes.MULTIPLY);
       }
     }
     lowGameFrame(f) {
-      if (f.def.id === SNOWMAN_FIGHTER_ID) return -1;
       if (this.openingTime > 0) return 5;
       if (f.state === "evade" && f.role) {
         const fraction = 1 - f.stateTimer / EVADE_DURATION;
-        return import_phaser6.default.Math.Clamp(Math.floor(fraction * 6), 0, 5);
+        return import_phaser9.default.Math.Clamp(Math.floor(fraction * 6), 0, 5);
       }
       if (f.state === "crouch") return f.feintTimer > 0 ? 5 : 0;
       return f.weightShift > 0 && (f.state === "walk_fwd" || f.state === "walk_back") ? 5 : -1;
@@ -6244,8 +8243,8 @@
         const baseKey = f.def.key;
         const actionsKey = `${f.def.key}_actions`;
         const walkKey = `${f.def.key}_walk`;
-        const heightRatio = import_phaser6.default.Math.Clamp(1 + f.y / 360, 0.45, 1);
-        const isLowComboSweep = f.state === "kick" && f.activeKickCombo !== null && KICK_COMBO_STYLES[f.activeKickCombo]?.lowSweep;
+        const heightRatio = import_phaser9.default.Math.Clamp(1 + f.y / 360, 0.45, 1);
+        const isLowComboSweep = f.state === "kick" && f.activeKickCombo !== null && getFighterComboStyle(f.def.id, f.activeKickCombo, f.kickComboStep).lowSweep;
         const shadowScaleX = f.state === "knockdown" && f.knockdownTime >= 0.45 ? 1.55 : isLowComboSweep ? 1.32 : f.state === "crouch" || f.state === "evade" ? 1.14 : 1;
         f.shadow.setPosition(sx, this.floorScreenY + 4).setScale(shadowUnit * heightRatio * shadowScaleX, shadowUnit * 0.85 * heightRatio);
         f.sprite.setVisible(true).setAlpha(1);
@@ -6259,61 +8258,28 @@
           if (f.sprite.anims.isPlaying) f.sprite.anims.stop();
           f.sprite.anims.timeScale = 1;
           f.sprite.setTexture(lowSheet, lowFrame).setOrigin(0.5, 240 / 256).setScale(baseSpriteScale).setFlipX(f.facing === -1).setPosition(sx, sy).setAngle(0).clearTint();
+        } else if (this.roundPhase === "fighting" && f.state === "idle" && f.y >= 0 && this.textures.exists("ginga_" + f.def.id)) {
+          f.hollyBreathSprite?.setVisible(false);
+          f.hollySnowSprite?.setVisible(false);
+          if (f.sprite.anims.isPlaying) f.sprite.anims.stop();
+          f.sprite.anims.timeScale = 1;
+          const gingaFrame = Math.floor(this.gingaClock / 0.39) % 4;
+          f.sprite.setTexture("ginga_" + f.def.id, gingaFrame).setOrigin(0.5, 240 / 256).setScale(baseSpriteScale).setFlipX(f.facing === -1).setPosition(sx, sy).setAngle(0);
+          if (f.flashTimer > 0) {
+            f.sprite.setTint(16739179).setTintMode(import_phaser9.default.TintModes.MULTIPLY);
+          } else {
+            f.sprite.clearTint().setTintMode(import_phaser9.default.TintModes.MULTIPLY);
+          }
         } else if (dodgeCfg && this.textures.exists(dodgeCfg.textureKey)) {
           this.syncFighterDodgeSprite(f, dodgeCfg.textureKey, sx, sy, baseSpriteScale);
         } else if (comboCfg && this.textures.exists(comboCfg.textureKey)) {
           this.syncFighterComboSprite(f, comboCfg.textureKey, sx, sy, baseSpriteScale);
-        } else if (isKeisha(f.def.id)) {
-          this.syncKeishaSprite(f, sx, sy, baseSpriteScale);
+        } else if (isKeisha(f.def.id) || isCustomMoveFighter(f.def.id)) {
+          this.syncCustomMoveSprite(f, sx, sy, baseSpriteScale);
         } else if (isAnkhara(f.def.id)) {
           this.syncAnkharaSprite(f, sx, sy, baseSpriteScale);
         } else if (isWinterTwin(f.def.id)) {
-          this.syncHollySprite(f, sx, sy, baseSpriteScale, charHPx * 1.04);
-        } else if (f.def.id === SNOWMAN_FIGHTER_ID) {
-          const snowScale = baseSpriteScale * (212 / 252);
-          let texKey = "snowman_fighter";
-          let frame = 0;
-          let offsetX = 0;
-          if (f.state === "walk_fwd" || f.state === "walk_back") {
-            frame = 1 + Math.floor(f.walkCycle) % 3;
-          } else if (f.state === "evade") {
-            frame = 3;
-          } else if (f.state === "kick") {
-            const stepDur = Math.max(0.01, f.kickStepDuration);
-            const progress = import_phaser6.default.Math.Clamp((stepDur - f.stateTimer) / stepDur, 0, 0.999);
-            frame = progress < 0.34 ? 4 : progress < 0.8 ? 5 : 4;
-          } else if (f.state === "electrocute") {
-            const strobe = Math.floor(this.time.now / 55) % 2;
-            if (this.textures.exists("snowman_xray")) {
-              texKey = "snowman_xray";
-              frame = strobe;
-            } else {
-              frame = 6;
-            }
-            offsetX = (strobe === 0 ? -6 : 6) * this.unitScale;
-          } else if (f.state === "hit") {
-            frame = 6;
-            offsetX = (Math.floor(this.time.now / 52) % 2 === 0 ? -5 : 5) * this.unitScale;
-          } else if (f.state === "knockdown") {
-            frame = f.knockdownTime < 0.25 ? 6 : 7;
-          } else {
-            frame = Math.sin(f.breathePhase) > 0.2 ? 1 : 0;
-          }
-          if (f.sprite.texture.key !== texKey) {
-            f.sprite.setTexture(texKey, frame);
-          } else {
-            f.sprite.setFrame(frame);
-          }
-          f.sprite.setOrigin(0.5, 0.985).setFlipX(f.facing === -1).setScale(snowScale, snowScale).setAngle(0).setAlpha(f.state === "evade" ? 0.72 : 1).setPosition(sx + offsetX, sy);
-          if (f.state === "evade") {
-            f.sprite.setTint(8246268).setTintMode(import_phaser6.default.TintModes.MULTIPLY);
-          } else if (f.state === "electrocute") {
-            f.sprite.clearTint().setTintMode(import_phaser6.default.TintModes.MULTIPLY);
-          } else if (f.flashTimer > 0) {
-            f.sprite.setTint(16739179).setTintMode(import_phaser6.default.TintModes.MULTIPLY);
-          } else {
-            f.sprite.clearTint().setTintMode(import_phaser6.default.TintModes.MULTIPLY);
-          }
+          this.syncHollySprite(f, sx, sy, baseSpriteScale, charHPx);
         } else if (f.state === "kick" && f.activeKickCombo === null && isAmber(f.def.id) && this.textures.exists("fighter_08_cartwheel")) {
           const { step } = this.getAmberCartwheelStep(f.amberKickElapsedMs);
           const cartwheelScale = this.getAmberCartwheelScale();
@@ -6329,9 +8295,9 @@
           }
           f.sprite.setOrigin(0.5, AMBER_CARTWHEEL_FLOOR_Y / AMBER_CARTWHEEL_CELL_H).setFlipX(dir === -1).setScale(cartwheelScale, cartwheelScale).setAngle(0).setAlpha(1).setPosition(drawSx, this.floorScreenY);
           if (f.flashTimer > 0) {
-            f.sprite.setTint(16739179).setTintMode(import_phaser6.default.TintModes.MULTIPLY);
+            f.sprite.setTint(16739179).setTintMode(import_phaser9.default.TintModes.MULTIPLY);
           } else {
-            f.sprite.clearTint().setTintMode(import_phaser6.default.TintModes.MULTIPLY);
+            f.sprite.clearTint().setTintMode(import_phaser9.default.TintModes.MULTIPLY);
           }
         } else {
           let texKey = baseKey;
@@ -6358,11 +8324,15 @@
               frame = Math.floor(f.walkCycle * 0.5) % 4;
             }
           } else if (f.state === "walk_back") {
+            const walkCfg = getWalkAtlasConfig(f.def.id);
             if (Math.abs(f.actualVx) < 12) {
               texKey = baseKey;
               const inhale = Math.sin(f.breathePhase) > 0.15;
               const blinking = f.blinkDuration > 0;
               frame = inhale ? blinking ? 13 : 12 : blinking ? 11 : 0;
+            } else if (walkCfg && this.textures.exists(walkCfg.backKey)) {
+              texKey = walkCfg.backKey;
+              frame = walkCfg.backRowOffset + Math.floor(f.walkCycle * 0.5) % walkCfg.backFrames;
             } else if (this.textures.exists(walkKey)) {
               texKey = walkKey;
               frame = 7 - Math.floor(f.walkCycle) % 8;
@@ -6383,8 +8353,8 @@
             frame = f.vy < -140 ? 4 : f.vy < 180 ? 5 : 4;
           } else if (f.state === "kick") {
             const stepDur = Math.max(0.01, f.kickStepDuration);
-            const progress = import_phaser6.default.Math.Clamp((stepDur - f.stateTimer) / stepDur, 0, 0.999);
-            const comboStyle = f.activeKickCombo !== null ? KICK_COMBO_STYLES[f.activeKickCombo] : null;
+            const progress = import_phaser9.default.Math.Clamp((stepDur - f.stateTimer) / stepDur, 0, 0.999);
+            const comboStyle = f.activeKickCombo !== null ? getFighterComboStyle(f.def.id, f.activeKickCombo, f.kickComboStep) : null;
             if (comboStyle) {
               texKey = f.def.key;
               frame = Math.floor(progress * 9);
@@ -6446,15 +8416,15 @@
           const originY = activeSigKick && texKey === activeSigKick.textureKey ? activeSigKick.originY : 0.968;
           f.sprite.setOrigin(originX, originY).setFlipX(f.facing === -1).setScale(baseSpriteScale, baseSpriteScale).setAngle(angle).setAlpha(f.state === "evade" ? 0.72 : 1).setPosition(sx + offsetX, sy + offsetY);
           if (f.state === "evade") {
-            f.sprite.setTint(8246268).setTintMode(import_phaser6.default.TintModes.MULTIPLY);
+            f.sprite.setTint(8246268).setTintMode(import_phaser9.default.TintModes.MULTIPLY);
           } else if (f.flashTimer > 0 && f.state !== "electrocute") {
-            f.sprite.setTint(16739179).setTintMode(import_phaser6.default.TintModes.MULTIPLY);
+            f.sprite.setTint(16739179).setTintMode(import_phaser9.default.TintModes.MULTIPLY);
           } else {
-            f.sprite.clearTint().setTintMode(import_phaser6.default.TintModes.MULTIPLY);
+            f.sprite.clearTint().setTintMode(import_phaser9.default.TintModes.MULTIPLY);
           }
         }
         if (f.state === "kick" && (f.commentTimer <= 0 || f.commentDelay > 0)) {
-          const comboStyle = f.activeKickCombo !== null ? KICK_COMBO_STYLES[f.activeKickCombo] : null;
+          const comboStyle = f.activeKickCombo !== null ? getFighterComboStyle(f.def.id, f.activeKickCombo, f.kickComboStep) : null;
           if (comboStyle) {
             f.styleBadge.setVisible(true).setText(`${comboStyle.name}!`).setColor(comboStyle.hex).setPosition(sx, Math.max(108, sy - charHPx - 16));
           } else {
@@ -6465,7 +8435,7 @@
         }
         f.commentGfx.clear();
         if (f.commentDelay <= 0 && f.commentTimer > 0 && (this.roundPhase === "fighting" || this.roundPhase === "round_end")) {
-          const fadeAlpha = import_phaser6.default.Math.Clamp(f.commentTimer / 0.45, 0, 1);
+          const fadeAlpha = import_phaser9.default.Math.Clamp(f.commentTimer / 0.45, 0, 1);
           const compact = this.viewH < 500 || this.viewW < 860;
           f.commentTxt.setFontSize(compact ? 9.5 : 11.5).setWordWrapWidth(compact ? 175 : 235).setAlpha(fadeAlpha).setVisible(true);
           const padX = compact ? 10 : 14;
@@ -6478,7 +8448,7 @@
           const sideOffset = (f.isPlayer ? -115 : 115) * this.unitScale;
           const minX = f.isPlayer ? bw / 2 + 12 : Math.max(bw / 2 + 12, this.viewW * 0.51 + bw / 2);
           const maxX = f.isPlayer ? Math.min(this.viewW - bw / 2 - 12, this.viewW * 0.49 - bw / 2) : this.viewW - bw / 2 - 12;
-          const clampedX = minX <= maxX ? import_phaser6.default.Math.Clamp(sx + sideOffset, minX, maxX) : import_phaser6.default.Math.Clamp(sx, bw / 2 + 12, this.viewW - bw / 2 - 12);
+          const clampedX = minX <= maxX ? import_phaser9.default.Math.Clamp(sx + sideOffset, minX, maxX) : import_phaser9.default.Math.Clamp(sx, bw / 2 + 12, this.viewW - bw / 2 - 12);
           f.commentTxt.setPosition(clampedX, targetY);
           f.commentGfx.fillStyle(591377, 0.88 * fadeAlpha);
           f.commentGfx.fillRoundedRect(clampedX - bw / 2 + 4, targetY - bh / 2 + 4, bw, bh, 12);
@@ -6486,7 +8456,7 @@
           f.commentGfx.lineStyle(3, 591377, fadeAlpha);
           f.commentGfx.fillRoundedRect(clampedX - bw / 2, targetY - bh / 2, bw, bh, 12);
           f.commentGfx.strokeRoundedRect(clampedX - bw / 2, targetY - bh / 2, bw, bh, 12);
-          const tailX = import_phaser6.default.Math.Clamp(sx, clampedX - bw / 2 + 16, clampedX + bw / 2 - 16);
+          const tailX = import_phaser9.default.Math.Clamp(sx, clampedX - bw / 2 + 16, clampedX + bw / 2 - 16);
           f.commentGfx.fillStyle(16776171, 0.98 * fadeAlpha);
           f.commentGfx.fillTriangle(
             tailX - 7,
@@ -6518,7 +8488,7 @@
           const arcCol = strobe === 0 ? 3718648 : 16638023;
           for (let b = 0; b < 3; b++) {
             const side = b === 0 ? -1 : b === 1 ? 1 : 0;
-            const startX = sx + side * bodyH * 0.24 + import_phaser6.default.Math.FloatBetween(-12, 12) * u;
+            const startX = sx + side * bodyH * 0.24 + import_phaser9.default.Math.FloatBetween(-12, 12) * u;
             const startY = sy - bodyH * (0.95 - b * 0.1);
             const endY = sy - bodyH * 0.08;
             g.lineStyle((b === 2 ? 3.2 : 2.2) * u, b === 2 ? 16777215 : arcCol, 0.92);
@@ -6527,8 +8497,8 @@
             const segs = 5;
             for (let s = 1; s <= segs; s++) {
               const frac = s / segs;
-              const bx = sx + side * bodyH * (0.28 - frac * 0.08) + import_phaser6.default.Math.FloatBetween(-18, 18) * u;
-              const by = import_phaser6.default.Math.Linear(startY, endY, frac);
+              const bx = sx + side * bodyH * (0.28 - frac * 0.08) + import_phaser9.default.Math.FloatBetween(-18, 18) * u;
+              const by = import_phaser9.default.Math.Linear(startY, endY, frac);
               g.lineTo(bx, by);
             }
             g.strokePath();
@@ -6546,7 +8516,7 @@
         sh.x += sh.vx * dt;
         sh.y += sh.vy * dt;
         sh.angle += sh.vAngle * dt;
-        const alpha = import_phaser6.default.Math.Clamp(sh.life / Math.max(0.01, sh.maxLife * 0.65), 0, 1);
+        const alpha = import_phaser9.default.Math.Clamp(sh.life / Math.max(0.01, sh.maxLife * 0.65), 0, 1);
         const ca = Math.cos(sh.angle);
         const sa = Math.sin(sh.angle);
         const s = sh.size;
@@ -6667,7 +8637,7 @@
           sp.vy *= -0.35;
           sp.vx *= 0.72;
         }
-        const alpha = import_phaser6.default.Math.Clamp(sp.life / sp.maxLife, 0, 1);
+        const alpha = import_phaser9.default.Math.Clamp(sp.life / sp.maxLife, 0, 1);
         const sx = this.toScreenX(sp.x);
         const sy = this.toScreenY(sp.y);
         const speed = Math.hypot(sp.vx, sp.vy) || 1;
@@ -6686,21 +8656,21 @@
         if (this.rubyGlitter.length >= 44) {
           this.rubyGlitter.shift();
         }
-        const spreadX = isLaunchBurst ? import_phaser6.default.Math.FloatBetween(-36, 48) * dir : import_phaser6.default.Math.FloatBetween(-42, 44) + dir * 10;
-        const offsetY = isLaunchBurst ? import_phaser6.default.Math.FloatBetween(-210, -48) : import_phaser6.default.Math.FloatBetween(-185, -18);
-        const maxLife = isLaunchBurst ? import_phaser6.default.Math.FloatBetween(0.24, 0.42) : import_phaser6.default.Math.FloatBetween(0.28, 0.5);
+        const spreadX = isLaunchBurst ? import_phaser9.default.Math.FloatBetween(-36, 48) * dir : import_phaser9.default.Math.FloatBetween(-42, 44) + dir * 10;
+        const offsetY = isLaunchBurst ? import_phaser9.default.Math.FloatBetween(-210, -48) : import_phaser9.default.Math.FloatBetween(-185, -18);
+        const maxLife = isLaunchBurst ? import_phaser9.default.Math.FloatBetween(0.24, 0.42) : import_phaser9.default.Math.FloatBetween(0.28, 0.5);
         const isStar = i % 2 === 0;
         this.rubyGlitter.push({
           x: f.x + spreadX,
           y: f.y + offsetY,
-          vx: dir * import_phaser6.default.Math.FloatBetween(-12, 34) + import_phaser6.default.Math.FloatBetween(-22, 22),
-          vy: import_phaser6.default.Math.FloatBetween(-95, -28),
-          size: isStar ? import_phaser6.default.Math.FloatBetween(3.6, 6.2) : import_phaser6.default.Math.FloatBetween(2.2, 4),
+          vx: dir * import_phaser9.default.Math.FloatBetween(-12, 34) + import_phaser9.default.Math.FloatBetween(-22, 22),
+          vy: import_phaser9.default.Math.FloatBetween(-95, -28),
+          size: isStar ? import_phaser9.default.Math.FloatBetween(3.6, 6.2) : import_phaser9.default.Math.FloatBetween(2.2, 4),
           life: maxLife,
           maxLife,
-          maxAlpha: isStar ? import_phaser6.default.Math.FloatBetween(0.28, 0.46) : import_phaser6.default.Math.FloatBetween(0.2, 0.36),
-          twinklePhase: import_phaser6.default.Math.FloatBetween(0, Math.PI * 2),
-          twinkleSpeed: import_phaser6.default.Math.FloatBetween(11, 18),
+          maxAlpha: isStar ? import_phaser9.default.Math.FloatBetween(0.28, 0.46) : import_phaser9.default.Math.FloatBetween(0.2, 0.36),
+          twinklePhase: import_phaser9.default.Math.FloatBetween(0, Math.PI * 2),
+          twinkleSpeed: import_phaser9.default.Math.FloatBetween(11, 18),
           color: palette[i % palette.length],
           isStar
         });
@@ -6717,13 +8687,13 @@
         if (cfg.fxKind === "emerald_crescent") {
           this.sigKickFx.push({
             kind: cfg.fxKind,
-            x: f.x + dir * import_phaser6.default.Math.FloatBetween(18, 44),
-            y: f.y - import_phaser6.default.Math.FloatBetween(115, 168),
-            vx: dir * import_phaser6.default.Math.FloatBetween(18, 45),
-            vy: import_phaser6.default.Math.FloatBetween(-25, 35),
+            x: f.x + dir * import_phaser9.default.Math.FloatBetween(18, 44),
+            y: f.y - import_phaser9.default.Math.FloatBetween(115, 168),
+            vx: dir * import_phaser9.default.Math.FloatBetween(18, 45),
+            vy: import_phaser9.default.Math.FloatBetween(-25, 35),
             facing: dir,
-            size: import_phaser6.default.Math.FloatBetween(38, 56),
-            angle: dir === 1 ? import_phaser6.default.Math.FloatBetween(-1.2, -0.2) : import_phaser6.default.Math.FloatBetween(2.1, 3.3),
+            size: import_phaser9.default.Math.FloatBetween(38, 56),
+            angle: dir === 1 ? import_phaser9.default.Math.FloatBetween(-1.2, -0.2) : import_phaser9.default.Math.FloatBetween(2.1, 3.3),
             vAngle: dir * 2.2,
             life: 0.24,
             maxLife: 0.24,
@@ -6733,12 +8703,12 @@
         } else if (cfg.fxKind === "crimson_tornado") {
           this.sigKickFx.push({
             kind: cfg.fxKind,
-            x: f.x + dir * import_phaser6.default.Math.FloatBetween(-28, 48),
-            y: f.y - import_phaser6.default.Math.FloatBetween(68, 175),
-            vx: -dir * import_phaser6.default.Math.FloatBetween(70, 145),
-            vy: import_phaser6.default.Math.FloatBetween(-18, 18),
+            x: f.x + dir * import_phaser9.default.Math.FloatBetween(-28, 48),
+            y: f.y - import_phaser9.default.Math.FloatBetween(68, 175),
+            vx: -dir * import_phaser9.default.Math.FloatBetween(70, 145),
+            vy: import_phaser9.default.Math.FloatBetween(-18, 18),
             facing: dir,
-            size: import_phaser6.default.Math.FloatBetween(22, 38),
+            size: import_phaser9.default.Math.FloatBetween(22, 38),
             angle: 0,
             vAngle: 0,
             life: 0.22,
@@ -6749,12 +8719,12 @@
         } else if (cfg.fxKind === "frost_glacial") {
           this.sigKickFx.push({
             kind: cfg.fxKind,
-            x: f.x + dir * import_phaser6.default.Math.FloatBetween(10, 68),
-            y: f.y - import_phaser6.default.Math.FloatBetween(72, 185),
-            vx: dir * import_phaser6.default.Math.FloatBetween(20, 75),
-            vy: import_phaser6.default.Math.FloatBetween(-55, 25),
+            x: f.x + dir * import_phaser9.default.Math.FloatBetween(10, 68),
+            y: f.y - import_phaser9.default.Math.FloatBetween(72, 185),
+            vx: dir * import_phaser9.default.Math.FloatBetween(20, 75),
+            vy: import_phaser9.default.Math.FloatBetween(-55, 25),
             facing: dir,
-            size: import_phaser6.default.Math.FloatBetween(4.2, 7.5),
+            size: import_phaser9.default.Math.FloatBetween(4.2, 7.5),
             angle: 0,
             vAngle: 0,
             life: 0.32,
@@ -6765,12 +8735,12 @@
         } else if (cfg.fxKind === "teal_cyclone") {
           this.sigKickFx.push({
             kind: cfg.fxKind,
-            x: f.x + dir * import_phaser6.default.Math.FloatBetween(-6, 22),
-            y: f.y - import_phaser6.default.Math.FloatBetween(86, 152),
+            x: f.x + dir * import_phaser9.default.Math.FloatBetween(-6, 22),
+            y: f.y - import_phaser9.default.Math.FloatBetween(86, 152),
             vx: dir * 18,
             vy: -14,
             facing: dir,
-            size: import_phaser6.default.Math.FloatBetween(42, 60),
+            size: import_phaser9.default.Math.FloatBetween(42, 60),
             angle: 0,
             vAngle: 0,
             life: 0.26,
@@ -6800,13 +8770,13 @@
         this.hazardGfx.lineBetween(sx - hw * 0.55, ceilingY + 14 * this.unitScale, sx - hw * 0.55, fy);
         this.hazardGfx.lineBetween(sx + hw * 0.55, ceilingY + 14 * this.unitScale, sx + hw * 0.55, fy);
         for (let i = 0; i < 4; i++) {
-          const bx = sx + import_phaser6.default.Math.FloatBetween(-hw * 0.65, hw * 0.65);
-          const dropLen = import_phaser6.default.Math.FloatBetween(38, 86) * this.unitScale;
+          const bx = sx + import_phaser9.default.Math.FloatBetween(-hw * 0.65, hw * 0.65);
+          const dropLen = import_phaser9.default.Math.FloatBetween(38, 86) * this.unitScale;
           this.hazardGfx.lineStyle(2.2 * this.unitScale, i === 0 ? 16777215 : this.stageDef.hazardColor, blink);
           this.hazardGfx.beginPath();
           this.hazardGfx.moveTo(bx, ceilingY);
-          this.hazardGfx.lineTo(bx + import_phaser6.default.Math.FloatBetween(-14, 14) * this.unitScale, ceilingY + dropLen * 0.5);
-          this.hazardGfx.lineTo(bx + import_phaser6.default.Math.FloatBetween(-16, 16) * this.unitScale, ceilingY + dropLen);
+          this.hazardGfx.lineTo(bx + import_phaser9.default.Math.FloatBetween(-14, 14) * this.unitScale, ceilingY + dropLen * 0.5);
+          this.hazardGfx.lineTo(bx + import_phaser9.default.Math.FloatBetween(-16, 16) * this.unitScale, ceilingY + dropLen);
           this.hazardGfx.strokePath();
         }
       } else if (hz.phase === "active") {
@@ -6819,12 +8789,12 @@
           const col = b === 0 ? 16777215 : this.stageDef.hazardColor;
           this.hazardGfx.lineStyle((b === 0 ? 4.5 : 2.6) * this.unitScale, col, 0.96);
           this.hazardGfx.beginPath();
-          let curX = sx + import_phaser6.default.Math.FloatBetween(-hw * 0.35, hw * 0.35);
+          let curX = sx + import_phaser9.default.Math.FloatBetween(-hw * 0.35, hw * 0.35);
           let curY = ceilingY;
           this.hazardGfx.moveTo(curX, curY);
           const segs = 10;
           for (let s = 1; s <= segs; s++) {
-            curX = sx + import_phaser6.default.Math.FloatBetween(-hw * 0.68, hw * 0.68);
+            curX = sx + import_phaser9.default.Math.FloatBetween(-hw * 0.68, hw * 0.68);
             curY = ceilingY + boltSpan * s / segs;
             this.hazardGfx.lineTo(curX, curY);
           }
@@ -6865,14 +8835,14 @@
     }
     syncWindowState() {
       if (!window.game) return;
-      const p1Combo = this.p1.activeKickCombo !== null ? KICK_COMBO_STYLES[this.p1.activeKickCombo]?.name ?? null : null;
+      const p1Combo = this.p1.activeKickCombo !== null ? getFighterComboStyle(this.p1.def.id, this.p1.activeKickCombo, this.p1.kickComboStep).name : null;
       window.game.state = {
         screen: "playing",
         score: this.run.wins * 1e3 + this.run.totalKicksLanded * 50,
         lives: Math.max(1, this.roundsToWin - this.p2RoundsWon),
         fightNumber: this.run.fightIndex + 1,
-        totalFights: this.isEndlessSnowmen ? 999 : this.totalFights,
-        gameMode: this.isEndlessSnowmen ? "endless_snowmen" : "arcade",
+        totalFights: this.totalFights,
+        gameMode: "arcade",
         wins: this.run.wins,
         losses: this.run.losses,
         difficulty: this.run.difficulty,
@@ -6929,22 +8899,24 @@
   var FightScene = _FightScene;
 
   // src/scenes/MenuScene.ts
-  var import_phaser7 = __toESM(require_phaser());
+  var import_phaser10 = __toESM(require_phaser());
+  var GINGA_PERIOD = 1.56;
+  var COLUMNS = 4;
+  var PAGE_SIZE = COLUMNS * 2;
   var SERIES_OPTIONS = [
     { mode: "auto", label: "AUTO 3-5-7-9" },
     { mode: "bo3", label: "BEST OF 3" },
     { mode: "bo5", label: "BEST OF 5" },
     { mode: "bo7", label: "BEST OF 7" },
-    { mode: "bo9", label: "BEST OF 9" }
+    { mode: "bo9", label: "BEST OF 9" },
+    { mode: "bo31", label: "BEST OF 31" }
   ];
-  var MenuScene = class extends import_phaser7.default.Scene {
+  var MenuScene = class extends import_phaser10.default.Scene {
     constructor() {
       super({ key: "MenuScene" });
       __publicField(this, "selectedFighterIdx", 0);
-      // 0..9
       __publicField(this, "difficulty", "normal");
       __publicField(this, "seriesIdx", 0);
-      // 0..4
       __publicField(this, "focusSection", "roster");
       __publicField(this, "starting", false);
       // Display objects
@@ -6954,6 +8926,7 @@
       __publicField(this, "skullIcon");
       __publicField(this, "skullGlow");
       __publicField(this, "titleText");
+      __publicField(this, "officialTitle");
       __publicField(this, "storyBox");
       __publicField(this, "storyText");
       __publicField(this, "previewPanel");
@@ -6963,6 +8936,9 @@
       __publicField(this, "previewSpriteBaseY", 0);
       __publicField(this, "previewSpriteBaseScale", 1);
       __publicField(this, "previewName");
+      __publicField(this, "previewSeal");
+      __publicField(this, "previewPower");
+      __publicField(this, "previewStage");
       __publicField(this, "previewTitle");
       __publicField(this, "previewBio");
       __publicField(this, "previewKickTimer", 0.35);
@@ -6978,15 +8954,20 @@
       __publicField(this, "seriesValueTxt");
       __publicField(this, "startBtn");
       __publicField(this, "startTxt");
-      __publicField(this, "snowmenBtn");
-      __publicField(this, "snowmenTxt");
+      __publicField(this, "ageBadge");
+      __publicField(this, "ageNotice");
+      __publicField(this, "rosterPage");
       __publicField(this, "controlsBar");
+      __publicField(this, "guideBadge");
+      __publicField(this, "guidePlate");
       __publicField(this, "controlsTxt");
       __publicField(this, "gamepadBadge");
       __publicField(this, "onResizeBound");
     }
     init() {
       this.starting = false;
+      this.focusSection = "roster";
+      this.selectedFighterIdx = Math.min(this.selectedFighterIdx, FIGHTERS.length - 1);
       this.previewKickTimer = 0.35;
       this.rosterSlots = [];
       this.mistParticles = [];
@@ -7068,11 +9049,20 @@
       ctx.fillRect(0, 0, size, size * 0.45);
       tex.refresh();
     }
+    getBgmTrackForFighter(fighterId) {
+      if (isWinterTwin(fighterId)) return "bgm_frosted";
+      if (isHeather(fighterId)) return "bgm_heather";
+      if (isPrisma(fighterId)) return "bgm_prisma";
+      if (isZelia(fighterId)) return "bgm_zelia";
+      if (isSteampunkFighter(fighterId)) return "bgm_steampunk";
+      if (isGothicNewFighter(fighterId)) return "bgm_gothic";
+      return "bgm";
+    }
     create() {
       inputManager.resetEdges();
       this.ensureSpotlightTexture();
-      const initFighter = FIGHTERS[this.selectedFighterIdx];
-      audio.setBgmTrack(this, initFighter && isWinterTwin(initFighter.id) ? "bgm_frosted" : "bgm");
+      audio.setBgmTrack(this, this.getBgmTrackForFighter(FIGHTERS[this.selectedFighterIdx].id));
+      this.events.on("resume", inputManager.resetEdges, inputManager);
       inputManager.onFirstGesture(() => audio.unlockAndStartBgm(this));
       if (window.game) {
         window.game.state.screen = "title";
@@ -7080,21 +9070,21 @@
         window.game.state.enemy = null;
       }
       this.bgImg = this.add.image(0, 0, "stage_12").setOrigin(0.5);
-      this.bgDarken = this.add.rectangle(0, 0, 100, 100, 459790, 0.72);
+      this.bgDarken = this.add.rectangle(0, 0, 100, 100, 459790, 0.61);
       applyHiDpiCamera(this);
       const { width: initW, height: initH } = getLogicalSize(this);
       for (let i = 0; i < 18; i++) {
         const mote = this.add.circle(
-          import_phaser7.default.Math.Between(0, initW),
-          import_phaser7.default.Math.Between(0, initH),
-          import_phaser7.default.Math.Between(2, 5),
+          import_phaser10.default.Math.Between(0, initW),
+          import_phaser10.default.Math.Between(0, initH),
+          import_phaser10.default.Math.Between(2, 5),
           i % 2 === 0 ? 3462041 : 11032055,
           0.25
         );
         this.mistParticles.push({
           g: mote,
-          vx: import_phaser7.default.Math.FloatBetween(-18, 18),
-          baseAlpha: import_phaser7.default.Math.FloatBetween(0.15, 0.38)
+          vx: import_phaser10.default.Math.FloatBetween(-18, 18),
+          baseAlpha: import_phaser10.default.Math.FloatBetween(0.15, 0.38)
         });
       }
       this.skullGlow = this.add.circle(0, 0, 28, 2278750, 0.35);
@@ -7106,18 +9096,31 @@
         stroke: "#090611",
         strokeThickness: 9
       }).setOrigin(0.5);
-      this.storyBox = this.add.rectangle(0, 0, 800, 56, 16708551, 0.96).setStrokeStyle(3, 591377, 1);
+      this.officialTitle = this.add.text(0, 0, "THE OFFICIAL RODA GAME", {
+        fontFamily: "ChakraPetch, sans-serif",
+        color: "#f3dfb0"
+      }).setOrigin(0.5);
+      this.storyBox = this.add.rectangle(0, 0, 800, 56, 1183006, 0.95).setStrokeStyle(3, 591377, 1);
       this.storyText = this.add.text(0, 0, PHANTOM_STORY_INTRO, {
         fontFamily: "ChakraPetch, sans-serif",
         fontSize: "11.5px",
-        color: "#0f172a",
+        color: "#f7dfb2",
         align: "center",
         wordWrap: { width: 760 }
       }).setOrigin(0.5);
-      this.previewPanel = this.add.rectangle(0, 0, 280, 320, 2366786, 0.96).setStrokeStyle(3.5, 591377, 1);
+      this.previewPanel = this.add.rectangle(0, 0, 280, 320, 1511463, 0.93).setStrokeStyle(3.5, 591377, 1);
       this.previewSpotlight = this.add.image(0, 0, "menu_card_spotlight").setOrigin(0.5).setAlpha(0.95);
+      this.previewSeal = this.add.graphics();
       this.previewFloorShadow = this.add.ellipse(0, 0, 128, 20, 591377, 0.48);
       this.previewSprite = this.add.sprite(0, 0, FIGHTERS[this.selectedFighterIdx].key, 0).setOrigin(0.5, 1);
+      this.previewStage = this.add.text(0, 0, "", {
+        fontFamily: "ChakraPetch, sans-serif",
+        color: "#ffdfa0"
+      }).setOrigin(0.5);
+      this.previewPower = this.add.text(0, 0, "", {
+        fontFamily: "ChakraPetch, sans-serif",
+        color: "#ffe074"
+      }).setOrigin(0.5);
       this.previewName = this.add.text(0, 0, "", {
         fontFamily: "Bangers, Georgia, serif",
         fontSize: "26px",
@@ -7145,7 +9148,7 @@
         const [ox, oy] = this.getOriginFor(f.id);
         const spr = this.add.sprite(0, 0, f.key, 0).setOrigin(ox, oy);
         const nameBar = this.add.rectangle(0, 0, 110, 20, 854300, 0.88);
-        const lbl = this.add.text(0, 0, f.name.split(" ")[0], {
+        const lbl = this.add.text(0, 0, f.name, {
           fontFamily: "Bangers, Georgia, serif",
           fontSize: "15px",
           color: "#f8fafc",
@@ -7185,7 +9188,7 @@
         color: "#ffffff"
       }).setOrigin(0.5);
       this.seriesPanel = this.add.rectangle(0, 0, 220, 56, 1445928, 0.94).setStrokeStyle(3, 591377);
-      this.seriesLabel = this.add.text(0, 0, `${TOTAL_FIGHTS} FIGHTS SERIES`, {
+      this.seriesLabel = this.add.text(0, 0, "ROUNDS PER BOUT", {
         fontFamily: "ChakraPetch, sans-serif",
         fontSize: "10.5px",
         color: "#fef3c7"
@@ -7198,19 +9201,25 @@
         strokeThickness: 3
       }).setOrigin(0.5);
       this.startBtn = this.add.rectangle(0, 0, 260, 56, 16436245).setStrokeStyle(3.5, 591377);
-      this.startTxt = this.add.text(0, 0, `ENTER CASTLE (${TOTAL_FIGHTS})`, {
+      this.startTxt = this.add.text(0, 0, `ENTER THE CASTLE   \u2022   ${TOTAL_FIGHTS} FIGHTS`, {
         fontFamily: "Bangers, Georgia, serif",
         fontSize: "21px",
         color: "#090611"
       }).setOrigin(0.5);
-      this.snowmenBtn = this.add.rectangle(0, 0, 240, 56, 165063).setStrokeStyle(3.5, 591377);
-      this.snowmenTxt = this.add.text(0, 0, "ENDLESS SNOWMEN", {
+      this.ageBadge = this.add.text(0, 0, "17+", {
         fontFamily: "Bangers, Georgia, serif",
-        fontSize: "19px",
-        color: "#e0f2fe",
-        stroke: "#090611",
-        strokeThickness: 4
-      }).setOrigin(0.5);
+        color: "#ffd55a",
+        stroke: "#230914",
+        strokeThickness: 3
+      }).setOrigin(0, 0.5);
+      this.ageNotice = this.add.text(0, 0, "BLOODY VIOLENCE\nOCCULT HORROR", {
+        fontFamily: "ChakraPetch, sans-serif",
+        color: "#ffddcd"
+      }).setOrigin(0, 0.5);
+      this.rosterPage = this.add.text(0, 0, "", {
+        fontFamily: "ChakraPetch, sans-serif",
+        color: "#fde047"
+      }).setOrigin(1, 0.5);
       this.controlsBar = this.add.rectangle(0, 0, 1e3, 30, 591377, 0.92);
       this.controlsTxt = this.add.text(
         0,
@@ -7223,13 +9232,17 @@
           align: "center"
         }
       ).setOrigin(0.5);
+      this.guidePlate = this.add.rectangle(0, 0, 100, 32, 3811680).setStrokeStyle(1.5, 11242475);
+      this.guideBadge = this.add.text(0, 0, "X    RODA GUIDE", {
+        fontFamily: "ChakraPetch, sans-serif",
+        color: "#fff4cf"
+      }).setOrigin(0.5);
       this.gamepadBadge = this.add.text(0, 0, "", {
         fontFamily: "ChakraPetch, sans-serif",
         fontSize: "11px",
         color: "#4ade80"
       }).setOrigin(1, 0.5);
       this.layout(initW, initH);
-      this.refreshVisuals();
       this.onResizeBound = (size) => {
         applyHiDpiCamera(this);
         const { width, height } = getLogicalSizeFromResize(size);
@@ -7237,6 +9250,7 @@
       };
       this.scale.on("resize", this.onResizeBound);
       this.events.once("shutdown", () => {
+        this.events.off("resume", inputManager.resetEdges, inputManager);
         if (this.onResizeBound) {
           this.scale.off("resize", this.onResizeBound);
         }
@@ -7247,145 +9261,166 @@
       const scaleBg = Math.max(w / 2048, h / 1024);
       this.bgImg.setPosition(w / 2, h / 2).setScale(scaleBg);
       this.bgDarken.setPosition(w / 2, h / 2).setSize(w, h);
-      const headerY = compact ? 22 : 34;
-      const titleSize = compact ? 28 : Math.min(50, Math.round(w * 0.04));
-      this.titleText.setFontSize(titleSize).setPosition(Math.round(w / 2 + 20), headerY);
-      const skullScale = compact ? 0.15 : 0.22;
-      const skullX = Math.round(w / 2 - this.titleText.width / 2 - (compact ? 14 : 22));
-      this.skullIcon.setPosition(skullX, headerY).setScale(skullScale);
-      this.skullGlow.setPosition(skullX, headerY).setRadius(compact ? 15 : 24);
-      const storyY = compact ? 52 : 78;
-      const storyW = Math.min(w - 28, 1080);
-      const storyH = compact ? 30 : 38;
-      this.storyBox.setPosition(Math.round(w / 2), storyY).setSize(storyW, storyH);
-      this.storyText.setPosition(Math.round(w / 2), storyY).setFontSize(compact ? 9 : 11).setWordWrapWidth(storyW - 22);
-      const topBand = storyY + storyH / 2 + (compact ? 6 : 10);
-      const bottomReserve = compact ? 78 : 100;
-      const availH = Math.max(180, h - topBand - bottomReserve);
-      const contentW = Math.min(w - 24, 1180);
+      const unit = import_phaser10.default.Math.Clamp(Math.min(w / 1280, h / 720), 0.44, 1.7);
+      const contentW = Math.min(w - 32 * unit, 1390 * unit);
       const leftEdge = (w - contentW) / 2;
-      const prevW = Math.max(180, Math.min(315, contentW * 0.28));
+      const headerY = 31 * unit;
+      this.titleText.setFontSize(41 * unit).setPosition(Math.round(w / 2 + 23 * unit), 23 * unit);
+      this.officialTitle.setFontSize(Math.max(9, 13 * unit)).setPosition(this.titleText.x, 50 * unit);
+      const skullX = Math.round(this.titleText.x - Math.max(this.titleText.width, this.officialTitle.width) / 2 - 31 * unit);
+      this.skullIcon.setPosition(skullX, headerY).setScale(0.19 * unit);
+      this.skullGlow.setPosition(skullX, headerY).setRadius(23 * unit);
+      this.ageBadge.setPosition(leftEdge, headerY).setFontSize(33 * unit);
+      this.ageNotice.setPosition(this.ageBadge.x + this.ageBadge.width + 8 * unit, headerY).setFontSize(Math.max(8, 13 * unit));
+      this.rosterPage.setPosition(w - leftEdge, headerY + 10 * unit).setFontSize(Math.max(10, 16 * unit));
+      this.gamepadBadge.setPosition(w - leftEdge, headerY - 10 * unit).setFontSize(Math.max(9, 14 * unit));
+      const storyY = 83 * unit;
+      const storyH = 40 * unit;
+      this.storyBox.setPosition(Math.round(w / 2), storyY).setSize(contentW, storyH).setStrokeStyle(1.5 * unit, 10253110);
+      this.storyText.setPosition(Math.round(w / 2), storyY).setFontSize(Math.max(10, 15 * unit)).setWordWrapWidth(contentW - 26 * unit);
+      this.storyText.setScale(Math.min(1, (storyH - 4 * unit) / this.storyText.height));
+      const topBand = storyY + storyH / 2 + 13 * unit;
+      const availH = h - topBand - 130 * unit;
+      const prevW = Math.round(contentW * 0.335);
       const prevX = Math.round(leftEdge + prevW / 2);
       const prevY = Math.round(topBand + availH / 2);
       this.previewPanel.setPosition(prevX, prevY).setSize(prevW, availH);
-      const prevStageCenterY = Math.round(prevY - availH * 0.12);
-      this.previewSpotlight.setPosition(prevX, prevStageCenterY).setDisplaySize(prevW * 0.96, availH * 0.72);
-      const sprScale = Math.min(availH * 0.82 / 256, prevW * 0.96 / 256);
-      const selFighter = FIGHTERS[this.selectedFighterIdx];
-      const selId = selFighter ? selFighter.id : 1;
-      const previewScale = sprScale * this.getScaleFactorFor(selId);
-      const [pox, poy] = this.getOriginFor(selId);
-      this.previewSpriteBaseScale = previewScale;
-      this.previewSpriteBaseY = Math.round(prevY + availH * 0.205);
-      this.previewFloorShadow.setPosition(prevX, this.previewSpriteBaseY - 2).setSize(Math.round(prevW * 0.44), compact ? 12 : 18);
-      this.previewSprite.setOrigin(pox, poy).setPosition(prevX, this.previewSpriteBaseY).setScale(previewScale);
-      this.previewName.setPosition(prevX, Math.round(prevY + availH * 0.265)).setFontSize(compact ? 18 : 25);
-      this.previewTitle.setPosition(prevX, Math.round(prevY + availH * 0.34)).setFontSize(compact ? 9.5 : 12);
-      this.previewBio.setPosition(prevX, Math.round(prevY + availH * 0.43)).setFontSize(compact ? 8.5 : 10.5).setWordWrapWidth(prevW - 20).setVisible(!compact);
-      const gridGap = compact ? 6 : 9;
-      const gridLeft = leftEdge + prevW + (compact ? 10 : 16);
-      const gridW = contentW - prevW - (compact ? 10 : 16);
-      const cols = 5;
-      const rows = Math.ceil(this.rosterSlots.length / cols);
+      const portraitH = availH - 164 * unit;
+      this.previewSpotlight.setPosition(prevX, topBand + portraitH * 0.52).setDisplaySize(prevW, portraitH * 1.04);
+      this.previewStage.setPosition(prevX, topBand + 17 * unit).setFontSize(Math.max(10, 14 * unit));
+      this.previewSpriteBaseY = Math.round(topBand + portraitH - 10 * unit);
+      this.previewFloorShadow.setPosition(prevX, this.previewSpriteBaseY - 2 * unit).setSize(Math.round(prevW * 0.42), 16 * unit);
+      this.previewSprite.setPosition(prevX, this.previewSpriteBaseY);
+      this.previewName.setPosition(prevX, topBand + portraitH + 18 * unit).setFontSize(34 * unit);
+      this.previewTitle.setPosition(prevX, topBand + portraitH + 51 * unit).setFontSize(Math.max(10, 15 * unit));
+      this.previewBio.setPosition(prevX, topBand + portraitH + 97 * unit).setFontSize(Math.max(10, 14 * unit)).setWordWrapWidth(prevW - 28 * unit);
+      this.previewPower.setPosition(prevX, topBand + availH - 20 * unit).setFontSize(Math.max(10, 15 * unit));
+      const gridGap = Math.round(10 * unit);
+      const gridLeft = leftEdge + prevW + 16 * unit;
+      const gridW = contentW - prevW - 16 * unit;
+      const cols = COLUMNS;
+      const rows = Math.ceil(Math.min(PAGE_SIZE, this.rosterSlots.length) / cols);
       const cellW = (gridW - gridGap * (cols - 1)) / cols;
       const cellH = (availH - gridGap * (rows - 1)) / rows;
-      const nameBarH = compact ? 16 : 21;
-      const slotSprScale = Math.min((cellH - nameBarH) * 1.03 / 256, cellW * 0.9 / 256);
+      const nameBarH = 30 * unit;
+      const slotSprScale = Math.min((cellH - nameBarH - 10 * unit) / 248, cellW * 0.94 / 256);
       for (let i = 0; i < this.rosterSlots.length; i++) {
-        const col = i % cols;
-        const row = Math.floor(i / cols);
-        const itemsInRow = Math.min(cols, this.rosterSlots.length - row * cols);
+        const localIdx = i % PAGE_SIZE;
+        const col = localIdx % cols;
+        const row = Math.floor(localIdx / cols);
+        const pageCount = Math.min(PAGE_SIZE, this.rosterSlots.length - i + localIdx);
+        const itemsInRow = Math.min(cols, pageCount - row * cols);
+        const rowOffsetY = pageCount <= cols && rows > 1 ? (cellH + gridGap) / 2 : 0;
         const rowW = itemsInRow * cellW + (itemsInRow - 1) * gridGap;
         const rowOffsetX = (gridW - rowW) / 2;
         const cx = Math.round(gridLeft + rowOffsetX + col * (cellW + gridGap) + cellW / 2);
-        const cy = Math.round(topBand + row * (cellH + gridGap) + cellH / 2);
+        const cy = Math.round(topBand + rowOffsetY + row * (cellH + gridGap) + cellH / 2);
         const slot = this.rosterSlots[i];
         const fId = FIGHTERS[i].id;
         slot.bg.setPosition(cx, cy).setSize(cellW, cellH);
         slot.spotlight.setPosition(cx, Math.round(cy - nameBarH * 0.42)).setDisplaySize(cellW * 0.96, (cellH - nameBarH) * 1.05);
-        const feetY = Math.round(cy + cellH / 2 - nameBarH - 1);
+        const feetY = Math.round(cy + cellH / 2 - nameBarH - 2 * unit);
         slot.baseY = feetY;
         const slotScale = slotSprScale * this.getScaleFactorFor(fId);
         const [ox, oy] = this.getOriginFor(fId);
         slot.baseScale = slotScale;
         slot.shadow.setPosition(cx, feetY - 1).setSize(Math.round(Math.min(cellW * 0.42, 74)), compact ? 8 : 11);
         slot.sprite.setOrigin(ox, oy).setPosition(cx, feetY).setScale(slotScale);
-        const barY = Math.round(cy + cellH / 2 - nameBarH / 2 - 1);
-        slot.nameBar.setPosition(cx, barY).setSize(Math.max(10, cellW - 4), nameBarH);
-        slot.label.setPosition(cx, barY).setFontSize(compact ? 11.5 : 14.5);
+        const barY2 = Math.round(cy + cellH / 2 - nameBarH / 2 - 1);
+        slot.nameBar.setPosition(cx, barY2).setSize(Math.max(10, cellW - 4), nameBarH);
+        slot.label.setPosition(cx, barY2).setFontSize(Math.max(11, 19 * unit));
+        slot.label.setScale(Math.min(1, Math.max(1, cellW - 10) / slot.label.width));
       }
-      const actionY = h - (compact ? 46 : 62);
-      const panelH = compact ? 40 : 50;
-      const totalRowW = contentW;
-      const rowGap = totalRowW * 0.012;
-      const diffW = totalRowW * 0.21;
-      const seriesW = totalRowW * 0.21;
-      const startW = totalRowW * 0.3;
-      const snowW = totalRowW - diffW - seriesW - startW - rowGap * 3;
+      const actionY = h - 86 * unit;
+      const panelH = 58 * unit;
+      const rowGap = contentW * 0.012;
+      const diffW = contentW * 0.28;
+      const seriesW = contentW * 0.28;
+      const startW = contentW - diffW - seriesW - rowGap * 2;
       const diffX = leftEdge + diffW / 2;
       this.diffPanel.setPosition(diffX, actionY).setSize(diffW, panelH);
-      this.diffLabel.setPosition(diffX, actionY - panelH * 0.28).setFontSize(compact ? 7.5 : 9);
+      this.diffLabel.setPosition(diffX, actionY - panelH * 0.28).setFontSize(Math.max(9, 13 * unit));
       const subBtnW = Math.max(40, diffW * 0.44);
-      const subBtnH = compact ? 18 : 23;
+      const subBtnH = 27 * unit;
       this.diffEasyBtn.setPosition(diffX - subBtnW * 0.54, actionY + panelH * 0.14).setSize(subBtnW, subBtnH);
-      this.diffEasyTxt.setPosition(diffX - subBtnW * 0.54, actionY + panelH * 0.14).setFontSize(compact ? 8.5 : 10.5);
+      this.diffEasyTxt.setPosition(diffX - subBtnW * 0.54, actionY + panelH * 0.14).setFontSize(Math.max(9, 14 * unit));
       this.diffNormalBtn.setPosition(diffX + subBtnW * 0.54, actionY + panelH * 0.14).setSize(subBtnW, subBtnH);
-      this.diffNormalTxt.setPosition(diffX + subBtnW * 0.54, actionY + panelH * 0.14).setFontSize(compact ? 8.5 : 10.5);
+      this.diffNormalTxt.setPosition(diffX + subBtnW * 0.54, actionY + panelH * 0.14).setFontSize(Math.max(9, 14 * unit));
       const seriesX = leftEdge + diffW + rowGap + seriesW / 2;
       this.seriesPanel.setPosition(seriesX, actionY).setSize(seriesW, panelH);
-      this.seriesLabel.setPosition(seriesX, actionY - panelH * 0.26).setFontSize(compact ? 7.5 : 9);
-      this.seriesValueTxt.setPosition(seriesX, actionY + panelH * 0.15).setFontSize(compact ? 10.5 : 14);
+      this.seriesLabel.setPosition(seriesX, actionY - panelH * 0.26).setFontSize(Math.max(9, 13 * unit));
+      this.seriesValueTxt.setPosition(seriesX, actionY + panelH * 0.15).setFontSize(Math.max(12, 21 * unit));
       const startX = leftEdge + diffW + rowGap + seriesW + rowGap + startW / 2;
       this.startBtn.setPosition(startX, actionY).setSize(startW, panelH);
-      this.startTxt.setPosition(startX, actionY).setFontSize(compact ? 13 : 19);
-      const snowX = leftEdge + diffW + rowGap + seriesW + rowGap + startW + rowGap + snowW / 2;
-      this.snowmenBtn.setPosition(snowX, actionY).setSize(snowW, panelH);
-      this.snowmenTxt.setPosition(snowX, actionY).setFontSize(compact ? 12 : 17);
-      const barH = compact ? 22 : 26;
-      this.controlsBar.setPosition(w / 2, h - barH / 2).setSize(w, barH);
-      this.controlsTxt.setPosition(w / 2, h - barH / 2).setFontSize(compact ? 8.5 : 10.5).setText(
-        "D-PAD / LEFT STICK   SELECT     DOWN   MATCH OPTIONS     A / START   CONFIRM"
-      );
-      this.gamepadBadge.setPosition(w - 14, headerY);
+      this.startTxt.setPosition(startX, actionY).setFontSize(Math.max(14, 24 * unit));
+      this.startTxt.setScale(Math.min(1, (startW - 20) / this.startTxt.width));
+      const barY = h - 24 * unit;
+      const guideW = 206 * unit;
+      this.controlsBar.setPosition(w / 2, barY).setSize(w, 48 * unit);
+      this.guidePlate.setPosition(w - leftEdge - guideW / 2, barY).setSize(guideW, 34 * unit);
+      this.guideBadge.setPosition(this.guidePlate.x, barY).setFontSize(Math.max(10, 16 * unit));
+      this.controlsTxt.setPosition(w / 2 - guideW / 2, barY).setFontSize(Math.max(10, 15 * unit));
+      this.refreshVisuals();
     }
     refreshVisuals() {
       const f = FIGHTERS[this.selectedFighterIdx];
-      const { width: viewW, height: viewH } = getLogicalSize(this);
-      const compact = viewH < 500 || viewW < 860;
-      const storyY = compact ? 52 : 78;
-      const storyH = compact ? 30 : 38;
-      const topBand = storyY + storyH / 2 + (compact ? 6 : 10);
-      const bottomReserve = compact ? 78 : 100;
-      const availH = Math.max(180, viewH - topBand - bottomReserve);
-      const contentW = Math.min(viewW - 24, 1180);
-      const prevW = Math.max(180, Math.min(315, contentW * 0.28));
-      const sprScale = Math.min(availH * 0.82 / 256, prevW * 0.96 / 256);
-      const previewScale = sprScale * this.getScaleFactorFor(f.id);
+      const { width, height } = getLogicalSize(this);
+      const unit = import_phaser10.default.Math.Clamp(Math.min(width / 1280, height / 720), 0.44, 1.7);
+      const prevW = this.previewPanel.width;
+      const portraitH = this.previewPanel.height - 164 * unit;
+      const sprScale = Math.min((portraitH - 42 * unit) / 248, prevW * 0.91 / 256);
+      audio.setBgmTrack(this, this.getBgmTrackForFighter(f.id));
       const [pox, poy] = this.getOriginFor(f.id);
-      this.previewSpriteBaseScale = previewScale;
-      this.previewSprite.setTexture(f.key, 0).setOrigin(pox, poy).setScale(previewScale);
-      this.previewName.setText(f.name).setColor(f.accentHex);
+      this.previewSpriteBaseScale = sprScale * this.getScaleFactorFor(f.id);
+      this.previewSprite.setTexture(f.key, 0).setOrigin(pox, poy).setScale(this.previewSpriteBaseScale);
+      this.previewName.setText(f.name).setColor("#ffe37a");
       this.previewTitle.setText(f.title);
       this.previewBio.setText(f.bio);
-      this.previewPanel.setStrokeStyle(3.5, f.accentColor, 1);
+      this.previewPower.setText("A    \u2022    " + f.kickName);
+      const stage = STAGES.find((s) => s.id === FIGHTER_HOME_STAGE_ID[f.id]);
+      this.previewStage.setText(stage ? stage.name.toUpperCase() : "DARK RODA");
+      for (const label of [this.previewName, this.previewStage, this.previewTitle, this.previewPower]) {
+        label.setScale(Math.min(1, (prevW - 16 * unit) / label.width));
+      }
+      this.previewBio.setScale(Math.min(1, 59 * unit / this.previewBio.height));
+      this.previewPanel.setStrokeStyle(2.5 * unit, f.accentColor);
+      this.previewSpotlight.setTint(f.accentColor).setAlpha(0.76);
+      const seal = this.previewSeal;
+      const px = this.previewPanel.x;
+      const py = this.previewSpriteBaseY;
+      const bottom = this.previewPanel.y + this.previewPanel.height / 2;
+      seal.clear().lineStyle(1.6 * unit, f.accentColor, 0.83);
+      seal.strokeEllipse(px, py - 3 * unit, prevW * 0.76, 29 * unit);
+      seal.lineStyle(1 * unit, 16768899, 0.52).strokeEllipse(px, py - 3 * unit, prevW * 0.68, 22 * unit);
+      seal.lineBetween(px - prevW * 0.42, bottom - 39 * unit, px + prevW * 0.42, bottom - 39 * unit);
+      const page = Math.floor(this.selectedFighterIdx / PAGE_SIZE);
+      const pages = Math.ceil(FIGHTERS.length / PAGE_SIZE);
+      this.rosterPage.setText(pages > 1 ? `LB    \u2039    PAGE ${page + 1} / ${pages}    \u203A    RB` : "");
+      this.controlsTxt.setText(this.focusSection === "roster" ? "D-PAD / STICK    SELECT       LB / RB    PAGES       DOWN    OPTIONS       A / START    BEGIN" : "LEFT / RIGHT    CHANGE       UP / DOWN    OPTIONS       B    ROSTER       A / START    CONFIRM");
+      this.controlsTxt.setScale(Math.min(1, (width - 266 * unit) / this.controlsTxt.width));
       for (const slot of this.rosterSlots) {
+        const visible = Math.floor(slot.idx / PAGE_SIZE) === page;
+        for (const part of [slot.bg, slot.spotlight, slot.shadow, slot.sprite, slot.nameBar, slot.label]) {
+          part.setVisible(visible);
+        }
+        if (!visible) continue;
         const isSelected = slot.idx === this.selectedFighterIdx;
         const fighter = FIGHTERS[slot.idx];
         if (isSelected) {
-          slot.bg.setFillStyle(3812459, 0.98);
+          slot.bg.setFillStyle(3286084, 0.98);
           slot.bg.setStrokeStyle(
             this.focusSection === "roster" ? 4 : 3,
             this.focusSection === "roster" ? 16638023 : fighter.accentColor
           );
           slot.spotlight.setAlpha(1);
-          slot.nameBar.setFillStyle(1445678, 0.94);
-          slot.label.setColor("#fde047");
+          slot.nameBar.setFillStyle(16766276, 1);
+          slot.label.setColor("#1b1026").setStroke("#ffdf6c", 1);
         } else {
-          slot.bg.setFillStyle(2629704, 0.95);
+          slot.bg.setFillStyle(1643308, 0.89);
           slot.bg.setStrokeStyle(2, 5983626);
           slot.spotlight.setAlpha(0.82);
           slot.nameBar.setFillStyle(854300, 0.88);
-          slot.label.setColor("#f8fafc");
+          slot.label.setColor("#fff2d1").setStroke("#090611", 3);
         }
       }
       this.diffPanel.setStrokeStyle(
@@ -7400,29 +9435,19 @@
         this.focusSection === "series" ? 3.5 : 2.5,
         this.focusSection === "series" ? 16638023 : 591377
       );
-      this.seriesLabel.setText(`${TOTAL_FIGHTS} FIGHTS SERIES`);
+      this.seriesLabel.setText("ROUNDS PER BOUT");
       this.seriesValueTxt.setText(`< ${SERIES_OPTIONS[this.seriesIdx].label} >`);
-      this.startTxt.setText(`ENTER CASTLE (${TOTAL_FIGHTS})`);
+      this.startTxt.setText(`ENTER THE CASTLE   \u2022   ${TOTAL_FIGHTS} FIGHTS`);
       this.startBtn.setFillStyle(this.focusSection === "start" ? 16707722 : 16436245);
-      this.startBtn.setStrokeStyle(this.focusSection === "start" ? 4 : 3, 591377);
-      this.snowmenBtn.setFillStyle(this.focusSection === "snowmen" ? 959977 : 165063);
-      this.snowmenBtn.setStrokeStyle(
-        this.focusSection === "snowmen" ? 4 : 3,
-        this.focusSection === "snowmen" ? 16638023 : 591377
-      );
+      this.startBtn.setStrokeStyle(this.focusSection === "start" ? 4 : 3, this.focusSection === "start" ? 16777215 : 591377);
     }
     getPreviewKickTiming(fighterId, isSlot) {
-      if (isRuby(fighterId)) {
-        return { guardSec: isSlot ? 0.75 : 0.65, kickSec: RUBY_KICK_TOTAL_MS / 1e3 };
-      }
+      const guardSec = GINGA_PERIOD;
+      if (isRuby(fighterId)) return { guardSec, kickSec: RUBY_KICK_TOTAL_MS / 1e3 };
       const sigKick = getSignatureKickConfig(fighterId);
-      if (sigKick) {
-        return { guardSec: isSlot ? 0.72 : 0.62, kickSec: sigKick.totalMs / 1e3 };
-      }
-      if (isAmber(fighterId)) {
-        return { guardSec: isSlot ? 0.65 : 0.55, kickSec: AMBER_CARTWHEEL_TOTAL_MS / 1e3 };
-      }
-      return { guardSec: isSlot ? 0.85 : 0.7, kickSec: isSlot ? 1 : 0.95 };
+      if (sigKick) return { guardSec, kickSec: sigKick.totalMs / 1e3 };
+      if (isAmber(fighterId)) return { guardSec, kickSec: AMBER_CARTWHEEL_TOTAL_MS / 1e3 };
+      return { guardSec, kickSec: isSlot ? 1 : 0.95 };
     }
     getRubyTimelineStep(elapsedMs) {
       let acc = 0;
@@ -7449,8 +9474,16 @@
         }
       };
       const sigKick = getSignatureKickConfig(fighter.id);
+      const gingaKey = "ginga_" + fighter.id;
       if (cycleTimer < guardSec) {
         sprite.y = baseY;
+        if (this.textures.exists(gingaKey)) {
+          const frame = Math.floor(cycleTimer * 4 / GINGA_PERIOD) % 4;
+          const scale = baseScale / this.getScaleFactorFor(fighter.id) * (212 / 188);
+          setTexFrame(gingaKey, frame);
+          sprite.setOrigin(0.5, 240 / 256).setScale(scale);
+          return;
+        }
         if (sprite.texture.key === "fighter_08_cartwheel" || sigKick && sprite.texture.key === sigKick.textureKey) {
           const [ox, oy] = this.getOriginFor(fighter.id);
           sprite.setOrigin(ox, oy).setScale(baseScale);
@@ -7460,7 +9493,7 @@
           setTexFrame(fighter.key, guardFrame);
         } else if (isAnkhara(fighter.id)) {
           setTexFrame(fighter.key, 0);
-        } else if (isKeisha(fighter.id)) {
+        } else if (isKeisha(fighter.id) || isCustomMoveFighter(fighter.id)) {
           const gingaFrame = Math.sin(realTimeMs * 45e-4) > 0.2 ? 11 : 0;
           setTexFrame(fighter.key, gingaFrame);
         } else {
@@ -7471,8 +9504,12 @@
         }
         return;
       }
+      if (sprite.texture.key === gingaKey) {
+        const [ox, oy] = this.getOriginFor(fighter.id);
+        sprite.setOrigin(ox, oy).setScale(baseScale);
+      }
       const kickElapsedMs = Math.max(0, (cycleTimer - guardSec) * 1e3);
-      const prog = import_phaser7.default.Math.Clamp((cycleTimer - guardSec) / kickSec, 0, 0.999);
+      const prog = import_phaser10.default.Math.Clamp((cycleTimer - guardSec) / kickSec, 0, 0.999);
       if (isWinterTwin(fighter.id)) {
         const prefix = fighter.id === IVORY_FIGHTER_ID ? "ivory" : "holly";
         const spinA = `${prefix}_spin_a`;
@@ -7548,25 +9585,6 @@
       };
       this.scene.start("FightScene", { run });
     }
-    launchEndlessSnowmen() {
-      if (this.starting) return;
-      this.starting = true;
-      audio.playSfx(this, "menu_confirm", 0.85);
-      const selId = FIGHTERS[this.selectedFighterIdx]?.id ?? HOLLY_FIGHTER_ID;
-      const playerId = isWinterTwin(selId) || selId === ANKHARA_FIGHTER_ID || isKeisha(selId) ? selId : HOLLY_FIGHTER_ID;
-      const run = {
-        playerFighterId: playerId,
-        gameMode: "endless_snowmen",
-        difficulty: this.difficulty,
-        seriesMode: "auto",
-        fightIndex: 0,
-        wins: 0,
-        losses: 0,
-        totalKicksLanded: 0,
-        totalBlocks: 0
-      };
-      this.scene.start("FightScene", { run });
-    }
     update(_time, delta) {
       const dt = delta / 1e3;
       const pulse = 0.25 + 0.2 * Math.sin(_time * 5e-3);
@@ -7598,6 +9616,7 @@
         );
       }
       for (const slot of this.rosterSlots) {
+        if (!slot.bg.visible) continue;
         const f = FIGHTERS[slot.idx];
         if (!f) continue;
         const { guardSec: slotGuardSec, kickSec: slotKickSec } = this.getPreviewKickTiming(f.id, true);
@@ -7616,32 +9635,43 @@
         );
       }
       const inp = inputManager.poll();
-      this.gamepadBadge.setText(inp.gamepadConnected ? "GAMEPAD READY" : "");
+      this.gamepadBadge.setText(inp.gamepadConnected ? FIGHTERS.length + " FIGHTERS" : "");
       if (this.starting) return;
+      if (inp.comboJustPressed === 1 && inp.gamepadConnected) {
+        inputManager.resetEdges();
+        this.scene.launch("GuideScene", { fighterId: FIGHTERS[this.selectedFighterIdx].id });
+        this.scene.pause();
+        return;
+      }
       let changed = false;
       const prevSelected = this.selectedFighterIdx;
-      const gridCols = 5;
-      if (this.focusSection === "roster") {
-        if (inp.rightJustPressed) {
-          this.selectedFighterIdx = (this.selectedFighterIdx + 1) % FIGHTERS.length;
+      const localIdx = prevSelected % PAGE_SIZE;
+      const pageStart = prevSelected - localIdx;
+      const pageEnd = Math.min(pageStart + PAGE_SIZE, FIGHTERS.length);
+      const pages = Math.ceil(FIGHTERS.length / PAGE_SIZE);
+      if (this.focusSection !== "roster" && inp.backJustPressed) {
+        this.focusSection = "roster";
+        changed = true;
+      } else if (this.focusSection === "roster") {
+        if (pages > 1 && (inp.evadeJustPressed || inp.comboJustPressed === 3)) {
+          const delta2 = inp.evadeJustPressed ? -1 : 1;
+          const page = (pageStart / PAGE_SIZE + delta2 + pages) % pages;
+          this.selectedFighterIdx = Math.min(FIGHTERS.length - 1, page * PAGE_SIZE + localIdx);
           changed = true;
-        } else if (inp.leftJustPressed) {
-          this.selectedFighterIdx = (this.selectedFighterIdx + FIGHTERS.length - 1) % FIGHTERS.length;
+        } else if (inp.rightJustPressed || inp.leftJustPressed) {
+          const delta2 = inp.rightJustPressed ? 1 : -1;
+          this.selectedFighterIdx = (prevSelected + delta2 + FIGHTERS.length) % FIGHTERS.length;
           changed = true;
         } else if (inp.downJustPressed) {
-          const row = Math.floor(this.selectedFighterIdx / gridCols);
-          const lastRow = Math.floor((FIGHTERS.length - 1) / gridCols);
-          if (row < lastRow) {
-            this.selectedFighterIdx = Math.min(FIGHTERS.length - 1, this.selectedFighterIdx + gridCols);
+          if (localIdx < COLUMNS && pageEnd > pageStart + COLUMNS) {
+            this.selectedFighterIdx = Math.min(pageEnd - 1, prevSelected + COLUMNS);
           } else {
             this.focusSection = "difficulty";
           }
           changed = true;
-        } else if (inp.upJustPressed) {
-          if (this.selectedFighterIdx - gridCols >= 0) {
-            this.selectedFighterIdx -= gridCols;
-            changed = true;
-          }
+        } else if (inp.upJustPressed && localIdx >= COLUMNS) {
+          this.selectedFighterIdx -= COLUMNS;
+          changed = true;
         } else if (inp.confirmJustPressed) {
           audio.unlockAndStartBgm(this);
           this.launchArcade();
@@ -7679,21 +9709,9 @@
         if (inp.upJustPressed || inp.leftJustPressed) {
           this.focusSection = "series";
           changed = true;
-        } else if (inp.rightJustPressed || inp.downJustPressed) {
-          this.focusSection = "snowmen";
-          changed = true;
         } else if (inp.confirmJustPressed) {
           audio.unlockAndStartBgm(this);
           this.launchArcade();
-          return;
-        }
-      } else if (this.focusSection === "snowmen") {
-        if (inp.leftJustPressed || inp.upJustPressed) {
-          this.focusSection = "start";
-          changed = true;
-        } else if (inp.confirmJustPressed) {
-          audio.unlockAndStartBgm(this);
-          this.launchEndlessSnowmen();
           return;
         }
       }
@@ -7721,7 +9739,7 @@
       origRun.call(this, ctx, go, el);
       const f = this.frame;
       const glTex = f?.source?.glTexture;
-      const hwRepeat = !go.isCropped && glTex?.wrapS === import_phaser8.default.Textures.WrapMode.REPEAT && glTex?.wrapT === import_phaser8.default.Textures.WrapMode.REPEAT && f.u0 === 0 && f.v0 === 1 && f.u1 === 1 && f.v1 === 0;
+      const hwRepeat = !go.isCropped && glTex?.wrapS === import_phaser11.default.Textures.WrapMode.REPEAT && glTex?.wrapT === import_phaser11.default.Textures.WrapMode.REPEAT && f.u0 === 0 && f.v0 === 1 && f.u1 === 1 && f.v1 === 0;
       submitter._renderOptions.wrapFrame = !hwRepeat;
       if (hwRepeat) {
         const q = this.uvMatrix.quad;
@@ -7738,15 +9756,15 @@
     const cssW = Math.max(1, Math.floor(window.innerWidth));
     const cssH = Math.max(1, Math.floor(window.innerHeight));
     const config = {
-      type: import_phaser8.default.AUTO,
+      type: import_phaser11.default.AUTO,
       parent: "game-root",
       input: { keyboard: false, mouse: false, touch: false, gamepad: false },
       width: Math.round(cssW * dpr),
       height: Math.round(cssH * dpr),
       backgroundColor: "#090611",
       scale: {
-        mode: import_phaser8.default.Scale.NONE,
-        autoCenter: import_phaser8.default.Scale.NO_CENTER,
+        mode: import_phaser11.default.Scale.NONE,
+        autoCenter: import_phaser11.default.Scale.NO_CENTER,
         zoom: 1 / dpr
       },
       render: {
@@ -7757,9 +9775,9 @@
       callbacks: {
         postBoot: enableTileSpriteHardwareRepeat
       },
-      scene: [BootScene, MenuScene, FightScene, EndingScene]
+      scene: [BootScene, SplashScene, MenuScene, FightScene, EndingComicScene, EndingScene, GuideScene]
     };
-    const game = new import_phaser8.default.Game(config);
+    const game = new import_phaser11.default.Game(config);
     const syncHiDpiSize = () => {
       if (!game.isBooted || !game.scale || !game.canvas) return;
       const nextDpr = updateActiveDpr();
@@ -7821,6 +9839,9 @@
         game.loop.wake();
       },
       startQuickMatch(fighterId = 1, difficulty = "normal") {
+        game.scene.stop("SplashScene");
+        game.scene.stop("GuideScene");
+        game.scene.stop("EndingComicScene");
         game.scene.stop("MenuScene");
         game.scene.stop("EndingScene");
         const run = {
@@ -7837,25 +9858,11 @@
         };
         game.scene.start("FightScene", { run });
       },
-      startEndlessSnowmen(fighterId = 9, difficulty = "normal") {
-        game.scene.stop("MenuScene");
-        game.scene.stop("EndingScene");
-        game.scene.start("FightScene", {
-          run: {
-            playerFighterId: fighterId,
-            gameMode: "endless_snowmen",
-            difficulty,
-            seriesMode: "auto",
-            fightIndex: 0,
-            wins: 0,
-            losses: 0,
-            totalKicksLanded: 0,
-            totalBlocks: 0
-          }
-        });
-      },
       jumpToStage(stageId, fighterId = 1) {
-        const idx = Math.max(0, Math.min(14, Math.floor(stageId) - 1));
+        const idx = Math.max(0, Math.min(25, Math.floor(stageId) - 1));
+        game.scene.stop("SplashScene");
+        game.scene.stop("GuideScene");
+        game.scene.stop("EndingComicScene");
         game.scene.stop("MenuScene");
         game.scene.stop("EndingScene");
         game.scene.start("FightScene", {
@@ -7874,6 +9881,9 @@
         });
       },
       jumpToFinalBoss(fighterId = 1) {
+        game.scene.stop("SplashScene");
+        game.scene.stop("GuideScene");
+        game.scene.stop("EndingComicScene");
         game.scene.stop("MenuScene");
         game.scene.stop("EndingScene");
         game.scene.start("FightScene", {
@@ -7892,6 +9902,9 @@
         });
       },
       jumpToEnding(fighterId = 1, finalChallengerId, wins, losses) {
+        game.scene.stop("SplashScene");
+        game.scene.stop("GuideScene");
+        game.scene.stop("EndingComicScene");
         game.scene.stop("MenuScene");
         game.scene.stop("FightScene");
         game.scene.start("EndingScene", {

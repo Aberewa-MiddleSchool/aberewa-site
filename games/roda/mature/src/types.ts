@@ -1,6 +1,6 @@
 export type Difficulty = 'easy' | 'normal';
-export type SeriesMode = 'auto' | 'bo3' | 'bo5' | 'bo7' | 'bo9';
-export type GameMode = 'arcade' | 'endless_snowmen';
+export type SeriesMode = 'auto' | 'bo3' | 'bo5' | 'bo7' | 'bo9' | 'bo31';
+export type GameMode = 'arcade';
 
 export interface FighterDef {
   id: number;
@@ -15,7 +15,7 @@ export interface FighterDef {
 }
 
 export interface StageDef {
-  id: number; // 1..15
+  id: number; // 1..26
   key: string; // 'stage_01'..'stage_15'
   name: string;
   paletteHex: string;
@@ -28,6 +28,7 @@ export interface StageDef {
 }
 
 export interface KickComboStyleDef {
+  rowByStep?: readonly [number, number, number];
   index: number; // 0..3 for B, X, Y, RB
   code: 'B' | 'X' | 'Y' | 'RB';
   keyHint: string;
@@ -54,10 +55,10 @@ export interface BlockStyleDef {
 
 export interface RunProgress {
   playerFighterId: number;
-  gameMode?: GameMode; // 'arcade' (27-fight castle) or 'endless_snowmen'
+  gameMode?: GameMode;
   difficulty: Difficulty;
   seriesMode: SeriesMode;
-  fightIndex: number; // 0..26 in castle, 0..∞ in endless snowmen
+  fightIndex: number; // Zero-based castle fight index
   wins: number;
   losses: number;
   totalKicksLanded: number;
@@ -98,7 +99,6 @@ export interface GameHandle {
   pause(): void;
   resume(): void;
   startQuickMatch?: (fighterId?: number, difficulty?: Difficulty) => void;
-  startEndlessSnowmen?: (fighterId?: number, difficulty?: Difficulty) => void;
   jumpToStage?: (stageId: number, fighterId?: number) => void;
   jumpToFinalBoss?: (fighterId?: number) => void;
   jumpToEnding?: (fighterId?: number, finalChallengerId?: number, wins?: number, losses?: number) => void;

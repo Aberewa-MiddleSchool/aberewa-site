@@ -15,6 +15,9 @@ import {
   HOLLY_SCALE_FACTOR,
   isAnkhara,
   isKeisha,
+  isCustomMoveFighter,
+  getSignatureKickConfig,
+  getSignatureKickStep,
   isWinterTwin,
   IVORY_FIGHTER_ID,
   KEISHA_ORIGIN_X,
@@ -94,6 +97,12 @@ export class EndingScene extends Phaser.Scene {
   }
 
   public preload(): void {
+    const kick = getSignatureKickConfig(this.heroDef.id);
+    if (kick && !this.textures.exists(kick.textureKey)) {
+      this.load.spritesheet(kick.textureKey, kick.assetPath, {
+        frameWidth: kick.cellWidth, frameHeight: kick.cellHeight,
+      });
+    }
     if (this.heroDef.id === IVORY_FIGHTER_ID && !this.textures.exists('ivory_victory')) {
       this.load.spritesheet('ivory_victory', 'assets/sprites/ivory/ivory_victory.webp', {
         frameWidth: HOLLY_CELL_SIZE,
@@ -138,17 +147,17 @@ export class EndingScene extends Phaser.Scene {
       .setTint(0xfef08a)
       .setDepth(4);
 
-    // Other 8 fighters in the background arc
+    // The whole cast gathers for the last roda.
     const others = FIGHTERS.filter((f) => f.id !== this.heroDef.id && f.id !== this.rivalDef.id);
-    const half = Math.floor(others.length / 2);
+
     for (let i = 0; i < others.length; i++) {
       const [ox, oy] = this.getOriginFor(others[i].id);
       const spr = this.add
         .sprite(0, 0, others[i].key, 0)
         .setOrigin(ox, oy)
-        .setFlipX(i >= half)
+        .setFlipX(i % 2 === 1)
         .setAlpha(0.95)
-        .setDepth(8 + (i % 3));
+        .setDepth(8);
       this.allySprites.push(spr);
       this.allyDefs.push(others[i]);
     }
@@ -341,30 +350,40 @@ export class EndingScene extends Phaser.Scene {
     this.bgImg.setPosition(w / 2, h / 2).setScale(bgScale);
     this.moodOverlay.setPosition(w / 2, h / 2).setSize(w, h);
 
-    this.titleTxt.setPosition(w / 2, h * 0.085).setFontSize(compact ? 24 : 40);
+    this.titleTxt.setPosition(w / 2, h * 0.064).setFontSize(48 * unit);
+    this.titleTxt.setScale(Math.min(1, (w - 40) / this.titleTxt.width));
     this.summaryTxt
-      .setPosition(w / 2, h * 0.165)
-      .setFontSize(compact ? 9 : 11.5)
-      .setWordWrapWidth(Math.min(w - 40, 860));
+      .setPosition(w / 2, h * 0.14)
+      .setFontSize(Math.max(10, 15 * unit))
+      .setWordWrapWidth(Math.min(w - 40, 1120 * unit));
+    this.summaryTxt.setScale(Math.min(1, 46 * unit / this.summaryTxt.height));
 
     const floorY = h * 0.8;
     this.skullEmblem.setPosition(w / 2, floorY - 190 * unit).setScale(0.65 * unit);
 
-    const allyScale = unit * 0.82;
-    const span = Math.min(w * 0.88, 1120);
+    // Stagger both sides by row. Each seat keeps its own standing height
+    // and faces the center without obscuring the pair in the foreground.
+    const columns = 4;
+    const rows = Math.ceil(this.allySprites.length / (2 * columns));
+    const rowHeight = (h * 0.41) / Math.max(1, rows);
+    const wingW = 0.27 * w;
+    const allyScale = Math.min((rowHeight * 0.93) / 212, wingW / columns / 176);
     for (let i = 0; i < this.allySprites.length; i++) {
-      const t = this.allySprites.length > 1 ? i / (this.allySprites.length - 1) : 0.5;
-      const xOff = (t - 0.5) * span;
-      const pushOut = xOff >= 0 ? 78 * unit : -78 * unit;
-      const ax = w / 2 + xOff * 0.82 + pushOut;
-      const arcY = floorY - Math.abs(t - 0.5) * 26 * unit - 32 * unit;
-      const mult = this.allyDefs[i] ? this.getScaleMultFor(this.allyDefs[i].id) : 1;
-      this.allySprites[i].setPosition(ax, arcY).setScale(allyScale * mult);
+      const side = i % 2;
+      const seat = Math.floor(i / 2);
+      const row = Math.floor(seat / columns);
+      const seats = Math.ceil((this.allySprites.length - side) / 2);
+      const count = Math.min(columns, seats - row * columns);
+      const inset = (seat % columns + 0.5 + (columns - count) / 2) * wingW / columns + w * 0.012;
+      const x = side === 0 ? inset : w - inset;
+      const y = floorY - (rows - row - 1) * rowHeight - 11 * unit * Math.sin(inset * Math.PI / wingW);
+      this.allySprites[i].setPosition(x, y).setDepth(8 + row)
+        .setScale(allyScale * this.getScaleMultFor(this.allyDefs[i].id));
     }
 
-    const heroX = w * 0.38;
-    const rivalX = w * 0.62;
-    const centerScale = unit * 1.24;
+    const heroX = w * 0.395;
+    const rivalX = w * 0.605;
+    const centerScale = unit * 1.08;
 
     this.heroShadow.setPosition(heroX, floorY + 4).setScale(unit * 0.9, unit * 0.8);
     this.rivalShadow.setPosition(rivalX, floorY + 4).setScale(unit * 0.9, unit * 0.8);
@@ -375,13 +394,13 @@ export class EndingScene extends Phaser.Scene {
       .setPosition(rivalX, floorY + 4)
       .setScale(centerScale * this.getScaleMultFor(this.rivalDef.id));
 
-    const wrapW = compact ? Math.min(185, w * 0.42) : Math.min(340, w * 0.36);
-    this.heroBubbleName.setFontSize(compact ? 9 : 11);
-    this.heroBubbleTxt.setFontSize(compact ? 9 : 11).setWordWrapWidth(wrapW);
-    this.rivalBubbleName.setFontSize(compact ? 9 : 11);
-    this.rivalBubbleTxt.setFontSize(compact ? 9 : 11).setWordWrapWidth(wrapW);
+    const wrapW = Math.min(424 * unit, w * 0.39);
+    this.heroBubbleName.setFontSize(Math.max(10, 17 * unit));
+    this.heroBubbleTxt.setFontSize(Math.max(9, 14 * unit)).setWordWrapWidth(wrapW);
+    this.rivalBubbleName.setFontSize(Math.max(10, 17 * unit));
+    this.rivalBubbleTxt.setFontSize(Math.max(9, 14 * unit)).setWordWrapWidth(wrapW);
 
-    const bubbleY = Math.max(h * 0.285, floorY - 345 * unit);
+    const bubbleY = h * 0.284;
     const heroBubbleX = Phaser.Math.Clamp(heroX - 40 * unit, wrapW * 0.5 + 16, w * 0.48 - wrapW * 0.5);
     const rivalBubbleX = Phaser.Math.Clamp(rivalX + 40 * unit, w * 0.52 + wrapW * 0.5, w - wrapW * 0.5 - 16);
 
@@ -408,7 +427,7 @@ export class EndingScene extends Phaser.Scene {
 
     this.recordTxt.setPosition(w / 2, h * 0.865).setFontSize(compact ? 11 : 14);
     this.replayBtn.setPosition(w / 2, h * 0.935).setSize(compact ? 240 : 320, compact ? 36 : 46);
-    this.replayTxt.setPosition(w / 2, h * 0.935).setFontSize(compact ? 12 : 15);
+    this.replayTxt.setPosition(w / 2, h * 0.935).setFontSize(compact ? 15 : 19);
   }
 
   public update(time: number, delta: number): void {
@@ -433,20 +452,16 @@ export class EndingScene extends Phaser.Scene {
         }
         this.heroSprite.setFrame(0);
       }
-    } else if (isKeisha(this.heroDef.id)) {
+    } else if (isKeisha(this.heroDef.id) || isCustomMoveFighter(this.heroDef.id)) {
       const cycle = this.animTimer % 2.8;
-      if (cycle > 1.9 && this.textures.exists('keisha_kick')) {
-        const idx = Math.min(11, Math.floor(((cycle - 1.9) / 0.9) * 12));
-        if (this.heroSprite.texture.key !== 'keisha_kick') {
-          this.heroSprite.setTexture('keisha_kick', idx);
-        } else {
-          this.heroSprite.setFrame(idx);
-        }
+      const kick = getSignatureKickConfig(this.heroDef.id);
+      if (cycle > 1.9 && kick && this.textures.exists(kick.textureKey)) {
+        const { step } = getSignatureKickStep(kick, kick.totalMs * (cycle - 1.9) / 0.9);
+        this.heroSprite.setTexture(kick.textureKey, step.frame).setOrigin(kick.originX, kick.originY);
       } else {
-        if (this.heroSprite.texture.key !== this.heroDef.key) {
-          this.heroSprite.setTexture(this.heroDef.key, 0);
-        }
-        this.heroSprite.setFrame(Math.sin(time * 0.0045) > 0.2 ? 11 : 0);
+        const frame = Math.sin(time * 0.0045) > 0.2 ? 11 : 0;
+        const [ox, oy] = this.getOriginFor(this.heroDef.id);
+        this.heroSprite.setTexture(this.heroDef.key, frame).setOrigin(ox, oy);
       }
     } else {
       const cycle = this.animTimer % 2.8;
@@ -463,7 +478,7 @@ export class EndingScene extends Phaser.Scene {
       this.rivalSprite.setFrame(Math.floor(time / 220) % 4);
     } else if (isAnkhara(this.rivalDef.id)) {
       this.rivalSprite.setFrame(0);
-    } else if (isKeisha(this.rivalDef.id)) {
+    } else if (isKeisha(this.rivalDef.id) || isCustomMoveFighter(this.rivalDef.id)) {
       this.rivalSprite.setFrame(Math.sin(time * 0.0038 + 1.2) > 0.2 ? 11 : 0);
     } else {
       const rivalInhale = Math.sin(time * 0.0038 + 1.2) > 0.2;
@@ -476,10 +491,10 @@ export class EndingScene extends Phaser.Scene {
         this.allySprites[i].setFrame(Math.floor((time + i * 190) / 220) % 4);
       } else if (def && isAnkhara(def.id)) {
         this.allySprites[i].setFrame(0);
-      } else if (def && isKeisha(def.id)) {
+      } else if (def && (isKeisha(def.id) || isCustomMoveFighter(def.id))) {
         this.allySprites[i].setFrame(Math.floor((time + i * 190) / 380) % 2 === 0 ? 0 : 11);
       } else {
-        const f = Math.floor((time + i * 190) / 380) % 2 === 0 ? 0 : 2;
+        const f = Math.floor((time + i * 190) / 380) % 2 === 0 ? 0 : 12;
         this.allySprites[i].setFrame(f);
       }
     }
